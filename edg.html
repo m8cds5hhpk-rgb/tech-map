@@ -1,0 +1,2229 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>邊緣AI與資安｜硬體結構與台股供應鏈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-body: #f4f4f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #ebebea;
+      --bg-pill: #e6e6e4;
+      --ink-1: #141518;
+      --ink-2: #4b4f58;
+      --ink-3: #838894;
+      --line: rgba(20, 21, 24, 0.08);
+      --line-strong: rgba(20, 21, 24, 0.16);
+      --accent: #e65100;
+      --accent-2: #b45309;
+      --accent-soft: rgba(230, 81, 0, 0.09);
+      --accent-glow: rgba(230, 81, 0, 0.25);
+      --shadow-card: 0 12px 36px -10px rgba(20, 21, 24, 0.06), 0 2px 6px -1px rgba(20, 21, 24, 0.04);
+      --shadow-float: 0 20px 50px -12px rgba(20, 21, 24, 0.12), 0 4px 12px -2px rgba(20, 21, 24, 0.05);
+      --sans: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --serif: "Noto Serif TC", Georgia, serif;
+    }
+
+    body[data-ind="cpo"] {
+      --accent: #c2185b;
+      --accent-2: #4338ca;
+      --accent-soft: rgba(194, 24, 91, 0.09);
+      --accent-glow: rgba(194, 24, 91, 0.25);
+    }
+
+    body[data-ind="bot"] {
+      --accent: #0052cc;
+      --accent-2: #475569;
+      --accent-soft: rgba(0, 82, 204, 0.09);
+      --accent-glow: rgba(0, 82, 204, 0.24);
+    }
+
+    body[data-ind="fab"] {
+      --accent: #0d9488;
+      --accent-2: #0369a1;
+      --accent-soft: rgba(13, 148, 136, 0.09);
+      --accent-glow: rgba(13, 148, 136, 0.25);
+    }
+
+    body[data-ind="sub"] {
+      --accent: #d97706;
+      --accent-2: #92400e;
+      --accent-soft: rgba(217, 119, 6, 0.10);
+      --accent-glow: rgba(217, 119, 6, 0.26);
+    }
+
+    body[data-ind="mem"] {
+      --accent: #6d28d9;
+      --accent-2: #2563eb;
+      --accent-soft: rgba(109, 40, 217, 0.09);
+      --accent-glow: rgba(109, 40, 217, 0.25);
+    }
+
+    body[data-ind="leo"] {
+      --accent: #0e6e8c;
+      --accent-2: #d97706;
+      --accent-soft: rgba(14, 110, 140, 0.10);
+      --accent-glow: rgba(14, 110, 140, 0.28);
+    }
+
+    body[data-ind="osat"] {
+      --accent: #e11d48;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(225, 29, 72, 0.09);
+      --accent-glow: rgba(225, 29, 72, 0.26);
+    }
+
+    body[data-ind="opt"] {
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --accent-soft: rgba(2, 132, 199, 0.09);
+      --accent-glow: rgba(2, 132, 199, 0.26);
+    }
+
+    body[data-ind="pas"] {
+      --accent: #b45309;
+      --accent-2: #047857;
+      --accent-soft: rgba(180, 83, 9, 0.10);
+      --accent-glow: rgba(180, 83, 9, 0.26);
+    }
+
+    body[data-ind="thm"] {
+      --accent: #dc2626;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(220, 38, 38, 0.09);
+      --accent-glow: rgba(220, 38, 38, 0.26);
+    }
+
+    body[data-ind="icd"] {
+      --accent: #4f46e5;
+      --accent-2: #0d9488;
+      --accent-soft: rgba(79, 70, 229, 0.09);
+      --accent-glow: rgba(79, 70, 229, 0.26);
+    }
+
+    body[data-ind="mat"] {
+      --accent: #059669;
+      --accent-2: #2563eb;
+      --accent-soft: rgba(5, 150, 105, 0.09);
+      --accent-glow: rgba(5, 150, 105, 0.26);
+    }
+
+    body[data-ind="waf"] {
+      --accent: #0369a1;
+      --accent-2: #0d9488;
+      --accent-soft: rgba(3, 105, 161, 0.10);
+      --accent-glow: rgba(3, 105, 161, 0.26);
+    }
+
+    body[data-ind="pwr"] {
+      --accent: #ca8a04;
+      --accent-2: #0f766e;
+      --accent-soft: rgba(202, 138, 4, 0.10);
+      --accent-glow: rgba(202, 138, 4, 0.26);
+    }
+    body[data-ind="conn"] {
+      --accent: #0891b2;
+      --accent-2: #d97706;
+      --accent-soft: rgba(8, 145, 178, 0.10);
+      --accent-glow: rgba(8, 145, 178, 0.26);
+    }
+    body[data-ind="def"] {
+      --accent: #3f6212;
+      --accent-2: #475569;
+      --accent-soft: rgba(63, 98, 18, 0.10);
+      --accent-glow: rgba(63, 98, 18, 0.26);
+    }
+    body[data-ind="edg"] {
+      --accent: #7c3aed;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(124, 58, 237, 0.10);
+      --accent-glow: rgba(124, 58, 237, 0.26);
+    }
+    body[data-ind="ev"] {
+      --accent: #15803d;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(21, 128, 61, 0.10);
+      --accent-glow: rgba(21, 128, 61, 0.26);
+    }
+
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-body);
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.35s ease;
+    }
+
+    .num { font-family: var(--serif); font-weight: 900; font-variant-numeric: tabular-nums; }
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    /* 頂部懸浮膠囊導覽列 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(244, 244, 242, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; letter-spacing: -0.02em; color: var(--ink-1); }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      transition: background-color 0.3s, box-shadow 0.3s;
+    }
+
+    /* 產業切換膠囊控制器 */
+    .ind-switch {
+      display: inline-flex;
+      background: var(--bg-pill);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      gap: 2px;
+    }
+    a.brand { text-decoration: none; }
+    .pill-btn {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+    }
+    .pill-btn:hover { color: var(--ink-1); }
+    .pill-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(20, 21, 24, 0.08);
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.on {
+      color: var(--ink-1);
+      background: rgba(20, 21, 24, 0.05);
+    }
+
+    .progress-bar {
+      height: 2px;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear, background-color 0.3s;
+    }
+
+    /* 主容器 */
+    .container { max-width: 1360px; margin: 0 auto; padding: 28px 24px 96px; }
+
+    /* Hero 標題區 */
+    .hero-head {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: clamp(32px, 4vw, 52px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--ink-1);
+    }
+    .hero-desc {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 15.5px;
+      line-height: 1.75;
+    }
+
+    /* 3D 結構解剖主舞台 */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 44px;
+    }
+    .viewport-card {
+      position: relative;
+      background: radial-gradient(circle at 50% 42%, #192231 0%, #0d131d 68%, #070a10 100%);
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 22px 50px -12px rgba(7, 10, 16, 0.45);
+      min-height: 540px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #stageCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #stageCanvas:active { cursor: grabbing; }
+
+    .vp-top {
+      position: relative;
+      z-index: 10;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .vp-badge {
+      pointer-events: auto;
+      background: rgba(15, 21, 32, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 8px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .vp-badge small { display: block; font-size: 11px; font-weight: 700; color: #ff8a3d; letter-spacing: 0.08em; }
+    body[data-ind="cpo"] .vp-badge small { color: #ff6ec7; }
+    body[data-ind="bot"] .vp-badge small { color: #60a5fa; }
+    body[data-ind="fab"] .vp-badge small { color: #2dd4bf; }
+    body[data-ind="sub"] .vp-badge small { color: #fbbf24; }
+    body[data-ind="mem"] .vp-badge small { color: #a78bfa; }
+    body[data-ind="leo"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="osat"] .vp-badge small { color: #fb7185; }
+    body[data-ind="opt"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="pas"] .vp-badge small { color: #fbbf24; }
+    body[data-ind="thm"] .vp-badge small { color: #f87171; }
+    body[data-ind="icd"] .vp-badge small { color: #818cf8; }
+    body[data-ind="mat"] .vp-badge small { color: #34d399; }
+    body[data-ind="waf"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="pwr"] .vp-badge small { color: #facc15; }
+    body[data-ind="conn"] .vp-badge small { color: #22d3ee; }
+    body[data-ind="def"] .vp-badge small { color: #a3e635; }
+    body[data-ind="edg"] .vp-badge small { color: #a78bfa; }
+    body[data-ind="ev"] .vp-badge small { color: #4ade80; }
+    .vp-badge b { font-size: 14px; font-weight: 700; color: #f8fafc; }
+
+    .vp-actions {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+    .ctrl-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 21, 32, 0.84);
+      backdrop-filter: blur(14px);
+      color: #e2e8f0;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+    .ctrl-btn:hover { background: rgba(30, 41, 59, 0.95); border-color: rgba(255, 255, 255, 0.35); color: #fff; transform: translateY(-1px); }
+    .ctrl-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* 3D 空間懸浮標註點（深色玻璃膠囊） */
+    .callout-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+      overflow: hidden;
+    }
+    .callout-pin {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: auto;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px 5px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(13, 19, 29, 0.84);
+      backdrop-filter: blur(12px);
+      color: #f1f5f9;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s;
+      white-space: nowrap;
+    }
+    .callout-pin:hover {
+      background: rgba(30, 41, 59, 0.96);
+      border-color: #ffffff;
+      color: #ffffff;
+      z-index: 12;
+    }
+    .callout-pin.active {
+      background: var(--accent);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 22px var(--accent-glow), 0 8px 20px rgba(0, 0, 0, 0.5);
+      z-index: 13;
+    }
+    .callout-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff8a3d;
+      box-shadow: 0 0 8px #ff8a3d;
+      flex: none;
+    }
+    body[data-ind="cpo"] .callout-dot { background: #ff6ec7; box-shadow: 0 0 8px #ff6ec7; }
+    body[data-ind="bot"] .callout-dot { background: #60a5fa; box-shadow: 0 0 8px #60a5fa; }
+    body[data-ind="fab"] .callout-dot { background: #2dd4bf; box-shadow: 0 0 8px #2dd4bf; }
+    body[data-ind="sub"] .callout-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+    body[data-ind="mem"] .callout-dot { background: #a78bfa; box-shadow: 0 0 8px #a78bfa; }
+    body[data-ind="leo"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="osat"] .callout-dot { background: #fb7185; box-shadow: 0 0 8px #fb7185; }
+    body[data-ind="opt"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="pas"] .callout-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+    body[data-ind="thm"] .callout-dot { background: #f87171; box-shadow: 0 0 8px #f87171; }
+    body[data-ind="icd"] .callout-dot { background: #818cf8; box-shadow: 0 0 8px #818cf8; }
+    body[data-ind="mat"] .callout-dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
+    body[data-ind="waf"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="pwr"] .callout-dot { background: #facc15; box-shadow: 0 0 8px #facc15; }
+    body[data-ind="conn"] .callout-dot { background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
+    body[data-ind="def"] .callout-dot { background: #a3e635; box-shadow: 0 0 8px #a3e635; }
+    body[data-ind="edg"] .callout-dot { background: #a78bfa; box-shadow: 0 0 8px #a78bfa; }
+    body[data-ind="ev"] .callout-dot { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+    .callout-pin.active .callout-dot { background: #ffffff; box-shadow: 0 0 8px #ffffff; }
+    .callout-code { opacity: 0.78; font-weight: 600; font-size: 11px; }
+
+    /* 底部爆炸拆解與鏡位控制條（深色系） */
+    .vp-bottom {
+      position: relative;
+      z-index: 10;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .explode-box {
+      pointer-events: auto;
+      background: rgba(15, 21, 32, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 7px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .explode-box label { font-size: 12.5px; font-weight: 700; color: #e2e8f0; white-space: nowrap; }
+    .explode-box input[type="range"] {
+      width: 130px;
+      accent-color: #ff8a3d;
+      cursor: pointer;
+    }
+    body[data-ind="cpo"] .explode-box input[type="range"] { accent-color: #ff6ec7; }
+    body[data-ind="bot"] .explode-box input[type="range"] { accent-color: #60a5fa; }
+    body[data-ind="fab"] .explode-box input[type="range"] { accent-color: #2dd4bf; }
+    body[data-ind="sub"] .explode-box input[type="range"] { accent-color: #fbbf24; }
+    body[data-ind="mem"] .explode-box input[type="range"] { accent-color: #a78bfa; }
+    body[data-ind="leo"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="osat"] .explode-box input[type="range"] { accent-color: #fb7185; }
+    body[data-ind="opt"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="pas"] .explode-box input[type="range"] { accent-color: #fbbf24; }
+    body[data-ind="thm"] .explode-box input[type="range"] { accent-color: #f87171; }
+    body[data-ind="icd"] .explode-box input[type="range"] { accent-color: #818cf8; }
+    body[data-ind="mat"] .explode-box input[type="range"] { accent-color: #34d399; }
+    body[data-ind="waf"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="pwr"] .explode-box input[type="range"] { accent-color: #facc15; }
+    body[data-ind="conn"] .explode-box input[type="range"] { accent-color: #22d3ee; }
+    body[data-ind="def"] .explode-box input[type="range"] { accent-color: #a3e635; }
+    body[data-ind="edg"] .explode-box input[type="range"] { accent-color: #a78bfa; }
+    body[data-ind="ev"] .explode-box input[type="range"] { accent-color: #4ade80; }
+    .explode-val { font-size: 12.5px; font-weight: 700; color: #ff8a3d; min-width: 38px; text-align: right; }
+    body[data-ind="cpo"] .explode-val { color: #ff6ec7; }
+    body[data-ind="bot"] .explode-val { color: #60a5fa; }
+    body[data-ind="fab"] .explode-val { color: #2dd4bf; }
+    body[data-ind="sub"] .explode-val { color: #fbbf24; }
+    body[data-ind="mem"] .explode-val { color: #a78bfa; }
+    body[data-ind="leo"] .explode-val { color: #38bdf8; }
+    body[data-ind="osat"] .explode-val { color: #fb7185; }
+    body[data-ind="opt"] .explode-val { color: #38bdf8; }
+    body[data-ind="pas"] .explode-val { color: #fbbf24; }
+    body[data-ind="thm"] .explode-val { color: #f87171; }
+    body[data-ind="icd"] .explode-val { color: #818cf8; }
+    body[data-ind="mat"] .explode-val { color: #34d399; }
+    body[data-ind="waf"] .explode-val { color: #38bdf8; }
+    body[data-ind="pwr"] .explode-val { color: #facc15; }
+    body[data-ind="conn"] .explode-val { color: #22d3ee; }
+    body[data-ind="def"] .explode-val { color: #a3e635; }
+    body[data-ind="edg"] .explode-val { color: #a78bfa; }
+    body[data-ind="ev"] .explode-val { color: #4ade80; }
+    .cam-presets {
+      pointer-events: auto;
+      display: inline-flex;
+      background: rgba(15, 21, 32, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .preset-btn {
+      border: 0;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-btn.active, .preset-btn:hover { background: var(--accent); color: #fff; }
+
+    /* 右側說明卡片 */
+    .inspector-card {
+      background: var(--bg-surface);
+      border-radius: 26px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-card);
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .subsys-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .subsys-btn {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--bg-body);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+      transition: all 0.2s;
+      line-height: 1.35;
+    }
+    .subsys-btn:hover { border-color: var(--line-strong); color: var(--ink-1); background: #fff; }
+    .subsys-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .station-eye {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .station-title {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 900;
+      margin: 0 0 10px;
+      line-height: 1.3;
+      color: var(--ink-1);
+    }
+    .station-desc {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+    .kpi-box {
+      background: var(--bg-body);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--line);
+    }
+    .kpi-box b { font-family: var(--serif); font-size: 22px; font-weight: 900; color: var(--accent); white-space: nowrap; }
+    .kpi-box span { font-size: 13px; color: var(--ink-2); text-align: right; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+    .chip b { color: var(--accent); font-weight: 800; }
+    .chip.dev { color: var(--ink-3); border-style: dashed; }
+    .chip.dev b { color: var(--ink-3); font-weight: 600; }
+
+    /* 關鍵指標列 */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-card small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-3); margin-bottom: 6px; }
+    .kpi-card b { display: block; font-family: var(--serif); font-size: 28px; font-weight: 900; color: var(--ink-1); line-height: 1.15; }
+    .kpi-card span { display: block; font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+
+    /* 章節標題 */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 48px 0 18px;
+    }
+    .sec-head h2 {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 900;
+      margin: 0;
+      color: var(--ink-1);
+    }
+    .sec-head p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+
+    /* 技術圖解與 Bento 卡片 */
+    .bento-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .bento-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: var(--ink-1); }
+    .card p.lead { margin: 0 0 14px; font-size: 14.5px; color: var(--ink-2); line-height: 1.7; }
+
+    .svg-box {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #11151c;
+      margin-bottom: 14px;
+    }
+    .svg-box svg { display: block; width: 100%; height: auto; }
+    @keyframes dashFlow { to { stroke-dashoffset: -28; } }
+    .flow-line { animation: dashFlow 1.4s linear infinite; }
+
+    /* 水平比較長條 */
+    .bar-list { display: grid; gap: 12px; margin-top: 10px; }
+    .bar-item { display: grid; gap: 5px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; color: var(--ink-1); }
+    .bar-top b { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .bar-track { height: 10px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.5s ease; }
+    .bar-fill.alt { background: var(--accent-2); }
+
+    /* 時程時間軸 */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .tl-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      position: relative;
+    }
+    .tl-card time {
+      display: inline-block;
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tl-card h4 { margin: 0 0 6px; font-size: 15.5px; font-weight: 800; }
+    .tl-card p { margin: 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+
+    /* 台股純度排行榜 */
+    .rank-toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .flt-btn {
+      border: 1px solid var(--line);
+      background: var(--bg-body);
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .flt-btn:hover { color: var(--ink-1); border-color: var(--line-strong); }
+    .flt-btn.on { background: var(--ink-1); color: #fff; border-color: var(--ink-1); }
+
+    .search-box {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      color: var(--ink-1);
+      width: 240px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); background: #fff; }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      font-size: 13px;
+      color: var(--ink-2);
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+    .legend-bar i {
+      display: inline-block;
+      width: 22px;
+      height: 10px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .tier-block {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .tier-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 10px;
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .tier-title small { font-weight: 500; color: var(--ink-3); font-size: 13.5px; }
+
+    .rk-row {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      padding: 12px 6px;
+      display: grid;
+      grid-template-columns: 32px 280px 1fr 84px;
+      gap: 12px;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--sans);
+      color: var(--ink-1);
+      transition: background-color 0.15s;
+    }
+    .rk-row:last-of-type { border-bottom: 0; }
+    .rk-row:hover { background: var(--bg-body); border-radius: 10px; }
+    .rk-row.hit { background: var(--accent-soft); transition: background 1.5s; }
+    .rk-no { font-family: var(--serif); font-weight: 700; color: var(--ink-3); text-align: right; font-size: 14px; }
+    .rk-name { font-weight: 800; font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rk-name small { font-weight: 500; color: var(--ink-3); font-size: 13px; }
+    .tag-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    .tag-detail {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .rk-bar {
+      position: relative;
+      height: 14px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .rk-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: var(--accent);
+      border-radius: 999px;
+      min-width: 4px;
+    }
+    .rk-fill.est {
+      background: repeating-linear-gradient(135deg, var(--accent) 0 5px, rgba(255,255,255,0.45) 5px 9px);
+    }
+    .rk-range {
+      position: absolute;
+      top: 50%;
+      height: 2px;
+      background: var(--ink-1);
+      transform: translateY(-50%);
+    }
+    .rk-pct {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 18px;
+      text-align: right;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+    }
+    .rk-pct.sm { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+
+    /* 展開三欄式視覺化細節卡 */
+    .rk-drawer {
+      background: var(--bg-body);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      margin: 6px 0 12px;
+    }
+    .drawer-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px 16px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-head b { font-family: var(--serif); font-size: 22px; color: var(--accent); }
+    .drawer-head span { font-size: 13.5px; color: var(--ink-2); }
+    .caliber-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      color: var(--ink-1);
+    }
+
+    .vz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 16px;
+    }
+    .vz-col {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .vz-col h4 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+    .vz-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .vz-tile { background: var(--bg-body); border-radius: 10px; padding: 9px 11px; }
+    .vz-tile small { display: block; font-size: 12px; color: var(--ink-3); }
+    .vz-tile b { display: block; font-family: var(--serif); font-size: 17px; color: var(--ink-1); margin: 2px 0; }
+    .vz-tile span { display: block; font-size: 12px; color: var(--ink-2); line-height: 1.4; }
+
+    .vz-mixbar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--bg-subtle); }
+    .vz-mixleg { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; }
+    .vz-mixleg li { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--ink-2); }
+    .vz-mixleg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+
+    .vz-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 13.5px; color: var(--ink-2); }
+    .vz-ul li { position: relative; padding-left: 14px; line-height: 1.55; }
+    .vz-ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.58em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* 多空分歧 */
+    .debate-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .debate-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .debate-card h3 { margin: 0 0 12px; font-size: 17px; font-weight: 800; }
+    .deb-row { display: grid; grid-template-columns: 24px 1fr; gap: 8px 10px; align-items: start; font-size: 14px; color: var(--ink-2); }
+    .deb-tag {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 12px; font-weight: 800; color: #fff;
+    }
+    .deb-tag.bull { background: #0e7490; }
+    .deb-tag.bear { background: #be123c; }
+
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line-strong);
+      color: var(--ink-3);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    #webglFallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      z-index: 20;
+    }
+
+
+    /* 跨產業重疊與深度研究卡片增強樣式 */
+    .tag-xref {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #141518;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+    .xref-toggle {
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .xref-toggle:hover { background: var(--accent); color: #fff; }
+    .xref-toggle.on { background: var(--accent); color: #fff; box-shadow: 0 4px 12px var(--accent-glow); }
+
+    .xref-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+    }
+    .xref-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-2);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .xref-pill {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      color: var(--ink-1);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .xref-pill:hover {
+      background: #141518;
+      color: #fff;
+      border-color: #141518;
+      transform: translateY(-1px);
+    }
+    .xref-pill.cur {
+      color: #fff;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+    .xref-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: none;
+    }
+    .vz-summary {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.65;
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg-body);
+      border-radius: 10px;
+      border-left: 3px solid var(--accent);
+    }
+    .risk-box {
+      margin-top: 6px;
+      background: #fff5f5;
+      border: 1px solid rgba(190, 18, 60, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .risk-box h5 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #be123c;
+      letter-spacing: 0.06em;
+    }
+    .risk-ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 5px;
+      font-size: 12.8px;
+      color: #7f1d1d;
+    }
+    .risk-ul li {
+      position: relative;
+      padding-left: 12px;
+      line-height: 1.5;
+    }
+    .risk-ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.56em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #be123c;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-head, .stage-grid, .vz-grid { grid-template-columns: 1fr; }
+      .kpi-strip, .timeline-grid { grid-template-columns: repeat(2, 1fr); }
+      .bento-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .kpi-strip, .bento-2, .timeline-grid, .debate-grid, .subsys-tabs { grid-template-columns: 1fr; }
+      .rk-row { grid-template-columns: 26px 1fr 72px; }
+      .rk-bar { grid-column: 2 / 4; }
+      .viewport-card { min-height: 440px; }
+    }
+  </style>
+</head>
+<body data-ind="edg">
+
+  <!-- 頂部懸浮膠囊導覽列 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+            <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>硬體結構與台股供應鏈</span>
+      </a>
+      <div class="ind-switch" role="navigation" aria-label="切換產業主題" style="overflow-x:auto;max-width:100%;">
+        <a class="pill-btn" href="index.html">總覽</a>
+        <a class="pill-btn" href="ai.html">AI 伺服器</a>
+        <a class="pill-btn" href="cpo.html">矽光子 / 光通訊</a>
+        <a class="pill-btn" href="bot.html">人形機器人</a>
+        <a class="pill-btn" href="fab.html">廠務設備</a>
+        <a class="pill-btn" href="sub.html">基板材料</a>
+        <a class="pill-btn" href="mem.html">記憶體</a>
+        <a class="pill-btn" href="leo.html">低軌衛星</a>
+        <a class="pill-btn" href="osat.html">封裝測試</a>
+        <a class="pill-btn" href="pas.html">被動元件</a>
+        <a class="pill-btn" href="thm.html">散熱</a>
+        <a class="pill-btn" href="icd.html">IC 設計</a>
+        <a class="pill-btn" href="mat.html">半導體材料</a>
+        <a class="pill-btn" href="waf.html">矽晶圓</a>
+        <a class="pill-btn" href="pwr.html">AI 電力重電</a>
+        <a class="pill-btn" href="conn.html">高速連接線束</a>
+        <a class="pill-btn" href="def.html">無人機軍工</a>
+        <a class="pill-btn active" href="edg.html">邊緣AI與資安</a>
+        <a class="pill-btn" href="ev.html">電動車與自駕</a>
+      </div>
+
+      <nav class="nav-links" aria-label="頁面章節">
+        <a href="#sec-stage" class="on">3D 結構</a>
+        <a href="#sec-arch">技術架構</a>
+        <a href="#sec-timeline">量產時程</a>
+        <a href="#sec-rank">台股純度</a>
+        <a href="#sec-debate">多空分歧</a>
+      </nav>
+    </div>
+    <div class="progress-bar" id="scrollProgress"></div>
+  </header>
+
+  <main class="container">
+    <!-- Hero 標題區 -->
+    <section class="hero-head">
+      <div>
+        <div class="eyebrow" id="heroEyebrow">2026–2027 算力基礎設施</div>
+        <h1 class="hero-title" id="heroTitle">AI 伺服器：從機板到整櫃液冷</h1>
+      </div>
+      <p class="hero-desc" id="heroDesc">
+        單顆 GPU 功耗突破千瓦、整櫃功耗邁向 120 kW 以上，散熱從氣冷跨入水冷閉迴路，銅箔基板升級至 M8/M9。拖曳旋轉或點擊下方子系統按鈕，直接透視關鍵零件與台股受惠指標。
+      </p>
+    </section>
+
+    <!-- 3D 結構解剖主舞台 -->
+    <section class="stage-grid" id="sec-stage">
+      <div class="viewport-card">
+        <canvas id="stageCanvas"></canvas>
+        <div id="webglFallback"></div>
+        <div class="callout-layer" id="calloutLayer"></div>
+
+        <div class="vp-top">
+          <div class="vp-badge">
+            <small id="vpSubtitle">3D 結構即時檢視台</small>
+            <b id="vpModelName">NVL72 液冷運算托盤（Compute Tray）</b>
+          </div>
+          <div class="vp-actions">
+            <button type="button" class="ctrl-btn" id="btnAutoRotate">自動旋轉：關</button>
+            <button type="button" class="ctrl-btn" id="btnResetView">重置視角</button>
+          </div>
+        </div>
+
+        <div class="vp-bottom">
+          <div class="explode-box">
+            <label for="explodeRange">爆炸拆解</label>
+            <input type="range" id="explodeRange" min="0" max="100" value="0">
+            <span class="explode-val tnum" id="explodeVal">0%</span>
+          </div>
+          <div class="cam-presets" role="group" aria-label="視角預設">
+            <button type="button" class="preset-btn active" data-cam="overview">總覽</button>
+            <button type="button" class="preset-btn" data-cam="closeup">特寫</button>
+            <button type="button" class="preset-btn" data-cam="macro">微距</button>
+            <button type="button" class="preset-btn" data-cam="explode">全拆</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector-card">
+        <div>
+          <div class="subsys-tabs" id="subsysTabs"></div>
+          <div style="margin-top: 18px;">
+            <div class="station-eye">
+              <span id="stCode">模組 01</span>
+              <span id="stIndex">01 / 04</span>
+            </div>
+            <h2 class="station-title" id="stTitle">雙顆 GPU 封裝與 HBM 記憶體</h2>
+            <p class="station-desc" id="stDetail"></p>
+          </div>
+        </div>
+
+        <div class="kpi-box">
+          <b id="stMetric">高熱流密度封裝</b>
+          <span id="stMetricSub">CoWoS 先進封裝與多晶片互連</span>
+        </div>
+
+        <div>
+          <div style="font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.08em; margin-bottom: 8px;">台股關鍵供應鏈（點擊跳轉詳情）</div>
+          <div class="chip-row" id="stChips"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 四大關鍵數據指標列 -->
+    <section class="kpi-strip" id="kpiStrip"></section>
+
+    <!-- 技術架構與圖解 -->
+    <section id="sec-arch">
+      <div class="sec-head">
+        <h2>技術架構與規格演進</h2>
+        <p id="archSubtitle">從單點零組件升級到系統級整合，看清價值量往哪裡集中</p>
+      </div>
+      <div class="bento-2" id="archGrid"></div>
+    </section>
+
+    <!-- 量產時程 -->
+    <section id="sec-timeline">
+      <div class="sec-head">
+        <h2>2026 – 2028 量產與世代節奏</h2>
+        <p>決定零組件廠營收何時放量的關鍵時間點</p>
+      </div>
+      <div class="timeline-grid" id="timelineGrid"></div>
+    </section>
+
+    <!-- 台股純度排行榜 -->
+    <section id="sec-rank">
+      <div class="sec-head">
+        <h2>台股營收純度排行（核對 2026Q3 最新法說會）</h2>
+        <p>依「該產業相關營收占公司合併營收比重」排序，點擊任一列展開三欄式財務與產品細節卡</p>
+      </div>
+
+      <div class="rank-toolbar">
+        <div class="filter-pills" id="filterPills"></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="xref-toggle" id="btnOnlyXref">僅看跨產業重疊股</button>
+          <input type="search" class="search-box" id="searchInput" placeholder="搜尋公司、代號、產品或客戶">
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <span><i style="background:var(--accent)"></i>法說會或財報明確揭露比重</span>
+        <span><i style="background:repeating-linear-gradient(135deg,var(--accent) 0 5px,rgba(255,255,255,0.45) 5px 9px)"></i>未單獨拆出，依所屬部門比重推算</span>
+        <span>├─┤ 法說給出之區間範圍</span>
+      </div>
+
+      <div id="rankContainer"></div>
+    </section>
+
+    <!-- 市場多空分歧 -->
+    <section id="sec-debate">
+      <div class="sec-head">
+        <h2>市場看法分歧焦點</h2>
+        <p>同一項技術演進，樂觀與保守資金各自定價的關鍵</p>
+      </div>
+      <div class="debate-grid" id="debateGrid"></div>
+    </section>
+
+    <footer>
+      <span>數據口徑說明：核對各公司 2026 年第三季法說會簡報與財報公告；未單獨拆分之業務以所屬產品線比重推算並以斜紋標示。</span>
+      <span>3D 模型為工程結構示意，僅供產業研究參考，非投資建議。</span>
+    </footer>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    /* ================= 產業資料庫（核對 2026Q3 法說會數據） ================= */const CURRENT_IND = 'edg';
+    const DATA = {
+      edg: {"eyebrow": "2026–2029 端側推論與企業資安防線", "title": "邊緣 AI 工業電腦（IPC）與 AI 軟體／資安", "desc": "雲端大模型訓練邁入成熟後，2027–2028 年主戰場轉向工廠、醫療、零售與企業地端的「邊緣 AI 推論（Edge AI）」。強固型無風扇工業電腦搭載端側算力卡落地產線，搭配零信任資安與企業 AI 代理（Agentic AI）軟體成為長線高毛利雙引擎。", "vpSub": "3D 邊緣運算與資安檢視台", "vpModel": "強固無風扇 Edge AI 主機・GPU 加速模組・工業 I/O 閘道與資安防禦器", "kpis": [{"label": "邊緣 AI 工業電腦毛利率", "val": "32% – 42%", "sub": "客製化少量多樣＋長生命週期護城河"}, {"label": "端側推論算力升級", "val": "100 → 1,000+ TOPS", "sub": "NVIDIA Jetson Thor 與邊緣 GPU 卡放量"}, {"label": "企業 AI 資安支出年增", "val": "逾 20–25%", "sub": "零信任架構與 SOC 委外監控成剛性預算"}, {"label": "軟體與訂閱服務佔比", "val": "持續攀升", "sub": "由硬體買斷轉向 ESaaS 訂閱制高續約"}], "stations": [{"id": "edgebox", "code": "邊緣 01", "name": "強固無風扇邊緣 AI 推論主機（鋁擠散熱）", "detail": "一體成型高導熱鋁擠鰭片機殼，支援 -40°C 至 70°C 寬溫無風扇防塵運作，直接部署於智慧工廠產線、無人車與戶外交通號誌端執行即時 AI 視覺辨識。", "metric": "寬溫無風扇強固", "metricSub": "7×24 小時不停機工業級可靠度", "partKey": "edgebox", "cam": "closeup", "pin": [-1.25, 0.28, 0.25], "focus": {"target": [-1.0, 0.18, 0.18], "az": -0.45, "pol": 0.84, "dist": 3.6, "explode": 45}, "chips": ["2395", "6414", "6166", "6579", "3088"]}, {"id": "gpuacc", "code": "邊緣 02", "name": "端側 GPU / NPU 加速模組與機器人主控板", "detail": "整合 NVIDIA Jetson / 邊緣獨立 GPU 加速卡與高速 PCIe 擴充背板，在本地端離線運行 7B–70B 參數語言與視覺模型，確保企業機密數據不出廠區。", "metric": "地端離線即時推論", "metricSub": "超低延遲與資料隱私雙重保障", "partKey": "gpuacc", "cam": "macro", "pin": [0.15, 0.3, -0.35], "focus": {"target": [0.1, 0.2, -0.25], "az": 0.35, "pol": 0.82, "dist": 3.4, "explode": 52}, "chips": ["8234", "3022", "8050", "2397", "3416"]}, {"id": "iogw", "code": "邊緣 03", "name": "工業自動化 I/O 閘道器與智慧零售 POS 終端", "detail": "多埠 PoE 工業乙太網路、CAN Bus 與 EtherCAT 即時通訊介面，串接產線感測器、機械手臂、自助結帳 Kiosk 與智慧醫療儀器。", "metric": "OT 與 IT 無縫橋接", "metricSub": "智慧製造、醫療與零售垂直落地", "partKey": "iogw", "cam": "explode", "pin": [1.3, 0.15, 0.25], "focus": {"target": [1.05, 0.1, 0.18], "az": 0.8, "pol": 0.86, "dist": 3.6, "explode": 48}, "chips": ["8114", "6206", "6414", "2395"]}, {"id": "secgw", "code": "邊緣 04", "name": "零信任資安防禦閘道與 AI 軟體監控平台", "detail": "企業級網通資安硬體（UTM/防火牆）搭配 7×24 全天候 SOC 資安威脅監控中心、生成式 AI 企業知識庫與雲端系統整合服務。", "metric": "高續約訂閱現金流", "metricSub": "零信任資安＋企業 AI 代理導入", "partKey": "secgw", "cam": "overview", "pin": [0.0, -0.35, 0.95], "focus": {"target": [0.0, -0.25, 0.6], "az": 0.62, "pol": 0.94, "dist": 4.2, "explode": 38}, "chips": ["6416", "6690", "3029", "6752", "6214", "5203"]}], "archSubtitle": "硬體端側算力下沉＋軟體資安訂閱化，打造抗景氣波動的高毛利生態", "arch": [{"title": "從雲端訓練走向邊緣推論：工業電腦（IPC）價值重估", "lead": "雲端 GPU 負責大模型訓練，但工廠瑕疵檢測、醫療影像與自駕決策必須在毫秒內於地端完成，帶動單台 Edge AI 工業電腦單價翻倍。", "svg": "<svg viewBox=\"0 0 420 190\" role=\"img\" aria-label=\"雲端訓練與邊緣推論分工\">\n              <rect width=\"420\" height=\"190\" fill=\"#11151c\"/>\n              <rect x=\"20\" y=\"42\" width=\"116\" height=\"106\" rx=\"10\" fill=\"#1e1b4b\" stroke=\"#818cf8\" stroke-width=\"1.5\"/>\n              <text x=\"78\" y=\"74\" fill=\"#c7d2fe\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">雲端算力中心</text>\n              <text x=\"78\" y=\"98\" fill=\"#ffffff\" font-size=\"14\" font-weight=\"900\" text-anchor=\"middle\">基礎大模型訓練</text>\n              <text x=\"78\" y=\"122\" fill=\"#a5b4fc\" font-size=\"10\" text-anchor=\"middle\">高耗電・高頻寬集中式</text>\n              <path class=\"flow-line\" d=\"M136 95 H162\" stroke=\"#818cf8\" stroke-width=\"2.5\" stroke-dasharray=\"5 3\"/>\n              <rect x=\"162\" y=\"42\" width=\"116\" height=\"106\" rx=\"10\" fill=\"#0d2e2a\" stroke=\"#10b981\" stroke-width=\"2\"/>\n              <text x=\"220\" y=\"74\" fill=\"#6ee7b7\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">邊緣 AI 主機</text>\n              <text x=\"220\" y=\"98\" fill=\"#ffffff\" font-size=\"14\" font-weight=\"900\" text-anchor=\"middle\">毫秒級即時推論</text>\n              <text x=\"220\" y=\"122\" fill=\"#99f6e4\" font-size=\"10\" text-anchor=\"middle\">工廠・醫療・零售・交通</text>\n              <path class=\"flow-line\" d=\"M278 95 H304\" stroke=\"#10b981\" stroke-width=\"2.5\" stroke-dasharray=\"5 3\"/>\n              <rect x=\"304\" y=\"42\" width=\"96\" height=\"106\" rx=\"10\" fill=\"#2a1b0e\" stroke=\"#f59e0b\" stroke-width=\"1.5\"/>\n              <text x=\"352\" y=\"74\" fill=\"#fcd34d\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">資安與軟體</text>\n              <text x=\"352\" y=\"98\" fill=\"#ffffff\" font-size=\"14\" font-weight=\"900\" text-anchor=\"middle\">零信任防護</text>\n              <text x=\"352\" y=\"122\" fill=\"#fde68a\" font-size=\"10\" text-anchor=\"middle\">SOC 監控＋AI 代理</text>\n            </svg>", "bars": [{"name": "邊緣 AI 工業電腦平均單價較傳統 IPC 增幅", "val": "提升 1.5 – 2.5 倍", "pct": 85}, {"name": "台灣一線資安與軟體服務商毛利率區間", "val": "40% – 85%", "pct": 90, "alt": true}]}, {"title": "企業級 AI 落地三大必備拼圖：地端算力、系統整合、資安防禦", "lead": "企業導入生成式 AI 與 Agentic AI 首重資料不外洩與合規防禦，推動台灣系統整合商與純資安廠迎來長線訂閱制成長。", "svg": "<svg viewBox=\"0 0 420 190\" role=\"img\" aria-label=\"企業AI三大拼圖\">\n              <rect width=\"420\" height=\"190\" fill=\"#11151c\"/>\n              <rect x=\"24\" y=\"36\" width=\"372\" height=\"34\" rx=\"8\" fill=\"#0d2e2a\" stroke=\"#10b981\"/>\n              <text x=\"40\" y=\"58\" fill=\"#6ee7b7\" font-size=\"12.5\" font-weight=\"700\">地端邊緣算力：強固 IPC＋Jetson Thor／邊緣伺服器</text>\n              <rect x=\"24\" y=\"80\" width=\"372\" height=\"34\" rx=\"8\" fill=\"#17253b\" stroke=\"#38bdf8\"/>\n              <text x=\"40\" y=\"102\" fill=\"#bae6fd\" font-size=\"12.5\" font-weight=\"700\">系統整合與軟體：RAG 企業知識庫・雲端遷移・AI 代理</text>\n              <rect x=\"24\" y=\"124\" width=\"372\" height=\"34\" rx=\"8\" fill=\"#2d1526\" stroke=\"#f43f5e\"/>\n              <text x=\"40\" y=\"146\" fill=\"#fda4af\" font-size=\"12.5\" font-weight=\"700\">零信任資安防線：OT/IT 資安閘道・7×24 SOC 威脅情資</text>\n            </svg>", "bars": [{"name": "歐美製造業自動化與邊緣 AI 換機週期（2027E）", "val": "庫存去化完畢重啟", "pct": 78}, {"name": "企業 AI 資安合規（上市櫃資安長法規）剛需", "val": "年複合成長逾 20%", "pct": 82, "alt": true}]}], "timeline": [{"time": "2026 Q4", "title": "工業電腦庫存全面見底、B/B 值重返 1 以上", "desc": "歐美與中國製造業接單回溫，邊緣 AI 新專案開始挹注營收。"}, {"time": "2027 H1", "title": "Jetson Thor 與新一代邊緣 AI 平台量產", "desc": "研華、樺漢、凌華、研揚與新漢推出高算力機器人與智慧工廠邊緣主機。"}, {"time": "2027 H2", "title": "企業級 Agentic AI 與零信任資安大舉導入", "desc": "金融、醫療與製造業擴大採購地端 AI 代理與 SOC 資安監控訂閱服務。"}, {"time": "2028–2029", "title": "軟體訂閱制（SaaS/ESaaS）推升估值重評", "desc": "軟硬整合與高續約訂閱營收比重拉升，帶動 IPC 與資安族群毛利率上移。"}], "groups": {"all": "全部", "ipc": "邊緣 AI 工業電腦", "sec": "資安與網安硬體", "sw": "AI 軟體與系統整合"}, "companies": [{"c": "4953", "n": "緯致", "m": "上櫃", "p": 98, "lo": 96, "hi": 100, "q": "a", "per": "2026Q3 法說揭露（緯創集團旗下，AI 軟體開發外包、智慧車與互聯網工程服務占 98%）", "grp": ["sw"], "d": "AI 模型微調與數據工程、新能源車智慧座艙軟體開發、雲端與金融 IT 技術服務", "cu": "中國與台灣互聯網巨頭、全球新能源車廠、半導體與金融大廠", "w": "緯創集團旗下軟體工程服務龍頭，直接受惠全球科技巨頭與新能源車廠大舉外包 AI 數據標註、模型調校與車載軟體開發，營收連創新高。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "IT 軟體服務純度", "v": "98%", "s": "緯創集團軟體工程旗艦"}, {"l": "高成長賽道", "v": "AI＋智慧車軟體", "s": "切入互聯網與半導體巨頭"}, {"l": "純度區間／口徑", "v": "96% – 100%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["高科技與互聯網 AI 軟體服務", 58], ["金融與製造業 IT 顧問", 28], ["新能源車載軟體與其他", 14]], "next": ["台灣與北美半導體/AI 客戶軟體外包比重拉升", "生成式 AI 企業應用與數據工程需求爆發", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 98, "d_short": "AI 模型微調與數據工程"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「AI 模型微調與數據工程」切入 中國與台灣互聯網巨頭 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "輕資產高毛利研發／軟體服務架構，核心團隊立足台灣並緊密對接台積電先進製程或跨國企業客戶。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "6690", "n": "安碁資訊", "m": "上櫃", "p": 98, "lo": 96, "hi": 100, "q": "a", "per": "2026Q3 法說揭露（宏碁集團旗下，台灣市占第一 SOC 資安監控與雲端資安占 98%）", "grp": ["sec"], "d": "7×24 SOC 資安威脅監控中心、紅隊演練、OT 工控資安、雲端與 AI 資安防護服務", "cu": "台灣政府機關、金控銀行、半導體製造業與東南亞企業", "w": "台灣純度最高、市占第一的資安服務龍頭，月費/年費訂閱型經常性營收比重逾五成，續約率高達九成以上，營收與獲利連年創歷史新高。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "純資安服務純度", "v": "98%", "s": "台灣 SOC 監控市占第一"}, {"l": "高續約商業模式", "v": "續約率逾 90%", "s": "毛利率逾 42%、獲利連年創高"}, {"l": "純度區間／口徑", "v": "96% – 100%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["SOC 資安監控與維護服務", 56], ["資安顧問、紅隊演練與檢測", 32], ["雲端與 AI 資安代理", 12]], "next": ["企業導入 AI 衍生新型資安防護與合規需求", "拓展泰國、印尼與東南亞海外 SOC 服務", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 98, "d_short": "7×24 SOC 資安威脅監控中心"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「7×24 SOC 資安威脅監控中心」切入 台灣政府機關 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "輕資產研發／服務架構（據點涵蓋 泰國、印尼），彈性對接全球先進製程與企業客戶需求。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "6590", "n": "普鴻", "m": "上櫃", "p": 96, "lo": 82, "hi": 100, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 96%）", "grp": ["sw", "sec"], "d": "金融核心支付系統、資安硬體加密模組（HSM）與 AI 金融防詐監控軟體", "cu": "台灣各大公股與民營銀行、財金公司、電子支付機構", "w": "台灣金融支付與硬體加密資安龍頭，囊括台灣高比重銀行財金支付介面，受惠金融業上雲、數位支付升級與零信任加密資安剛需。", "tiles": [{"l": "邊緣AI與資安純度", "v": "96%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "金融核心支付系統", "s": "台灣各大公股與民營銀行"}, {"l": "純度區間／口徑", "v": "82% – 100%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["金融支付核心系統與軟體服務", 64], ["金融資安硬體加密（HSM）與防詐方案", 36]], "next": ["銀行核心系統現代化與 AI 即時防詐監控導入需求強勁", "硬體加密模組（HSM）切入半導體與企業機密保護", "高續約金融維護合約維持穩定高毛利"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 96, "d_short": "金融核心支付系統"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「金融核心支付系統」切入 台灣各大公股與民營銀行 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "6752", "n": "叡揚", "m": "上櫃", "p": 96, "lo": 94, "hi": 98, "q": "a", "per": "2026Q3 法說揭露（自有品牌企業 AI 軟體、零碳雲與資安檢測工具占營收 96%）", "grp": ["sw", "sec"], "d": "企業生成式 AI 知識管理（Vitals ESP）、對話式 AI 代理、碳盤查雲端軟體與源碼資安檢測", "cu": "台灣政府機關、大型金控銀行、醫院與上市櫃製造業", "w": "台灣純度最高的企業級自有軟體（SaaS）大廠，毛利率逾 50%，將生成式 AI 深度整合進公文、知識庫與客服系統，訂閱制經常性收入穩定爬升。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "自有企業軟體純度", "v": "96%", "s": "毛利率站穩 50% 以上"}, {"l": "AI 軟體變現", "v": "Vitals AI 知識庫", "s": "金融、政府與醫療高黏著度"}, {"l": "純度區間／口徑", "v": "94% – 98%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["企業數位轉型與 AI 應用軟體", 68], ["資安原始碼檢測與雲端訂閱", 28], ["其他服務", 4]], "next": ["企業級 RAG 知識庫與 AI 代理模組加購潮", "ESG 淨零碳盤查軟體與金融業雲端訂閱成長", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 96, "d_short": "企業生成式 AI 知識管理（Vitals ESP"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「企業生成式 AI 知識管理（Vitals ESP）」切入 台灣政府機關 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "輕資產高毛利研發／軟體服務架構，核心團隊立足台灣並緊密對接台積電先進製程或跨國企業客戶。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "6811", "n": "宏碁資訊", "m": "上櫃", "p": 96, "lo": 82, "hi": 100, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 96%）", "grp": ["sw"], "d": "企業生成式 AI 導入（微軟 Azure OpenAI／Copilot 核心夥伴）、雲端資安與數位轉型", "cu": "台灣大型製造業、金控銀行、政府機關與跨國企業", "w": "宏碁集團旗下純度最高的雲端與生成式 AI 軟體服務小金雞，身為微軟在台最大授權暨雲端夥伴，直接受惠企業全面導入 Copilot 與雲端 AI。", "tiles": [{"l": "邊緣AI與資安純度", "v": "96%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "企業生成式 AI 導入（微軟", "s": "台灣大型製造業"}, {"l": "純度區間／口徑", "v": "82% – 100%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["微軟雲端、生成式 AI 與軟體訂閱授權", 76], ["企業資安、雲端架構與 AI 專案顧問", 24]], "next": ["企業導入 Microsoft 365 Copilot 與 Azure AI 帶動高續約成長", "政府與金融業零信任資安與雲端遷移需求強勁", "經常性訂閱收入占比逾七成，獲利能見度極高"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 96, "d_short": "企業生成式 AI 導入（微軟 Azure Ope"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「企業生成式 AI 導入（微軟 Azure OpenAI／Copilot 核心夥伴）」切入 台灣大型製造業 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "6870", "n": "騰雲", "m": "上櫃", "p": 96, "lo": 82, "hi": 100, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 96%）", "grp": ["sw"], "d": "AI 智慧零售與智慧場域軟體平台（AIoT 客流分析、無人結帳、智慧商辦與金融支付）", "cu": "台灣、日本與東南亞大型百貨商場（新光三越／三井等）、連鎖零售與飯店", "w": "台灣少數成功輸出日本與東南亞的 AI 軟體即服務（SaaS）黑馬，AI 數據中台與場域自動化方案毛利率高達 65–70%。", "tiles": [{"l": "邊緣AI與資安純度", "v": "96%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 智慧零售與智慧場域軟體", "s": "台灣"}, {"l": "純度區間／口徑", "v": "82% – 100%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["AI 智慧商場／零售客流與數據軟體平台", 64], ["海外場域數位轉型專案與 SaaS 維運", 36]], "next": ["日本與馬來西亞大型購物中心與集團客戶爆發性擴張", "AI 代理（AI Agent）導入智慧零售與商辦推升客單價", "高毛利 SaaS 經常性軟體授權占比持續墊高"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 96, "d_short": "AI 智慧零售與智慧場域軟體平台（AIoT 客流"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「AI 智慧零售與智慧場域軟體平台（AIoT 客流分析」切入 台灣 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "6874", "n": "倍力", "m": "上櫃", "p": 96, "lo": 82, "hi": 100, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 96%）", "grp": ["sw", "sec"], "d": "企業 ESG 碳盤查 AI 軟體（碳管家）、財報自編軟體與資料庫／資安代理整合", "cu": "台灣上市櫃公司（逾半數使用其財報系統）、金融與製造業大廠", "w": "台灣上市櫃財報與碳管理軟體霸主，結合自有 AI 軟體產品線與 Oracle／資安代理，受惠企業 ESG 法規合規與 AI 數據治理雙剛需。", "tiles": [{"l": "邊緣AI與資安純度", "v": "96%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "企業 ESG 碳盤查 AI ", "s": "台灣上市櫃公司（逾半數使用其財報系統"}, {"l": "純度區間／口徑", "v": "82% – 100%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["企業資料庫、資安與 IT 軟體代理", 72], ["自有品牌碳管家／財報與 AI 治理軟體", 28]], "next": ["歐盟 CBAM 與台灣碳費上路推升碳盤查軟體訂閱爆發", "自有 AI 財報分析與法遵軟體高毛利貢獻放大", "企業資料庫升級雲端與資安防護需求穩定"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 96, "d_short": "企業 ESG 碳盤查 AI 軟體（碳管家）"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「企業 ESG 碳盤查 AI 軟體（碳管家）」切入 台灣上市櫃公司（逾半數使用其財報系統） 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "6906", "n": "現觀科", "m": "上市", "p": 96, "lo": 82, "hi": 100, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 96%）", "grp": ["sw"], "d": "電信網路 AI 智慧定位與優化軟體（CovMo）、5G 網路大數據分析與 AI 數位孿生", "cu": "全球中東、東南亞、印度與美歐一線大型電信營運商（逾 25 國）", "w": "台灣極少數以純自有 AI 軟體打入全球頂級電信商的軟體黑馬，毛利率高達 75%+，專攻 5G 網路空間定位 AI 分析與廣告數據應用。", "tiles": [{"l": "邊緣AI與資安純度", "v": "96%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電信網路 AI 智慧定位與優", "s": "全球中東"}, {"l": "純度區間／口徑", "v": "82% – 100%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["電信網路 AI 定位與優化軟體（CovMo）", 86], ["電信大數據、AI 預測與維護訂閱服務", 14]], "next": ["北美、印度與中東大型 5G 電信商新合約陸續簽署認列", "導入生成式 AI 自動化網優功能提升客戶續約與單價", "純軟體高毛利架構放大營收成長之獲利槓桿"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 96, "d_short": "電信網路 AI 智慧定位與優化軟體（CovMo）"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「電信網路 AI 智慧定位與優化軟體（CovMo）」切入 全球中東 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "5203", "n": "訊連", "m": "上市", "p": 95, "lo": 92, "hi": 98, "q": "a", "per": "2026Q3 法說揭露（生成式 AI 影音創作 SaaS 軟體與 FaceMe AI 人臉辨識占 95%）", "grp": ["sw"], "d": "生成式 AI 影音/修圖訂閱軟體（威力導演/相片大師）、AI 行銷平台（Promeo）、FaceMe 邊緣辨識", "cu": "全球創作者與中小企業（北美/日/歐）、安防與智慧零售系統商", "w": "台灣極少數成功轉型全球 SaaS 訂閱制的純 AI 應用軟體商，毛利率高達 85% 以上，生成式 AI 影音功能帶動付費訂閱戶數與客單價（ARPU）雙升。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "純 AI 軟體毛利率", "v": "逾 85%", "s": "全球生成式 AI 影音訂閱商"}, {"l": "轉型成果", "v": "Create B2C 爆發", "s": "AI 換臉/修圖/行銷工具熱銷"}, {"l": "純度區間／口徑", "v": "92% – 98%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["Create B2C 生成式 AI 影音訂閱", 72], ["FaceMe AI 人臉辨識與 B2B", 14], ["PC OEM 與其他軟體", 14]], "next": ["AI PC 普及帶動端側 NPU 影音軟體滲透率", "FaceMe 邊緣 AI 門禁與智慧零售海外拓展", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 95, "d_short": "生成式 AI 影音/修圖訂閱軟體（威力導演/相片"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「生成式 AI 影音/修圖訂閱軟體（威力導演/相片大師）」切入 全球創作者與中小企業（北美/日/歐） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "輕資產高毛利研發／軟體服務架構，核心團隊立足台灣並緊密對接台積電先進製程或跨國企業客戶。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "5289", "n": "宜鼎", "m": "上櫃", "p": 95, "lo": 92, "hi": 98, "q": "a", "per": "2026Q3 法說揭露（工業級邊緣 AI 儲存、工控 DDR5 記憶體與邊緣 AI 推論擴充卡占 95%）", "grp": ["ipc"], "d": "工業級邊緣 AI 運算擴充卡（攜手子公司安提）、工控高耐用 SSD、寬溫 DDR5/CXL 記憶體", "cu": "全球工業電腦大廠（研華/樺漢生態）、智慧工廠、軌道交通與醫療系統商", "w": "全球工控儲存與邊緣 AI 記憶體絕對龍頭，透過子公司安提國際（NVIDIA Elite 夥伴）打造「邊緣 AI 算力模組＋工控儲存＋AI 相機」完整方案，毛利率長期維持 30% 以上高水準。", "tiles": [{"l": "工控與邊緣 AI 純度", "v": "95%", "s": "全球工控儲存市占龍頭"}, {"l": "邊緣 AI 艦隊", "v": "子公司安提國際", "s": "NVIDIA Jetson 邊緣核心夥伴"}, {"l": "純度區間／口徑", "v": "92% – 98%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 記憶體"}], "mix": [["工業級快閃記憶體儲存（SSD）", 52], ["工業級 DRAM / CXL 記憶體", 43], ["邊緣 AI 運算模組與其他", 5]], "next": ["2027 年安提國際 Jetson Thor 邊緣 AI 專案放量", "歐美工業自動化復甦帶動工控 DDR5 換機潮", "跨產業協同放量：同步追蹤記憶體等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 95, "d_short": "工業級邊緣 AI 運算擴充卡（攜手子公司安提）"}, {"k": "mem", "l": "記憶體", "color": "#6d28d9", "p": 95, "d_short": "工業級 DDR5 / CXL 記憶體模組"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「工業級邊緣 AI 運算擴充卡（攜手子公司安提）」切入 全球工業電腦大廠（研華/樺漢生態） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨記憶體等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "3416", "n": "融程電", "m": "上市", "p": 94, "lo": 90, "hi": 98, "q": "a", "per": "2026Q3 法說揭露（強固型平板電腦、無人機地面控制站與醫療強固電腦占 94%）", "grp": ["ipc"], "d": "軍工與無人機強固控制平板（GCS）、車檢與倉儲物流強固電腦、防爆醫療平板", "cu": "歐美汽車維修大廠、倉儲物流巨頭、歐洲與北美無人機國防商", "w": "台灣高毛利強固型平板電腦指標廠（毛利率維持 40% 以上），近年大舉切入無人機地面控制站（GCS）與歐洲國防強固運算，獲利連年創高。此外，公司同時橫跨無人機軍工(32%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "強固電腦純度", "v": "94%", "s": "毛利率常年維持逾 40%"}, {"l": "高成長應用", "v": "無人機 GCS＋軍工", "s": "歐洲國防與倉儲大單滿載"}, {"l": "純度區間／口徑", "v": "90% – 98%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 無人機軍工"}], "mix": [["強固型平板與手持裝置", 68], ["無人機控制站與醫療/工業顯示", 32]], "next": ["2027 年無人機強固控制站營收占比躍升", "收購與整合歐洲強固通路擴大市占", "跨產業協同放量：同步追蹤無人機軍工等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 94, "d_short": "軍工與無人機強固控制平板（GCS）"}, {"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 32, "d_short": "軍用與商規無人機強固型地面控制站（GCS）"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「軍工與無人機強固控制平板（GCS）」切入 歐美汽車維修大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨無人機軍工等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 歐洲，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "6183", "n": "關貿", "m": "上市", "p": 94, "lo": 90, "hi": 98, "q": "a", "per": "2026Q3 法說揭露（國家通關與財稅雲端網路、AI 報關自動化與資安服務占 94%）", "grp": ["sw", "sec"], "d": "海關通關網路與 AI 智慧報關系統、財稅與電子發票雲端服務、政府與企業資安防禦", "cu": "財政部關務署與賦稅署、進出口貿易商、大型流通與保險業", "w": "財政部為大股東之國家級資訊服務龍頭，掌握台灣進出口通關與財稅核心網路，導入生成式 AI 報關與資安防護，獲利與現金配息極度穩健。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "國家級資訊服務", "v": "94%", "s": "通關與財稅雲端獨家地位"}, {"l": "防禦與成長兼具", "v": "毛利率逾 40%", "s": "導入 AI 智慧通關與資安"}, {"l": "純度區間／口徑", "v": "90% – 98%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["通關、財稅與政府雲端服務", 66], ["企業流通、AI 應用與資安", 28], ["其他", 6]], "next": ["AI 智慧文件辨識與自動化通關服務擴大", "政府與關鍵基礎設施零信任資安標案", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 94, "d_short": "海關通關網路與 AI 智慧報關系統"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「海關通關網路與 AI 智慧報關系統」切入 財政部關務署與賦稅署 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "輕資產高毛利研發／軟體服務架構，核心團隊立足台灣並緊密對接台積電先進製程或跨國企業客戶。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "6231", "n": "系微", "m": "上櫃", "p": 94, "lo": 80, "hi": 100, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 94%）", "grp": ["sw"], "d": "AI 伺服器與 AI PC 韌體核心（UEFI BIOS）、遠端基板管理韌體（OpenBMC）", "cu": "NVIDIA／AMD／Intel／Qualcomm 生態系、全球前五大筆電與伺服器 ODM", "w": "全球獨立 BIOS 韌體龍頭之一，獨家與信驊等 BMC 廠合作搶攻 AI 伺服器 OpenBMC 韌體商機，且 ARM 架構 AI PC 全面推升權利金，毛利率高達 75%+。", "tiles": [{"l": "邊緣AI與資安純度", "v": "94%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 伺服器與 AI PC ", "s": "NVIDIA／AMD／Intel／Q"}, {"l": "純度區間／口徑", "v": "80% – 100%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["AI PC 與商用筆電 UEFI BIOS 韌體授權", 62], ["AI 伺服器 BIOS／OpenBMC 韌體與工程服務", 38]], "next": ["NVIDIA／美系 CSP 伺服器大量導入 OpenBMC 韌體推升授權金", "ARM 架構與 x86 AI PC 換機潮帶動權利金成長", "純軟體高毛利（75%+）具備極高營運槓桿"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 94, "d_short": "AI 伺服器與 AI PC 韌體核心（UEFI "}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 38, "d_short": "AI 伺服器遠端管理韌體（OpenBMC）"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「AI 伺服器與 AI PC 韌體核心（UEFI BIOS）」切入 NVIDIA／AMD／Intel／Qualcomm 生態系 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "6416", "n": "瑞祺電通", "m": "上市", "p": 94, "lo": 90, "hi": 98, "q": "a", "per": "2026Q3 法說揭露（樺漢集團旗下，全球最大網路安全硬體設備 ODM 占營收 94%）", "grp": ["sec"], "d": "企業級防火牆、零信任網路資安閘道（SD-WAN / SASE）、電信邊緣運算伺服器", "cu": "全球前十大資安品牌（Fortinet、Palo Alto 等生態系）、美系電信商", "w": "樺漢集團旗下全球網路安全硬體代工龍頭，受惠企業升級 AI 防火牆與零信任資安閘道，並切入美系電信邊緣運算大單。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "網通資安硬體純度", "v": "94%", "s": "全球網安硬體 ODM 龍頭"}, {"l": "升級動能", "v": "AI 防火牆換機", "s": "企業資安防禦預算剛性成長"}, {"l": "純度區間／口徑", "v": "90% – 98%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["網路安全硬體設備（防火牆等）", 74], ["軟體定義廣域網 SD-WAN 與電信", 20], ["其他", 6]], "next": ["2027 年企業升級高速 AI 資安閘道放量", "美系大型整合通訊與邊緣運算專案出貨", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 94, "d_short": "企業級防火牆"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「企業級防火牆」切入 全球前十大資安品牌（Fortinet 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "6689", "n": "伊雲谷", "m": "上市", "p": 94, "lo": 80, "hi": 100, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 94%）", "grp": ["sw"], "d": "企業多雲託管服務（AWS 亞太核心夥伴）、企業生成式 AI 雲端導入與資安監控", "cu": "亞太與台灣電商、金融、製造與跨國企業客戶", "w": "亞太區 AWS 最大代理暨雲端託管服務商之一，直接協助企業導入 Bedrock／生成式 AI 雲端應用與 FinOps 算力成本優化。", "tiles": [{"l": "邊緣AI與資安純度", "v": "94%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "企業多雲託管服務（AWS 亞", "s": "亞太與台灣電商"}, {"l": "純度區間／口徑", "v": "80% – 100%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["雲端託管、AI 導入與公有雲服務（AWS／Azure／GCP）", 86], ["儲存與企業 IT 代理", 14]], "next": ["企業導入生成式 AI 與資料湖推升雲端用量與顧問費", "東南亞與香港跨國企業雲端託管市占持續擴大", "高毛利雲端託管與資安訂閱服務占比拉升"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 94, "d_short": "企業多雲託管服務（AWS 亞太核心夥伴）"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「企業多雲託管服務（AWS 亞太核心夥伴）」切入 亞太與台灣電商 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "2471", "n": "資通", "m": "上市", "p": 92, "lo": 78, "hi": 100, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 92%）", "grp": ["sw"], "d": "企業製造執行系統（MES／ciMes）、銀行海外核心系統與政府國防／資安軟體", "cu": "台灣與東南亞半導體封測與精密製造廠、各大銀行與政府機關", "w": "台灣老牌純軟體系統商，旗下 ciMes 製造執行系統深耕半導體封測與電子製造業，受惠智慧工廠 AI 轉型與銀行海外分行建置。", "tiles": [{"l": "邊緣AI與資安純度", "v": "92%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "企業製造執行系統（MES／c", "s": "台灣與東南亞半導體封測與精密製造廠"}, {"l": "純度區間／口徑", "v": "78% – 100%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["智慧製造 MES 軟體與金融核心系統", 68], ["政府專案、企業 ERP 與資安軟體", 32]], "next": ["台商赴東南亞建廠帶動智慧製造 MES 軟體大量導入", "金融業海外分行核心系統與法遵升級需求穩健", "AI 數據模組整合進製造執行系統拉高單價"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 92, "d_short": "企業製造執行系統（MES／ciMes）"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「企業製造執行系統（MES／ciMes）」切入 台灣與東南亞半導體封測與精密製造廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "3029", "n": "零壹", "m": "上市", "p": 92, "lo": 88, "hi": 96, "q": "a", "per": "2026Q3 法說揭露（企業 AI 算力基礎設施、雲端軟體與零信任資安代理占逾九成）", "grp": ["sec", "sw"], "d": "NVIDIA 企業級 AI 伺服器軟體與硬體代理、VMware 雲端虛擬化、Palo Alto 等頂尖資安", "cu": "台灣金控、高科技製造大廠、電信商與大型企業 IT 部門", "w": "台灣企業級 IT 基礎架構與資安代理龍頭，掌握 NVIDIA、Broadcom(VMware) 與全球一線資安品牌代理權，3Q26 營收與獲利連創歷史新高。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "AI 基建與資安純度", "v": "92%", "s": "台灣企業 IT 與資安代理龍頭"}, {"l": "成長動能", "v": "獲利連創新高", "s": "企業地端 AI＋資安雙紅利"}, {"l": "純度區間／口徑", "v": "88% – 96%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["網路暨資訊安全解決方案", 44], ["IT 基礎架構與 AI 算力系統", 36], ["雲端平台與大數據應用", 20]], "next": ["台灣金融與製造業建置地端 AI 算力需求", "企業軟體訂閱制轉換帶動穩定經常性營收", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 92, "d_short": "NVIDIA 企業級 AI 伺服器軟體與硬體代理"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「NVIDIA 企業級 AI 伺服器軟體與硬體代理」切入 台灣金控 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "輕資產高毛利研發／軟體服務架構，核心團隊立足台灣並緊密對接台積電先進製程或跨國企業客戶。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "3088", "n": "艾訊", "m": "上櫃", "p": 92, "lo": 88, "hi": 96, "q": "a", "per": "2026Q3 法說揭露（邊緣 AI 工廠自動化、智慧交通與醫療工業電腦占營收 92%）", "grp": ["ipc"], "d": "無風扇邊緣 AI 工業電腦、鐵道智慧交通運算系統、智慧醫療與自動化控制主機", "cu": "歐美工廠自動化大廠、鐵道交通系統商與智慧醫療客戶", "w": "研華轉投資之績優工業電腦廠，專注歐美高毛利智慧製造與軌道交通專案，營運穩健、高配息且具邊緣 AI 升級動能。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "工業電腦純度", "v": "92%", "s": "毛利率維持 35% 以上"}, {"l": "垂直強項", "v": "自動化＋軌道交通", "s": "歐美客戶庫存回補受惠"}, {"l": "純度區間／口徑", "v": "88% – 96%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["工廠自動化與邊緣 AI 運算", 48], ["智慧交通、博弈與醫療系統", 44], ["其他", 8]], "next": ["2027 年歐美智慧工廠邊緣 AI 專案放量", "軌道交通與新能源充電控制系統訂單成長", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 92, "d_short": "無風扇邊緣 AI 工業電腦"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「無風扇邊緣 AI 工業電腦」切入 歐美工廠自動化大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "6112", "n": "邁達特", "m": "上市", "p": 92, "lo": 88, "hi": 96, "q": "a", "per": "2026Q3 法說揭露（佳世達集團旗下，三大公有雲 AWS/Azure/GCP、AI 與資安整合占 92%）", "grp": ["sw", "sec"], "d": "三大公有雲架構遷移與託管（MSP）、AI 算力與軟體代理、零信任資安整合服務", "cu": "台灣與美國（Brainstorm）大型企業、製造業與金融機構", "w": "佳世達艦隊雲端與 AI 軟體核心，少數同時具備 AWS、Microsoft Azure 與 Google Cloud 三大公有雲最高階認證的整合商，受惠企業上雲與 AI 導入。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "雲端與 AI 整合", "v": "92%", "s": "佳世達艦隊雲端 AI 核心"}, {"l": "多雲優勢", "v": "三大公有雲認證", "s": "美國子公司 Brainstorm 助攻"}, {"l": "純度區間／口徑", "v": "88% – 96%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["企業雲端、AI 與資安軟體", 64], ["IT 基礎架構與託管服務", 28], ["其他", 8]], "next": ["企業雲端 AI 代理（Copilot/Bedrock）導入潮", "資安託管與多雲監控訂閱收入持續攀升", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 92, "d_short": "三大公有雲架構遷移與託管（MSP）"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「三大公有雲架構遷移與託管（MSP）」切入 台灣與美國（Brainstorm）大型企業 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "輕資產高毛利研發／軟體服務架構，核心團隊立足台灣並緊密對接台積電先進製程或跨國企業客戶。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "6206", "n": "飛捷", "m": "上市", "p": 92, "lo": 88, "hi": 96, "q": "a", "per": "2026Q3 法說揭露（全球前三大 POS 系統與 AI 智慧餐飲零售軟體服務占營收 92%）", "grp": ["ipc", "sw"], "d": "AI 智慧零售 POS 終端、自助點餐 Kiosk、子公司華捷智能（Berry AI）餐飲視覺辨識", "cu": "全球前十大連鎖速食餐飲品牌（歐美速食巨頭）、大型零售商", "w": "全球前三大 POS 製造商，旗下華捷智能（Berry AI）專攻得來速與速食店邊緣 AI 影像分析軟體（SaaS），成功打入美國多家連鎖速食巨頭，毛利率逾 42%。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "智慧零售 POS 純度", "v": "92%", "s": "毛利率站穩 42% 以上"}, {"l": "AI 軟體亮點", "v": "Berry AI 視覺", "s": "美國連鎖速食巨頭導入"}, {"l": "純度區間／口徑", "v": "88% – 96%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["智慧零售 POS 與 Kiosk 硬體", 88], ["AI 餐飲視覺軟體與維護服務", 12]], "next": ["歐美連鎖餐飲與零售 POS 換機潮延續", "華捷智能 AI 影像辨識訂閱門市數倍增", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 92, "d_short": "AI 智慧零售 POS 終端"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「AI 智慧零售 POS 終端」切入 全球前十大連鎖速食餐飲品牌（歐美速食巨頭） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "製造與營運基地涵蓋 美國，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "6214", "n": "精誠", "m": "上市", "p": 92, "lo": 88, "hi": 96, "q": "a", "per": "2026Q3 法說揭露（台灣最大 IT 系統整合與企業 AI/雲端/資安服務商，合作中華電）", "grp": ["sw", "sec"], "d": "企業生成式 AI 導入（EAI 平台）、多雲管理、零信任資安與金融高科技系統整合", "cu": "台灣八成以上上市櫃企業、金控銀行、半導體與醫療體系", "w": "台灣規模最大的資訊服務龍頭，獲中華電信策略入股結盟，強攻「企業 AI 代理＋雲端＋資安」一站式服務，訂閱與維護經常性收入占比高。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "資訊服務龍頭", "v": "台灣市占第一", "s": "中華電信策略結盟強強聯手"}, {"l": "企業 AI 生態", "v": "服務逾 4 萬家企業", "s": "AI＋雲端＋資安完整落地"}, {"l": "純度區間／口徑", "v": "88% – 96%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["企業軟體代理與雲端訂閱", 54], ["AI 系統整合、資安與維運", 38], ["其他投資與服務", 8]], "next": ["攜手中華電拓展海外（日本/東南亞）台商 AI 雲端", "企業級 Agentic AI 與資安顧問服務放量", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 92, "d_short": "企業生成式 AI 導入（EAI 平台）"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「企業生成式 AI 導入（EAI 平台）」切入 台灣八成以上上市櫃企業 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "輕資產研發／服務架構（據點涵蓋 日本），彈性對接全球先進製程與企業客戶需求。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "2453", "n": "凌群", "m": "上市", "p": 90, "lo": 86, "hi": 94, "q": "a", "per": "2026Q3 法說揭露（金融與政府大型系統整合、生成式 AI 平台 NeuroChain 與資安占 90%）", "grp": ["sw", "sec"], "d": "企業生成式 AI 平台（NeuroChain）、智慧機器人（Ayuda）、金融證券核心系統與資安", "cu": "台灣證券交易所、各大金控銀行、警政與交通政府機關", "w": "台灣老牌大型系統整合龍頭，自主研發企業級生成式 AI 平台 NeuroChain 並結合服務型機器人與資安監控，深耕金融與政府關鍵基礎設施。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "系統整合與 AI", "v": "90%", "s": "金融與政府核心系統主力"}, {"l": "自有 AI 平台", "v": "NeuroChain", "s": "落地金融客服與智慧警政"}, {"l": "純度區間／口徑", "v": "86% – 94%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["大型系統整合與軟體專案", 74], ["AI 平台、資安與維護合約", 26]], "next": ["金融業生成式 AI 應用與上雲專案認列", "政府數位韌性與零信任資安標案進帳", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 90, "d_short": "企業生成式 AI 平台（NeuroChain）"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「企業生成式 AI 平台（NeuroChain）」切入 台灣證券交易所 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "輕資產高毛利研發／軟體服務架構，核心團隊立足台灣並緊密對接台積電先進製程或跨國企業客戶。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "6245", "n": "立端", "m": "上櫃", "p": 90, "lo": 76, "hi": 100, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 90%）", "grp": ["sec", "ipc"], "d": "企業級網路資安硬體平台（UTM／防火牆／SD-WAN）、5G 邊緣 AI 運算伺服器", "cu": "全球前十大資安品牌（Fortinet／Palo Alto 等生態系）、歐美電信營運商", "w": "全球最大網路安全硬體平台（NCA）ODM 龍頭，隨企業 AI 導入推升資安流量與零信任加密運算需求，單機算力與售價持續升級。", "tiles": [{"l": "邊緣AI與資安純度", "v": "90%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "企業級網路資安硬體平台（UT", "s": "全球前十大資安品牌（Fortinet"}, {"l": "純度區間／口徑", "v": "76% – 100%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["網路安全硬體平台（資安伺服器）", 72], ["邊緣 AI 工業電腦與電信白牌伺服器", 28]], "next": ["歐美資安品牌庫存去化完畢，新一代高階資安平台換機潮啟動", "邊緣 AI 推論伺服器切入電信與智慧交通專案", "台達電策略入股強化電源與全球製造綜效"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 90, "d_short": "企業級網路資安硬體平台（UTM／防火牆／SD-W"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 26, "d_short": "AI 網路安全運算伺服器"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「企業級網路資安硬體平台（UTM／防火牆／SD-WAN）」切入 全球前十大資安品牌（Fortinet／Palo Alto 等生態系） 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "8099", "n": "大世科", "m": "上櫃", "p": 90, "lo": 86, "hi": 94, "q": "a", "per": "2026Q3 法說揭露（大同集團旗下，AI 算力機房建置、智慧客服 AI 與資安整合占 90%）", "grp": ["sw", "sec"], "d": "AI 伺服器算力中心系統整合、生成式 AI 智能客服（ibo.ai）、資安與混合雲建置", "cu": "台灣政府機關、電信商、金融業、醫療院所與製造大廠", "w": "大同集團旗下系統整合與 AI 軟體服務商，除了代理 AI 伺服器建置企業算力中心外，自研 ibo.ai 對話式 AI 平台已廣泛導入金融與電信客服。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "系統整合與 AI", "v": "90%", "s": "AI 算力建置＋ibo.ai 平台"}, {"l": "客戶基礎", "v": "金融/政府/電信", "s": "資安與混合雲專案穩健"}, {"l": "純度區間／口徑", "v": "86% – 94%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["IT 基礎架構與 AI 算力建置", 62], ["AI 應用軟體、資安與維運", 28], ["其他", 10]], "next": ["企業地端 AI 算力機房與混合雲標案認列", "ibo.ai 結合大模型升級企業智能代理客服", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 90, "d_short": "AI 伺服器算力中心系統整合"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「AI 伺服器算力中心系統整合」切入 台灣政府機關 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "輕資產高毛利研發／軟體服務架構，核心團隊立足台灣並緊密對接台積電先進製程或跨國企業客戶。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "2395", "n": "研華", "m": "上市", "p": 88, "lo": 84, "hi": 92, "q": "a", "per": "2026Q3 法說揭露（全球工業電腦龍頭，邊緣 AI 運算占比快速向兩成以上推進）", "grp": ["ipc"], "d": "邊緣 AI 工業電腦、NVIDIA Jetson 平台系統、智慧醫療與工廠物聯網（IIoT）", "cu": "全球製造業巨頭、半導體設備商、歐美醫療與交通基礎設施", "w": "全球工業電腦市占逾四成的絕對龍頭，B/B 值已重返 1.0 以上成長軌道，全力轉型「Edge Computing & Edge AI」策略，毛利率穩居 40% 高檔。此外，公司同時橫跨人形機器人(11%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "工業電腦純度", "v": "88%", "s": "全球市占逾四成龍頭"}, {"l": "獲利體質", "v": "毛利率約 40%", "s": "邊緣 AI 專案 2027 放量"}, {"l": "純度區間／口徑", "v": "84% – 92%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 人形機器人"}], "mix": [["工業物聯網與嵌入式邊緣 AI", 68], ["智能服務與智慧醫療", 20], ["應用電腦與其他", 12]], "next": ["2027 年邊緣 AI 營收占比挑戰 20–25%", "歐美製造業自動化與醫療資本支出復甦", "跨產業協同放量：同步追蹤人形機器人等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 88, "d_short": "邊緣 AI 工業電腦"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 11, "d_short": "人形機器人與 AMR 邊緣 AI 運算主控模組（"}], "moat": "全球工業電腦市占逾 40% 絕對霸主，毛利率常年穩守 40% 高檔，身為 NVIDIA 邊緣 AI 核心夥伴全面轉型「Edge Computing & Edge AI」，B/B 值重返 1 以上。", "cap": "台灣林口智慧製造園區、中國昆山與日本/歐美區域組裝中心，具備高度客製化交付力。", "risk": ["歐美製造業自動化資本支出若受利率環境壓抑，換機潮復甦斜率可能較緩", "邊緣 AI 專案從導入驗證到規模放量通常歷時 12–18 個月，營收轉化具遞延期"]}, {"c": "2480", "n": "敦陽科", "m": "上市", "p": 88, "lo": 75, "hi": 99, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 88%）", "grp": ["sw", "sec"], "d": "企業級 AI 系統整合、金融與政府核心資安架構、地端私有雲與無人機應用系統", "cu": "台灣半導體龍頭、金控銀行、政府國防與電信大廠", "w": "台灣老牌高獲利系統整合龍頭，連續逾二十年穩定配息且毛利率居 SI 族群前段班，直接受惠企業 AI 轉型與資安剛性預算。", "tiles": [{"l": "邊緣AI與資安純度", "v": "88%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "企業級 AI 系統整合", "s": "台灣半導體龍頭"}, {"l": "純度區間／口徑", "v": "75% – 99%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["企業 IT 基礎架構與 AI 系統整合", 68], ["資安、軟體訂閱與長約技術顧問服務", 32]], "next": ["金融與半導體大廠 AI 算力中心與資安合規標案成長", "長期維運合約與高毛利軟體顧問占比穩步墊高", "跨足無人機與智慧國防資訊整合應用"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 88, "d_short": "企業級 AI 系統整合"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「企業級 AI 系統整合」切入 台灣半導體龍頭 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "3479", "n": "安勤", "m": "上櫃", "p": 88, "lo": 75, "hi": 99, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 88%）", "grp": ["ipc"], "d": "AI 醫療邊緣運算電腦、智慧零售與智慧製造高階嵌入式工業電腦", "cu": "歐美頂級醫療設備大廠（心導管／影像診斷）、日本與歐美智慧零售商", "w": "仁寶集團旗下高毛利工業電腦廠，專攻認證門檻極高的醫療級 AI 邊緣主機與零售自動化，受惠智慧醫療 AI 輔助診斷爆發。", "tiles": [{"l": "邊緣AI與資安純度", "v": "88%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 醫療邊緣運算電腦", "s": "歐美頂級醫療設備大廠（心導管／影像診"}, {"l": "純度區間／口徑", "v": "75% – 99%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["智慧醫療與 AI 邊緣工業電腦", 46], ["智慧零售、博弈與工業自動化主機", 54]], "next": ["歐美大型醫療 AI 影像診斷伺服器長單持續放量", "歐洲智慧製造與軌道交通邊緣運算專案挹注", "高毛利醫療與客製化 DMS 占比拉升"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 88, "d_short": "AI 醫療邊緣運算電腦"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「AI 醫療邊緣運算電腦」切入 歐美頂級醫療設備大廠（心導管／影像診斷） 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "3564", "n": "其陽", "m": "上櫃", "p": 88, "lo": 75, "hi": 99, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 88%）", "grp": ["sec", "ipc"], "d": "網路資安硬體設備、AI 邊緣運算伺服器與雙相浸沒式液冷系統解決方案", "cu": "友通／佳世達艦隊、美歐資安軟體大廠、電信與資料中心客戶", "w": "友通旗下資安硬體與邊緣伺服器廠，近年與集團聯手推出雙相浸沒式液冷伺服器，搶攻高密度邊緣 AI 資料中心商機。", "tiles": [{"l": "邊緣AI與資安純度", "v": "88%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "網路資安硬體設備", "s": "友通／佳世達艦隊"}, {"l": "純度區間／口徑", "v": "75% – 99%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["網路安全硬體平台（UTM／防火牆）", 74], ["邊緣 AI 伺服器與液冷解決方案", 26]], "next": ["歐美資安客戶庫存回補帶動網安硬體出貨回升", "邊緣 AI 雙相浸沒式液冷系統進入電信與企業驗證", "佳世達艦隊整合擴大全球通路接單"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 88, "d_short": "網路資安硬體設備"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 28, "d_short": "雙相浸沒式液冷 AI 伺服器解決方案"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「網路資安硬體設備」切入 友通／佳世達艦隊 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "6579", "n": "研揚", "m": "上市", "p": 88, "lo": 84, "hi": 92, "q": "a", "per": "2026Q3 法說揭露（華碩集團旗下，邊緣 AI 推論盒與智慧交通/零售 IPC 占 88%）", "grp": ["ipc"], "d": "NVIDIA Jetson 邊緣 AI 推論盒（BOXER 系列）、智慧交通監控、網安與醫療 IPC", "cu": "歐美智慧城市交通局、零售連鎖巨頭、NVIDIA 生態系", "w": "華碩集團旗下邊緣 AI 工業電腦小金雞，為 NVIDIA Elite 等級合作夥伴，邊緣 AI 產品占營收比重已逾兩成且持續快速攀升。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "邊緣 AI 領先度", "v": "AI 占比逾 20%", "s": "華碩集團＋NVIDIA 核心夥伴"}, {"l": "獲利表現", "v": "毛利率約 34%", "s": "智慧交通與零售專案放量"}, {"l": "純度區間／口徑", "v": "84% – 92%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 人形機器人"}], "mix": [["邊緣 AI 與智慧系統平台", 48], ["工業主板與嵌入式系統", 40], ["網安與其他", 12]], "next": ["2027 年邊緣 AI 營收占比朝三成邁進", "歐美智慧交通與安防 AI 專案認列", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 88, "d_short": "NVIDIA Jetson 邊緣 AI 推論盒（"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 18, "d_short": "NVIDIA Jetson Orin／Thor "}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「NVIDIA Jetson 邊緣 AI 推論盒（BOXER 系列）」切入 歐美智慧城市交通局 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "8050", "n": "廣積", "m": "上櫃", "p": 88, "lo": 84, "hi": 92, "q": "a", "per": "2026Q3 法說揭露（網通資安硬體、數位看板與邊緣 AI 工業自動化電腦占 88%）", "grp": ["ipc", "sec"], "d": "高階網通資安硬體（防火牆/SD-WAN）、AI 數位看板播放器、工業自動化主機", "cu": "全球前三大網安軟體品牌大廠、歐美連鎖零售與能源客戶", "w": "台灣網通資安硬體代工主力之一，受惠美系網安大客戶歷經庫存調整後重啟拉貨，並推出搭載邊緣 AI 加速卡的智慧零售與能源控制系統。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "網安與工業電腦", "v": "88%", "s": "全球一線網安大廠硬體主力"}, {"l": "復甦動能", "v": "網安大單回補", "s": "搭配邊緣 AI 看板與自動化"}, {"l": "純度區間／口徑", "v": "84% – 92%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["網通資安硬體設備", 46], ["智慧零售數位看板與自動化", 42], ["其他", 12]], "next": ["美系網安客戶新世代高速防火牆硬體放量", "AI 邊緣視覺與儲能控制系統出貨增溫", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 88, "d_short": "高階網通資安硬體（防火牆/SD-WAN）"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「高階網通資安硬體（防火牆/SD-WAN）」切入 全球前三大網安軟體品牌大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "3147", "n": "大綜", "m": "上櫃", "p": 86, "lo": 73, "hi": 96, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 86%）", "grp": ["sw"], "d": "企業級 AI 算力基礎設施建置（GPU 叢集整合）、企業雲端資安與系統整合服務", "cu": "台積電、國內大型半導體與金融業、政府與醫療機構", "w": "台灣最純的企業 AI 算力中心系統整合商之一，直接承接台積電與國內科技大廠建置地端 GPU 算力叢集與儲能／水冷機房專案。", "tiles": [{"l": "邊緣AI與資安純度", "v": "86%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "企業級 AI 算力基礎設施建", "s": "台積電"}, {"l": "純度區間／口徑", "v": "73% – 96%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["AI 算力伺服器建置與企業系統整合", 78], ["雲端顧問、資安與軟體維護服務", 22]], "next": ["半導體與企業客戶建置地端 AI 算力中心專案持續放量", "跟隨台灣晶圓代工大廠赴美、日、德提供海外 IT 機房建置", "高毛利維運與 AI 軟體導入服務比重提升"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 86, "d_short": "企業級 AI 算力基礎設施建置（GPU 叢集整合"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 64, "d_short": "企業級地端 AI GPU 算力叢集建置"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「企業級 AI 算力基礎設施建置（GPU 叢集整合）」切入 台積電 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "6166", "n": "凌華", "m": "上市", "p": 86, "lo": 82, "hi": 90, "q": "a", "per": "2026Q3 法說揭露（邊緣 AI 視覺、自主移動機器人 AMR 控制器與強固軍工 IPC 占 86%）", "grp": ["ipc"], "d": "邊緣 AI GPU 推論平台、ROS 2 機器人控制器、自駕車與半導體設備強固電腦", "cu": "友達集團、鴻海、NVIDIA 生態系、歐美日半導體與汽車廠", "w": "友達為最大股東並與鴻海、NVIDIA 深度合作，專攻高算力邊緣 AI 視覺與機器人主控平台，受惠歐美客戶自動化庫存回補營運重返成長。此外，公司同時橫跨人形機器人(14%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "邊緣運算純度", "v": "86%", "s": "友達＋NVIDIA 邊緣生態夥伴"}, {"l": "核心亮點", "v": "邊緣 AI＋機器人", "s": "高階 GPU 推論主機放量"}, {"l": "純度區間／口徑", "v": "82% – 90%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 人形機器人"}], "mix": [["嵌入式與邊緣 AI 運算平台", 58], ["機器人與網路通訊運算", 28], ["量測自動化與其他", 14]], "next": ["2027 年邊緣 AI 視覺與 AMR 機器人專案放量", "攜手友達搶攻智慧醫療與零售邊緣運算", "跨產業協同放量：同步追蹤人形機器人等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 86, "d_short": "邊緣 AI GPU 推論平台"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 14, "d_short": "ROS 2 機器人主控電腦"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「邊緣 AI GPU 推論平台」切入 友達集團 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨人形機器人等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "8114", "n": "振樺電", "m": "上市", "p": 86, "lo": 82, "hi": 90, "q": "a", "per": "2026Q3 法說揭露（AI 晶片測試機台運算平台、自助 Kiosk 與智慧零售 POS 占 86%）", "grp": ["ipc"], "d": "半導體 AI 晶片老化測試系統（瑞傳）、全球自助結帳 Kiosk（KIOSK）、智慧 POS", "cu": "美系 AI GPU 巨頭（測試設備）、Amazon、全球機場與連鎖零售", "w": "旗下瑞傳科技成功切入美系 AI 晶片巨頭高階測試機台核心運算模組，搭配北美自助結帳 Kiosk 與 POS 換機潮，營收與獲利爆發力居 IPC 前段班。此外，公司同時橫跨封裝測試(48%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "AI 測試＋Kiosk", "v": "雙引擎爆發", "s": "瑞傳切入美系 AI 晶片測試"}, {"l": "高毛利成長", "v": "毛利率逾 44%", "s": "AI 測試模組推升獲利結構"}, {"l": "純度區間／口徑", "v": "82% – 90%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 封裝測試"}], "mix": [["AI 半導體測試與嵌入式（瑞傳）", 48], ["智慧零售 POS 與北美 Kiosk", 52]], "next": ["2027 年次世代 AI 晶片測試平台持續大追單", "北美零售與機場智慧自助 Kiosk 換機潮", "跨產業協同放量：同步追蹤封裝測試等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 86, "d_short": "半導體 AI 晶片老化測試系統（瑞傳）"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 48, "d_short": "AI GPU 高功耗老化測試機台（Burn-in"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「半導體 AI 晶片老化測試系統（瑞傳）」切入 美系 AI GPU 巨頭（測試設備） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨封裝測試等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "3022", "n": "威強電", "m": "上市", "p": 85, "lo": 81, "hi": 89, "q": "a", "per": "2026Q3 法說揭露（智慧醫療內視鏡/影像運算、網通資安與邊緣 AI 占營收 85%）", "grp": ["ipc", "sec"], "d": "醫療級 AI 內視鏡與手術影像運算主機、網通資安設備、投票機與邊緣 AI 伺服器", "cu": "全球一線醫療器械大廠（以色列/歐美）、美系網安與政府客戶", "w": "深耕高毛利智慧醫療 AI 影像主機（醫療占比逾三成）與網通資安設備，醫療產品認證長達數年、毛利率優異且客戶極難替換。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "醫療＋網安 IPC", "v": "85%", "s": "AI 醫療影像運算主機主力"}, {"l": "高壁壘護城河", "v": "醫療認證壁壘高", "s": "毛利率維持 35% 以上高檔"}, {"l": "純度區間／口徑", "v": "81% – 89%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["智慧醫療與 AI 影像運算", 38], ["網通資安與邊緣運算", 47], ["其他工業應用", 15]], "next": ["AI 輔助內視鏡與醫療影像新機 2027 放量", "美系網安與邊緣伺服器新專案出貨", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 85, "d_short": "醫療級 AI 內視鏡與手術影像運算主機"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「醫療級 AI 內視鏡與手術影像運算主機」切入 全球一線醫療器械大廠（以色列/歐美） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "2468", "n": "華經", "m": "上市", "p": 84, "lo": 71, "hi": 94, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 84%）", "grp": ["sw", "sec"], "d": "企業 AI 伺服器與儲存架構整合、資安零信任防護與金融／政府雲端數位轉型", "cu": "台灣金融機構、政府機關、電信與大型製造業", "w": "大聯大集團入股結盟之系統整合商，專精企業級基礎架構、資料備份與資安防護，並隨企業建置地端 AI 算力推升專案動能。", "tiles": [{"l": "邊緣AI與資安純度", "v": "84%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "企業 AI 伺服器與儲存架構", "s": "台灣金融機構"}, {"l": "純度區間／口徑", "v": "71% – 94%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "mix": [["企業伺服器、儲存與 AI 系統整合", 72], ["資安解決方案與長約維護服務", 28]], "next": ["金融與大型企業建置私有雲與地端 AI 推論伺服器專案成長", "資安備份與防勒索軟體架構升級成剛性支出", "與大聯大生態系整合擴大軟硬體供應優勢"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 84, "d_short": "企業 AI 伺服器與儲存架構整合"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「企業 AI 伺服器與儲存架構整合」切入 台灣金融機構 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "8234", "n": "新漢", "m": "上櫃", "p": 84, "lo": 80, "hi": 88, "q": "a", "per": "2026Q3 法說揭露（網通資安硬體、邊緣 AI 工業電腦與創博機器人控制占 84%）", "grp": ["ipc", "sec"], "d": "網通資安硬體平台（uCPE/防火牆）、人形機器人功能安全控制器（創博）、智慧製造 IPC", "cu": "全球一線資安軟體大廠、歐美協作與人形機器人廠、製造業", "w": "同時卡位「網通資安硬體＋人形機器人功能安全控制（子公司創博）」兩大高壁壘賽道，受惠網安客戶庫存去化結束與機器人新案導入。此外，公司同時橫跨人形機器人(15%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "網安與邊緣控制", "v": "84%", "s": "網通資安＋創博機器人控制"}, {"l": "認證護城河", "v": "TÜV 功能安全", "s": "人形機器人安全控制先鋒"}, {"l": "純度區間／口徑", "v": "80% – 88%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 人形機器人"}], "mix": [["網通資安與邊緣運算平台", 55], ["智慧城市與交通系統", 30], ["機器人與智能製造控制", 15]], "next": ["歐美網安硬體大單 2027 年回溫放量", "子公司創博人形機器人安全控制器出貨", "跨產業協同放量：同步追蹤人形機器人等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 84, "d_short": "網通資安硬體平台（uCPE/防火牆）"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 15, "d_short": "人形機器人功能安全控制器（Safety Cont"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「網通資安硬體平台（uCPE/防火牆）」切入 全球一線資安軟體大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨人形機器人等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "6414", "n": "樺漢", "m": "上市", "p": 78, "lo": 74, "hi": 82, "q": "a", "per": "2026Q3 法說揭露（工業電腦、品牌通路 Kontron 與資料中心/ESaaS 系統整合占主力）", "grp": ["ipc", "sw"], "d": "邊緣 AI 推論主機、歐洲品牌 Kontron、工廠自動化與 ESaaS 雲端訂閱服務", "cu": "歐美大型零售、博弈、鐵道交通、半導體廠與雲端資料中心", "w": "鴻海集團旗下工業電腦與系統整合霸主，在手訂單突破 1,500 億元創歷史新高，高毛利 ESaaS 軟硬整合訂閱服務持續推升獲利結構。此外，公司同時橫跨AI 伺服器(26%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "在手訂單規模", "v": "逾 1,500 億元", "s": "軟硬整合＋歐洲 Kontron"}, {"l": "高毛利動能", "v": "ESaaS 雲端訂閱", "s": "邊緣 AI 與智慧工廠落地"}, {"l": "純度區間／口徑", "v": "74% – 82%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["系統整合與資料中心基建", 46], ["品牌通路（Kontron）", 32], ["設計製造（邊緣 AI 工業電腦）", 22]], "next": ["2027 年高毛利 ESaaS 與邊緣 AI 營收比重攀升", "歐洲鐵道交通與航太軍工 IPC 大單認列", "跨產業協同放量：同步追蹤AI 伺服器等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 78, "d_short": "邊緣 AI 推論主機"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 26, "d_short": "邊緣 AI 推論伺服器"}], "moat": "鴻海集團旗下工業電腦與系統整合霸主，結合歐洲品牌 Kontron 與高毛利 ESaaS 雲端訂閱平台，在手訂單逾 1,500 億元創高，橫跨邊緣 AI 與資料中心基建。", "cap": "歐洲匈牙利/德國、台灣與東南亞多國製造與系統整合基地，享集團採購規模優勢。", "risk": ["大型系統整合專案毛利率低於純硬體設計，須持續拉升 ESaaS 訂閱比重優化獲利", "併購多國子公司帶來的跨區域財務整合與匯率波動管理"]}, {"c": "2397", "n": "友通", "m": "上市", "p": 62, "lo": 58, "hi": 66, "q": "a", "per": "2026Q3 法說揭露（佳世達集團旗下，嵌入式邊緣 AI 主板與網安/自動化占逾六成）", "grp": ["ipc", "sec"], "d": "嵌入式工業主板、邊緣 AI 推論系統、透過子公司其陽深耕網安硬體與液冷伺服器", "cu": "佳世達艦隊生態系、歐美自動化設備商與網通資安品牌", "w": "佳世達艦隊工業電腦核心，整合旗下其陽（網安＋液冷伺服器）與羅昇（智慧製造），受惠歐美庫存去化完畢與邊緣 AI 專案啟動。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "嵌入式與網安", "v": "約 62%", "s": "佳世達艦隊 IPC 核心平台"}, {"l": "集團綜效", "v": "邊緣 AI＋網安＋液冷", "s": "子公司其陽切入資料中心散熱"}, {"l": "純度區間／口徑", "v": "58% – 66%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 人形機器人"}], "mix": [["嵌入式工業電腦與主板", 42], ["網通資安與液冷（其陽）", 26], ["自動化通路（羅昇）與其他", 32]], "next": ["2027 年嵌入式邊緣 AI 系統接單回溫", "其陽雙相浸沒液冷與網安硬體同步放量", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 62, "d_short": "嵌入式工業主板"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 16, "d_short": "工業與自主移動機器人（AMR）邊緣 AI 運算主"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「嵌入式工業主板」切入 佳世達艦隊生態系 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "6928", "n": "攸泰科技", "m": "上市", "p": 54, "lo": 50, "hi": 58, "q": "a", "per": "2026Q3 法說揭露（海事、農業與工業強固型邊緣移動平板與運算系統占營收 54%）", "grp": ["ipc"], "d": "抗鹽霧海事船舶強固平板、智慧農業強固終端、無人機強固控制站（GCS）與衛星終端", "cu": "歐美海事電子龍頭、智慧農業設備商與軍工無人機系統商", "w": "大眾控集團旗下利基型強固工業電腦大廠，深耕高進入門檻的海事與戶外嚴苛環境邊緣運算，並結合衛星通訊與無人機控制打造差異化成長引擎。此外，公司同時橫跨無人機軍工(46%)、低軌衛星(24%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "海事與強固 IPC", "v": "54%", "s": "高耐候抗鹽霧利基壁壘"}, {"l": "跨界成長", "v": "衛星＋無人機 GCS", "s": "搶攻歐美智慧船舶與軍工"}, {"l": "純度區間／口徑", "v": "50% – 58%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 無人機軍工、低軌衛星"}], "mix": [["海事與強固型工業平板", 54], ["衛星通訊與無人機控制站", 46]], "next": ["海事電子換機潮與無人機強固控制站 2027 放量", "歐美智慧農業與戶外邊緣 AI 終端訂單成長", "跨產業協同放量：同步追蹤無人機軍工、低軌衛星等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 54, "d_short": "抗鹽霧海事船舶強固平板"}, {"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 46, "d_short": "無人機強固地面控制站（GCS）"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 24, "d_short": "海事與偏鄉多軌低軌衛星強固通訊終端"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「抗鹽霧海事船舶強固平板」切入 歐美海事電子龍頭 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨無人機軍工、低軌衛星等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "3005", "n": "神基", "m": "上市", "p": 52, "lo": 48, "hi": 56, "q": "a", "per": "2026Q3 法說揭露（自有品牌 Getac 強固型邊緣 AI 電腦與車載/工業運算占營收 52%）", "grp": ["ipc"], "d": "自有品牌 Getac 軍規/工業強固型 AI 筆電與平板、警用車載系統、無人機控制站（GCS）", "cu": "歐美公用事業、製造業巡檢、汽車廠、美國國防部與北約警消單位", "w": "全球第二大強固型電腦品牌（市占約 25%），率先推出整合端側 AI 推論算力的強固型平板與筆電，受惠公用事業、智慧製造與歐美軍警換機潮，毛利率穩站 32% 以上。此外，公司同時橫跨無人機軍工(52%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "強固電腦純度", "v": "52%", "s": "全球強固電腦市占第二"}, {"l": "端側 AI 升級", "v": "AI 強固平板放量", "s": "毛利率維持 32% 以上高檔"}, {"l": "純度區間／口徑", "v": "48% – 56%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 無人機軍工"}], "mix": [["強固型邊緣與軍工電腦（Getac）", 52], ["綜合機構件（筆電/車用）", 48]], "next": ["2027 年歐美公用事業與軍警 AI 強固電腦換機潮", "強固事業維持雙位數成長與穩定高配息", "跨產業協同放量：同步追蹤無人機軍工等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 52, "d_short": "美軍與北約軍規強固型筆電/平板（Getac）"}, {"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 52, "d_short": "自有品牌 Getac 軍規/工業強固型 AI 筆"}], "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「自有品牌 Getac 軍規/工業強固型 AI 筆電與平板」切入 歐美公用事業 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨無人機軍工等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "4916", "n": "事欣科", "m": "上市", "p": 37, "lo": 33, "hi": 41, "q": "a", "per": "2026Q3 法說揭露（北美博弈機台工業電腦、強固型工業與醫療運算系統占營收 37%）", "grp": ["ipc"], "d": "博弈機台工業電腦、美軍標強固型邊緣運算主機、醫療與工業自動化系統", "cu": "美國內華達大型博弈機台廠、美國國防主承包商與醫療設備廠", "w": "擁有美國內華達與墨西哥在地工廠，除國防航太（40%）與低軌衛星（18%）外，工業與博弈強固電腦本業穩健貢獻近四成營收，直接享有美國製造免關稅優勢。此外，公司同時橫跨無人機軍工(40%)、低軌衛星(18%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "工業與博弈 IPC", "v": "37%", "s": "北美在地製造享關稅紅利"}, {"l": "三大支柱", "v": "軍工＋IPC＋低軌", "s": "高毛利北美客製化系統"}, {"l": "純度區間／口徑", "v": "33% – 41%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 無人機軍工、低軌衛星"}], "mix": [["美國國防航太系統", 40], ["博弈機台與工業電腦", 37], ["低軌衛星與醫療", 23]], "next": ["北美博弈機台換機與工業邊緣專案穩定成長", "墨西哥與美國廠產能調度推升整體毛利率", "跨產業協同放量：同步追蹤無人機軍工、低軌衛星等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 40, "d_short": "美軍規格強固型國防電腦"}, {"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 37, "d_short": "博弈機台工業電腦"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 18, "d_short": "衛星本體高可靠度線束"}], "moat": "在邊緣AI與資安屬於主要成長引擎（營收占比 20–49%），憑藉「博弈機台工業電腦」切入 美國內華達大型博弈機台廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨無人機軍工、低軌衛星等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 美國內華達、墨西哥，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}, {"c": "2352", "n": "佳世達", "m": "上市", "p": 34, "lo": 29, "hi": 38, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 34%）", "grp": ["ipc", "sec"], "d": "大艦隊整合友通、其陽、邁達特、羅昇與拍檔，打造台灣最大邊緣 AI 與智慧場域生態系", "cu": "全球工控、智慧醫療、零售餐飲與企業網安客戶", "w": "透過控股多檔邊緣 AI 工業電腦、資安與智慧零售子公司，成為台灣佈局最完整的邊緣 AI 控股旗艦。", "tiles": [{"l": "邊緣AI與資安純度", "v": "34%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "大艦隊整合友通", "s": "全球工控"}, {"l": "純度區間／口徑", "v": "29% – 38%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["顯示器與資訊產品", 48], ["邊緣 AI 艦隊、網通與智能方案", 34], ["醫療事業", 18]], "next": ["邊緣 AI 工業電腦與資安子公司營運全面回溫", "智慧醫療與智慧零售解決方案高毛利比重提升", "集團 AI 邊緣軟硬體交叉銷售發揮綜效"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 34, "d_short": "大艦隊整合友通"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 14, "d_short": "透過艦隊子公司佈局工業邊緣 AI"}], "moat": "在邊緣AI與資安屬於重要成長引擎（營收占比 20–49%），憑藉「大艦隊整合友通」切入 全球工控 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "3704", "n": "合勤控", "m": "上市", "p": 28, "lo": 24, "hi": 31, "q": "b", "per": "2026 公開財報與事業部結構", "grp": ["sec"], "d": "企業級 AI 雲端網管資安防火牆（Nebula 雲端平台）、零信任遠端存取與企業資安設備", "cu": "歐洲與北美中小企業、系統整合商與電信商", "w": "旗下兆勤科技（Zyxel Networks）以自有品牌行銷全球企業資安防火牆與雲端網管訂閱服務，毛利率顯著高於代工網通。", "tiles": [{"l": "邊緣AI與資安純度", "v": "28%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "企業級 AI 雲端網管資安防", "s": "歐洲與北美中小企業"}, {"l": "純度區間／口徑", "v": "24% – 31%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 矽光子 / 光通訊、無人機軍工"}], "mix": [["電信光纖寬頻代工", 58], ["自有品牌企業資安與雲端網管（兆勤）", 28], ["國防通資", 14]], "next": ["中小企業資安防火牆與雲端訂閱（SaaS）續約率提升", "Wi-Fi 7 企業無線基地台結合零信任資安放量", "歐美非中資安硬體替代趨勢受惠"], "xref": [{"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 28, "d_short": "10G 光纖寬頻局端與用戶端設備"}, {"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 28, "d_short": "企業級 AI 雲端網管資安防火牆（Nebula "}, {"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 14, "d_short": "台灣國防自主軍用通訊系統"}], "moat": "在邊緣AI與資安屬於重要成長引擎（營收占比 20–49%），憑藉「企業級 AI 雲端網管資安防火牆（Nebula 雲端平台）」切入 歐洲與北美中小企業 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "2357", "n": "華碩", "m": "上市", "p": 22, "lo": 19, "hi": 25, "q": "b", "per": "2026 法說與產品線揭露", "grp": ["ipc", "sw"], "d": "AIoT 邊緣運算工業電腦、智慧醫療 AI 平台、企業 AI 工作站與自有生成式 AI 軟體", "cu": "全球企業客戶、智慧工廠、醫療院所與消費／商用 PC 品牌市場", "w": "除 AI 伺服器營收突破千億規模外，華碩積極拓展 AIoT 邊緣工業電腦與 AI PC 生態系，完整覆蓋雲端到邊緣算力。", "tiles": [{"l": "邊緣AI與資安純度", "v": "22%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AIoT 邊緣運算工業電腦", "s": "全球企業客戶"}, {"l": "純度區間／口徑", "v": "19% – 25%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["AI PC、電競筆電與板卡本業", 68], ["AI 伺服器與 AIoT 邊緣運算解決方案", 32]], "next": ["AIoT 工業電腦與邊緣 AI 推論主機切入智慧製造與醫療", "AI PC 換機潮推升商用與高階筆電平均售價", "AI 伺服器與邊緣運算成為高成長雙引擎"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 22, "d_short": "AIoT 邊緣運算工業電腦"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 16, "d_short": "自有品牌 AI 伺服器（ESC 系列）"}], "moat": "在邊緣AI與資安屬於重要成長引擎（營收占比 20–49%），憑藉「AIoT 邊緣運算工業電腦」切入 全球企業客戶 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "2376", "n": "技嘉", "m": "上市", "p": 18, "lo": 15, "hi": 20, "q": "b", "per": "2026 公開財報與產品線揭露", "grp": ["ipc"], "d": "邊緣 AI 工業電腦、AI 工作站主機、嵌入式系統與自駕／機器人運算開發平台", "cu": "全球企業 AI 開發者、自動化設備廠與歐美雲端客戶", "w": "旗下技鋼科技除雲端 AI 伺服器外，亦推出完整邊緣 AI 推論伺服器與工業電腦方案，搶攻企業地端 AI 部署。", "tiles": [{"l": "邊緣AI與資安純度", "v": "18%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "邊緣 AI 工業電腦", "s": "全球企業 AI 開發者"}, {"l": "純度區間／口徑", "v": "15% – 20%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["AI 與通用伺服器（技鋼科技）", 58], ["主機板、顯示卡與邊緣 AI 工業運算", 42]], "next": ["企業地端 AI 工作站與邊緣推論伺服器需求成長", "高階 GPU 顯卡與主機板本業維繫高毛利", "雲端＋邊緣全系列 AI 伺服器布局完整"], "xref": [{"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 58, "d_short": "企業級與雲端 AI 伺服器整機"}, {"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 18, "d_short": "邊緣 AI 工業電腦"}], "moat": "在邊緣AI與資安屬於關鍵技術卡位與第二成長曲線，憑藉「邊緣 AI 工業電腦」切入 全球企業 AI 開發者 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "2377", "n": "微星", "m": "上市", "p": 18, "lo": 15, "hi": 20, "q": "b", "per": "2026 公開財報與業務結構", "grp": ["ipc"], "d": "AI 邊緣運算工業主機、智慧充電樁管理系統、車載與自主移動機器人（AMR）運算系統", "cu": "歐美商用客戶、智慧零售、充電營運商與工業自動化廠", "w": "微星積極拓展非電競之 AIoT、充電樁與 AMR 自主移動機器人系統，搭配 AI 伺服器建構多元高毛利事業。", "tiles": [{"l": "邊緣AI與資安純度", "v": "18%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 邊緣運算工業主機", "s": "歐美商用客戶"}, {"l": "純度區間／口徑", "v": "15% – 20%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["電競筆電、顯卡與主機板", 74], ["AI 伺服器與 AIoT／邊緣運算／充電樁", 26]], "next": ["邊緣 AI 工業電腦與商用充電樁方案於歐美放量", "AI 伺服器 MGX 專案逐步挹注營收", "高毛利商用與 AIoT 業務拉升營益率"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 18, "d_short": "AI 邊緣運算工業主機"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 16, "d_short": "AI 伺服器主機板與機櫃"}], "moat": "在邊緣AI與資安屬於關鍵技術卡位與第二成長曲線，憑藉「AI 邊緣運算工業主機」切入 歐美商用客戶 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"]}, {"c": "5309", "n": "系統電", "m": "上櫃", "p": 14, "lo": 11, "hi": 17, "q": "c", "per": "2026Q3 法說推算（強固型工業平板電腦 IPC 與無人機控制系統）", "grp": ["ipc"], "d": "強固型工業平板電腦（IPC）、智慧物流與軍工無人機控制終端", "cu": "歐美物流、工業自動化與美系無人機客戶", "w": "工業強固平板事業具備高毛利特性，結合美國德州在地製造優勢，同步搶攻北美智慧物流、工業自動化與非紅無人機地面系統市場。此外，公司同時橫跨電動車與自駕(62%)、AI 電力重電(18%)、無人機軍工(18%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "強固 IPC 推算", "v": "約 14%", "s": "高毛利利基型工業平板"}, {"l": "美國基地", "v": "德州廠在地組裝", "s": "鎖定北美工業與軍工專案"}, {"l": "純度區間／口徑", "v": "11% – 17%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 4 大產業", "s": "並涉足 電動車與自駕、無人機軍工 等"}], "mix": [["車用電子（TPMS）", 62], ["強固工業平板 IPC（推算）", 14], ["BBU 電池與無人機", 24]], "next": ["北美工業強固平板與無人機專案 2027 年放量", "高毛利非車用業務比重逐季攀升", "跨產業協同放量：同步追蹤電動車與自駕、AI 電力重電、無人機等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 62, "d_short": "電動車藍牙胎壓偵測系統（BLE TPMS）"}, {"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 18, "d_short": "美國在地化非紅無人機整機代工"}, {"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 18, "d_short": "美國在地製造 AI 資料中心 BBU 備援電池模"}, {"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 14, "d_short": "強固型工業平板電腦（IPC）"}], "moat": "在邊緣AI與資安屬於高壁壘關鍵卡位（放量初期），憑藉「強固型工業平板電腦（IPC）」切入 歐美物流 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨電動車與自駕、AI 電力重電、無人機軍工等 4 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "輕資產研發／服務架構（據點涵蓋 美國德州），彈性對接全球先進製程與企業客戶需求。", "risk": ["歐美製造業自動化設備換機週期長達 7–10 年，若高利率環境延續將放緩邊緣 AI 導入斜率", "傳統系統整合商硬體代理毛利偏低，須加速拉升自有 AI 軟體與高續約訂閱制（SaaS）比重"]}], "debates": [["2027 年邊緣 AI 工業電腦（IPC）能否真正引爆大規模換機潮？", "歐美製造業歷經兩年庫存去化後 B/B 值已重返 1 以上，搭配 NVIDIA Jetson Thor 上市與地端推論需求爆發，研華、樺漢、凌華、研揚與振樺電 2027 年營收與毛利率有望同步走升。", "工廠自動化設備生命週期長達 7–10 年，企業導入邊緣 AI 仍需克服舊機台介面整合與 ROI 評估，若歐美高利率壓抑製造業資本支出，換機斜率可能較市場預期平緩。"], ["企業 AI 軟體與系統整合商（SI）的「硬體代理」vs.「高毛利訂閱」之爭", "叡揚（毛利逾 50%）、訊連（逾 85%）與安碁資訊（續約率逾 90%）成功建立高毛利訂閱護城河，隨著企業 AI 代理與資安合規普及，獲利複利效應顯著。", "部分傳統系統整合商（SI）仍以硬體伺服器代理與一次性專案為主，毛利率僅 10–15%，若無法有效拉高自有 AI 軟體與維運訂閱占比，本益比難以向純 SaaS 靠攏。"], ["AI 時代新型網路攻擊（Deepfake／自動化勒索）推升資安剛性預算", "生成式 AI 讓駭客攻擊門檻大降，加上金管會與上市櫃資安長法規強制要求，安碁資訊、瑞祺電通、零壹與精誠的零信任資安與 SOC 監控需求具備極強抗景氣循環韌性。", "資安人才稀缺推升資安服務廠的人事薪資成本，且國際資安軟體巨頭（Palo Alto、CrowdStrike）強勢主導平台，台廠須靠在地化 7×24 維運與 OT 工控整合建立差異化。"], ["強固型電腦與智慧零售 POS 切入無人機與 AI 視覺的跨界紅利", "融程電切入無人機控制站、振樺電瑞傳切入美系 AI 晶片測試、飛捷以 Berry AI 切入美國連鎖速食，證明利基型 IPC 廠靠垂直場景深耕能創造逾 40% 超高毛利。", "垂直利基專案常高度集中於少數國際大客戶，一旦大客戶專案進入空窗期或調整資本支出，單季營收容易出現顯著起伏。"], ["地端小模型（SLM）普及對邊緣 AI 硬體規格的雙面影響", "模型蒸餾與量化技術讓 7B–14B 參數模型能在單張邊緣 GPU 順暢運行，大幅降低企業導入門檻，加速智慧醫療、零售與工廠端側推論主機出貨量放大。", "若未來模型壓縮效率過高，部分輕量級邊緣推論僅需一般 CPU 內建 NPU 即可勝任，可能減少企業額外採購高單價獨立 GPU 邊緣主機的比例。"], ["台灣軟體與資安股走向海外市場（日本／東南亞／北美）的成長天花板", "台灣內需軟體市場規模有限，精誠攜手中華電搶攻日本與東南亞台商、安碁資訊輸出東南亞 SOC、訊連深耕歐美日 B2C，成功打開海外成長天花板。", "跨國軟體服務面臨在地法規、語言文化與歐美日當地 SI 巨頭競爭，海外據點前期行銷與團隊建置費用將考驗獲利轉換效率。"]]}
+    };
+
+    const MIX_PALETTE = ['#e65100', '#0284c7', '#475569', '#94a3b8', '#cbd5e1'];
+    const CPO_PALETTE = ['#c2185b', '#4338ca', '#0d9488', '#94a3b8', '#cbd5e1'];
+    const BOT_PALETTE = ['#0052cc', '#059669', '#d97706', '#64748b', '#cbd5e1'];
+    const FAB_PALETTE = ['#0d9488', '#0284c7', '#d97706', '#64748b', '#cbd5e1'];
+    const SUB_PALETTE = ['#d97706', '#0284c7', '#7c3aed', '#64748b', '#cbd5e1'];
+    const MEM_PALETTE = ['#6d28d9', '#2563eb', '#0d9488', '#64748b', '#cbd5e1'];
+    const LEO_PALETTE = ['#0e6e8c', '#d97706', '#2563eb', '#64748b', '#cbd5e1'];
+    const OSAT_PALETTE = ['#e11d48', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const OPT_PALETTE = ['#0284c7', '#4f46e5', '#0d9488', '#64748b', '#cbd5e1'];
+    const PAS_PALETTE = ['#b45309', '#047857', '#0284c7', '#64748b', '#cbd5e1'];
+    const THM_PALETTE = ['#dc2626', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const ICD_PALETTE = ['#4f46e5', '#0d9488', '#d97706', '#64748b', '#cbd5e1'];
+    const MAT_PALETTE = ['#059669', '#2563eb', '#d97706', '#64748b', '#cbd5e1'];
+    const WAF_PALETTE = ['#0369a1', '#0d9488', '#6366f1', '#64748b', '#cbd5e1'];
+    const PWR_PALETTE = ['#ca8a04', '#0f766e', '#0284c7', '#64748b', '#cbd5e1'];
+    const CON_PALETTE = ['#0891b2', '#d97706', '#4f46e5', '#64748b', '#cbd5e1'];
+    const DEF_PALETTE = ['#3f6212', '#475569', '#d97706', '#94a3b8', '#cbd5e1'];
+    const EDG_PALETTE = ['#7c3aed', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const EV_PALETTE  = ['#15803d', '#0284c7', '#d97706', '#64748b', '#cbd5e1'];
+
+    let state = {
+      ind: CURRENT_IND,
+      stationIdx: 0,
+      explode: 0,
+      autoRotate: false,
+      filter: 'all',
+      search: '',
+      onlyXref: false
+    };
+
+    /* ================= Three.js 3D 結構解剖引擎 ================= */
+    let glReady = false;
+    let scene, camera, renderer, rootGroup;
+    let animParts = [];
+    let fluidParticles = [];
+    let opticalPulses = [];
+    let motorCoils = [];
+    let handJoints = [];
+    let calloutPins = [];
+    let activePartKey = 'all';
+    const IND_ACCENT_HEX = { ai: 0xff7a29, cpo: 0xff4db8, bot: 0x3b82f6, fab: 0x14b8a6, sub: 0xf59e0b, mem: 0x8b5cf6, leo: 0x38bdf8, osat: 0xfb7185, opt: 0x38bdf8, pas: 0xf59e0b, thm: 0xf87171, icd: 0x818cf8, mat: 0x34d399, waf: 0x38bdf8, pwr: 0xfacc15, conn: 0x22d3ee, def: 0x84cc16, edg: 0xa78bfa, ev: 0x4ade80 };
+    let keyLight, rimLight, focusSpotLight;
+    let curAz = 0.72, targetAz = 0.72;
+    let curPol = 1.02, targetPol = 1.02;
+    let curDist = 8.4, targetDist = 8.4;
+    let curPan = new THREE.Vector3(0, 0, 0), targetPan = new THREE.Vector3(0, 0, 0);
+    let curExplode = 0;
+
+    function makeTexture(w, h, drawFn) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      drawFn(c.getContext('2d'), w, h);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function showWebGLFallback(msg) {
+      const fb = $('#webglFallback');
+      fb.style.display = 'flex';
+      fb.innerHTML = `<div><strong style="font-size:16px;color:var(--ink-1);display:block;margin-bottom:6px;">3D 檢視台目前處於相容模式</strong><span>${esc(msg || '請確認瀏覽器已開啟硬體加速，或直接瀏覽下方完整技術架構與台股純度排行。')}</span></div>`;
+    }
+
+    function initThreeStage() {
+      const cvs = $('#stageCanvas');
+      if (!window.THREE || !cvs) {
+        showWebGLFallback('3D 引擎載入中或受網路限制。');
+        return;
+      }
+
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true, powerPreference: 'high-performance' });
+        if (!renderer.getContext()) throw new Error('無法取得 WebGL Context');
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(36, 1.4, 0.1, 100);
+
+        // 深色暗房 Studio 反射貼圖（高對比邊緣高光帶）
+        const envTex = makeTexture(1024, 512, (g, w, h) => {
+          const grad = g.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, '#334155');
+          grad.addColorStop(0.45, '#1e293b');
+          grad.addColorStop(0.55, '#0f172a');
+          grad.addColorStop(1, '#070b12');
+          g.fillStyle = grad;
+          g.fillRect(0, 0, w, h);
+
+          // 棚拍條形柔光箱反射，勾勒金屬稜角
+          g.fillStyle = 'rgba(255, 252, 245, 0.95)';
+          g.fillRect(w * 0.10, h * 0.08, w * 0.30, h * 0.10);
+          g.fillStyle = 'rgba(147, 197, 253, 0.85)';
+          g.fillRect(w * 0.60, h * 0.12, w * 0.28, h * 0.12);
+          g.fillStyle = 'rgba(255, 255, 255, 0.75)';
+          g.fillRect(0, h * 0.48, w, h * 0.025);
+        });
+        envTex.mapping = THREE.EquirectangularReflectionMapping;
+        scene.environment = envTex;
+
+        // 深色暗房三點布光＋動態聚光燈
+        const hemi = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.95);
+        scene.add(hemi);
+
+        keyLight = new THREE.DirectionalLight(0xfffaf0, 1.55);
+        keyLight.position.set(6, 10, 7);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(2048, 2048);
+        keyLight.shadow.camera.near = 1;
+        keyLight.shadow.camera.far = 30;
+        const d = 5.5;
+        keyLight.shadow.camera.left = -d;
+        keyLight.shadow.camera.right = d;
+        keyLight.shadow.camera.top = d;
+        keyLight.shadow.camera.bottom = -d;
+        keyLight.shadow.bias = -0.0005;
+        scene.add(keyLight);
+
+        rimLight = new THREE.DirectionalLight(0x60a5fa, 1.15);
+        rimLight.position.set(-7, 5, -6);
+        scene.add(rimLight);
+
+        focusSpotLight = new THREE.PointLight(0xff7a29, 0, 9);
+        focusSpotLight.position.set(0, 2.2, 0);
+        scene.add(focusSpotLight);
+
+        // 深色舞台地面軟陰影與發光精密工程網格
+        const shadowPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(24, 24),
+          new THREE.ShadowMaterial({ opacity: 0.45 })
+        );
+        shadowPlane.rotation.x = -Math.PI / 2;
+        shadowPlane.position.y = -1.18;
+        shadowPlane.receiveShadow = true;
+        scene.add(shadowPlane);
+
+        const gridHelper = new THREE.GridHelper(14, 28, 0x3b82f6, 0x1e293b);
+        gridHelper.position.y = -1.185;
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.55;
+        scene.add(gridHelper);
+
+        rootGroup = new THREE.Group();
+        scene.add(rootGroup);
+
+        glReady = true;
+        buildIndustrialModel(state.ind);
+        buildCalloutPins(state.ind);
+        bindStageInteractions(cvs);
+        requestAnimationFrame(animateStage);
+      } catch (err) {
+        console.error('3D Stage Error:', err);
+        showWebGLFallback('3D 渲染初始化異常：' + (err && err.message ? err.message : ''));
+      }
+    }
+
+    function registerPart(obj, explodeOffset, groupKey) {
+      obj.userData.basePos = obj.position.clone();
+      obj.userData.exOffset = explodeOffset.clone();
+      obj.userData.groupKey = groupKey;
+      obj.traverse(child => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          if (child.material && !child.userData.clonedMat) {
+            child.material = child.material.clone();
+            child.userData.clonedMat = true;
+          }
+          if (child.material) {
+            if (child.material.color && !child.userData.origColor) {
+              child.material.color = child.material.color.clone();
+              child.userData.origColor = child.material.color.clone();
+            }
+            child.userData.origOpacity = child.material.opacity !== undefined ? child.material.opacity : 1;
+            child.userData.origTransparent = Boolean(child.material.transparent);
+            child.userData.origEmissive = child.material.emissive ? child.material.emissive.clone() : null;
+            child.userData.origEmissiveIntensity = child.material.emissiveIntensity || 0;
+          }
+        }
+      });
+      rootGroup.add(obj);
+      animParts.push(obj);
+      return obj;
+    }
+
+    function buildCalloutPins(indKey) {
+      const layer = $('#calloutLayer');
+      const d = DATA[indKey];
+      layer.innerHTML = '';
+      calloutPins = d.stations.map((st, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'callout-pin' + (idx === state.stationIdx ? ' active' : '');
+        btn.innerHTML = `<i class="callout-dot" aria-hidden="true"></i><span class="callout-code">${esc(st.code)}</span><span>${esc(st.name.split('（')[0])}</span>`;
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          focusOnStation(idx);
+        });
+        layer.appendChild(btn);
+        return {
+          el: btn,
+          idx,
+          groupKey: st.partKey,
+          baseAnchor: new THREE.Vector3(...(st.pin || [0, 0.3, 0]))
+        };
+      });
+    }
+
+    function clearStageModels() {
+      while (rootGroup.children.length > 0) {
+        rootGroup.remove(rootGroup.children[0]);
+      }
+      animParts = [];
+      fluidParticles = [];
+      opticalPulses = [];
+      motorCoils = [];
+      handJoints = [];
+    }
+
+    function buildIndustrialModel(indKey) {
+      if (!glReady) return;
+      clearStageModels();
+
+      const aluMat = new THREE.MeshStandardMaterial({ color: 0xd9dde4, metalness: 0.85, roughness: 0.24 });
+      const darkAnodized = new THREE.MeshStandardMaterial({ color: 0x22262e, metalness: 0.72, roughness: 0.35 });
+      const violetMat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, metalness: 0.65, roughness: 0.28 });
+      const blueMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.7, roughness: 0.28 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xf4c44e, metalness: 0.94, roughness: 0.18 });
+
+      const boxGroup = new THREE.Group();
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.62, 1.15), darkAnodized);
+      chassis.position.set(-1.25, 0.05, 0.25);
+      boxGroup.add(chassis);
+      for (let f = 0; f < 10; f++) {
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.14, 0.04), aluMat);
+        fin.position.set(-1.25, 0.42, -0.25 + f * 0.11);
+        boxGroup.add(fin);
+      }
+      registerPart(boxGroup, new THREE.Vector3(-0.55, 0.45, 0.2), 'edgebox');
+
+      const gpuGroup = new THREE.Group();
+      const card = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.14, 0.78), violetMat);
+      card.position.set(0.15, 0.25, -0.35);
+      const die = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, 0.45), goldMat);
+      die.position.set(0.15, 0.32, -0.35);
+      gpuGroup.add(card, die);
+      registerPart(gpuGroup, new THREE.Vector3(0, 0.6, -0.35), 'gpuacc');
+
+      const ioGroup = new THREE.Group();
+      const gw = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.72, 0.95), aluMat);
+      gw.position.set(1.3, 0.08, 0.25);
+      ioGroup.add(gw);
+      for (let p = 0; p < 4; p++) {
+        const port = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.12), blueMat);
+        port.position.set(0.95 + p * 0.22, 0.08, 0.75);
+        ioGroup.add(port);
+      }
+      registerPart(ioGroup, new THREE.Vector3(0.6, 0.35, 0.2), 'iogw');
+
+      const secGroup = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.12, 2.4), darkAnodized);
+      base.position.y = -0.62;
+      const utm = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.24, 0.65), blueMat);
+      utm.position.set(0, -0.42, 0.85);
+      secGroup.add(base, utm);
+      registerPart(secGroup, new THREE.Vector3(0, -0.45, 0.35), 'secgw');
+    }
+    function bindStageInteractions(cvs) {
+      let dragging = false, prevX = 0, prevY = 0;
+
+      cvs.addEventListener('pointerdown', e => {
+        dragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        cvs.setPointerCapture(e.pointerId);
+      });
+
+      cvs.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        targetAz -= dx * 0.008;
+        targetPol = Math.max(0.25, Math.min(1.48, targetPol - dy * 0.007));
+      });
+
+      const stopDrag = e => {
+        dragging = false;
+        if (e.pointerId !== undefined && cvs.hasPointerCapture(e.pointerId)) {
+          cvs.releasePointerCapture(e.pointerId);
+        }
+      };
+      cvs.addEventListener('pointerup', stopDrag);
+      cvs.addEventListener('pointercancel', stopDrag);
+
+      cvs.addEventListener('wheel', e => {
+        e.preventDefault();
+        targetDist = Math.max(3.6, Math.min(14.5, targetDist + e.deltaY * 0.005));
+      }, { passive: false });
+    }
+
+    function applyCameraPreset(presetName) {
+      $$('.preset-btn[data-cam]').forEach(b => b.classList.toggle('active', b.dataset.cam === presetName));
+      const presets = {
+        overview: { az: 0.72, pol: 1.02, dist: 8.4, pan: [0, 0, 0] },
+        closeup: { az: 0.35, pol: 0.85, dist: 5.5, pan: [-0.3, -0.1, 0] },
+        macro: { az: -0.45, pol: 0.75, dist: 4.3, pan: [0.4, -0.1, 0.2] },
+        explode: { az: 0.88, pol: 0.96, dist: 9.6, pan: [0, 0.1, 0] }
+      };
+      const pr = presets[presetName] || presets.overview;
+      targetAz = pr.az;
+      targetPol = pr.pol;
+      targetDist = pr.dist;
+      targetPan.set(pr.pan[0], pr.pan[1], pr.pan[2]);
+
+      if (presetName === 'explode' && state.explode < 65) {
+        updateExplodeSlider(80);
+      } else if (presetName === 'overview') {
+        activePartKey = 'all';
+        if (state.explode > 0) updateExplodeSlider(0);
+      }
+    }
+
+    function focusOnStation(idx) {
+      const d = DATA[state.ind];
+      const st = d.stations[idx] || d.stations[0];
+      renderStation(idx);
+      activePartKey = st.partKey || 'all';
+      state.autoRotate = false;
+      const rotBtn = $('#btnAutoRotate');
+      if (rotBtn) {
+        rotBtn.classList.remove('active');
+        rotBtn.textContent = '自動旋轉：關';
+      }
+      if (st.focus) {
+        targetAz = st.focus.az;
+        targetPol = st.focus.pol;
+        targetDist = st.focus.dist;
+        targetPan.set(st.focus.target[0], st.focus.target[1], st.focus.target[2]);
+        if (typeof st.focus.explode === 'number') {
+          updateExplodeSlider(st.focus.explode);
+        }
+        $$('.preset-btn[data-cam]').forEach(b => b.classList.remove('active'));
+      } else if (st.cam) {
+        applyCameraPreset(st.cam);
+      }
+    }
+
+    function updateExplodeSlider(pct) {
+      state.explode = pct;
+      $('#explodeRange').value = pct;
+      $('#explodeVal').textContent = pct + '%';
+    }
+
+    let lastTime = performance.now();
+    let clock = 0;
+    const _projVec = new THREE.Vector3();
+
+    function animateStage(now) {
+      requestAnimationFrame(animateStage);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      clock += dt;
+
+      if (!glReady) return;
+
+      const box = renderer.domElement.parentElement;
+      const w = box.clientWidth;
+      const h = box.clientHeight;
+      if (renderer.domElement.width !== Math.round(w * renderer.getPixelRatio()) ||
+          renderer.domElement.height !== Math.round(h * renderer.getPixelRatio())) {
+        renderer.setSize(w, h, false);
+        camera.aspect = w / Math.max(1, h);
+        camera.updateProjectionMatrix();
+      }
+
+      if (state.autoRotate) {
+        targetAz += dt * 0.24;
+      }
+
+      const damp = 1 - Math.exp(-dt * 8);
+      curAz += (targetAz - curAz) * damp;
+      curPol += (targetPol - curPol) * damp;
+      curDist += (targetDist - curDist) * damp;
+      curPan.lerp(targetPan, damp);
+      curExplode += (state.explode / 100 - curExplode) * damp;
+
+      camera.position.set(
+        curPan.x + curDist * Math.sin(curPol) * Math.cos(curAz),
+        curPan.y + curDist * Math.cos(curPol),
+        curPan.z + curDist * Math.sin(curPol) * Math.sin(curAz)
+      );
+      camera.lookAt(curPan);
+
+      // 爆炸分解位移與深色暗房高對比部位突顯
+      const pulse = 0.5 + 0.5 * Math.sin(clock * 4.5);
+      const accentColor = new THREE.Color(IND_ACCENT_HEX[state.ind] || 0xff7a29);
+      let hasFocusedPart = false;
+      const focusCenter = new THREE.Vector3();
+      let focusCount = 0;
+
+      for (let i = 0; i < animParts.length; i++) {
+        const obj = animParts[i];
+        const bp = obj.userData.basePos;
+        const ex = obj.userData.exOffset;
+        const isAll = activePartKey === 'all';
+        const isSelected = isAll || obj.userData.groupKey === activePartKey;
+        const liftY = (!isAll && isSelected) ? 0.14 : 0;
+
+        obj.position.set(
+          bp.x + ex.x * curExplode,
+          bp.y + ex.y * curExplode + liftY,
+          bp.z + ex.z * curExplode
+        );
+
+        if (!isAll && isSelected) {
+          hasFocusedPart = true;
+          focusCenter.add(obj.position);
+          focusCount++;
+        }
+
+        obj.traverse(m => {
+          if (m.isMesh && m.material && m.userData.origColor) {
+            if (isAll) {
+              m.material.color.copy(m.userData.origColor);
+              m.material.opacity = m.userData.origOpacity;
+              m.material.transparent = m.userData.origTransparent;
+              m.material.depthWrite = true;
+              if (m.material.emissive && m.userData.origEmissive) {
+                m.material.emissive.copy(m.userData.origEmissive);
+                m.material.emissiveIntensity = m.userData.origEmissiveIntensity;
+              }
+            } else if (isSelected) {
+              // 深色暗房下選中部位：100% 實體不透明＋高亮度金屬提亮＋鮮明主題色自發光邊緣
+              m.material.color.copy(m.userData.origColor).lerp(new THREE.Color(0xffffff), 0.35);
+              m.material.opacity = 1.0;
+              m.material.transparent = false;
+              m.material.depthWrite = true;
+              if (m.material.emissive) {
+                m.material.emissive.copy(accentColor);
+                m.material.emissiveIntensity = Math.max(m.userData.origEmissiveIntensity, 0.45 + pulse * 0.35);
+              }
+            } else {
+              // 非選中部位：融入深色背景的低透明度暗影輪廓，完全不搶眼
+              m.material.color.copy(m.userData.origColor).multiplyScalar(0.28);
+              m.material.transparent = true;
+              m.material.opacity = 0.11;
+              m.material.depthWrite = false;
+              if (m.material.emissive && m.userData.origEmissive) {
+                m.material.emissive.copy(m.userData.origEmissive);
+                m.material.emissiveIntensity = 0;
+              }
+            }
+          }
+        });
+      }
+
+      if (focusSpotLight) {
+        if (hasFocusedPart && focusCount > 0) {
+          focusCenter.divideScalar(focusCount);
+          focusSpotLight.color.copy(accentColor);
+          focusSpotLight.position.set(curPan.x, curPan.y + 1.8, curPan.z);
+          focusSpotLight.intensity = 2.4 + pulse * 0.8;
+        } else {
+          focusSpotLight.intensity = 0;
+        }
+      }
+
+      // 動態粒子與機械運動
+      for (let i = 0; i < fluidParticles.length; i++) {
+        const fp = fluidParticles[i];
+        const t = (clock * 0.38 + fp.offset) % 1;
+        fp.mesh.position.copy(fp.curve.getPointAt(t));
+      }
+      for (let i = 0; i < opticalPulses.length; i++) {
+        const op = opticalPulses[i];
+        const t = (clock * 0.65 + op.offset) % 1;
+        op.mesh.position.copy(op.curve.getPointAt(t));
+      }
+      for (let i = 0; i < motorCoils.length; i++) {
+        const mc = motorCoils[i];
+        mc.mat.emissiveIntensity = 0.15 + Math.max(0, Math.sin(clock * 4 + mc.phase)) * 0.55;
+      }
+      for (let i = 0; i < handJoints.length; i++) {
+        const hj = handJoints[i];
+        const flex = 0.25 + 0.32 * Math.sin(clock * 1.8 - hj.delay);
+        hj.base.rotation.z = -flex;
+        if (hj.mid) hj.mid.rotation.z = -flex * 0.85;
+      }
+
+      // 3D 空間標註點即時投影對位
+      for (let i = 0; i < calloutPins.length; i++) {
+        const pin = calloutPins[i];
+        const targetPart = animParts.find(p => p.userData.groupKey === pin.groupKey);
+        _projVec.copy(pin.baseAnchor);
+        if (targetPart) {
+          _projVec.addScaledVector(targetPart.userData.exOffset, curExplode);
+          if (activePartKey !== 'all' && activePartKey === pin.groupKey) {
+            _projVec.y += 0.14;
+          }
+        }
+        _projVec.project(camera);
+        const visible = _projVec.z < 1 && _projVec.x > -1.05 && _projVec.x < 1.05 && _projVec.y > -1.05 && _projVec.y < 1.05;
+        pin.el.style.opacity = visible ? '1' : '0';
+        pin.el.style.pointerEvents = visible ? 'auto' : 'none';
+        if (visible) {
+          pin.el.style.left = ((_projVec.x * 0.5 + 0.5) * w).toFixed(1) + 'px';
+          pin.el.style.top = ((-_projVec.y * 0.5 + 0.5) * h).toFixed(1) + 'px';
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    /* ================= 頁面資料渲染邏輯 ================= */
+    function renderIndustry(indKey) {
+      const safeKey = (indKey && Object.prototype.hasOwnProperty.call(DATA, indKey)) ? indKey : CURRENT_IND;
+      state.ind = safeKey;
+      state.stationIdx = 0;
+      state.filter = 'all';
+      state.search = '';
+      state.onlyXref = false;
+      const xBtn = $('#btnOnlyXref'); if (xBtn) xBtn.classList.remove('on');
+      activePartKey = 'all';
+      $('#searchInput').value = '';
+      document.body.dataset.ind = safeKey;
+
+      $$('.pill-btn[data-ind]').forEach(btn => btn.classList.toggle('active', btn.dataset.ind === safeKey));
+
+      const d = DATA[safeKey] || DATA[CURRENT_IND];
+      $('#heroEyebrow').textContent = d.eyebrow;
+      $('#heroTitle').textContent = d.title;
+      $('#heroDesc').textContent = d.desc;
+      $('#vpSubtitle').textContent = d.vpSub;
+      $('#vpModelName').textContent = d.vpModel;
+
+      $('#subsysTabs').innerHTML = d.stations.map((s, i) => `
+        <button type="button" class="subsys-btn ${i === 0 ? 'active' : ''}" data-st="${i}">${esc(s.code)} ${esc(s.name.split('（')[0])}</button>
+      `).join('');
+
+      updateExplodeSlider(0);
+      renderStation(0);
+      applyCameraPreset('overview');
+      buildIndustrialModel(safeKey);
+      buildCalloutPins(safeKey);
+
+      $('#kpiStrip').innerHTML = d.kpis.map(k => `
+        <div class="kpi-card">
+          <small>${esc(k.label)}</small>
+          <b>${esc(k.val)}</b>
+          <span>${esc(k.sub)}</span>
+        </div>
+      `).join('');
+
+      $('#archSubtitle').textContent = d.archSubtitle;
+      $('#archGrid').innerHTML = d.arch.map(a => `
+        <article class="card">
+          <h3>${esc(a.title)}</h3>
+          <p class="lead">${esc(a.lead)}</p>
+          <div class="svg-box">${a.svg}</div>
+          <div class="bar-list">
+            ${a.bars.map(b => `
+              <div class="bar-item">
+                <div class="bar-top"><span>${esc(b.name)}</span><b>${esc(b.val)}</b></div>
+                <div class="bar-track"><div class="bar-fill ${b.alt ? 'alt' : ''}" style="width:${b.pct}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        </article>
+      `).join('');
+
+      $('#timelineGrid').innerHTML = d.timeline.map(t => `
+        <div class="tl-card">
+          <time>${esc(t.time)}</time>
+          <h4>${esc(t.title)}</h4>
+          <p>${esc(t.desc)}</p>
+        </div>
+      `).join('');
+
+      $('#filterPills').innerHTML = Object.entries(d.groups).map(([k, v]) => `
+        <button type="button" class="flt-btn ${k === 'all' ? 'on' : ''}" data-grp="${k}">${esc(v)}</button>
+      `).join('');
+
+      renderRanking();
+
+      $('#debateGrid').innerHTML = d.debates.map(([title, bull, bear]) => `
+        <article class="debate-card">
+          <h3>${esc(title)}</h3>
+          <div class="deb-row" style="margin-bottom:10px;">
+            <span class="deb-tag bull">多</span>
+            <span>${esc(bull)}</span>
+          </div>
+          <div class="deb-row">
+            <span class="deb-tag bear">空</span>
+            <span>${esc(bear)}</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderStation(idx) {
+      state.stationIdx = idx;
+      const d = DATA[state.ind];
+      const st = d.stations[idx] || d.stations[0];
+
+      $$('.subsys-btn').forEach(b => b.classList.toggle('active', +b.dataset.st === idx));
+      calloutPins.forEach(p => p.el.classList.toggle('active', p.idx === idx));
+
+      $('#stCode').textContent = st.code;
+      $('#stIndex').textContent = `${String(idx + 1).padStart(2, '0')} / ${String(d.stations.length).padStart(2, '0')}`;
+      $('#stTitle').textContent = st.name;
+      $('#stDetail').textContent = st.detail;
+      $('#stMetric').textContent = st.metric;
+      $('#stMetricSub').textContent = st.metricSub;
+
+      const byCode = Object.fromEntries(d.companies.map(c => [c.c, c]));
+      $('#stChips').innerHTML = st.chips.map(code => {
+        const co = byCode[code];
+        if (!co) return '';
+        return `<button type="button" class="chip" data-go="${co.c}">${esc(co.n)} <b>${co.p}%</b></button>`;
+      }).join('');
+    }
+
+    function renderRanking() {
+      const d = DATA[state.ind];
+      const q = state.search.trim().toLowerCase();
+      const paletteMap = { ai: MIX_PALETTE, cpo: CPO_PALETTE, bot: BOT_PALETTE, fab: FAB_PALETTE, sub: SUB_PALETTE, mem: MEM_PALETTE, leo: LEO_PALETTE, osat: OSAT_PALETTE, opt: OPT_PALETTE, pas: PAS_PALETTE, thm: THM_PALETTE, icd: ICD_PALETTE, mat: MAT_PALETTE, waf: WAF_PALETTE, pwr: PWR_PALETTE, conn: CON_PALETTE, def: DEF_PALETTE, edg: EDG_PALETTE, ev: EV_PALETTE };
+      const palette = paletteMap[state.ind] || MIX_PALETTE;
+
+      const filtered = d.companies
+        .filter(c => state.filter === 'all' || c.grp.includes(state.filter))
+        .filter(c => !state.onlyXref || (Array.isArray(c.xref) && c.xref.length >= 2))
+        .filter(c => !q || c.n.toLowerCase().includes(q) || c.c.includes(q) || (c.d && c.d.toLowerCase().includes(q)) || (c.cu && c.cu.toLowerCase().includes(q)))
+        .sort((a, b) => b.p - a.p);
+
+      const tiers = [
+        { title: '高純度核心指標（占比 50% 以上）', sub: '該業務已是營收絕對主力，產業波動直接反映於財報', list: filtered.filter(c => c.p >= 50) },
+        { title: '主要成長引擎（占比 20% – 49%）', sub: '營收貢獻顯著，帶動整體毛利率與評價提升', list: filtered.filter(c => c.p >= 20 && c.p < 50) },
+        { title: '關鍵切入與放量初期（占比 20% 以下）', sub: '技術卡位關鍵環節，靜待下一世代放量放大比重', list: filtered.filter(c => c.p < 20) }
+      ];
+
+      let idx = 0;
+      const html = tiers.filter(t => t.list.length > 0).map(t => `
+        <div class="tier-block">
+          <h3 class="tier-title">${esc(t.title)}<small>${esc(t.sub)}・共 ${t.list.length} 家</small></h3>
+          ${t.list.map(c => {
+            idx++;
+            const isEst = c.q === 'c';
+            const rangeHtml = (c.hi - c.lo >= 2)
+              ? `<span class="rk-range" style="left:${c.lo}%;width:${c.hi - c.lo}%"></span>`
+              : '';
+            const mixSum = c.mix.reduce((acc, m) => acc + m[1], 0) || 1;
+            const xrefArr = Array.isArray(c.xref) ? c.xref : [];
+            const isXref = xrefArr.length >= 2;
+            const xrefBadge = isXref ? `<span class="tag-xref">跨 ${xrefArr.length} 產業</span>` : '';
+            const xrefBarHtml = isXref ? `
+              <div class="xref-bar">
+                <span class="xref-label">跨產業連動（點擊直達該產業法說卡）：</span>
+                ${xrefArr.map(xr => {
+                  const isCur = xr.k === state.ind;
+                  if (isCur) {
+                    return `<span class="xref-pill cur" style="background:${xr.color}">本頁：${esc(xr.l)} ${xr.p}%</span>`;
+                  }
+                  return `<a class="xref-pill" href="${xr.k}.html#stock=${encodeURIComponent(c.c)}"><i class="xref-dot" style="background:${xr.color}"></i>${esc(xr.l)} <b>${xr.p}%</b> ↗</a>`;
+                }).join('')}
+              </div>
+            ` : '';
+            const riskHtml = (Array.isArray(c.risk) && c.risk.length) ? `
+              <div class="risk-box">
+                <h5>潛在風險與檢驗點</h5>
+                <ul class="risk-ul">
+                  ${c.risk.map(rk => `<li>${esc(rk)}</li>`).join('')}
+                </ul>
+              </div>
+            ` : '';
+            return `
+              <button type="button" class="rk-row" data-code="${c.c}" aria-expanded="false">
+                <span class="rk-no">${idx}</span>
+                <span class="rk-name">
+                  ${esc(c.n)}
+                  <small>${esc(c.c)}・${esc(c.m)}</small>
+                  <span class="tag-detail">深度細節</span>
+                  ${xrefBadge}
+                  ${c.grp.map(g => `<span class="tag-pill">${esc(d.groups[g] || g)}</span>`).join('')}
+                </span>
+                <span class="rk-bar">
+                  <span class="rk-fill ${isEst ? 'est' : ''}" style="width:${Math.min(100, c.p)}%"></span>
+                  ${rangeHtml}
+                </span>
+                <span class="rk-pct">${c.p}%</span>
+              </button>
+              <div class="rk-drawer" hidden>
+                <div class="drawer-head">
+                  <b>${c.p}%</b>
+                  <span class="caliber-badge">${isEst ? '部門比重推算' : '法說揭露口徑'}</span>
+                  <span>${esc(c.per)}</span>
+                </div>
+                ${xrefBarHtml}
+                <div class="vz-grid">
+                  <div class="vz-col">
+                    <h4>產品定位、護城河與全球產能</h4>
+                    <ul class="vz-ul">
+                      <li><strong>關鍵產品與規格：</strong>${esc(c.d)}</li>
+                      <li><strong>核心客戶群：</strong>${esc(c.cu)}</li>
+                      ${c.moat ? `<li><strong>技術護城河：</strong>${esc(c.moat)}</li>` : ''}
+                      ${c.cap ? `<li><strong>產能與製造基地：</strong>${esc(c.cap)}</li>` : ''}
+                    </ul>
+                  </div>
+                  <div class="vz-col">
+                    <h4>2026Q3 法說深度解析與營收結構</h4>
+                    <div class="vz-tiles">
+                      ${c.tiles.map(tl => `
+                        <div class="vz-tile">
+                          <small>${esc(tl.l)}</small>
+                          <b>${esc(tl.v)}</b>
+                          <span>${esc(tl.s)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                    <p class="vz-summary"><strong>法說重點：</strong>${esc(c.w)}</p>
+                    <div>
+                      <div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:5px;">合併營收產品組合（%）</div>
+                      <div class="vz-mixbar">
+                        ${c.mix.map((m, mi) => `<i style="display:block;height:100%;width:${(m[1] / mixSum * 100).toFixed(1)}%;background:${palette[mi % palette.length]}"></i>`).join('')}
+                      </div>
+                      <ul class="vz-mixleg">
+                        ${c.mix.map((m, mi) => `<li><span><i style="background:${palette[mi % palette.length]}"></i>${esc(m[0])}</span><b class="tnum">${m[1]}%</b></li>`).join('')}
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="vz-col">
+                    <h4>2027–2028 催化劑與風險檢驗</h4>
+                    <ul class="vz-ul">
+                      ${c.next.map(nx => `<li>${esc(nx)}</li>`).join('')}
+                    </ul>
+                    ${riskHtml}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+
+      $('#rankContainer').innerHTML = html || '<div class="card"><p class="lead">找不到符合篩選條件的公司，請嘗試清除搜尋關鍵字或取消「僅看跨產業股」篩選。</p></div>';
+    }
+
+    function jumpToCompany(code) {
+      state.filter = 'all';
+      state.onlyXref = false;
+      const xBtn = $('#btnOnlyXref'); if (xBtn) xBtn.classList.remove('on');
+      state.search = '';
+      $('#searchInput').value = '';
+      $$('.flt-btn').forEach(b => b.classList.toggle('on', b.dataset.grp === 'all'));
+      renderRanking();
+
+      const row = $(`.rk-row[data-code="${code}"]`);
+      if (!row) return;
+      const drawer = row.nextElementSibling;
+      drawer.hidden = false;
+      row.setAttribute('aria-expanded', 'true');
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      row.classList.add('hit');
+      setTimeout(() => row.classList.remove('hit'), 2200);
+    }
+
+    /* ================= 全域事件綁定 ================= */
+    document.addEventListener('click', e => {
+      const indBtn = e.target.closest('.pill-btn[data-ind]');
+      if (indBtn) {
+        renderIndustry(indBtn.dataset.ind);
+        return;
+      }
+
+      const subBtn = e.target.closest('.subsys-btn');
+      if (subBtn) {
+        const idx = +subBtn.dataset.st;
+        focusOnStation(idx);
+        return;
+      }
+
+      const camBtn = e.target.closest('.preset-btn[data-cam]');
+      if (camBtn) {
+        applyCameraPreset(camBtn.dataset.cam);
+        return;
+      }
+
+      const fltBtn = e.target.closest('.flt-btn[data-grp]');
+      if (fltBtn) {
+        state.filter = fltBtn.dataset.grp;
+        $$('.flt-btn').forEach(b => b.classList.toggle('on', b === fltBtn));
+        renderRanking();
+        return;
+      }
+
+      const goBtn = e.target.closest('[data-go]');
+      if (goBtn) {
+        jumpToCompany(goBtn.dataset.go);
+        return;
+      }
+
+      const rkRow = e.target.closest('.rk-row');
+      if (rkRow) {
+        const drawer = rkRow.nextElementSibling;
+        const willOpen = drawer.hidden;
+        drawer.hidden = !willOpen;
+        rkRow.setAttribute('aria-expanded', String(willOpen));
+      }
+    });
+
+    $('#explodeRange').addEventListener('input', e => {
+      updateExplodeSlider(+e.target.value);
+    });
+
+    $('#btnAutoRotate').addEventListener('click', e => {
+      state.autoRotate = !state.autoRotate;
+      e.currentTarget.classList.toggle('active', state.autoRotate);
+      e.currentTarget.textContent = `自動旋轉：${state.autoRotate ? '開' : '關'}`;
+    });
+
+    $('#btnResetView').addEventListener('click', () => {
+      activePartKey = 'all';
+      updateExplodeSlider(0);
+      applyCameraPreset('overview');
+    });
+
+    $('#btnOnlyXref').addEventListener('click', e => {
+      state.onlyXref = !state.onlyXref;
+      e.currentTarget.classList.toggle('on', state.onlyXref);
+      renderRanking();
+    });
+
+    $('#searchInput').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderRanking();
+    });
+
+    window.addEventListener('scroll', () => {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+      $('#scrollProgress').style.width = pct.toFixed(1) + '%';
+    }, { passive: true });
+
+    async function loadExternalIndustryData(indKey) {
+      const candidates = [
+        `./data/${indKey}.json?v=${Date.now()}`,
+        `./${indKey}.json?v=${Date.now()}`
+      ];
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const ext = await res.json();
+          if (ext && Array.isArray(ext.companies) && ext.companies.length > 0) {
+            DATA[indKey] = Object.assign({}, DATA[indKey], ext);
+            return true;
+          }
+        } catch (err) {
+          // 離線或檔案尚未上傳時，自動靜默退回內建備援資料，確保畫面永不損壞
+        }
+      }
+      return false;
+    }
+
+    window.addEventListener('load', async () => {
+      await loadExternalIndustryData(CURRENT_IND);
+      initThreeStage();
+      renderIndustry(CURRENT_IND);
+      const m = location.hash.match(/^#stock=([A-Za-z0-9-]+)$/);
+      if (m) {
+        setTimeout(() => jumpToCompany(m[1]), 120);
+      }
+    });
+  </script>
+</body>
+</html>

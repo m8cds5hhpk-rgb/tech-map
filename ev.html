@@ -1,0 +1,2233 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>電動車與自駕｜硬體結構與台股供應鏈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-body: #f4f4f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #ebebea;
+      --bg-pill: #e6e6e4;
+      --ink-1: #141518;
+      --ink-2: #4b4f58;
+      --ink-3: #838894;
+      --line: rgba(20, 21, 24, 0.08);
+      --line-strong: rgba(20, 21, 24, 0.16);
+      --accent: #e65100;
+      --accent-2: #b45309;
+      --accent-soft: rgba(230, 81, 0, 0.09);
+      --accent-glow: rgba(230, 81, 0, 0.25);
+      --shadow-card: 0 12px 36px -10px rgba(20, 21, 24, 0.06), 0 2px 6px -1px rgba(20, 21, 24, 0.04);
+      --shadow-float: 0 20px 50px -12px rgba(20, 21, 24, 0.12), 0 4px 12px -2px rgba(20, 21, 24, 0.05);
+      --sans: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --serif: "Noto Serif TC", Georgia, serif;
+    }
+
+    body[data-ind="cpo"] {
+      --accent: #c2185b;
+      --accent-2: #4338ca;
+      --accent-soft: rgba(194, 24, 91, 0.09);
+      --accent-glow: rgba(194, 24, 91, 0.25);
+    }
+
+    body[data-ind="bot"] {
+      --accent: #0052cc;
+      --accent-2: #475569;
+      --accent-soft: rgba(0, 82, 204, 0.09);
+      --accent-glow: rgba(0, 82, 204, 0.24);
+    }
+
+    body[data-ind="fab"] {
+      --accent: #0d9488;
+      --accent-2: #0369a1;
+      --accent-soft: rgba(13, 148, 136, 0.09);
+      --accent-glow: rgba(13, 148, 136, 0.25);
+    }
+
+    body[data-ind="sub"] {
+      --accent: #d97706;
+      --accent-2: #92400e;
+      --accent-soft: rgba(217, 119, 6, 0.10);
+      --accent-glow: rgba(217, 119, 6, 0.26);
+    }
+
+    body[data-ind="mem"] {
+      --accent: #6d28d9;
+      --accent-2: #2563eb;
+      --accent-soft: rgba(109, 40, 217, 0.09);
+      --accent-glow: rgba(109, 40, 217, 0.25);
+    }
+
+    body[data-ind="leo"] {
+      --accent: #0e6e8c;
+      --accent-2: #d97706;
+      --accent-soft: rgba(14, 110, 140, 0.10);
+      --accent-glow: rgba(14, 110, 140, 0.28);
+    }
+
+    body[data-ind="osat"] {
+      --accent: #e11d48;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(225, 29, 72, 0.09);
+      --accent-glow: rgba(225, 29, 72, 0.26);
+    }
+
+    body[data-ind="opt"] {
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --accent-soft: rgba(2, 132, 199, 0.09);
+      --accent-glow: rgba(2, 132, 199, 0.26);
+    }
+
+    body[data-ind="pas"] {
+      --accent: #b45309;
+      --accent-2: #047857;
+      --accent-soft: rgba(180, 83, 9, 0.10);
+      --accent-glow: rgba(180, 83, 9, 0.26);
+    }
+
+    body[data-ind="thm"] {
+      --accent: #dc2626;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(220, 38, 38, 0.09);
+      --accent-glow: rgba(220, 38, 38, 0.26);
+    }
+
+    body[data-ind="icd"] {
+      --accent: #4f46e5;
+      --accent-2: #0d9488;
+      --accent-soft: rgba(79, 70, 229, 0.09);
+      --accent-glow: rgba(79, 70, 229, 0.26);
+    }
+
+    body[data-ind="mat"] {
+      --accent: #059669;
+      --accent-2: #2563eb;
+      --accent-soft: rgba(5, 150, 105, 0.09);
+      --accent-glow: rgba(5, 150, 105, 0.26);
+    }
+
+    body[data-ind="waf"] {
+      --accent: #0369a1;
+      --accent-2: #0d9488;
+      --accent-soft: rgba(3, 105, 161, 0.10);
+      --accent-glow: rgba(3, 105, 161, 0.26);
+    }
+
+    body[data-ind="pwr"] {
+      --accent: #ca8a04;
+      --accent-2: #0f766e;
+      --accent-soft: rgba(202, 138, 4, 0.10);
+      --accent-glow: rgba(202, 138, 4, 0.26);
+    }
+    body[data-ind="conn"] {
+      --accent: #0891b2;
+      --accent-2: #d97706;
+      --accent-soft: rgba(8, 145, 178, 0.10);
+      --accent-glow: rgba(8, 145, 178, 0.26);
+    }
+    body[data-ind="def"] {
+      --accent: #3f6212;
+      --accent-2: #475569;
+      --accent-soft: rgba(63, 98, 18, 0.10);
+      --accent-glow: rgba(63, 98, 18, 0.26);
+    }
+    body[data-ind="edg"] {
+      --accent: #7c3aed;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(124, 58, 237, 0.10);
+      --accent-glow: rgba(124, 58, 237, 0.26);
+    }
+    body[data-ind="ev"] {
+      --accent: #15803d;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(21, 128, 61, 0.10);
+      --accent-glow: rgba(21, 128, 61, 0.26);
+    }
+
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-body);
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.35s ease;
+    }
+
+    .num { font-family: var(--serif); font-weight: 900; font-variant-numeric: tabular-nums; }
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    /* 頂部懸浮膠囊導覽列 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(244, 244, 242, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; letter-spacing: -0.02em; color: var(--ink-1); }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      transition: background-color 0.3s, box-shadow 0.3s;
+    }
+
+    /* 產業切換膠囊控制器 */
+    .ind-switch {
+      display: inline-flex;
+      background: var(--bg-pill);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      gap: 2px;
+    }
+    a.brand { text-decoration: none; }
+    .pill-btn {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+    }
+    .pill-btn:hover { color: var(--ink-1); }
+    .pill-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(20, 21, 24, 0.08);
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.on {
+      color: var(--ink-1);
+      background: rgba(20, 21, 24, 0.05);
+    }
+
+    .progress-bar {
+      height: 2px;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear, background-color 0.3s;
+    }
+
+    /* 主容器 */
+    .container { max-width: 1360px; margin: 0 auto; padding: 28px 24px 96px; }
+
+    /* Hero 標題區 */
+    .hero-head {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: clamp(32px, 4vw, 52px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--ink-1);
+    }
+    .hero-desc {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 15.5px;
+      line-height: 1.75;
+    }
+
+    /* 3D 結構解剖主舞台 */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 44px;
+    }
+    .viewport-card {
+      position: relative;
+      background: radial-gradient(circle at 50% 42%, #192231 0%, #0d131d 68%, #070a10 100%);
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 22px 50px -12px rgba(7, 10, 16, 0.45);
+      min-height: 540px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #stageCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #stageCanvas:active { cursor: grabbing; }
+
+    .vp-top {
+      position: relative;
+      z-index: 10;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .vp-badge {
+      pointer-events: auto;
+      background: rgba(15, 21, 32, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 8px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .vp-badge small { display: block; font-size: 11px; font-weight: 700; color: #ff8a3d; letter-spacing: 0.08em; }
+    body[data-ind="cpo"] .vp-badge small { color: #ff6ec7; }
+    body[data-ind="bot"] .vp-badge small { color: #60a5fa; }
+    body[data-ind="fab"] .vp-badge small { color: #2dd4bf; }
+    body[data-ind="sub"] .vp-badge small { color: #fbbf24; }
+    body[data-ind="mem"] .vp-badge small { color: #a78bfa; }
+    body[data-ind="leo"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="osat"] .vp-badge small { color: #fb7185; }
+    body[data-ind="opt"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="pas"] .vp-badge small { color: #fbbf24; }
+    body[data-ind="thm"] .vp-badge small { color: #f87171; }
+    body[data-ind="icd"] .vp-badge small { color: #818cf8; }
+    body[data-ind="mat"] .vp-badge small { color: #34d399; }
+    body[data-ind="waf"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="pwr"] .vp-badge small { color: #facc15; }
+    body[data-ind="conn"] .vp-badge small { color: #22d3ee; }
+    body[data-ind="def"] .vp-badge small { color: #a3e635; }
+    body[data-ind="edg"] .vp-badge small { color: #a78bfa; }
+    body[data-ind="ev"] .vp-badge small { color: #4ade80; }
+    .vp-badge b { font-size: 14px; font-weight: 700; color: #f8fafc; }
+
+    .vp-actions {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+    .ctrl-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 21, 32, 0.84);
+      backdrop-filter: blur(14px);
+      color: #e2e8f0;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+    .ctrl-btn:hover { background: rgba(30, 41, 59, 0.95); border-color: rgba(255, 255, 255, 0.35); color: #fff; transform: translateY(-1px); }
+    .ctrl-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* 3D 空間懸浮標註點（深色玻璃膠囊） */
+    .callout-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+      overflow: hidden;
+    }
+    .callout-pin {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: auto;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px 5px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(13, 19, 29, 0.84);
+      backdrop-filter: blur(12px);
+      color: #f1f5f9;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s;
+      white-space: nowrap;
+    }
+    .callout-pin:hover {
+      background: rgba(30, 41, 59, 0.96);
+      border-color: #ffffff;
+      color: #ffffff;
+      z-index: 12;
+    }
+    .callout-pin.active {
+      background: var(--accent);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 22px var(--accent-glow), 0 8px 20px rgba(0, 0, 0, 0.5);
+      z-index: 13;
+    }
+    .callout-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff8a3d;
+      box-shadow: 0 0 8px #ff8a3d;
+      flex: none;
+    }
+    body[data-ind="cpo"] .callout-dot { background: #ff6ec7; box-shadow: 0 0 8px #ff6ec7; }
+    body[data-ind="bot"] .callout-dot { background: #60a5fa; box-shadow: 0 0 8px #60a5fa; }
+    body[data-ind="fab"] .callout-dot { background: #2dd4bf; box-shadow: 0 0 8px #2dd4bf; }
+    body[data-ind="sub"] .callout-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+    body[data-ind="mem"] .callout-dot { background: #a78bfa; box-shadow: 0 0 8px #a78bfa; }
+    body[data-ind="leo"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="osat"] .callout-dot { background: #fb7185; box-shadow: 0 0 8px #fb7185; }
+    body[data-ind="opt"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="pas"] .callout-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+    body[data-ind="thm"] .callout-dot { background: #f87171; box-shadow: 0 0 8px #f87171; }
+    body[data-ind="icd"] .callout-dot { background: #818cf8; box-shadow: 0 0 8px #818cf8; }
+    body[data-ind="mat"] .callout-dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
+    body[data-ind="waf"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="pwr"] .callout-dot { background: #facc15; box-shadow: 0 0 8px #facc15; }
+    body[data-ind="conn"] .callout-dot { background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
+    body[data-ind="def"] .callout-dot { background: #a3e635; box-shadow: 0 0 8px #a3e635; }
+    body[data-ind="edg"] .callout-dot { background: #a78bfa; box-shadow: 0 0 8px #a78bfa; }
+    body[data-ind="ev"] .callout-dot { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+    .callout-pin.active .callout-dot { background: #ffffff; box-shadow: 0 0 8px #ffffff; }
+    .callout-code { opacity: 0.78; font-weight: 600; font-size: 11px; }
+
+    /* 底部爆炸拆解與鏡位控制條（深色系） */
+    .vp-bottom {
+      position: relative;
+      z-index: 10;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .explode-box {
+      pointer-events: auto;
+      background: rgba(15, 21, 32, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 7px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .explode-box label { font-size: 12.5px; font-weight: 700; color: #e2e8f0; white-space: nowrap; }
+    .explode-box input[type="range"] {
+      width: 130px;
+      accent-color: #ff8a3d;
+      cursor: pointer;
+    }
+    body[data-ind="cpo"] .explode-box input[type="range"] { accent-color: #ff6ec7; }
+    body[data-ind="bot"] .explode-box input[type="range"] { accent-color: #60a5fa; }
+    body[data-ind="fab"] .explode-box input[type="range"] { accent-color: #2dd4bf; }
+    body[data-ind="sub"] .explode-box input[type="range"] { accent-color: #fbbf24; }
+    body[data-ind="mem"] .explode-box input[type="range"] { accent-color: #a78bfa; }
+    body[data-ind="leo"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="osat"] .explode-box input[type="range"] { accent-color: #fb7185; }
+    body[data-ind="opt"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="pas"] .explode-box input[type="range"] { accent-color: #fbbf24; }
+    body[data-ind="thm"] .explode-box input[type="range"] { accent-color: #f87171; }
+    body[data-ind="icd"] .explode-box input[type="range"] { accent-color: #818cf8; }
+    body[data-ind="mat"] .explode-box input[type="range"] { accent-color: #34d399; }
+    body[data-ind="waf"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="pwr"] .explode-box input[type="range"] { accent-color: #facc15; }
+    body[data-ind="conn"] .explode-box input[type="range"] { accent-color: #22d3ee; }
+    body[data-ind="def"] .explode-box input[type="range"] { accent-color: #a3e635; }
+    body[data-ind="edg"] .explode-box input[type="range"] { accent-color: #a78bfa; }
+    body[data-ind="ev"] .explode-box input[type="range"] { accent-color: #4ade80; }
+    .explode-val { font-size: 12.5px; font-weight: 700; color: #ff8a3d; min-width: 38px; text-align: right; }
+    body[data-ind="cpo"] .explode-val { color: #ff6ec7; }
+    body[data-ind="bot"] .explode-val { color: #60a5fa; }
+    body[data-ind="fab"] .explode-val { color: #2dd4bf; }
+    body[data-ind="sub"] .explode-val { color: #fbbf24; }
+    body[data-ind="mem"] .explode-val { color: #a78bfa; }
+    body[data-ind="leo"] .explode-val { color: #38bdf8; }
+    body[data-ind="osat"] .explode-val { color: #fb7185; }
+    body[data-ind="opt"] .explode-val { color: #38bdf8; }
+    body[data-ind="pas"] .explode-val { color: #fbbf24; }
+    body[data-ind="thm"] .explode-val { color: #f87171; }
+    body[data-ind="icd"] .explode-val { color: #818cf8; }
+    body[data-ind="mat"] .explode-val { color: #34d399; }
+    body[data-ind="waf"] .explode-val { color: #38bdf8; }
+    body[data-ind="pwr"] .explode-val { color: #facc15; }
+    body[data-ind="conn"] .explode-val { color: #22d3ee; }
+    body[data-ind="def"] .explode-val { color: #a3e635; }
+    body[data-ind="edg"] .explode-val { color: #a78bfa; }
+    body[data-ind="ev"] .explode-val { color: #4ade80; }
+    .cam-presets {
+      pointer-events: auto;
+      display: inline-flex;
+      background: rgba(15, 21, 32, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .preset-btn {
+      border: 0;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-btn.active, .preset-btn:hover { background: var(--accent); color: #fff; }
+
+    /* 右側說明卡片 */
+    .inspector-card {
+      background: var(--bg-surface);
+      border-radius: 26px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-card);
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .subsys-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .subsys-btn {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--bg-body);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+      transition: all 0.2s;
+      line-height: 1.35;
+    }
+    .subsys-btn:hover { border-color: var(--line-strong); color: var(--ink-1); background: #fff; }
+    .subsys-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .station-eye {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .station-title {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 900;
+      margin: 0 0 10px;
+      line-height: 1.3;
+      color: var(--ink-1);
+    }
+    .station-desc {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+    .kpi-box {
+      background: var(--bg-body);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--line);
+    }
+    .kpi-box b { font-family: var(--serif); font-size: 22px; font-weight: 900; color: var(--accent); white-space: nowrap; }
+    .kpi-box span { font-size: 13px; color: var(--ink-2); text-align: right; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+    .chip b { color: var(--accent); font-weight: 800; }
+    .chip.dev { color: var(--ink-3); border-style: dashed; }
+    .chip.dev b { color: var(--ink-3); font-weight: 600; }
+
+    /* 關鍵指標列 */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-card small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-3); margin-bottom: 6px; }
+    .kpi-card b { display: block; font-family: var(--serif); font-size: 28px; font-weight: 900; color: var(--ink-1); line-height: 1.15; }
+    .kpi-card span { display: block; font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+
+    /* 章節標題 */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 48px 0 18px;
+    }
+    .sec-head h2 {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 900;
+      margin: 0;
+      color: var(--ink-1);
+    }
+    .sec-head p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+
+    /* 技術圖解與 Bento 卡片 */
+    .bento-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .bento-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: var(--ink-1); }
+    .card p.lead { margin: 0 0 14px; font-size: 14.5px; color: var(--ink-2); line-height: 1.7; }
+
+    .svg-box {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #11151c;
+      margin-bottom: 14px;
+    }
+    .svg-box svg { display: block; width: 100%; height: auto; }
+    @keyframes dashFlow { to { stroke-dashoffset: -28; } }
+    .flow-line { animation: dashFlow 1.4s linear infinite; }
+
+    /* 水平比較長條 */
+    .bar-list { display: grid; gap: 12px; margin-top: 10px; }
+    .bar-item { display: grid; gap: 5px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; color: var(--ink-1); }
+    .bar-top b { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .bar-track { height: 10px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.5s ease; }
+    .bar-fill.alt { background: var(--accent-2); }
+
+    /* 時程時間軸 */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .tl-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      position: relative;
+    }
+    .tl-card time {
+      display: inline-block;
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tl-card h4 { margin: 0 0 6px; font-size: 15.5px; font-weight: 800; }
+    .tl-card p { margin: 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+
+    /* 台股純度排行榜 */
+    .rank-toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .flt-btn {
+      border: 1px solid var(--line);
+      background: var(--bg-body);
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .flt-btn:hover { color: var(--ink-1); border-color: var(--line-strong); }
+    .flt-btn.on { background: var(--ink-1); color: #fff; border-color: var(--ink-1); }
+
+    .search-box {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      color: var(--ink-1);
+      width: 240px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); background: #fff; }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      font-size: 13px;
+      color: var(--ink-2);
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+    .legend-bar i {
+      display: inline-block;
+      width: 22px;
+      height: 10px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .tier-block {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .tier-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 10px;
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .tier-title small { font-weight: 500; color: var(--ink-3); font-size: 13.5px; }
+
+    .rk-row {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      padding: 12px 6px;
+      display: grid;
+      grid-template-columns: 32px 280px 1fr 84px;
+      gap: 12px;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--sans);
+      color: var(--ink-1);
+      transition: background-color 0.15s;
+    }
+    .rk-row:last-of-type { border-bottom: 0; }
+    .rk-row:hover { background: var(--bg-body); border-radius: 10px; }
+    .rk-row.hit { background: var(--accent-soft); transition: background 1.5s; }
+    .rk-no { font-family: var(--serif); font-weight: 700; color: var(--ink-3); text-align: right; font-size: 14px; }
+    .rk-name { font-weight: 800; font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rk-name small { font-weight: 500; color: var(--ink-3); font-size: 13px; }
+    .tag-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    .tag-detail {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .rk-bar {
+      position: relative;
+      height: 14px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .rk-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: var(--accent);
+      border-radius: 999px;
+      min-width: 4px;
+    }
+    .rk-fill.est {
+      background: repeating-linear-gradient(135deg, var(--accent) 0 5px, rgba(255,255,255,0.45) 5px 9px);
+    }
+    .rk-range {
+      position: absolute;
+      top: 50%;
+      height: 2px;
+      background: var(--ink-1);
+      transform: translateY(-50%);
+    }
+    .rk-pct {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 18px;
+      text-align: right;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+    }
+    .rk-pct.sm { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+
+    /* 展開三欄式視覺化細節卡 */
+    .rk-drawer {
+      background: var(--bg-body);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      margin: 6px 0 12px;
+    }
+    .drawer-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px 16px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-head b { font-family: var(--serif); font-size: 22px; color: var(--accent); }
+    .drawer-head span { font-size: 13.5px; color: var(--ink-2); }
+    .caliber-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      color: var(--ink-1);
+    }
+
+    .vz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 16px;
+    }
+    .vz-col {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .vz-col h4 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+    .vz-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .vz-tile { background: var(--bg-body); border-radius: 10px; padding: 9px 11px; }
+    .vz-tile small { display: block; font-size: 12px; color: var(--ink-3); }
+    .vz-tile b { display: block; font-family: var(--serif); font-size: 17px; color: var(--ink-1); margin: 2px 0; }
+    .vz-tile span { display: block; font-size: 12px; color: var(--ink-2); line-height: 1.4; }
+
+    .vz-mixbar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--bg-subtle); }
+    .vz-mixleg { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; }
+    .vz-mixleg li { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--ink-2); }
+    .vz-mixleg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+
+    .vz-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 13.5px; color: var(--ink-2); }
+    .vz-ul li { position: relative; padding-left: 14px; line-height: 1.55; }
+    .vz-ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.58em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* 多空分歧 */
+    .debate-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .debate-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .debate-card h3 { margin: 0 0 12px; font-size: 17px; font-weight: 800; }
+    .deb-row { display: grid; grid-template-columns: 24px 1fr; gap: 8px 10px; align-items: start; font-size: 14px; color: var(--ink-2); }
+    .deb-tag {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 12px; font-weight: 800; color: #fff;
+    }
+    .deb-tag.bull { background: #0e7490; }
+    .deb-tag.bear { background: #be123c; }
+
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line-strong);
+      color: var(--ink-3);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    #webglFallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      z-index: 20;
+    }
+
+
+    /* 跨產業重疊與深度研究卡片增強樣式 */
+    .tag-xref {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #141518;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+    .xref-toggle {
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .xref-toggle:hover { background: var(--accent); color: #fff; }
+    .xref-toggle.on { background: var(--accent); color: #fff; box-shadow: 0 4px 12px var(--accent-glow); }
+
+    .xref-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+    }
+    .xref-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-2);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .xref-pill {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      color: var(--ink-1);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .xref-pill:hover {
+      background: #141518;
+      color: #fff;
+      border-color: #141518;
+      transform: translateY(-1px);
+    }
+    .xref-pill.cur {
+      color: #fff;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+    .xref-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: none;
+    }
+    .vz-summary {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.65;
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg-body);
+      border-radius: 10px;
+      border-left: 3px solid var(--accent);
+    }
+    .risk-box {
+      margin-top: 6px;
+      background: #fff5f5;
+      border: 1px solid rgba(190, 18, 60, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .risk-box h5 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #be123c;
+      letter-spacing: 0.06em;
+    }
+    .risk-ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 5px;
+      font-size: 12.8px;
+      color: #7f1d1d;
+    }
+    .risk-ul li {
+      position: relative;
+      padding-left: 12px;
+      line-height: 1.5;
+    }
+    .risk-ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.56em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #be123c;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-head, .stage-grid, .vz-grid { grid-template-columns: 1fr; }
+      .kpi-strip, .timeline-grid { grid-template-columns: repeat(2, 1fr); }
+      .bento-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .kpi-strip, .bento-2, .timeline-grid, .debate-grid, .subsys-tabs { grid-template-columns: 1fr; }
+      .rk-row { grid-template-columns: 26px 1fr 72px; }
+      .rk-bar { grid-column: 2 / 4; }
+      .viewport-card { min-height: 440px; }
+    }
+  </style>
+</head>
+<body data-ind="ev">
+
+  <!-- 頂部懸浮膠囊導覽列 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+            <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>硬體結構與台股供應鏈</span>
+      </a>
+      <div class="ind-switch" role="navigation" aria-label="切換產業主題" style="overflow-x:auto;max-width:100%;">
+        <a class="pill-btn" href="index.html">總覽</a>
+        <a class="pill-btn" href="ai.html">AI 伺服器</a>
+        <a class="pill-btn" href="cpo.html">矽光子 / 光通訊</a>
+        <a class="pill-btn" href="bot.html">人形機器人</a>
+        <a class="pill-btn" href="fab.html">廠務設備</a>
+        <a class="pill-btn" href="sub.html">基板材料</a>
+        <a class="pill-btn" href="mem.html">記憶體</a>
+        <a class="pill-btn" href="leo.html">低軌衛星</a>
+        <a class="pill-btn" href="osat.html">封裝測試</a>
+        <a class="pill-btn" href="pas.html">被動元件</a>
+        <a class="pill-btn" href="thm.html">散熱</a>
+        <a class="pill-btn" href="icd.html">IC 設計</a>
+        <a class="pill-btn" href="mat.html">半導體材料</a>
+        <a class="pill-btn" href="waf.html">矽晶圓</a>
+        <a class="pill-btn" href="pwr.html">AI 電力重電</a>
+        <a class="pill-btn" href="conn.html">高速連接線束</a>
+        <a class="pill-btn" href="def.html">無人機軍工</a>
+        <a class="pill-btn" href="edg.html">邊緣AI與資安</a>
+        <a class="pill-btn active" href="ev.html">電動車與自駕</a>
+      </div>
+
+      <nav class="nav-links" aria-label="頁面章節">
+        <a href="#sec-stage" class="on">3D 結構</a>
+        <a href="#sec-arch">技術架構</a>
+        <a href="#sec-timeline">量產時程</a>
+        <a href="#sec-rank">台股純度</a>
+        <a href="#sec-debate">多空分歧</a>
+      </nav>
+    </div>
+    <div class="progress-bar" id="scrollProgress"></div>
+  </header>
+
+  <main class="container">
+    <!-- Hero 標題區 -->
+    <section class="hero-head">
+      <div>
+        <div class="eyebrow" id="heroEyebrow">2026–2027 算力基礎設施</div>
+        <h1 class="hero-title" id="heroTitle">AI 伺服器：從機板到整櫃液冷</h1>
+      </div>
+      <p class="hero-desc" id="heroDesc">
+        單顆 GPU 功耗突破千瓦、整櫃功耗邁向 120 kW 以上，散熱從氣冷跨入水冷閉迴路，銅箔基板升級至 M8/M9。拖曳旋轉或點擊下方子系統按鈕，直接透視關鍵零件與台股受惠指標。
+      </p>
+    </section>
+
+    <!-- 3D 結構解剖主舞台 -->
+    <section class="stage-grid" id="sec-stage">
+      <div class="viewport-card">
+        <canvas id="stageCanvas"></canvas>
+        <div id="webglFallback"></div>
+        <div class="callout-layer" id="calloutLayer"></div>
+
+        <div class="vp-top">
+          <div class="vp-badge">
+            <small id="vpSubtitle">3D 結構即時檢視台</small>
+            <b id="vpModelName">NVL72 液冷運算托盤（Compute Tray）</b>
+          </div>
+          <div class="vp-actions">
+            <button type="button" class="ctrl-btn" id="btnAutoRotate">自動旋轉：關</button>
+            <button type="button" class="ctrl-btn" id="btnResetView">重置視角</button>
+          </div>
+        </div>
+
+        <div class="vp-bottom">
+          <div class="explode-box">
+            <label for="explodeRange">爆炸拆解</label>
+            <input type="range" id="explodeRange" min="0" max="100" value="0">
+            <span class="explode-val tnum" id="explodeVal">0%</span>
+          </div>
+          <div class="cam-presets" role="group" aria-label="視角預設">
+            <button type="button" class="preset-btn active" data-cam="overview">總覽</button>
+            <button type="button" class="preset-btn" data-cam="closeup">特寫</button>
+            <button type="button" class="preset-btn" data-cam="macro">微距</button>
+            <button type="button" class="preset-btn" data-cam="explode">全拆</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector-card">
+        <div>
+          <div class="subsys-tabs" id="subsysTabs"></div>
+          <div style="margin-top: 18px;">
+            <div class="station-eye">
+              <span id="stCode">模組 01</span>
+              <span id="stIndex">01 / 04</span>
+            </div>
+            <h2 class="station-title" id="stTitle">雙顆 GPU 封裝與 HBM 記憶體</h2>
+            <p class="station-desc" id="stDetail"></p>
+          </div>
+        </div>
+
+        <div class="kpi-box">
+          <b id="stMetric">高熱流密度封裝</b>
+          <span id="stMetricSub">CoWoS 先進封裝與多晶片互連</span>
+        </div>
+
+        <div>
+          <div style="font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.08em; margin-bottom: 8px;">台股關鍵供應鏈（點擊跳轉詳情）</div>
+          <div class="chip-row" id="stChips"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 四大關鍵數據指標列 -->
+    <section class="kpi-strip" id="kpiStrip"></section>
+
+    <!-- 技術架構與圖解 -->
+    <section id="sec-arch">
+      <div class="sec-head">
+        <h2>技術架構與規格演進</h2>
+        <p id="archSubtitle">從單點零組件升級到系統級整合，看清價值量往哪裡集中</p>
+      </div>
+      <div class="bento-2" id="archGrid"></div>
+    </section>
+
+    <!-- 量產時程 -->
+    <section id="sec-timeline">
+      <div class="sec-head">
+        <h2>2026 – 2028 量產與世代節奏</h2>
+        <p>決定零組件廠營收何時放量的關鍵時間點</p>
+      </div>
+      <div class="timeline-grid" id="timelineGrid"></div>
+    </section>
+
+    <!-- 台股純度排行榜 -->
+    <section id="sec-rank">
+      <div class="sec-head">
+        <h2>台股營收純度排行（核對 2026Q3 最新法說會）</h2>
+        <p>依「該產業相關營收占公司合併營收比重」排序，點擊任一列展開三欄式財務與產品細節卡</p>
+      </div>
+
+      <div class="rank-toolbar">
+        <div class="filter-pills" id="filterPills"></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="xref-toggle" id="btnOnlyXref">僅看跨產業重疊股</button>
+          <input type="search" class="search-box" id="searchInput" placeholder="搜尋公司、代號、產品或客戶">
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <span><i style="background:var(--accent)"></i>法說會或財報明確揭露比重</span>
+        <span><i style="background:repeating-linear-gradient(135deg,var(--accent) 0 5px,rgba(255,255,255,0.45) 5px 9px)"></i>未單獨拆出，依所屬部門比重推算</span>
+        <span>├─┤ 法說給出之區間範圍</span>
+      </div>
+
+      <div id="rankContainer"></div>
+    </section>
+
+    <!-- 市場多空分歧 -->
+    <section id="sec-debate">
+      <div class="sec-head">
+        <h2>市場看法分歧焦點</h2>
+        <p>同一項技術演進，樂觀與保守資金各自定價的關鍵</p>
+      </div>
+      <div class="debate-grid" id="debateGrid"></div>
+    </section>
+
+    <footer>
+      <span>數據口徑說明：核對各公司 2026 年第三季法說會簡報與財報公告；未單獨拆分之業務以所屬產品線比重推算並以斜紋標示。</span>
+      <span>3D 模型為工程結構示意，僅供產業研究參考，非投資建議。</span>
+    </footer>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    /* ================= 產業資料庫（核對 2026Q3 法說會數據） ================= */
+ const CURRENT_IND = 'ev';
+    const DATA = {
+      ev: {"eyebrow": "2026–2029 自駕感測與 800V 電氣化", "title": "電動車、自駕光達（LiDAR）與車用電子", "desc": "歷經兩年車用晶片庫存調整後，2027 年全球電動車與混合動力車邁向 800V 高壓碳化矽（SiC）平台與 L3/L4 自駕 Robotaxi 商轉，帶動車載多鏡頭、光達（LiDAR）、車用毫米波雷達、AR-HUD 智慧座艙與高壓功率半導體迎來谷底翻身。", "vpSub": "3D 電動車與自駕感測檢視台", "vpModel": "800V 滑板底盤・SiC 逆變器・車頂 LiDAR 光達與智慧座艙系統", "kpis": [{"label": "單車 ADAS 鏡頭用量", "val": "4 → 11–14 顆", "sub": "L2+ 升級 L3/L4 自駕帶動高畫素鏡頭倍增"}, {"label": "電動車高壓平台演進", "val": "400V → 800V SiC", "sub": "充電 10 分鐘續航 400 公里成中高階標配"}, {"label": "全球車用電子庫存狀態", "val": "去化完畢回補", "sub": "功率二極體、車用板與線束稼動率回升"}, {"label": "Robotaxi 自駕商轉", "val": "2027 規模化上路", "sub": "純視覺＋光達感測融合與車載算力躍升"}], "stations": [{"id": "chassis", "code": "車電 01", "name": "800V 滑板底盤、SiC 逆變器與三電系統", "detail": "整合高壓電池包、碳化矽（SiC）主驅逆變器、車載充電器（OBC）與高精密減速齒輪箱，實現高能效動力輸出與 800V 超快充能力。", "metric": "800V 高壓平台", "metricSub": "三電整合、精密齒輪與輕量化鎂鋁壓鑄", "partKey": "chassis", "cam": "closeup", "pin": [0.0, -0.25, 0.25], "focus": {"target": [0.0, -0.18, 0.15], "az": 0.48, "pol": 0.88, "dist": 3.8, "explode": 45}, "chips": ["2308", "2317", "1536", "4551", "2233", "6235"]}, {"id": "lidar", "code": "車電 02", "name": "車頂 LiDAR 光達與 ADAS 多鏡頭感測陣列", "detail": "非球面模造玻璃車載鏡頭（防高溫失焦）、1550nm/905nm 固態光達光學模組與車用 CIS 影像感測封測，構成 L3/L4 自駕車全天候雙眼。", "metric": "單車 11+ 顆鏡頭", "metricSub": "模造玻璃鏡頭與車用 CIS 封測壁壘", "partKey": "lidar", "cam": "macro", "pin": [0.0, 0.55, -0.2], "focus": {"target": [0.0, 0.42, -0.15], "az": -0.38, "pol": 0.78, "dist": 3.4, "explode": 52}, "chips": ["3019", "6271", "3059", "4976"]}, {"id": "radar", "code": "車電 03", "name": "77GHz 毫米波雷達與車用功率半導體模組", "detail": "77GHz 4D 成像毫米波雷達、車用 IGBT/SiC MOSFET、高壓二極體與車用導線架，搭配高頻車用雷達 PCB 與高壓防水連接器。", "metric": "車規 AEC-Q101 認證", "metricSub": "功率半導體＋車用雷達與 PCB 剛需", "partKey": "radar", "cam": "explode", "pin": [1.45, 0.02, 0.0], "focus": {"target": [1.15, 0.0, 0.0], "az": 0.85, "pol": 0.86, "dist": 3.6, "explode": 50}, "chips": ["3552", "2231", "2481", "5425", "3675", "8255", "2351"]}, {"id": "cockpit", "code": "車電 04", "name": "智慧座艙 AR-HUD、Mini LED 車燈與高頻線束", "detail": "擴增實境抬頭顯示器（AR-HUD）、貫穿式智慧矩陣 LED 車燈、車用多層 HDI 控制板與高壓/高頻乙太網路線束，重新定義智慧車內體驗。", "metric": "座艙電子價值倍增", "metricSub": "AR-HUD、車燈模組與高階車用板", "partKey": "cockpit", "cam": "overview", "pin": [-1.25, 0.22, 0.45], "focus": {"target": [-0.95, 0.15, 0.3], "az": -0.62, "pol": 0.92, "dist": 4.0, "explode": 40}, "chips": ["2497", "3717", "2355", "3715", "6279", "3665"]}], "archSubtitle": "電動化進入 800V 普及期、智能化跨入 L3/L4 自駕，單車含矽量與光學價值雙升", "arch": [{"title": "燃油車 → 800V 智慧自駕電動車：單車電子 BOM 結構巨變", "lead": "車用電子占整車成本比重由傳統燃油車約 25% 躍升至智慧電動車的 50% 以上，功率半導體、鏡頭/光達、車用板與高壓線束為最大增量。", "svg": "<svg viewBox=\"0 0 420 190\" role=\"img\" aria-label=\"智慧電動車電子BOM演進\">\n              <rect width=\"420\" height=\"190\" fill=\"#11151c\"/>\n              <rect x=\"20\" y=\"36\" width=\"180\" height=\"50\" rx=\"8\" fill=\"#0d2e2a\" stroke=\"#10b981\"/>\n              <text x=\"110\" y=\"58\" fill=\"#6ee7b7\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\">800V 三電與功率元件</text>\n              <text x=\"110\" y=\"75\" fill=\"#94a3b8\" font-size=\"10\" text-anchor=\"middle\">台達電・強茂・台半・朋程・順德</text>\n              <rect x=\"220\" y=\"36\" width=\"180\" height=\"50\" rx=\"8\" fill=\"#17253b\" stroke=\"#38bdf8\"/>\n              <text x=\"310\" y=\"58\" fill=\"#bae6fd\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\">自駕視覺與光達雷達</text>\n              <text x=\"310\" y=\"75\" fill=\"#94a3b8\" font-size=\"10\" text-anchor=\"middle\">亞光・同欣電・同致・為升・佳凌</text>\n              <rect x=\"20\" y=\"104\" width=\"180\" height=\"50\" rx=\"8\" fill=\"#291d12\" stroke=\"#f59e0b\"/>\n              <text x=\"110\" y=\"126\" fill=\"#fcd34d\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\">車用板與高壓高頻線束</text>\n              <text x=\"110\" y=\"143\" fill=\"#94a3b8\" font-size=\"10\" text-anchor=\"middle\">敬鵬・定穎・胡連・貿聯-KY</text>\n              <rect x=\"220\" y=\"104\" width=\"180\" height=\"50\" rx=\"8\" fill=\"#2d1526\" stroke=\"#f43f5e\"/>\n              <text x=\"310\" y=\"126\" fill=\"#fda4af\" font-size=\"11.5\" font-weight=\"700\" text-anchor=\"middle\">智慧座艙與輕量化機構</text>\n              <text x=\"310\" y=\"143\" fill=\"#94a3b8\" font-size=\"10\" text-anchor=\"middle\">怡利電・聯嘉・華孚・和大・智伸科</text>\n            </svg>", "bars": [{"name": "純電動車單車功率半導體價值（對比燃油車）", "val": "暴增 4 – 5 倍", "pct": 90}, {"name": "L3/L4 自駕車單車感測器（鏡頭＋雷達＋光達）", "val": "20 – 30 顆以上", "pct": 84, "alt": true}]}, {"title": "自駕感測路線：純視覺多鏡頭 vs. 光達（LiDAR）融合", "lead": "Tesla 堅持高畫素多鏡頭純視覺方案，歐美中多數車廠與 Waymo 則採「鏡頭＋77GHz 毫米波雷達＋固態 LiDAR」多感測融合，台廠兩大陣營通吃。", "svg": "<svg viewBox=\"0 0 420 190\" role=\"img\" aria-label=\"自駕感測路線對比\">\n              <rect width=\"420\" height=\"190\" fill=\"#11151c\"/>\n              <rect x=\"24\" y=\"42\" width=\"174\" height=\"106\" rx=\"10\" fill=\"#17253b\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/>\n              <text x=\"111\" y=\"72\" fill=\"#7dd3fc\" font-size=\"12.5\" font-weight=\"700\" text-anchor=\"middle\">純視覺多鏡頭路線</text>\n              <text x=\"111\" y=\"98\" fill=\"#ffffff\" font-size=\"15\" font-weight=\"900\" text-anchor=\"middle\">8–12 顆玻塑鏡頭</text>\n              <text x=\"111\" y=\"122\" fill=\"#94a3b8\" font-size=\"10.5\" text-anchor=\"middle\">高畫素 CIS＋端到端 AI 模型</text>\n              <rect x=\"222\" y=\"42\" width=\"174\" height=\"106\" rx=\"10\" fill=\"#0d2e2a\" stroke=\"#10b981\" stroke-width=\"1.5\"/>\n              <text x=\"309\" y=\"72\" fill=\"#6ee7b7\" font-size=\"12.5\" font-weight=\"700\" text-anchor=\"middle\">多感測器融合路線</text>\n              <text x=\"309\" y=\"98\" fill=\"#ffffff\" font-size=\"15\" font-weight=\"900\" text-anchor=\"middle\">鏡頭＋雷達＋LiDAR</text>\n              <text x=\"309\" y=\"122\" fill=\"#99f6e4\" font-size=\"10.5\" text-anchor=\"middle\">惡劣天候高冗餘安全防護</text>\n            </svg>", "bars": [{"name": "固態車載光達（LiDAR）單價下探速度", "val": "已降至 200–500 美元", "pct": 78}, {"name": "AR-HUD 抬頭顯示器新車滲透率年複合成長", "val": "逾 40%", "pct": 80, "alt": true}]}], "timeline": [{"time": "2026 Q4", "title": "歐美車用半導體與功率元件庫存見底", "desc": "Tier 1 車廠重啟拉貨，二極體、MOSFET 與車用 PCB 稼動率逐步回升。"}, {"time": "2027 H1", "title": "平價電動車與 Robotaxi 自駕車隊擴大上路", "desc": "美系大廠 Robotaxi 與平價電動車款放量，拉動車載鏡頭、齒輪與線束需求。"}, {"time": "2027 H2", "title": "800V 碳化矽平台與固態 LiDAR 普及至中階車", "desc": "高壓功率模組、導線架與光學感測元件單車產值持續上移。"}, {"time": "2028–2029", "title": "軟體定義汽車（SDV）與區域架構（Zonal）成型", "desc": "車用高頻乙太網路、大尺寸 AR-HUD 與中央域控制器 PCB 成為標配。"}], "groups": {"all": "全部", "power": "三電與精密機構", "adas": "自駕光學與座艙", "semi": "車用功率元件與PCB"}, "companies": [{"c": "2497", "n": "怡利電", "m": "上市", "p": 98, "lo": 96, "hi": 100, "q": "a", "per": "2026Q3 法說揭露（車用 AR-HUD 擴增實境抬頭顯示器與 ADAS 智慧座艙占 98%）", "grp": ["adas"], "d": "3D 裸視 AR-HUD 擴增實境抬頭顯示器、VPA 語音助理、電動車智慧座艙電子", "cu": "吉利、比亞迪、紅旗、豐田（Toyota）東南亞與歐美車廠", "w": "全球車用 AR-HUD 抬頭顯示器領導廠之一，3D AR-HUD 獲多家中國新能源車與國際車廠導入量產，並透過併購歐洲統亞拓展歐美車廠版圖。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "智慧座艙與 HUD", "v": "98%", "s": "全球車用 AR-HUD 領導廠"}, {"l": "規格升級", "v": "3D AR-HUD 放量", "s": "單價為傳統 HUD 的 3–4 倍"}, {"l": "純度區間／口徑", "v": "96% – 100%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["抬頭顯示器（HUD / AR-HUD）", 52], ["車載主機、ADAS 與智慧座艙", 46], ["其他", 2]], "next": ["歐美與印度新車廠 AR-HUD 專案 2027 量產", "併購歐洲車電夥伴整合綜效顯現", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 98, "d_short": "3D 裸視 AR-HUD 擴增實境抬頭顯示器"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「3D 裸視 AR-HUD 擴增實境抬頭顯示器」切入 吉利 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "製造與營運基地涵蓋 歐洲、中國大陸，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "3552", "n": "同致", "m": "上櫃", "p": 98, "lo": 96, "hi": 100, "q": "a", "per": "2026Q3 法說揭露（倒車雷達、環景影像 AVM、自動泊車 APA 與 77GHz 雷達占 98%）", "grp": ["adas"], "d": "自動代客泊車系統（APA/AVP）、360 度環景影像系統、超音波與 77GHz 毫米波雷達", "cu": "通用（GM）、福特、比亞迪、長城與全球前十大車廠", "w": "亞洲最大車用倒車雷達與自動泊車系統（APA）供應商，受惠中系與美系車廠將自動泊車與盲區偵測下放至平價車款，營收隨車市回溫。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "車用 ADAS 純度", "v": "98%", "s": "亞洲最大自動泊車系統商"}, {"l": "升級趨勢", "v": "影像＋雷達融合", "s": "單車系統整合價值倍增"}, {"l": "純度區間／口徑", "v": "96% – 100%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["自動泊車、環景與車載鏡頭", 56], ["超音波與毫米波雷達感測", 42], ["其他車用電子", 2]], "next": ["美系與中系車廠高階自動泊車專案量產", "77GHz 毫米波雷達與行泊一體域控出貨", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 98, "d_short": "自動代客泊車系統（APA/AVP）"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「自動代客泊車系統（APA/AVP）」切入 通用（GM） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "2231", "n": "為升", "m": "上市", "p": 95, "lo": 92, "hi": 98, "q": "a", "per": "2026Q3 法說揭露（車用 77GHz 毫米波雷達、胎壓偵測 TPMS 與電裝開關占 95%）", "grp": ["adas"], "d": "77GHz 4D 成像毫米波雷達、內輪差盲區偵測（BSIS）、通用型胎壓偵測器（TPMS）", "cu": "歐美售後維修通路（AM）、北美校車與重卡車廠、亞太商用車廠", "w": "台灣車用毫米波雷達領頭羊，受惠歐美日法規強制大型商用車安裝盲區防撞雷達（BSIS），加上高毛利北美 AM 胎壓偵測器穩健貢獻現金流。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "車用雷達與感測", "v": "95%", "s": "台灣 77GHz 毫米波雷達先鋒"}, {"l": "法規剛需", "v": "商用車防撞法規", "s": "歐美重卡與校車雷達標配"}, {"l": "純度區間／口徑", "v": "92% – 98%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["車用電裝開關與 TPMS 感測", 68], ["77GHz 毫米波防撞雷達系統", 27], ["其他", 5]], "next": ["4D 成像毫米波雷達與無人機偵測雷達拓展", "歐美商用車主動防撞雷達出貨比重提升", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 95, "d_short": "77GHz 4D 成像毫米波雷達"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「77GHz 4D 成像毫米波雷達」切入 歐美售後維修通路（AM） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "6279", "n": "胡連", "m": "上櫃", "p": 94, "lo": 90, "hi": 98, "q": "a", "per": "2026Q3 法說揭露（汽車高壓防水連接器、高頻乙太網路與保險絲盒占營收 94%）", "grp": ["semi", "power"], "d": "電動車高壓連接器、自駕車高頻乙太網路連接器、智慧配電盒與域控制器線束", "cu": "比亞迪、吉利、長安、歐美 Tier 1（Lear/Magna）與美系車廠", "w": "台灣汽車連接器絕對龍頭，受惠中國新能源車滲透率破五成及歐美一線車廠高頻高速連接器放量，營收與 EPS 連年創高。此外，公司同時橫跨高速連接線束(94%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用連接器純度", "v": "94%", "s": "台灣汽車連接器龍頭"}, {"l": "單車價值翻倍", "v": "高壓＋高頻升級", "s": "歐美一線車廠訂單放量"}, {"l": "純度區間／口徑", "v": "90% – 98%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 高速連接線束"}], "mix": [["車用高壓與高頻連接器", 78], ["車用保險絲盒與線束總成", 16], ["其他", 6]], "next": ["2027 年歐美車廠高頻乙太網路連接器放量", "印尼與越南新廠擴大東南亞與全球市占", "跨產業協同放量：同步追蹤高速連接線束等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "conn", "l": "高速連接線束", "color": "#0891b2", "p": 94, "d_short": "電動車高壓防水連接器"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 94, "d_short": "電動車高壓連接器"}], "moat": "台灣汽車連接器絕對龍頭（純度 94%），受惠中國新能源車滲透率破五成及歐美一線 Tier 1 高壓與高頻乙太網路連接器放量，營收與 EPS 連年創歷史新高。", "cap": "台灣汐止、中國南京/東莞、越南與印尼新廠全面投產，加速拓展東南亞與歐美市場。", "risk": ["中國大陸新能源車廠價格內捲與常態性年降（APR）對中低階料號毛利的壓縮", "國際銅價劇烈波動若未能即時轉嫁，短期會影響單季毛利率 1–2 個百分點"]}, {"c": "3346", "n": "麗清", "m": "上市", "p": 92, "lo": 78, "hi": 100, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（電動車與自駕相關業務營收占比約 92%）", "grp": ["adas"], "d": "電動車貫穿式 LED 尾燈、智慧矩陣頭燈（ADB）模組與頭燈控制器（PCBA）", "cu": "比亞迪、上汽、長安、美系車廠（GM 等）與全球 Tier 1 車燈大廠（華域視覺等）", "w": "純度逾九成的車用 LED 車燈模組專家，隨新能源車全面標配貫穿式尾燈與智慧動態頭燈，單車 LED 模組價值量大幅提升。", "tiles": [{"l": "電動車與自駕純度", "v": "92%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車貫穿式 LED 尾燈", "s": "比亞迪"}, {"l": "純度區間／口徑", "v": "78% – 100%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["LED 尾燈與頭燈模組（新能源車為主）", 78], ["頭燈控制器（PCBA）與車內氛圍燈", 22]], "next": ["美系車廠頭燈控制器訂單於桃園觀音廠穩步放量", "新能源車智慧矩陣頭燈與發光格柵滲透率攀升", "高單價頭燈模組占比提升優化毛利率"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 92, "d_short": "電動車貫穿式 LED 尾燈"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車貫穿式 LED 尾燈」切入 比亞迪 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "3162", "n": "精確", "m": "上櫃", "p": 88, "lo": 75, "hi": 99, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（電動車與自駕相關業務營收占比約 88%）", "grp": ["power"], "d": "電動車鋁合金動力電池盒（Battery Tray）、壓鑄車身結構件與 AI 水冷散熱板探索", "cu": "Volvo、VW、Stellantis、小鵬、長城及歐洲一線車廠與電池大廠（寧德時代等）", "w": "敏實集團旗下電動車鋁合金電池盒主力廠，塞爾維亞歐洲廠與中國多座基地同步出貨，直接受惠電動車車身與電池盒輕量化浪潮。", "tiles": [{"l": "電動車與自駕純度", "v": "88%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車鋁合金動力電池盒（Ba", "s": "Volvo"}, {"l": "純度區間／口徑", "v": "75% – 99%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["電動車鋁合金動力電池盒與車身件", 88], ["鋁合金工業結構件與新興散熱件", 12]], "next": ["歐洲塞爾維亞廠承接歐系車廠電池盒長單放量", "電池盒產品與一體化壓鑄結構件營收創高", "延伸鋁合金製程跨足 AI 液冷與儲能冷板應用"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 88, "d_short": "電動車鋁合金動力電池盒（Battery Tray"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車鋁合金動力電池盒（Battery Tray）」切入 Volvo 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "3717", "n": "聯嘉投控", "m": "上市", "p": 88, "lo": 84, "hi": 92, "q": "a", "per": "2026Q3 法說揭露（北美與全球電動車 LED 頭尾燈模組與智慧車燈占營收 88%）", "grp": ["adas"], "d": "貫穿式 LED 尾燈、智慧矩陣頭燈（ADB）、電動車發光車標與車用 Mini LED 顯示", "cu": "Tesla、Ford、GM、Rivian、保時捷等歐美一線車廠", "w": "北美新車 LED 車燈模組市占名列前茅，墨西哥新廠投產享有 USMCA 北美關稅豁免優勢，並推出高附加價值智慧動態車燈模組。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "車用 LED 模組純度", "v": "88%", "s": "北美電動車與傳統車廠主力"}, {"l": "關稅優勢", "v": "墨西哥新廠投產", "s": "享 USMCA 北美在地關稅優勢"}, {"l": "純度區間／口徑", "v": "84% – 92%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["車用 LED 頭尾燈模組", 88], ["交通號誌與顯示屏", 12]], "next": ["墨西哥新廠稼動率爬坡帶動毛利率翻揚", "歐美新世代電動車智慧動態車燈放量", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 88, "d_short": "貫穿式 LED 尾燈"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「貫穿式 LED 尾燈」切入 Tesla 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "製造與營運基地涵蓋 墨西哥，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "6235", "n": "華孚", "m": "上市", "p": 88, "lo": 84, "hi": 92, "q": "a", "per": "2026Q3 法說揭露（新能源車大尺寸鋁鎂合金車載顯示器支架與機構件占營收近九成）", "grp": ["power", "adas"], "d": "電動車超輕量化鋁鎂合金中控大螢幕支架、儀表板橫樑、電池包與馬達殼體", "cu": "歐美日一線車廠、Tesla 與全球車載面板 Tier 1 大廠", "w": "全球車用鋁鎂合金半固態觸變射出成形龍頭，受惠電動車追求極致輕量化與大尺寸一體化聯屏趨勢，馬鞍山與含山新廠產能持續開出。此外，公司同時橫跨人形機器人(6%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用輕量化純度", "v": "88%", "s": "車用鋁鎂合金成形龍頭"}, {"l": "單車價值提升", "v": "大尺寸聯屏支架", "s": "3,000 噸以上大型機台壁壘"}, {"l": "純度區間／口徑", "v": "84% – 92%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 人形機器人"}], "mix": [["新能源車與汽車鋁鎂合金件", 88], ["工業與其他機構件", 12]], "next": ["歐美日新世代電動車大型鋁鎂件 2027 放量", "切入無人機與機器人輕量化鋁鎂骨架", "跨產業協同放量：同步追蹤人形機器人等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 88, "d_short": "電動車超輕量化鋁鎂合金中控大螢幕支架"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 6, "d_short": "人形機器人輕量化鋁鎂合金關節外殼與軀幹骨架"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車超輕量化鋁鎂合金中控大螢幕支架」切入 歐美日一線車廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨人形機器人等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "8255", "n": "朋程", "m": "上櫃", "p": 88, "lo": 84, "hi": 92, "q": "a", "per": "2026Q3 法說揭露（中美晶集團旗下，車用高效能二極體、48V MOSFET 與 SiC 模組占 88%）", "grp": ["semi"], "d": "48V 輕油電混動（MHEV）MOSFET 模組、高效能車用二極體（ULLD）、800V SiC 功率模組", "cu": "全球前十大車用發電機與 Tier 1 大廠（Valeo、Bosch 等）", "w": "全球車用整流二極體市占逾五成的絕對霸主，受惠歐美油電混合車（HEV/MHEV）銷量大爆發，48V MOSFET 模組產線滿載並推進 SiC 模組。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "車用功率元件純度", "v": "88%", "s": "全球車用二極體市占逾五成"}, {"l": "混動車大贏家", "v": "48V 模組滿載", "s": "歐美油電車銷量爆發受惠"}, {"l": "純度區間／口徑", "v": "84% – 92%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["車用高效能二極體（LLD/ULLD）", 62], ["48V MOSFET 與 SiC 模組", 26], ["其他車用電子", 12]], "next": ["2027 年 48V 模組產能再擴充支應混動車", "與中美晶集團合作推進車用 SiC 功率模組", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 88, "d_short": "48V 輕油電混動（MHEV）MOSFET 模組"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「48V 輕油電混動（MHEV）MOSFET 模組」切入 全球前十大車用發電機與 Tier 1 大廠（Valeo 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "2239", "n": "英利-KY", "m": "上市", "p": 86, "lo": 73, "hi": 96, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（電動車與自駕相關業務營收占比約 86%）", "grp": ["power"], "d": "電動車熱沖壓高強度車身結構件、鋁合金防撞樑與非金屬電池下護板", "cu": "Volvo、Benz、BMW、一汽大眾、吉利與中國主流新能源車廠", "w": "深耕汽車車身輕量化安全結構件逾三十年，具備鋁合金、熱沖壓鋼與複材三大輕量化製程，切入多家歐系與新能源車電池護板。", "tiles": [{"l": "電動車與自駕純度", "v": "86%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車熱沖壓高強度車身結構件", "s": "Volvo"}, {"l": "純度區間／口徑", "v": "73% – 96%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["新能源車與燃油車金屬／熱沖壓車身結構件", 74], ["非金屬輕量化複合材料護板與電池殼件", 26]], "next": ["新能源車熱沖壓件與電池防護結構件占比持續拉升", "歐系與中國自主新能源車新車型量產挹注營收", "產線整合與原料成本控制推動獲利改善"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 86, "d_short": "電動車熱沖壓高強度車身結構件"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車熱沖壓高強度車身結構件」切入 Volvo 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "1563", "n": "巧新", "m": "上市", "p": 84, "lo": 71, "hi": 94, "q": "a", "per": "2026 財報與法說揭露（車用鍛造輪圈與底盤件占營收逾八成）", "grp": ["power"], "d": "全球頂級電動車與超跑專用輕量化鍛造鋁合金輪圈、底盤鍛造懸吊安全件", "cu": "Porsche、Mercedes-Benz、BMW、Ferrari、Lexus 及美系豪華電動車廠", "w": "全球豪華車與電動車鍛造鋁圈龍頭，車用輕量化鍛造件本業占營收逾八成，並以回收再生鋁（RESAICAL）搶攻歐美車廠減碳剛需，同時延伸半導體與機器人鍛造件。", "tiles": [{"l": "電動車與自駕純度", "v": "84%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "全球頂級電動車與超跑專用輕量", "s": "Porsche"}, {"l": "純度區間／口徑", "v": "71% – 94%", "s": "法說揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 人形機器人"}], "mix": [["電動車與豪華車輕量化鍛造輪圈與底盤件", 84], ["再生鋁材、半導體設備與機器人鍛造新事業", 16]], "next": ["歐美豪華電動車輕量化鍛造輪圈與底盤件長單穩定", "低碳再生鋁（RESAICAL）獲歐洲豪華車廠大量採用", "半導體設備腔體與機器人鍛造件拓展非車用第二曲線"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 84, "d_short": "全球頂級電動車與超跑專用輕量化鍛造鋁合金輪圈"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 6, "d_short": "高強度輕量化鋁合金鍛造關節與結構件"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「全球頂級電動車與超跑專用輕量化鍛造鋁合金輪圈」切入 Porsche 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2228", "n": "劍麟", "m": "上市", "p": 84, "lo": 71, "hi": 94, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（電動車與自駕相關業務營收占比約 84%）", "grp": ["power"], "d": "電動車安全氣囊充氣殼體、預縮式安全帶導管與電子轉向系統（EPS）精密件", "cu": "Autoliv、ZF、Joyson 等全球前三大汽車安全系統 Tier 1 巨頭", "w": "全球汽車安全氣囊與安全帶精密零件隱形冠軍，無論燃油車或電動車皆屬剛性安全標配，且單車安全氣囊顆數隨法規持續增加。", "tiles": [{"l": "電動車與自駕純度", "v": "84%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車安全氣囊充氣殼體", "s": "Autoliv"}, {"l": "純度區間／口徑", "v": "71% – 94%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["汽車主動／被動安全精密零組件", 84], ["高階展示架與工業零件", 16]], "next": ["單車安全氣囊顆數增加與高階預縮安全帶滲透率提升", "電動車散熱與轉向系統新精密零件量產出貨", "波蘭與台灣廠區貼近歐美客戶並穩定高毛利"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 84, "d_short": "電動車安全氣囊充氣殼體"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車安全氣囊充氣殼體」切入 Autoliv 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "1536", "n": "和大", "m": "上市", "p": 82, "lo": 78, "hi": 86, "q": "a", "per": "2026Q3 法說揭露（電動車減速齒輪箱核心齒輪與傳動軸占營收逾八成）", "grp": ["power"], "d": "電動車單速/雙速減速齒輪箱、高精度傳動軸、並跨足半導體測試分選機與機器人齒輪", "cu": "Tesla、BorgWarner、BMW、Ford 與美系新創電動車廠", "w": "台灣最大電動車減速齒輪廠，美國新墨西哥廠因應北美在地製造需求建置，同時轉投資跨足 CoWoS 封裝測試設備與人形機器人減速機。此外，公司同時橫跨人形機器人(8%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用傳動純度", "v": "82%", "s": "美系電動車減速齒輪主力"}, {"l": "北美與跨界", "v": "美國新廠＋機器人", "s": "延伸精密齒輪至人形機器人"}, {"l": "純度區間／口徑", "v": "78% – 86%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 人形機器人"}], "mix": [["電動車與汽車減速齒輪箱", 82], ["農機、重機與新興精密件", 18]], "next": ["美系客戶平價電動車與 Robotaxi 帶動齒輪回溫", "美國新廠投產與人形機器人齒輪送樣進展", "跨產業協同放量：同步追蹤人形機器人等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 82, "d_short": "電動車單速/雙速減速齒輪箱"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 8, "d_short": "人形機器人關節用高精度行星與諧波減速機齒輪"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車單速/雙速減速齒輪箱」切入 Tesla 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨人形機器人等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 美國新墨西哥、墨西哥，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "2355", "n": "敬鵬", "m": "上市", "p": 80, "lo": 76, "hi": 84, "q": "a", "per": "2026Q3 法說揭露（全球前三大車用 PCB 製造商，汽車電路板占營收高達八成）", "grp": ["semi"], "d": "電動車電池管理（BMS）PCB、ADAS 自駕域控制器多層板、低軌衛星與網通板", "cu": "歐美日全球前二十大汽車電子 Tier 1 大廠", "w": "台灣純度最高的車用 PCB 龍頭（占比 80%），泰國廠大舉擴產承接歐美車廠非中訂單，並同步切入低軌衛星板優化整體毛利率。此外，公司同時橫跨基板材料(92%)、低軌衛星(8%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用 PCB 純度", "v": "80%", "s": "全球前三大汽車板龍頭"}, {"l": "海外擴產", "v": "泰國廠擴充", "s": "承接歐美車廠非中轉單"}, {"l": "純度區間／口徑", "v": "76% – 84%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 基板材料、低軌衛星"}], "mix": [["汽車與電動車電子 PCB", 80], ["網通、低軌衛星與工控板", 20]], "next": ["歐美車市回溫與電動車高層數車用板放量", "泰國新產線良率提升推升營業利益率", "跨產業協同放量：同步追蹤基板材料、低軌衛星等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 92, "d_short": "電動車電池管理（BMS）與自駕域控多層 PCB"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 80, "d_short": "電動車電池管理（BMS）PCB"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 8, "d_short": "低軌衛星地面用戶終端高頻電路板"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車電池管理（BMS）PCB」切入 歐美日全球前二十大汽車電子 Tier 1 大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨基板材料、低軌衛星等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 泰國，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "4721", "n": "美琪瑪", "m": "上櫃", "p": 78, "lo": 66, "hi": 87, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（電動車與自駕相關業務營收占比約 78%）", "grp": ["power"], "d": "電動車動力電池正極材料用硫酸鈷／硫酸鎳、電池回收循環提純與氧化觸媒", "cu": "Panasonic、日韓動力電池正極材料大廠與全球石化廠", "w": "台灣電池材料雙雄之一，深耕日系電動車電池供應鏈多年，並積極佈局電動車退役電池金屬循環回收再製商機。", "tiles": [{"l": "電動車與自駕純度", "v": "78%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車動力電池正極材料用硫酸", "s": "Panasonic"}, {"l": "純度區間／口徑", "v": "66% – 87%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["動力電池材料（硫酸鈷／硫酸鎳）", 66], ["PTA 氧化觸媒與回收特化材料", 34]], "next": ["歐美日非中電池供應鏈法規推升台灣電池材料廠價值", "動力電池回收再製金屬產線逐步放量", "原物料價格止穩帶動本業獲利回溫"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 78, "d_short": "電動車動力電池正極材料用硫酸鈷／硫酸鎳"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車動力電池正極材料用硫酸鈷／硫酸鎳」切入 Panasonic 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "1524", "n": "耿鼎", "m": "上市", "p": 76, "lo": 65, "hi": 85, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（電動車與自駕相關業務營收占比約 76%）", "grp": ["power"], "d": "北美汽車售後（AM）金屬鈑金碰撞件（引擎蓋／葉子板）與新能源車售後金屬件", "cu": "北美大型汽車保險與售後維修通路（CAPA 認證）", "w": "台灣汽車 AM 金屬鈑金碰撞件龍頭，與東陽、堤維西並列北美保險公司擴大採用 AM 件三大受惠股，獲利與毛利率維持高檔。", "tiles": [{"l": "電動車與自駕純度", "v": "76%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "北美汽車售後（AM）金屬鈑金", "s": "北美大型汽車保險與售後維修通路（CA"}, {"l": "純度區間／口徑", "v": "65% – 85%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["北美與歐亞汽車 AM 售後鈑金件", 92], ["模具開發與其他", 8]], "next": ["北美保險巨頭擴大採用 CAPA 認證 AM 鈑金件長線趨勢不變", "電動車金屬車身鈑金件陸續開發上市拉高單價", "北美旺季需求與匯率優勢支撐高毛利"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 76, "d_short": "北美汽車售後（AM）金屬鈑金碰撞件（引擎蓋／葉子"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「北美汽車售後（AM）金屬鈑金碰撞件（引擎蓋／葉子板）與新能源車售後金屬件」切入 北美大型汽車保險與售後維修通路（CAPA 認證） 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "4739", "n": "康普", "m": "上市", "p": 76, "lo": 65, "hi": 85, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（電動車與自駕相關業務營收占比約 76%）", "grp": ["power"], "d": "電動車動力電池正極材料關鍵原料（硫酸鎳／硫酸鈷）、電子級化學品與 PTA 觸媒", "cu": "日韓與全球一線動力電池正極材料大廠（Panasonic／Sumitomo 生態系）", "w": "台灣最大動力電池正極材料前驅體原料廠，具備電池回收與硫酸鎳／鈷提純技術，並跨足半導體電子級硫酸供應。", "tiles": [{"l": "電動車與自駕純度", "v": "76%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車動力電池正極材料關鍵原", "s": "日韓與全球一線動力電池正極材料大廠（"}, {"l": "純度區間／口徑", "v": "65% – 85%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["動力電池正極材料硫酸鎳／鈷", 64], ["氧化觸媒與電子級特用化學品", 36]], "next": ["日韓電池大廠於北美與東南亞擴建產線帶動原料拉貨", "半導體電子級化學品與電池金屬循環回收擴大貢獻", "鎳鈷原料價格築底回穩有助毛利率修復"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 76, "d_short": "電動車動力電池正極材料關鍵原料（硫酸鎳／硫酸鈷）"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車動力電池正極材料關鍵原料（硫酸鎳／硫酸鈷）」切入 日韓與全球一線動力電池正極材料大廠（Panasonic／Sumitomo 生態系） 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "6605", "n": "帝寶", "m": "上市", "p": 74, "lo": 63, "hi": 83, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（電動車與自駕相關業務營收占比約 74%）", "grp": ["adas"], "d": "電動車與燃油車 LED 智慧頭尾燈、北美 AM 售後車燈龍頭與高階 OEM 車燈", "cu": "北美與歐洲售後維修通路、國際電動車與傳統車廠", "w": "全球前二大售後車燈製造商，隨電動車全面導入高單價 LED 智慧頭尾燈，售後維修替換單價較傳統鹵素燈翻倍成長。", "tiles": [{"l": "電動車與自駕純度", "v": "74%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車與燃油車 LED 智慧", "s": "北美與歐洲售後維修通路"}, {"l": "純度區間／口徑", "v": "63% – 83%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["歐美汽車售後（AM）LED 與傳統車燈", 82], ["車廠原廠（OEM）車燈專案", 18]], "next": ["LED 車燈進入北美售後維修替換高峰推升平均單價", "泰國新廠投產擴大非中產能並貼近歐美客戶", "高毛利 AM 車燈結構支撐優異獲利與配息"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 74, "d_short": "電動車與燃油車 LED 智慧頭尾燈"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車與燃油車 LED 智慧頭尾燈」切入 北美與歐洲售後維修通路 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "1319", "n": "東陽", "m": "上市", "p": 72, "lo": 61, "hi": 81, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（電動車與自駕相關業務營收占比約 72%）", "grp": ["power"], "d": "電動車與傳統車用輕量化塑件（保險桿／水箱護罩）、北美 AM 售後碰撞件龍頭", "cu": "北美大型汽車保險與售後通路（State Farm 採用）、美歐中電動車原廠（OEM）", "w": "全球最大汽車售後碰撞塑件（AM）霸主，受惠北美保險公司全面擴大採用高性價比 AM 零件，且電動車輕量化塑件 OEM 同步成長。", "tiles": [{"l": "電動車與自駕純度", "v": "72%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車與傳統車用輕量化塑件（", "s": "北美大型汽車保險與售後通路（Stat"}, {"l": "純度區間／口徑", "v": "61% – 81%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["北美與全球汽車售後維修件（AM）", 72], ["電動車與燃油車原廠組裝件（OEM）", 28]], "next": ["北美 AM 碰撞件市占與高毛利產品線持續創歷史新高", "新能源車輕量化一體成形保險桿 OEM 訂單成長", "台南擴建新廠產能承接北美強勁需求"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 72, "d_short": "電動車與傳統車用輕量化塑件（保險桿／水箱護罩）"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車與傳統車用輕量化塑件（保險桿／水箱護罩）」切入 北美大型汽車保險與售後通路（State Farm 採用） 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2233", "n": "宇隆", "m": "上市", "p": 72, "lo": 68, "hi": 76, "q": "a", "per": "2026Q3 法說揭露（汽車精密噴油嘴/氫能與電動車零件占逾七成，自製減速機放量）", "grp": ["power"], "d": "汽車動力與電動車精密金屬加工件、氫燃料電池閥件、自有品牌 TUF ONE 行星減速機", "cu": "Bosch、Denso、BorgWarner 與全球機器人/自動化客戶", "w": "精密金屬加工良率與毛利率（逾 35%）高居同業前段班，除車用氫能與電動車零件穩健外，自有品牌減速機成功切入機器人與無人機領域。此外，公司同時橫跨人形機器人(12%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用精密加工", "v": "約 72%", "s": "毛利率維持 35% 以上高檔"}, {"l": "第二曲線", "v": "TUF ONE 減速機", "s": "切入人形機器人與 e-Bike"}, {"l": "純度區間／口徑", "v": "68% – 76%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 散熱、人形機器人"}], "mix": [["汽車與新能源車精密零件", 72], ["自行車、醫療與行星減速機", 28]], "next": ["歐洲氫能車與電動車精密零件訂單延續", "台中新廠投產擴大機器人減速機產能", "跨產業協同放量：同步追蹤人形機器人等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 72, "d_short": "汽車動力與電動車精密金屬加工件"}, {"k": "thm", "l": "散熱", "color": "#dc2626", "p": 28, "d_short": "AI 伺服器液冷系統高精密快接頭（UQD／NVQ"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 12, "d_short": "自有品牌 TUF ONE 高精密行星減速機"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「汽車動力與電動車精密金屬加工件」切入 Bosch 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨人形機器人等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 歐洲、台灣台中，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "1522", "n": "堤維西", "m": "上市", "p": 70, "lo": 60, "hi": 78, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（電動車與自駕相關業務營收占比約 70%）", "grp": ["adas"], "d": "電動車與燃油車 LED 頭尾燈、北美認證售後（CAPA）車燈與美國在地車燈產線", "cu": "北美大型汽車保險與售後通路、歐美電動車原廠", "w": "台灣車燈二哥，率先於美國密西根州設立在地工廠以規避美國關稅風險，並取得大批北美 CAPA 認證 LED 車燈品項。", "tiles": [{"l": "電動車與自駕純度", "v": "70%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車與燃油車 LED 頭尾", "s": "北美大型汽車保險與售後通路"}, {"l": "純度區間／口徑", "v": "60% – 78%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["北美與全球 AM 售後車燈", 76], ["車廠原廠（OEM）車燈模組", 24]], "next": ["美國密西根廠投產直接享有美國製造免關稅優勢", "CAPA 認證高單價 LED 售後車燈數量持續創新高", "北美保險公司擴大採用 AM 件帶動營收創高"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 70, "d_short": "電動車與燃油車 LED 頭尾燈"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車與燃油車 LED 頭尾燈」切入 北美大型汽車保險與售後通路 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2402", "n": "毅嘉", "m": "上市", "p": 70, "lo": 66, "hi": 74, "q": "a", "per": "2026Q3 法說揭露（車用電子軟板模組、智慧座艙整合元件占合併營收逾 70%）", "grp": ["adas", "semi"], "d": "車用電子軟板整合模組（顯示器、方向盤、ADAS 感測）、智慧座艙機構與散熱整合件", "cu": "歐美日全球前十大汽車 Tier 1 供應商、新能源車廠", "w": "車用電子純度高達七成以上，受惠汽車座艙大螢幕化與電子控制模組增加，軟硬結合板整合模組單車價值量持續攀升，馬來西亞新廠投產進一步擴大歐美車廠市占。此外，公司同時橫跨高速連接線束(38%)、光通訊(10%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用電子純度", "v": "逾 70%", "s": "歐美日車用 Tier 1 核心夥伴"}, {"l": "海外新廠", "v": "馬來西亞新廠投產", "s": "帶動毛利率穩步攀近兩成"}, {"l": "純度區間／口徑", "v": "66% – 74%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 高速連接線束、矽光子 / 光通訊"}], "mix": [["車用電子軟板與整合模組", 70], ["光通訊與消費電子軟板", 14], ["機構整合與散熱元件", 16]], "next": ["2027 年馬來西亞新廠車用與光通訊雙產線放量", "高單價智慧座艙與散熱整合模組占比持續提升", "跨產業協同放量：同步追蹤高速連接線束、光通訊等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 70, "d_short": "車用電子軟板整合模組（顯示器"}, {"k": "conn", "l": "高速連接線束", "color": "#0891b2", "p": 38, "d_short": "車用電子軟板與整合連接模組"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 10, "d_short": "800G / 1.6T 光收發模組內部高頻軟硬結"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「車用電子軟板整合模組（顯示器」切入 歐美日全球前十大汽車 Tier 1 供應商 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨高速連接線束、光通訊等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 馬來西亞，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "3715", "n": "定穎投控", "m": "上市", "p": 64, "lo": 60, "hi": 68, "q": "a", "per": "2026Q3 法說揭露（車用電子 PCB 占營收 64%，高階自駕域控制器 HDI 板為主力）", "grp": ["semi"], "d": "L3 自駕域控制器高階 HDI 車用板、電動車電源與智慧座艙板、AI 伺服器加速卡板", "cu": "歐美電動車龍頭、全球汽車 Tier 1 與美系 AI 伺服器大廠", "w": "台灣高階車用 HDI 板領頭羊，車用占比逾六成並與 AI 伺服器板形成雙成長動能，泰國智慧新廠滿載支應歐美車用與 AI 大單。此外，公司同時橫跨基板材料(24%)、AI 伺服器(22%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用 PCB 占比", "v": "64%", "s": "高階自駕域控 HDI 主力"}, {"l": "雙黃金賽道", "v": "自駕車用＋AI 伺服器", "s": "泰國新廠 2027 放量收割"}, {"l": "純度區間／口徑", "v": "60% – 68%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 基板材料、AI 伺服器"}], "mix": [["車用電子與自駕 HDI 板", 64], ["AI 伺服器與儲存板", 24], ["顯示器與其他", 12]], "next": ["自駕域控制器高階 HDI 車用板占比攀升", "泰國廠 AI 與車用雙產線規模經濟顯現", "跨產業協同放量：同步追蹤基板材料、AI 伺服器等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 64, "d_short": "L3 自駕域控制器高階 HDI 車用板"}, {"k": "sub", "l": "基板材料", "color": "#d97706", "p": 24, "d_short": "AI 伺服器加速卡高階 HDI 板"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 22, "d_short": "AI 伺服器 GPU 加速卡高階 HDI 板"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「L3 自駕域控制器高階 HDI 車用板」切入 歐美電動車龍頭 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨基板材料、AI 伺服器等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 泰國，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "5309", "n": "系統電", "m": "上櫃", "p": 62, "lo": 58, "hi": 66, "q": "a", "per": "2026Q3 法說揭露（藍牙胎壓偵測系統 TPMS 與電動車用電子占營收約 62%）", "grp": ["adas"], "d": "電動車藍牙胎壓偵測系統（BLE TPMS）、車載強固顯示與智慧車電感測器", "cu": "美系電動車龍頭（主力供應商）、歐美新能源車廠與 AM 通路", "w": "全球領先的藍牙胎壓偵測系統（TPMS）供應商，長期為美系電動車龍頭核心夥伴，並透過美國德州廠擴大北美在地供應能力，同時積極拓展 BBU 與無人機分散風險。此外，公司同時橫跨AI 電力重電(18%)、無人機軍工(18%)、邊緣AI與資安(14%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用 TPMS 占比", "v": "62%", "s": "美系電動車龍頭藍牙 TPMS 主力"}, {"l": "北美製造", "v": "德州廠就近交貨", "s": "有效規避美墨關稅變數"}, {"l": "純度區間／口徑", "v": "58% – 66%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 4 大產業", "s": "並涉足 無人機軍工、AI 電力重電 等"}], "mix": [["車用電子（BLE TPMS 等）", 62], ["強固工業電腦、無人機與 BBU", 38]], "next": ["美系電動車新車型與歐美新客戶 TPMS 出貨回溫", "車用本業穩盤搭配 BBU／無人機雙新星放量", "跨產業協同放量：同步追蹤AI 電力重電、無人機軍工、邊緣AI等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 62, "d_short": "電動車藍牙胎壓偵測系統（BLE TPMS）"}, {"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 18, "d_short": "美國在地化非紅無人機整機代工"}, {"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 18, "d_short": "美國在地製造 AI 資料中心 BBU 備援電池模"}, {"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 14, "d_short": "強固型工業平板電腦（IPC）"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車藍牙胎壓偵測系統（BLE TPMS）」切入 美系電動車龍頭（主力供應商） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨AI 電力重電、無人機軍工、邊緣AI與資安等 4 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 美國德州，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "6271", "n": "同欣電", "m": "上市", "p": 60, "lo": 56, "hi": 64, "q": "a", "per": "2026Q3 法說揭露（車用 CMOS 影像感測器 CIS 封裝測試占營收高達六成）", "grp": ["adas"], "d": "車用高畫素 CIS 影像感測器晶圓重組（RW）與封測、車用 LED 陶瓷散熱基板", "cu": "安森美（Onsemi）、豪威（OmniVision）、索尼（Sony）車用體系", "w": "全球車用 CIS 影像感測封測絕對龍頭（市占逾五成），每台 L3 自駕車鏡頭數倍增至 11 顆以上，隨車用 CIS 庫存去化完畢，八德新廠產能稼動率回升。此外，公司同時橫跨封裝測試(82%)、光通訊(10%)、低軌衛星(5%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用 CIS 封測", "v": "60%", "s": "全球車用 CIS 封測龍頭"}, {"l": "自駕直接受惠", "v": "單車鏡頭數倍增", "s": "高畫素封測單價同步上移"}, {"l": "純度區間／口徑", "v": "56% – 64%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 4 大產業", "s": "並涉足 封裝測試、矽光子 / 光通訊 等"}], "mix": [["影像產品（車用 CIS 封測）", 60], ["陶瓷電路板（車燈/功率散熱）", 22], ["高頻無線與混合積體電路", 18]], "next": ["全球車廠 L2+/L3 標配化帶動車用 CIS 回補", "高階車用 LED 頭燈陶瓷散熱基板放量", "跨產業協同放量：同步追蹤封裝測試、光通訊、低軌衛星等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 82, "d_short": "車用 CMOS 影像感測器（CIS）封測"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 60, "d_short": "車用高畫素 CIS 影像感測器晶圓重組（RW）與"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 10, "d_short": "800G / 1.6T 高速光收發模組封裝測試"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 5, "d_short": "衛星本體高頻射頻模組封裝測試"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「車用高畫素 CIS 影像感測器晶圓重組（RW）與封測」切入 安森美（Onsemi） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨封裝測試、光通訊、低軌衛星等 4 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "4551", "n": "智伸科", "m": "上市", "p": 56, "lo": 52, "hi": 60, "q": "a", "per": "2026Q3 法說揭露（汽車動力與新能源車精密零件占 56%，同步切入 AI 水冷與醫療）", "grp": ["power"], "d": "電動車與油電車高壓幫浦、煞車安全系統（ABS/ESC）精密金屬件、AI 伺服器水冷快接頭", "cu": "Bosch、Continental、ZF、BorgWarner（全球前五大車用 Tier 1）", "w": "深耕歐美車用 Tier 1 安全與動力精密件，並將高精密車削技術成功延伸至微創醫療器械與 AI 伺服器水冷快接頭，三大高毛利引擎齊發。此外，公司同時橫跨散熱(14%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "汽車精密件占比", "v": "約 56%", "s": "歐美五大車用 Tier 1 主力"}, {"l": "高毛利跨界", "v": "醫療＋AI 水冷件", "s": "帶動毛利率顯著走高"}, {"l": "純度區間／口徑", "v": "52% – 60%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 散熱"}], "mix": [["汽車與新能源車精密零件", 56], ["電子、AI 水冷與醫療精密件", 44]], "next": ["新能源車與油電混合車動力零件穩健出貨", "微創醫療與 AI 伺服器水冷快接頭 2027 放量", "跨產業協同放量：同步追蹤散熱等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 56, "d_short": "電動車與油電車高壓幫浦"}, {"k": "thm", "l": "散熱", "color": "#dc2626", "p": 14, "d_short": "AI 伺服器水冷系統無滴漏快接頭（UQD）精密金"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車與油電車高壓幫浦」切入 Bosch 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨散熱等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "5285", "n": "界霖", "m": "上市", "p": 56, "lo": 48, "hi": 63, "q": "b", "per": "2026 公開財報與產品結構", "grp": ["semi"], "d": "電動車主驅逆變器 IGBT／SiC 功率模組高散熱異型導線架、車用功率元件導線架", "cu": "Infineon、Onsemi、STMicroelectronics、Mitsubishi 等國際車用 IDM 巨頭", "w": "全球車用功率半導體異型導線架前三強，電動車高壓功率模組導線架占營收逾半數，具備高認證門檻。", "tiles": [{"l": "電動車與自駕純度", "v": "56%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車主驅逆變器 IGBT／", "s": "Infineon"}, {"l": "純度區間／口徑", "v": "48% – 63%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 封裝測試、AI 電力重電"}], "mix": [["車用功率半導體（IGBT／SiC）異型導線架", 56], ["工控與消費性功率導線架", 44]], "next": ["歐美日車用 IDM 庫存去化完畢恢復功率導線架拉貨", "800V 電動車 SiC 功率模組散熱導線架單價大幅提升", "車用與 AI 電源雙高階應用拉升毛利率"], "xref": [{"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 84, "d_short": "車用與工控功率半導體（IGBT／SiC／GaN）"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 56, "d_short": "電動車主驅逆變器 IGBT／SiC 功率模組高散"}, {"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 28, "d_short": "AI 資料中心高功率電源模組（SiC／GaN）與"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車主驅逆變器 IGBT／SiC 功率模組高散熱異型導線架」切入 Infineon 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "4566", "n": "時碩工業", "m": "上市", "p": 54, "lo": 46, "hi": 60, "q": "a", "per": "2026 財報與法說揭露（汽車精密件占營收約 54%）", "grp": ["power"], "d": "電動車與燃油車傳動系統、安全氣囊氣體發生器精密金屬件與高壓電驅軸心", "cu": "Autoliv、BorgWarner、ZF 等歐美一線汽車 Tier 1 巨頭", "w": "汽車精密金屬件占營收逾半數為獲利基石，具備極高安全認證壁壘與全球多廠區供貨能力。", "tiles": [{"l": "電動車與自駕純度", "v": "54%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車與燃油車傳動系統", "s": "Autoliv"}, {"l": "純度區間／口徑", "v": "46% – 60%", "s": "法說揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 5 大產業", "s": "並涉足 人形機器人、無人機軍工 等"}], "mix": [["汽車精密安全與傳動零組件", 54], ["工業（AI 水冷／機器人）精密件", 26], ["航太精密件", 20]], "next": ["歐美汽車安全氣囊與新能源傳動件長約維持穩健現金流", "新世代電動車高精密齒輪與電驅件滲透率提升", "AI 水冷與航太新動能疊加拉升整體評價"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 54, "d_short": "電動車與燃油車傳動系統"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 24, "d_short": "精密金屬加工零組件"}, {"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 20, "d_short": "民航與軍用航太發動機（LEAP 系列）精密金屬加"}, {"k": "thm", "l": "散熱", "color": "#dc2626", "p": 20, "d_short": "AI TPU／GPU 伺服器液冷散熱快接頭（UQ"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 18, "d_short": "AI TPU／GPU 伺服器液冷散熱精密快接頭"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車與燃油車傳動系統」切入 Autoliv 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "4569", "n": "六方科-KY", "m": "上市", "p": 54, "lo": 46, "hi": 60, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（電動車與自駕相關業務營收占比約 54%）", "grp": ["power"], "d": "電動車傳動軸、減速齒輪件、電子剎車（EPB）與自動駕駛感測器精密金屬加工件", "cu": "Bosch、ZF、Continental 等歐美一線車用 Tier 1 大廠", "w": "深耕歐美車用高精密車銑加工多年，泰國基地享有非中關稅優勢，並同步跨足 AI 水冷快接頭與機器人精密零件。", "tiles": [{"l": "電動車與自駕純度", "v": "54%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車傳動軸", "s": "Bosch"}, {"l": "純度區間／口徑", "v": "46% – 60%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 人形機器人、散熱"}], "mix": [["車用傳動、剎車與感測器精密加工件", 58], ["AI 水冷快接頭、半導體與機器人件", 42]], "next": ["歐美車廠電動化與高階輔助駕駛精密零件訂單穩定", "AI 散熱快接頭與機器人新業務同步放量", "泰國在地製造承接歐美客戶去中化轉單"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 54, "d_short": "電動車傳動軸"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 26, "d_short": "微米級精密金屬加工件"}, {"k": "thm", "l": "散熱", "color": "#dc2626", "p": 24, "d_short": "AI 伺服器液冷系統精密快接頭（UQD）與不鏽鋼"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車傳動軸」切入 Bosch 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2351", "n": "順德", "m": "上市", "p": 52, "lo": 48, "hi": 56, "q": "a", "per": "2026Q3 法說揭露（全球車用功率導線架龍頭，電子事業車用與 AI 電源占逾五成）", "grp": ["semi"], "d": "電動車 IGBT / SiC 功率模組導線架、車用 BMS 導線架、AI 伺服器穩壓器導線架", "cu": "英飛凌（Infineon）、意法半導體（STM）、安森美（Onsemi）、恩智浦", "w": "全球第一大功率半導體導線架廠，掌握歐美前五大 IDM 車用功率模組核心份額，隨車用 IDM 庫存去化見底並同步跨入 AI 伺服器電源導線架。此外，公司同時橫跨封裝測試(86%)、AI 電力重電(22%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用與功率導線架", "v": "全球市占第一", "s": "歐美五大 IDM 廠核心夥伴"}, {"l": "雙重成長引擎", "v": "車用回溫＋AI 電源", "s": "高階導線架單價顯著提升"}, {"l": "純度區間／口徑", "v": "48% – 56%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 封裝測試、AI 電力重電"}], "mix": [["車用與工控功率導線架", 52], ["消費電子導線架", 34], ["文具與其他", 14]], "next": ["2027 年歐美 IDM 車用功率模組庫存回補", "AI 伺服器高功率電源導線架新品放量", "跨產業協同放量：同步追蹤封裝測試、AI 電力重電等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 86, "d_short": "電動車 IGBT / SiC 功率模組導線架"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 52, "d_short": "電動車 IGBT / SiC 功率模組導線架"}, {"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 22, "d_short": "AI 伺服器電源管理穩壓器（VRM）導線架"}], "moat": "在電動車與自駕屬於高純度核心指標（營收占比逾五成），憑藉「電動車 IGBT / SiC 功率模組導線架」切入 英飛凌（Infineon） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨封裝測試、AI 電力重電等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "4976", "n": "佳凌", "m": "上市", "p": 46, "lo": 42, "hi": 50, "q": "a", "per": "2026Q3 法說揭露（車載鏡頭、LiDAR 光達透鏡與視訊光學鏡頭占營收近五成）", "grp": ["adas"], "d": "高耐熱全玻璃/玻塑混合車載鏡頭、自駕車 LiDAR 光達光學鏡片組、無人機鏡頭", "cu": "歐美日車用 Tier 1 大廠、美系與中系 LiDAR 光達領導廠商", "w": "台灣最早深耕車載鏡頭與自駕車 LiDAR 光達光學鏡片的專業廠，擁有逾十年歐美車廠認證實績，隨自駕光達平價化放量迎來營運轉機。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "車載與光達鏡頭", "v": "約 46%", "s": "十餘年車用與 LiDAR 認證"}, {"l": "技術優勢", "v": "全玻璃耐高溫", "s": "適用嚴苛車規與光達雷射"}, {"l": "純度區間／口徑", "v": "42% – 50%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["車載鏡頭與 LiDAR 光達光學", 46], ["視訊、安防與消費光學鏡頭", 54]], "next": ["歐美與中系 LiDAR 光達客戶 2027 年放量", "高畫素車載鏡頭出貨比重拉升改善毛利", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 46, "d_short": "高耐熱全玻璃/玻塑混合車載鏡頭"}], "moat": "在電動車與自駕屬於主要成長引擎（營收占比 20–49%），憑藉「高耐熱全玻璃/玻塑混合車載鏡頭」切入 歐美日車用 Tier 1 大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "5425", "n": "台半", "m": "上櫃", "p": 46, "lo": 42, "hi": 50, "q": "a", "per": "2026Q3 法說揭露（車用與工控 MOSFET、TVS 保護元件與整流二極體占營收逾四成五）", "grp": ["semi"], "d": "車規 40V–100V MOSFET（與聯電合作 8 吋廠）、車用 TVS 靜電保護與碳化矽元件", "cu": "歐美汽車 Tier 1（Bosch、Continental 等）、中國新能源車廠", "w": "攜手晶圓代工大廠聯電開發車規 MOSFET，產品線涵蓋電動車電池管理、馬達驅動與智慧座艙，隨車用庫存去化完畢營運重返成長。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "車用與工控占比", "v": "約 46%", "s": "攜手聯電深耕車規 MOSFET"}, {"l": "去庫存尾聲", "v": "歐美 Tier 1 回補", "s": "車用高毛利比重穩步回升"}, {"l": "純度區間／口徑", "v": "42% – 50%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["車用與工控功率半導體", 46], ["電源與消費性二極體", 36], ["條碼印表機（鼎翰）", 18]], "next": ["60V/100V 車規 MOSFET 2027 年放量出貨", "AI 伺服器電源用高壓保護元件同步拓展", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 46, "d_short": "車規 40V–100V MOSFET（與聯電合作"}], "moat": "在電動車與自駕屬於主要成長引擎（營收占比 20–49%），憑藉「車規 40V–100V MOSFET（與聯電合作 8 吋廠）」切入 歐美汽車 Tier 1（Bosch 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "6509", "n": "聚和", "m": "上櫃", "p": 46, "lo": 39, "hi": 52, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（電動車與自駕相關業務營收占比約 46%）", "grp": ["power"], "d": "電動車鋰電池關鍵電解液添加劑（全球市占領先）、生物緩衝劑與特用化學品", "cu": "全球前五大鋰電池電解液與動力電池大廠、國際製藥廠", "w": "全球鋰電池電解液核心添加劑領導商，產品可大幅提升電動車電池循環壽命與防膨脹安全度，為極高毛利特化隱藏冠軍。", "tiles": [{"l": "電動車與自駕純度", "v": "46%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車鋰電池關鍵電解液添加劑", "s": "全球前五大鋰電池電解液與動力電池大廠"}, {"l": "純度區間／口徑", "v": "39% – 52%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["鋰電池電解液添加劑與精密化學品", 46], ["造紙化學品與 N 次貼辦公文具", 54]], "next": ["歐美日非中動力電池與儲能廠擴建推升添加劑需求", "高壓快充與固態／半固態電池新型添加劑研發導入", "精密特化高毛利比重拉升優化獲利結構"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 46, "d_short": "電動車鋰電池關鍵電解液添加劑（全球市占領先）"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「電動車鋰電池關鍵電解液添加劑（全球市占領先）」切入 全球前五大鋰電池電解液與動力電池大廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "3016", "n": "嘉晶", "m": "上市", "p": 45, "lo": 38, "hi": 50, "q": "b", "per": "2026 公開財報與應用結構推估", "grp": ["semi"], "d": "電動車碳化矽（SiC）與氮化鎵（GaN）化合物半導體磊晶片、車規矽磊晶片", "cu": "漢磊及全球一線車用功率半導體 IDM 大廠", "w": "台灣最大功率半導體磊晶片廠，直接供應電動車 SiC 碳化矽與車規高壓 MOSFET 磊晶片，並持續推進 8 吋 SiC 磊晶認證。", "tiles": [{"l": "電動車與自駕純度", "v": "45%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車碳化矽（SiC）與氮化", "s": "漢磊及全球一線車用功率半導體 IDM"}, {"l": "純度區間／口徑", "v": "38% – 50%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 矽晶圓、AI 電力重電"}], "mix": [["化合物半導體（SiC／GaN）磊晶片", 38], ["車用與工控高壓矽磊晶片", 62]], "next": ["8 吋 SiC 磊晶片通過大廠驗證並切入電動車與 AI 電源", "車規高壓矽磊晶片隨車用庫存回補恢復成長", "非中化合物磊晶供應鏈地位提升"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 100, "d_short": "矽磊晶圓（Silicon Epi）"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 45, "d_short": "電動車碳化矽（SiC）與氮化鎵（GaN）化合物半"}, {"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 36, "d_short": "AI 伺服器高壓電源與儲能逆變器用 GaN／Si"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「電動車碳化矽（SiC）與氮化鎵（GaN）化合物半導體磊晶片」切入 漢磊及全球一線車用功率半導體 IDM 大廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "1723", "n": "中碳", "m": "上市", "p": 42, "lo": 36, "hi": 47, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（電動車與自駕相關業務營收占比約 42%）", "grp": ["power"], "d": "電動車與儲能鋰電池負極材料（介相瀝青碳微球／人造石墨）與超級電容活性碳", "cu": "全球新能源車、儲能電池與超級電容製造大廠", "w": "台灣唯一具規模量產鋰電池負極材料之大廠，屏南新廠專攻快充型負極材料與儲能／AI BBU 超級電容活性碳，享有非中供應鏈優勢。", "tiles": [{"l": "電動車與自駕純度", "v": "42%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車與儲能鋰電池負極材料（", "s": "全球新能源車"}, {"l": "純度區間／口徑", "v": "36% – 47%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 半導體材料"}], "mix": [["煤焦油與輕油化學品", 58], ["鋰電池負極材料、等方性石墨與先進碳材", 42]], "next": ["非中電動車與大型儲能快充負極材料認證放量", "AI 資料中心 BBU 與超級電容用先進活性碳出貨增長", "SiC 長晶用等方性石墨同步挹注高毛利"], "xref": [{"k": "mat", "l": "半導體材料", "color": "#059669", "p": 44, "d_short": "半導體與第三代半導體（SiC）長晶用等方性石墨坩"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 42, "d_short": "電動車與儲能鋰電池負極材料（介相瀝青碳微球／人造"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「電動車與儲能鋰電池負極材料（介相瀝青碳微球／人造石墨）與超級電容活性碳」切入 全球新能源車 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2342", "n": "茂矽", "m": "上市", "p": 42, "lo": 36, "hi": 47, "q": "b", "per": "2026 公開財報與業務結構推估", "grp": ["semi"], "d": "車用高壓 IGBT、車規二極體與碳化矽（SiC）功率半導體晶圓代工", "cu": "大股東朋程（車用二極體龍頭）、強茂、台半與車電功率廠", "w": "朋程入股深度結盟之功率晶圓代工廠，專攻電動車與油電車高可靠度功率二極體與 FS-IGBT 晶圓製造。", "tiles": [{"l": "電動車與自駕純度", "v": "42%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "車用高壓 IGBT", "s": "大股東朋程（車用二極體龍頭）"}, {"l": "純度區間／口徑", "v": "36% – 47%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 矽晶圓"}], "mix": [["車用與工控高壓 IGBT／MOSFET 代工", 68], ["車用二極體與 SiC 代工", 32]], "next": ["承接大股東朋程 48V／電動車高效率二極體與 IGBT 代工", "車用功率元件占比突破四成維繫高毛利", "第三代半導體 SiC 代工認證逐步落地"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 88, "d_short": "6 吋功率半導體晶圓代工（IGBT"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 42, "d_short": "車用高壓 IGBT"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「車用高壓 IGBT」切入 大股東朋程（車用二極體龍頭） 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "3675", "n": "德微", "m": "上櫃", "p": 42, "lo": 38, "hi": 46, "q": "a", "per": "2026Q3 法說揭露（達爾集團旗下，車用電子與工控高階封裝功率二極體占逾四成）", "grp": ["semi"], "d": "車規瞬態電壓抑制器（TVS）、肖特基二極體、MOSFET 與晶圓代工（併購喜可士）", "cu": "美商達爾科技（Diodes，大股東）、歐美車用 Tier 1 大廠", "w": "大股東美商達爾集團全力扶植成為集團高階車用與工控封裝製造中心，併購基隆晶圓廠完成上下游整合，毛利率目標重返 40% 高檔。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "車用與工控占比", "v": "約 42%", "s": "達爾集團高階車用製造核心"}, {"l": "垂直整合", "v": "晶圓＋高階封裝", "s": "承接歐美車用去中化轉單"}, {"l": "純度區間／口徑", "v": "38% – 46%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「電動車與自駕」"}], "mix": [["車用電子與工控功率元件", 42], ["高階 AI 與消費電子二極體", 58]], "next": ["達爾集團高階車用封裝訂單 2027 放量", "基隆晶圓廠與桃園新產線綜效顯現", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 42, "d_short": "車規瞬態電壓抑制器（TVS）"}], "moat": "在電動車與自駕屬於主要成長引擎（營收占比 20–49%），憑藉「車規瞬態電壓抑制器（TVS）」切入 美商達爾科技（Diodes，大股東） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "製造與營運基地涵蓋 台灣桃園，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "3707", "n": "漢磊", "m": "上櫃", "p": 42, "lo": 36, "hi": 47, "q": "b", "per": "2026 公開財報與產品線推估", "grp": ["semi"], "d": "電動車 800V 平台專用碳化矽（SiC）與氮化鎵（GaN）功率半導體晶圓代工", "cu": "歐美日車用功率元件廠、台系與國際新能源車逆變器供應鏈", "w": "台灣第三代半導體晶圓代工先行者，具備 6 吋／8 吋 SiC 與 GaN 代工能力，受惠電動車 800V 高壓快充平台與歐美非中功率元件轉單。", "tiles": [{"l": "電動車與自駕純度", "v": "42%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車 800V 平台專用碳", "s": "歐美日車用功率元件廠"}, {"l": "純度區間／口徑", "v": "36% – 47%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 矽晶圓、AI 電力重電"}], "mix": [["第三代半導體（SiC／GaN）功率晶圓代工", 48], ["矽基功率元件（MOSFET／二極體）代工", 52]], "next": ["8 吋 SiC 碳化矽代工產線與世界先進策略合作推進", "車用 800V 主驅逆變器與 OBC 車載充電器認證放量", "AI 資料中心 GaN 高效電源打開第二成長動能"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 60, "d_short": "矽與 SiC／GaN 磊晶圓（併表嘉晶）"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 42, "d_short": "電動車 800V 平台專用碳化矽（SiC）與氮化"}, {"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 38, "d_short": "AI 資料中心 800V HVDC 電源用氮化鎵"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「電動車 800V 平台專用碳化矽（SiC）與氮化鎵（GaN）功率半導體晶圓代工」切入 歐美日車用功率元件廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2481", "n": "強茂", "m": "上市", "p": 36, "lo": 32, "hi": 40, "q": "a", "per": "2026Q3 法說揭露（車用與工控功率二極體、SiC MOSFET 與 IGBT 占比逾三成五）", "grp": ["semi"], "d": "車規碳化矽（SiC）二極體與 MOSFET、IGBT 功率模組、AI 伺服器與電動車保護元件", "cu": "歐美日車用 Tier 1 大廠、比亞迪、AI 伺服器電源大廠", "w": "台灣最大分離式功率半導體廠，車用與工控比重持續拉升，受惠歐美車用去庫存結束及 800V 碳化矽元件切入電動車與 AI 電源。此外，公司同時橫跨AI 電力重電(32%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用與工控占比", "v": "約 36%", "s": "台灣分離式功率元件龍頭"}, {"l": "高壓轉型", "v": "SiC＋IGBT 放量", "s": "切入電動車與 AI 伺服器電源"}, {"l": "純度區間／口徑", "v": "32% – 40%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 電力重電"}], "mix": [["車用與工業功率半導體", 36], ["運算、AI 電源與通訊", 42], ["消費性電子", 22]], "next": ["2027 年車規 SiC 與高壓 MOSFET 放量", "菲律賓與台灣產線承接歐美去中化轉單", "跨產業協同放量：同步追蹤AI 電力重電等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 36, "d_short": "車規碳化矽（SiC）二極體與 MOSFET"}, {"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 32, "d_short": "AI 伺服器高瓦數電源用 SiC 肖特基二極體"}], "moat": "在電動車與自駕屬於主要成長引擎（營收占比 20–49%），憑藉「車規碳化矽（SiC）二極體與 MOSFET」切入 歐美日車用 Tier 1 大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨AI 電力重電等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 菲律賓，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "6209", "n": "今國光", "m": "上市", "p": 36, "lo": 31, "hi": 40, "q": "a", "per": "2026/11/20 法說揭露（車載與紅外熱成像為核心成長引擎，2027 擴產 4 億元）", "grp": ["adas"], "d": "車載環景與 ADAS 鏡頭、車用夜視自動緊急煞車（AEB）遠紅外線熱成像鏡頭", "cu": "歐美日汽車 Tier 1、中國與全球新能源車廠（AEB 夜視強制規範受惠）", "w": "2026/11/20 法說會指出受惠 2027 年車市 AEB 夜視功能規範升溫，將加碼斥資 4 億元擴充紅外線熱成像鏡頭產能，帶動營收與獲利大躍進。", "tiles": [{"l": "電動車與自駕純度", "v": "36%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "車載環景與 ADAS 鏡頭", "s": "歐美日汽車 Tier 1"}, {"l": "純度區間／口徑", "v": "31% – 40%", "s": "法說揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 4 大產業", "s": "並涉足 無人機軍工、矽光子 / 光通訊 等"}], "mix": [["遠紅外線熱成像（車用夜視／無人機／安控）", 38], ["車載白光鏡頭、IoT 與 AR 光學元件", 62]], "next": ["2027 年斥資 4 億元擴產紅外熱成像鏡頭搶攻車用夜視 AEB 潮", "車載鏡頭於歐美與新能源車廠滲透率持續提升", "台灣增設產線因應非中車用與海外訂單"], "xref": [{"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 38, "d_short": "無人機紅外線熱成像（IR）光學鏡頭"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 36, "d_short": "車載環景與 ADAS 鏡頭"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 10, "d_short": "光通訊與 CPO 光學透鏡元件研發"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 10, "d_short": "低軌衛星光學感測與光學鏡片元件"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「車載環景與 ADAS 鏡頭」切入 歐美日汽車 Tier 1 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2457", "n": "飛宏", "m": "上市", "p": 34, "lo": 30, "hi": 38, "q": "a", "per": "2026Q3 法說揭露（旗下馳諾瓦科技電動車 360kW–480kW 直流超充樁占營收逾 34%）", "grp": ["power"], "d": "360kW–480kW 液冷直流超級充電樁、MCS 兆瓦級電動重卡超充系統（馳諾瓦 Zerova）", "cu": "歐美大型充電營運商（CPO）、國際油企（Shell 等）、歐美日車廠", "w": "子公司馳諾瓦為台灣最具國際規模的直流快充樁出口主力，已打入日本、歐洲與北美大型充電營運商及油企加油站轉型標案，並推進 MCS 兆瓦級商用重卡超充系統。此外，公司同時橫跨AI 電力重電(34%)、高速連接線束(34%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "充電樁占比", "v": "約 34%", "s": "馳諾瓦深耕歐美日一線大廠"}, {"l": "高功率技術", "v": "480kW＋MCS 兆瓦", "s": "切入重型電動卡車超充市場"}, {"l": "純度區間／口徑", "v": "30% – 38%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 高速連接線束、AI 電力重電"}], "mix": [["電動車超充樁（馳諾瓦）", 34], ["高功率網通與衛星電源", 66]], "next": ["歐美電動重卡兆瓦級（MCS）超充系統 2027 放量", "日本與東南亞快充站標案陸續交貨認列", "跨產業協同放量：同步追蹤AI 電力重電、高速連接線束等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "conn", "l": "高速連接線束", "color": "#0891b2", "p": 34, "d_short": "360kW–480kW 液冷直流超級充電樁（馳諾"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 34, "d_short": "360kW–480kW 液冷直流超級充電樁"}, {"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 34, "d_short": "高功率直流快充電源櫃（480kW/MCS）"}], "moat": "在電動車與自駕屬於主要成長引擎（營收占比 20–49%），憑藉「360kW–480kW 液冷直流超級充電樁」切入 歐美大型充電營運商（CPO） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨AI 電力重電、高速連接線束等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 日本、歐洲，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "3059", "n": "華晶科", "m": "上市", "p": 34, "lo": 30, "hi": 38, "q": "c", "per": "2026Q3 法說（車載 ADAS 鏡頭模組、邊緣 AI 3D 視覺感測與醫療內視鏡推算）", "grp": ["adas"], "d": "高階車載 ADAS 攝影機模組、AI 邊緣視覺深度相機、一次性醫療內視鏡光學模組", "cu": "美系電動車與自駕車新創、高通（Qualcomm）視覺夥伴、歐美醫療大廠", "w": "具備影像處理晶片（ISP）與光學模組整合實力，專攻高階車載視覺、醫療內視鏡與機器人 3D 視覺三大高毛利領域。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "車載與 AI 視覺", "v": "約 34%", "s": "ISP 晶片＋光學模組整合"}, {"l": "三大支柱", "v": "車載＋醫療＋機器人", "s": "避開低毛利消費性相機"}, {"l": "純度區間／口徑", "v": "30% – 38%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 人形機器人、無人機軍工"}], "mix": [["車載鏡頭與邊緣 AI 視覺模組", 48], ["醫療內視鏡光學模組", 36], ["影像晶片與其他", 16]], "next": ["高階車載 ADAS 與機器人 3D 視覺模組放量", "醫療內視鏡歐美大客戶拉貨續強", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 34, "d_short": "高階車載 ADAS 攝影機模組"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 24, "d_short": "AI 機器人立體視覺感測模組（3D ToF／雙目"}, {"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 22, "d_short": "無人機 AI 邊緣視覺避障與目標追蹤系統模組"}], "moat": "在電動車與自駕屬於主要成長引擎（營收占比 20–49%），憑藉「高階車載 ADAS 攝影機模組」切入 美系電動車與自駕車新創 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "6525", "n": "捷敏-KY", "m": "上市", "p": 32, "lo": 27, "hi": 36, "q": "b", "per": "2026 公開財報與應用結構", "grp": ["semi"], "d": "車規級功率半導體（MOSFET／IGBT／SiC）專業封裝測試代工", "cu": "全球前十大功率半導體 IDM 與車用功率晶片設計廠", "w": "全球前三大功率半導體專業封測廠，合肥廠取得完整車規認證，隨電動車功率半導體用量激增穩定放量。", "tiles": [{"l": "電動車與自駕純度", "v": "32%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "車規級功率半導體（MOSFE", "s": "全球前十大功率半導體 IDM 與車用"}, {"l": "純度區間／口徑", "v": "27% – 36%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 封裝測試、AI 電力重電"}], "mix": [["車用與工業高壓功率半導體封測", 48], ["AI 電源、通訊與消費功率封測", 52]], "next": ["車規 MOSFET 與 SiC 功率模組封測占比持續拉升", "歐美日 IDM 功率委外封測長單穩健", "高毛利與高現金股息具備強防禦性"], "xref": [{"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 94, "d_short": "功率半導體（MOSFET／IGBT／SiC／Ga"}, {"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 38, "d_short": "AI 伺服器高瓦數電源"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 32, "d_short": "車規級功率半導體（MOSFET／IGBT／SiC"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「車規級功率半導體（MOSFET／IGBT／SiC）專業封裝測試代工」切入 全球前十大功率半導體 IDM 與車用功率晶片設計廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "8016", "n": "矽創", "m": "上市", "p": 32, "lo": 27, "hi": 36, "q": "b", "per": "2026 公開財報與法說揭露", "grp": ["adas"], "d": "車載儀表板、中控與抬頭顯示器（HUD）專用零電容顯示驅動 IC", "cu": "歐美日一線車廠面板供應鏈、全球工控儀表大廠", "w": "利基型驅動 IC 獲利王，車載顯示驅動 IC 具備高認證壁壘與長生命週期，為公司最核心高毛利護城河。", "tiles": [{"l": "電動車與自駕純度", "v": "32%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "車載儀表板", "s": "歐美日一線車廠面板供應鏈"}, {"l": "純度區間／口徑", "v": "27% – 36%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 IC 設計"}], "mix": [["車載與工控利基型顯示驅動 IC", 66], ["光學與 MEMS 感測晶片（昇佳電子）", 34]], "next": ["車載多螢幕與高解析度儀表板推升車用 DDI 出貨成長", "工控與 AIoT 顯示應用穩健貢獻毛利", "高毛利利基定位與高股息具強防禦力"], "xref": [{"k": "icd", "l": "IC 設計", "color": "#4f46e5", "p": 94, "d_short": "車載顯示驅動 IC"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 32, "d_short": "車載儀表板"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「車載儀表板」切入 歐美日一線車廠面板供應鏈 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "3357", "n": "臺慶科", "m": "上櫃", "p": 28, "lo": 24, "hi": 31, "q": "b", "per": "2026 公開財報與產品組合", "grp": ["semi"], "d": "電動車車規一體成型功率電感、車載乙太網路變壓器與共模濾波器", "cu": "歐美汽車 Tier 1、新能源車廠與全球車電模組商", "w": "車用電感與網路變壓器市占持續攀升，搭配 AI 伺服器 TLVR 電感形成雙高毛利引擎。", "tiles": [{"l": "電動車與自駕純度", "v": "28%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車車規一體成型功率電感", "s": "歐美汽車 Tier 1"}, {"l": "純度區間／口徑", "v": "24% – 31%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 被動元件、AI 伺服器"}], "mix": [["車用與 AI 伺服器電感及網路變壓器", 56], ["消費與 PC 電感元件", 44]], "next": ["歐美新能源車共模濾波器與車用乙太網變壓器放量", "AI 伺服器大電流 TLVR 電感同步爆發", "東南亞廠承接非中車用轉單"], "xref": [{"k": "pas", "l": "被動元件", "color": "#b45309", "p": 90, "d_short": "AI 伺服器大電流 TLVR 電感"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 28, "d_short": "電動車車規一體成型功率電感"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 26, "d_short": "AI 伺服器大電流 TLVR 電感"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「電動車車規一體成型功率電感」切入 歐美汽車 Tier 1 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "6205", "n": "詮欣", "m": "上市", "p": 28, "lo": 25, "hi": 31, "q": "a", "per": "2026Q3 法說揭露（歐美汽車高頻 FAKRA 與車用乙太網路連接器占營收約 28%）", "grp": ["semi", "adas"], "d": "車用高頻 FAKRA / Mini-FAKRA 連接器、車載高頻乙太網路與 ADAS 鏡頭連接器", "cu": "歐美日一線汽車 Tier 1 大廠、美系電動車領導品牌", "w": "成功卡位高認證壁壘的歐美車用高頻傳輸連接器，隨著自駕車單車鏡頭與雷達顆數倍增，Mini-FAKRA 與車載乙太網路高頻接頭單車用量翻倍，毛利率站穩 35% 以上。此外，公司同時橫跨高速連接線束(46%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用高頻占比", "v": "約 28%", "s": "打入歐美日一線車廠供應鏈"}, {"l": "高毛利表現", "v": "毛利率逾 35%", "s": "車用＋網通高頻連接器雙引擎"}, {"l": "純度區間／口徑", "v": "25% – 31%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 高速連接線束"}], "mix": [["車用電子高頻連接器", 28], ["資料中心網通與工控", 34], ["PC 與消費電子", 38]], "next": ["歐美車廠 ADAS 高頻 Mini-FAKRA 連接器 2027 放量", "800G 資料中心網通高速連接器同步增溫", "跨產業協同放量：同步追蹤高速連接線束等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "conn", "l": "高速連接線束", "color": "#0891b2", "p": 46, "d_short": "車用高頻 FAKRA/乙太網路連接器"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 28, "d_short": "車用高頻 FAKRA / Mini-FAKRA "}], "moat": "在電動車與自駕屬於主要成長引擎（營收占比 20–49%），憑藉「車用高頻 FAKRA / Mini-FAKRA 連接器」切入 歐美日一線汽車 Tier 1 大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨高速連接線束等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "2337", "n": "旺宏", "m": "上市", "p": 26, "lo": 22, "hi": 29, "q": "b", "per": "2026 法說與應用結構揭露", "grp": ["semi"], "d": "車規級高密度 NOR Flash（全球市占領先）、車載儀表與自駕系統用安全快閃記憶體", "cu": "歐美日一線車廠、全球汽車電子 Tier 1 系統商", "w": "全球車用高容量 NOR Flash 龍頭之一，具備極高溫度耐受度與零缺陷車規品質認證，深耕歐美日車電供應鏈逾十年。", "tiles": [{"l": "電動車與自駕純度", "v": "26%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "車規級高密度 NOR Fla", "s": "歐美日一線車廠"}, {"l": "純度區間／口徑", "v": "22% – 29%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 記憶體"}], "mix": [["車用、工控與醫療高密度 NOR Flash", 58], ["ROM 唯讀記憶體與 3D NAND", 42]], "next": ["電動車 ADAS 與車載資安法規帶動高容量車規 NOR 需求", "工控與醫療高毛利記憶體庫存回補完成", "次世代 3D NOR 與企業級儲存技術持續推進"], "xref": [{"k": "mem", "l": "記憶體", "color": "#6d28d9", "p": 88, "d_short": "高容量 NOR Flash"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 26, "d_short": "車規級高密度 NOR Flash（全球市占領先）"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「車規級高密度 NOR Flash（全球市占領先）」切入 歐美日一線車廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "3526", "n": "凡甲", "m": "上櫃", "p": 26, "lo": 23, "hi": 29, "q": "a", "per": "2026Q3 法說揭露（電動車電池管理系統 BMS 連接器占合併營收約 26%）", "grp": ["power"], "d": "新能源車動力電池管理系統（BMS）連接器、高壓互鎖與儲能電池連接器", "cu": "比亞迪、寧德時代、吉利與中國主流新能源車廠", "w": "深耕新能源車動力電池 BMS 連接器多年，與中國最大電池廠及車廠合作緊密，隨中國新能源車滲透率突破五成及大型儲能櫃需求成長，車用業務穩健貢獻約四分之一營收。此外，公司同時橫跨AI 伺服器(54%)、高速連接線束(54%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "電動車 BMS 占比", "v": "約 26%", "s": "切入寧德時代與比亞迪體系"}, {"l": "雙引擎優勢", "v": "AI 伺服器＋電動車", "s": "兩大高毛利賽道合計占八成"}, {"l": "純度區間／口徑", "v": "23% – 29%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 AI 伺服器、高速連接線束"}], "mix": [["AI 與一般伺服器連接器", 54], ["電動車與儲能 BMS 連接器", 26], ["筆電與其他", 20]], "next": ["新能源車高壓平台與儲能電池連接器出貨成長", "自動化產線優化抵禦中國車市價格競爭", "跨產業協同放量：同步追蹤AI 伺服器、高速連接線束等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 54, "d_short": "AI 伺服器高功率大電流連接器"}, {"k": "conn", "l": "高速連接線束", "color": "#0891b2", "p": 54, "d_short": "AI 伺服器高功率可折彎 F-Cable 電源線"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 26, "d_short": "新能源車動力電池管理系統（BMS）連接器"}], "moat": "在電動車與自駕屬於主要成長引擎（營收占比 20–49%），憑藉「新能源車動力電池管理系統（BMS）連接器」切入 比亞迪 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨AI 伺服器、高速連接線束等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 中國大陸，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "3592", "n": "瑞鼎", "m": "上市", "p": 26, "lo": 22, "hi": 29, "q": "b", "per": "2026 法說與產品結構揭露", "grp": ["adas"], "d": "車載 OLED／LCD 大尺寸智慧座艙顯示驅動 IC（DDI）與車規觸控整合晶片", "cu": "歐美日與中國新能源車廠、友達與國際車載面板大廠", "w": "友達集團高獲利驅動 IC 龍頭，車載顯示驅動 IC 營收穩健高成長，隨電動車多螢幕與 OLED 座艙普及推升毛利。", "tiles": [{"l": "電動車與自駕純度", "v": "26%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "車載 OLED／LCD 大尺", "s": "歐美日與中國新能源車廠"}, {"l": "純度區間／口徑", "v": "22% – 29%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 IC 設計"}], "mix": [["手機與穿戴 AMOLED DDI", 58], ["車載與大尺寸顯示驅動 IC", 42]], "next": ["歐美與新能源車座艙 OLED 顯示驅動 IC 長單放量", "車載 TDDI 與 OLED DDI 滲透率同步拉升", "高毛利車用與穿戴產品支撐亮眼 EPS"], "xref": [{"k": "icd", "l": "IC 設計", "color": "#4f46e5", "p": 95, "d_short": "高階 AMOLED 手機／筆電與車載 OLED "}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 26, "d_short": "車載 OLED／LCD 大尺寸智慧座艙顯示驅動 "}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「車載 OLED／LCD 大尺寸智慧座艙顯示驅動 IC（DDI）與車規觸控整合晶片」切入 歐美日與中國新能源車廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "5347", "n": "世界", "m": "上櫃", "p": 26, "lo": 22, "hi": 29, "q": "a", "per": "2026 法說揭露（與 NXP 合資新加坡 12 吋廠鎖定車用與工控）", "grp": ["semi"], "d": "車用高壓 BCD 電源管理晶片、車規功率元件代工與新加坡 VSMC 12 吋車用合資廠", "cu": "恩智浦（NXP）、Infineon 等歐美車用 IDM 巨頭與車用 IC 設計廠", "w": "與全球車用晶片霸主恩智浦（NXP）合資興建新加坡 VSMC 12 吋晶圓廠，2027 年量產專攻車用與工業電源管理晶片，深度鎖定電動車長單。", "tiles": [{"l": "電動車與自駕純度", "v": "26%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "車用高壓 BCD 電源管理晶", "s": "恩智浦（NXP）"}, {"l": "純度區間／口徑", "v": "22% – 29%", "s": "法說揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 矽晶圓、AI 電力重電"}], "mix": [["電源管理 IC（PMIC）與車用高壓 BCD 代工", 72], ["顯示驅動 IC 與氮化鎵（GaN）代工", 28]], "next": ["新加坡 VSMC 12 吋合資新廠 2027 年量產承接 NXP 車用大單", "車用與工業高壓電源管理晶片代工比重持續墊高", "台積電生態系背景確保非中車規高可靠度"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 94, "d_short": "8 吋特殊製程晶圓代工（PMIC 電源管理"}, {"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 34, "d_short": "AI 資料中心與伺服器電源管理 IC（PMIC）"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 26, "d_short": "車用高壓 BCD 電源管理晶片"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「車用高壓 BCD 電源管理晶片」切入 恩智浦（NXP） 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "6284", "n": "佳邦", "m": "上櫃", "p": 26, "lo": 22, "hi": 29, "q": "b", "per": "2026 公開財報與應用推估", "grp": ["adas"], "d": "電動車車用 5G／GPS 整合天線、車載無線充電線圈與車規高耐溫功率電感", "cu": "全球歐美日與新能源車廠、汽車 Tier 1 模組廠", "w": "掌握車規高頻天線與高可靠度電感雙核心技術，受惠車聯網 5G 天線升級與車用電感單車用量攀升。", "tiles": [{"l": "電動車與自駕純度", "v": "26%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車車用 5G／GPS 整", "s": "全球歐美日與新能源車廠"}, {"l": "純度區間／口徑", "v": "22% – 29%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 被動元件、AI 伺服器"}], "mix": [["車用與工業電感及保護元件", 54], ["車用 5G／GNSS 與網通天線", 46]], "next": ["新能源車 5G 車聯網與高精準定位天線放量", "車規功率電感打入歐美 Tier 1 系統大廠", "高毛利車用與 AI 比重突破半數"], "xref": [{"k": "pas", "l": "被動元件", "color": "#b45309", "p": 86, "d_short": "一體成形大電流功率電感（Molding Chok"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 26, "d_short": "電動車車用 5G／GPS 整合天線"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 24, "d_short": "AI 伺服器高電流功率電感"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「電動車車用 5G／GPS 整合天線」切入 全球歐美日與新能源車廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "6862", "n": "三集瑞-KY", "m": "上市", "p": 26, "lo": 22, "hi": 29, "q": "b", "per": "2026 公開財報與法說揭露", "grp": ["semi"], "d": "電動車高耐溫車規一體成型電感、ADAS 電源電感與車載充電電感", "cu": "歐美新能源車廠、全球車用電子 Tier 1 大廠", "w": "除切入 AI 伺服器 TLVR 電感外，車規高耐溫電感認證齊全，泰國新廠專供歐美車電與 AI 客戶。", "tiles": [{"l": "電動車與自駕純度", "v": "26%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車高耐溫車規一體成型電感", "s": "歐美新能源車廠"}, {"l": "純度區間／口徑", "v": "22% – 29%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 被動元件、AI 伺服器"}], "mix": [["AI 伺服器與 PC 一體成型電感", 68], ["車用高耐溫電感與其他", 32]], "next": ["泰國廠開出承接歐美車廠與 AI 伺服器非中大單", "車用與 AI 雙高毛利電感推升整體毛利率站穩 40%+", "新能源車單車高階電感用量持續增加"], "xref": [{"k": "pas", "l": "被動元件", "color": "#b45309", "p": 94, "d_short": "AI 伺服器 GPU 主板用 TLVR 電感"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 36, "d_short": "AI 伺服器 GPU／ASIC 主板專用高電流 "}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 26, "d_short": "電動車高耐溫車規一體成型電感"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「電動車高耐溫車規一體成型電感」切入 歐美新能源車廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2344", "n": "華邦電", "m": "上市", "p": 24, "lo": 20, "hi": 27, "q": "b", "per": "2026 法說與產品結構揭露", "grp": ["semi"], "d": "全球市占領先之車規級 NOR Flash、車用安全快閃記憶體（TrustME）與車載利基 DRAM", "cu": "歐美日全球前十大車廠、車用 Tier 1（Bosch／Continental 等）", "w": "全球最大 Serial NOR Flash 供應商之一，車用與工業級高可靠度記憶體認證最齊全，單車 ADAS 與智慧座艙代碼儲存需求倍增。", "tiles": [{"l": "電動車與自駕純度", "v": "24%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "全球市占領先之車規級 NOR", "s": "歐美日全球前十大車廠"}, {"l": "純度區間／口徑", "v": "20% – 27%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 記憶體、AI 伺服器"}], "mix": [["NOR Flash 與車用／工控安全記憶體", 56], ["利基型 DRAM 與客製化高頻寬記憶體（CUBE）", 44]], "next": ["電動車 ADAS 與車用資安規範推升車規 NOR Flash 出貨", "高雄 12 吋廠先進製程（20nm／16nm）與 CUBE 記憶體放量", "子公司新唐車用 BMIC 電池監控晶片同步協同"], "xref": [{"k": "mem", "l": "記憶體", "color": "#6d28d9", "p": 76, "d_short": "CUBE 客製化超高頻寬邊緣 AI 記憶體"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 24, "d_short": "全球市占領先之車規級 NOR Flash"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 18, "d_short": "AI 邊緣運算與穿戴裝置用客製化超高頻寬記憶體（"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「全球市占領先之車規級 NOR Flash」切入 歐美日全球前十大車廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2360", "n": "致茂", "m": "上市", "p": 24, "lo": 20, "hi": 27, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（電動車與自駕相關業務營收占比約 24%）", "grp": ["power"], "d": "電動車三電（馬達／電控／電池包）自動化量測測試系統與車用半導體測試設備", "cu": "全球一線電動車廠、動力電池大廠與車用功率半導體 IDM", "w": "全球電動車電池模組與高壓電力電子測試設備領航者，提供從電池化成、電池包測試到 800V 逆變器測試完整方案。", "tiles": [{"l": "電動車與自駕純度", "v": "24%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車三電（馬達／電控／電池", "s": "全球一線電動車廠"}, {"l": "純度區間／口徑", "v": "20% – 27%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 5 大產業", "s": "並涉足 AI 伺服器、廠務設備 等"}], "mix": [["半導體與光子量測設備", 48], ["電動車三電與高功率電源測試儀器", 42], ["自動化", 10]], "next": ["800V 高壓 SiC 逆變器與固態電池研發測試設備需求成長", "歐美與東南亞車廠建置三電實驗室採購量測系統", "高毛利系統測試設備提供穩健獲利"], "xref": [{"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 48, "d_short": "AI GPU／ASIC 系統級測試（SLT）設備"}, {"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 36, "d_short": "半導體先進封裝光學量測（Metrology）設備"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 34, "d_short": "AI GPU／ASIC 系統級測試（SLT）設備"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 24, "d_short": "電動車三電（馬達／電控／電池包）自動化量測測試系"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 22, "d_short": "矽光子光引擎／光收發模組自動化測試設備與光電整合"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「電動車三電（馬達／電控／電池包）自動化量測測試系統與車用半導體測試設備」切入 全球一線電動車廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2409", "n": "友達", "m": "上市", "p": 24, "lo": 20, "hi": 27, "q": "a", "per": "2026Q1–Q3 法說揭露（智慧移動車用事業穩定獲利，成為轉型主力）", "grp": ["adas"], "d": "智慧座艙人機介面（HMI）、車用空調控制（併購德商 BHTC）與車載透明 Micro LED 顯示器", "cu": "歐美日一線車廠（Mercedes、BMW、VW、GM 等全球車廠）", "w": "併購德國車用一階大廠 BHTC 後直接取得歐美車廠 Tier 1 地位，智慧移動車用事業已具穩定正營業利益率，2026 巴黎車展展示車用透明 Micro LED 座艙。", "tiles": [{"l": "電動車與自駕純度", "v": "24%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "智慧座艙人機介面（HMI）", "s": "歐美日一線車廠（Mercedes"}, {"l": "純度區間／口徑", "v": "20% – 27%", "s": "法說揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 矽光子 / 光通訊、封裝測試"}], "mix": [["智慧移動（車用顯示與 BHTC 車用系統）", 24], ["顯示科技本業", 64], ["垂直場域與智慧解決方案", 12]], "next": ["智慧移動車用營收占比朝 25% 以上邁進並維持穩定正獲利", "歐美車廠導入透明 Micro LED 與大尺寸一體化智慧座艙", "透過 BHTC 歐美墨印據點強化車用非中在地交付"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 24, "d_short": "智慧座艙人機介面（HMI）"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 10, "d_short": "Micro LED 短距離 CPO 光學共封裝模"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 8, "d_short": "面板級先進封裝（FOPLP）與玻璃基板薄膜重佈線"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「智慧座艙人機介面（HMI）」切入 歐美日一線車廠（Mercedes 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2472", "n": "立隆電", "m": "上市", "p": 24, "lo": 21, "hi": 27, "q": "a", "per": "2026Q3 法說揭露（車用固液混合鋁電解電容占合併營收約 24%，產能滿載）", "grp": ["semi"], "d": "車規耐高溫固液混合鋁電解電容、電動車 OBC 車載充電器與 ADAS 電源濾波電容", "cu": "全球一線汽車電子 Tier 1 大廠、歐美與中國新能源車廠", "w": "深耕高毛利車用固液混合鋁電解電容多年，具備低 ESR、耐 125°C–150°C 高溫與抗震特性，通過全球一線車用 Tier 1 嚴格認證，泰國新廠投產將進一步承接歐美車廠訂單。此外，公司同時橫跨被動元件(96%)、AI 電力重電(32%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用電容占比", "v": "約 24%", "s": "高毛利固液混合電容滿載"}, {"l": "海外擴產", "v": "泰國新廠量產", "s": "就近服務歐美車用與電源客戶"}, {"l": "純度區間／口徑", "v": "21% – 27%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 被動元件、AI 電力重電"}], "mix": [["工業與 AI 電源鋁電解電容", 72], ["車用固液混合鋁電解電容", 24], ["其他", 4]], "next": ["泰國新廠車規電容產線 2027 年放量貢獻獲利", "800V 電動車 OBC 與快充高壓電容滲透率攀升", "跨產業協同放量：同步追蹤被動元件、AI 電力重電等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "pas", "l": "被動元件", "color": "#b45309", "p": 96, "d_short": "固液混合鋁電解電容"}, {"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 32, "d_short": "AI 伺服器 33kW/66kW 電源架用高壓鋁"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 24, "d_short": "車規耐高溫固液混合鋁電解電容"}], "moat": "在電動車與自駕屬於主要成長引擎（營收占比 20–49%），憑藉「車規耐高溫固液混合鋁電解電容」切入 全球一線汽車電子 Tier 1 大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨被動元件、AI 電力重電等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 泰國，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "3042", "n": "晶技", "m": "上市", "p": 24, "lo": 21, "hi": 27, "q": "a", "per": "2026Q3 法說揭露（車用電子石英晶體與車規振盪器占合併營收約 24% 創高）", "grp": ["semi"], "d": "車規 AEC-Q200 石英晶體與振盪器（應用於 ADAS 自駕雷達、智慧座艙與 800V 電控）", "cu": "歐美日車用 Tier 1（Bosch、Continental、Denso）與全球電動車大廠", "w": "車用獨立專線（寧波晶創）通過歐美日一線車廠認證並持續放量，每台高階智慧電動車需使用 100–150 顆石英元件，車用占比穩步向三成邁進，為公司最穩健的高毛利支柱。此外，公司同時橫跨被動元件(98%)、AI 伺服器(22%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用電子占比", "v": "約 24%", "s": "單台智慧車用量逾百顆"}, {"l": "專廠認證", "v": "寧波晶創車用專廠", "s": "打入歐美日全球前十大 Tier 1"}, {"l": "純度區間／口徑", "v": "21% – 27%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 被動元件、AI 伺服器"}], "mix": [["行動通訊與消費石英元件", 42], ["車用電子石英元件", 24], ["AI 伺服器、網通與其他", 34]], "next": ["車用營收比重朝 28–30% 長線目標穩步推進", "自駕車 77GHz 雷達與高頻乙太網路時脈元件放量", "跨產業協同放量：同步追蹤被動元件、AI 伺服器等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "pas", "l": "被動元件", "color": "#b45309", "p": 98, "d_short": "AI 伺服器高頻差分石英振盪器（Differen"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 24, "d_short": "車規 AEC-Q200 石英晶體與振盪器（應用於"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 22, "d_short": "AI 伺服器與 800G/1.6T 交換器高頻超"}], "moat": "在電動車與自駕屬於主要成長引擎（營收占比 20–49%），憑藉「車規 AEC-Q200 石英晶體與振盪器（應用於 ADAS 自駕雷達」切入 歐美日車用 Tier 1（Bosch 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨被動元件、AI 伺服器等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "2327", "n": "國巨*", "m": "上市", "p": 22, "lo": 19, "hi": 25, "q": "a", "per": "2026Q3 法說揭露（歐美日電動車與車用高階 MLCC、鉭電容、薄膜電容與感測器占營收約 22%）", "grp": ["semi"], "d": "車規高壓高容 MLCC、電動車逆變器用薄膜電容、車規鉭質電容、電流感測電阻與溫度感測器", "cu": "Bosch、Continental、Tesla、歐美日一線車廠與 Tier 1 供應商", "w": "車用電子穩居國巨核心高毛利支柱（占營收逾兩成），800V 電動車單車被動元件用量逾萬顆，國巨具備歐美日全系車規 AEC-Q200 認證與全球就近供貨網絡，護城河極深。此外，公司同時橫跨被動元件(72%)、AI 伺服器(18%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用電子占比", "v": "約 22%", "s": "全產品線車規 AEC-Q200 認證"}, {"l": "800V 受惠度", "v": "單車用量破萬顆", "s": "高壓薄膜電容與車規感測放量"}, {"l": "純度區間／口徑", "v": "19% – 25%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 被動元件、AI 伺服器"}], "mix": [["工業與能源應用", 32], ["車用電子被動元件", 22], ["AI 與高效能運算", 18], ["消費與通訊", 28]], "next": ["歐美車用庫存去化結束帶動 2027 年拉貨回溫", "併購日歐感測器事業強化電動車熱管理與動力感測", "跨產業協同放量：同步追蹤被動元件、AI 伺服器等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "pas", "l": "被動元件", "color": "#b45309", "p": 72, "d_short": "高容值 MLCC"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 22, "d_short": "車規高壓高容 MLCC"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 18, "d_short": "AI 伺服器高容值 X6S/X7R MLCC"}], "moat": "透過跨國併購躍升全球高階被動元件霸主，鉭質電容市占全球第一、車規與 AI 高階利基品占逾七成，毛利率穩定維持約 35%，抗標準品景氣波動能力大幅強化。", "cap": "橫跨台灣高雄大發新廠、墨西哥、歐洲、日本與東南亞全球 40+ 生產據點。", "risk": ["多次大型海外併購後的商譽減損檢驗與跨國廠區整合費用", "標準品 MLCC 與電阻若面臨陸廠擴產價格戰，仍會對三成消費業務造成毛利壓力"]}, {"c": "3003", "n": "健和興", "m": "上市", "p": 22, "lo": 19, "hi": 25, "q": "a", "per": "2026Q3 法說揭露（電動車高壓連接器與 NACS / CCS 液冷超充槍占營收 22%）", "grp": ["power"], "d": "美規 NACS 與歐規 CCS 液冷超充槍連接器、車載 800V 高壓電池與馬達連接端子", "cu": "美系電動車廠、北美超充站營運商與全球充電樁大廠", "w": "少數同時取得美規 NACS 與歐規液冷大電流超充槍安規認證的台灣連接器廠，受惠北美充電標準統一後超充站加速建置及 800V 電動車高壓平台普及。此外，公司同時橫跨高速連接線束(76%)、AI 電力重電(62%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用與充電槍占比", "v": "22%", "s": "兼具 NACS 與 CCS 認證"}, {"l": "技術優勢", "v": "液冷大電流超充", "s": "支援 800V 快速充電規格"}, {"l": "純度區間／口徑", "v": "19% – 25%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 高速連接線束、AI 電力重電"}], "mix": [["綠能電工與儲能端子", 62], ["電動車高壓與充電連接器", 22], ["家電與其他", 16]], "next": ["北美 NACS 液冷快充槍隨超充站建置放量", "車用 800V 高壓電池與配電連接器新車款導入", "跨產業協同放量：同步追蹤高速連接線束、AI 電力重電等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "conn", "l": "高速連接線束", "color": "#0891b2", "p": 76, "d_short": "AI 資料中心儲能大電流端子"}, {"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 62, "d_short": "大型電網儲能櫃大電流端子"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 22, "d_short": "美規 NACS 與歐規 CCS 液冷超充槍連接器"}], "moat": "在電動車與自駕屬於主要成長引擎（營收占比 20–49%），憑藉「美規 NACS 與歐規 CCS 液冷超充槍連接器」切入 美系電動車廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨高速連接線束、AI 電力重電等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "3019", "n": "亞光", "m": "上市", "p": 22, "lo": 18, "hi": 26, "q": "c", "per": "2026Q3 法說（美系電動車龍頭車載鏡頭主力供應商，同步切入 LiDAR 與機器人鏡頭推算）", "grp": ["adas"], "d": "高耐熱非球面模造玻璃車載鏡頭、LiDAR 光達光學模組、自駕車與機器人雙目鏡頭", "cu": "Tesla（車載鏡頭主力）、歐美車廠與 LiDAR 系統大廠", "w": "憑藉非球面模造玻璃高耐熱不失焦優勢，穩居美系電動車龍頭車載鏡頭核心供應商，隨 Robotaxi 與自駕鏡頭畫素從 120 萬升至 500–800 萬畫素，單價大幅跳升。此外，公司同時橫跨人形機器人(8%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車載與光達光學", "v": "約 22%", "s": "美系電動車龍頭主力供應商"}, {"l": "規格大升級", "v": "500–800 萬畫素", "s": "Robotaxi 帶動高階模造玻璃"}, {"l": "純度區間／口徑", "v": "18% – 26%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 4 大產業", "s": "並涉足 無人機軍工、矽光子 / 光通訊 等"}], "mix": [["光學元件與 CIS 影像感測", 50], ["數位相機與運動攝影機", 28], ["車載、LiDAR 與機器人鏡頭", 22]], "next": ["2027 年美系客戶 Robotaxi 自駕鏡頭放量", "菲律賓新廠光學產能開出支應歐美大單", "跨產業協同放量：同步追蹤人形機器人等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 22, "d_short": "高耐熱非球面模造玻璃車載鏡頭"}, {"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 16, "d_short": "無人機高倍率光學變焦鏡頭"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 14, "d_short": "CPO 光電共封裝專用光學準直鏡（Collima"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 8, "d_short": "人形機器人雙目立體視覺鏡頭"}], "moat": "在電動車與自駕屬於主要成長引擎（營收占比 20–49%），憑藉「高耐熱非球面模造玻璃車載鏡頭」切入 Tesla（車載鏡頭主力） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨人形機器人等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 菲律賓，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["歐美電動車補助退場使純電增速放緩，且中國車廠常態性年降（APR）持續壓縮供應鏈毛利", "美墨 USMCA 關稅談判變數與車用半導體中國本土化競爭，考驗海外基地產能調度彈性"]}, {"c": "3501", "n": "維熹", "m": "上市", "p": 22, "lo": 19, "hi": 25, "q": "b", "per": "2026 公開財報與業務結構推估", "grp": ["power"], "d": "電動車交流／直流充電樁大電流充電線束、車載充電槍與高耐候車用電源線", "cu": "美系電動車與充電樁營運商、歐洲車用充電設備廠", "w": "具備北美 UL 與歐洲大電流充電線安規認證，直接受惠北美與歐洲公共／家用充電樁基礎設施建置。", "tiles": [{"l": "電動車與自駕純度", "v": "22%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車交流／直流充電樁大電流", "s": "美系電動車與充電樁營運商"}, {"l": "純度區間／口徑", "v": "19% – 25%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 高速連接線束、AI 伺服器"}], "mix": [["資料中心與電動車充電大電流線束", 56], ["消費與家電電源線", 44]], "next": ["北美 NACS 標準電動車充電線束出貨成長", "資料中心與充電樁雙高毛利大電流線材放量", "美國在地與東南亞製造規避關稅風險"], "xref": [{"k": "conn", "l": "高速連接線束", "color": "#0891b2", "p": 74, "d_short": "AI 資料中心與雲端機櫃大電流電源線束"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 34, "d_short": "AI 資料中心與雲端機櫃大電流電源線束"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 22, "d_short": "電動車交流／直流充電樁大電流充電線束"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「電動車交流／直流充電樁大電流充電線束」切入 美系電動車與充電樁營運商 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "3545", "n": "敦泰", "m": "上市", "p": 22, "lo": 19, "hi": 25, "q": "b", "per": "2026 公開財報與法說揭露", "grp": ["adas"], "d": "新能源車大尺寸中控螢幕專用車載顯示觸控整合晶片（車規 IDC／TDDI）", "cu": "全球與中國主流新能源車廠、車載面板模組大廠", "w": "車載 IDC 顯示觸控晶片成長強勁，成功打入多家新能源車大尺寸中控螢幕，逐步擺脫手機價格戰。", "tiles": [{"l": "電動車與自駕純度", "v": "22%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "新能源車大尺寸中控螢幕專用車", "s": "全球與中國主流新能源車廠"}, {"l": "純度區間／口徑", "v": "19% – 25%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 IC 設計"}], "mix": [["手機與平板 TDDI／AMOLED 觸控 IC", 76], ["車載 IDC 顯示觸控與指紋晶片", 24]], "next": ["新能源車大尺寸觸控螢幕帶動車載 IDC 晶片出貨倍增", "高毛利車用與 AMOLED 觸控占比攀升改善獲利", "歐美與亞洲車廠新車型設計導入增加"], "xref": [{"k": "icd", "l": "IC 設計", "color": "#4f46e5", "p": 94, "d_short": "智慧手機與車載顯示觸控整合晶片（IDC／TDDI"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 22, "d_short": "新能源車大尺寸中控螢幕專用車載顯示觸控整合晶片（"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「新能源車大尺寸中控螢幕專用車載顯示觸控整合晶片（車規 IDC／TDDI）」切入 全球與中國主流新能源車廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "6415", "n": "矽力*-KY", "m": "上市", "p": 22, "lo": 19, "hi": 25, "q": "b", "per": "2026 法說揭露（車用為成長最快事業部）", "grp": ["semi"], "d": "新能源車車規級電源管理 IC（PMIC）、BMS 電池管理與智慧座艙電源晶片", "cu": "全球與中國一線新能源車廠、歐美車用 Tier 1 系統商", "w": "深耕車規 AEC-Q100 類比電源管理晶片多年，單車 PMIC 用量隨電動車與自駕電子化大幅翻倍，為公司成長最快的事業群。", "tiles": [{"l": "電動車與自駕純度", "v": "22%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "新能源車車規級電源管理 IC", "s": "全球與中國一線新能源車廠"}, {"l": "純度區間／口徑", "v": "19% – 25%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 IC 設計、AI 伺服器"}], "mix": [["車用電子與新能源車電源管理 IC", 22], ["工業、資料中心與消費電源管理 IC", 78]], "next": ["車規電源管理晶片切入多家新能源車旗艦平台", "車用高毛利長生命週期產品拉升整體毛利率", "AI 伺服器與電動車雙引擎帶動營收重返成長"], "xref": [{"k": "icd", "l": "IC 設計", "color": "#4f46e5", "p": 38, "d_short": "多相數位電源控制器"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 22, "d_short": "AI 資料中心大電流電源管理 IC（PMIC）"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 22, "d_short": "新能源車車規級電源管理 IC（PMIC）"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「新能源車車規級電源管理 IC（PMIC）」切入 全球與中國一線新能源車廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2303", "n": "聯電", "m": "上市", "p": 20, "lo": 17, "hi": 22, "q": "a", "per": "2026Q3 法說揭露（車用與工控市占持續提升）", "grp": ["semi"], "d": "車規 22nm／28nm OLED 顯示驅動、車用微控制器（MCU）、高壓 BCD 與電源晶片代工", "cu": "歐美日一線車用 IDM 大廠（Infineon、NXP、STM 等）與車載 IC 設計廠", "w": "車用電子晶圓代工為聯電高毛利核心防禦盤，具備完整 AEC-Q100 車規認證與新加坡／日本／台灣非中多區產能。", "tiles": [{"l": "電動車與自駕純度", "v": "20%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "車規 22nm／28nm O", "s": "歐美日一線車用 IDM 大廠（Inf"}, {"l": "純度區間／口徑", "v": "17% – 22%", "s": "法說揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 矽晶圓、矽光子 / 光通訊"}], "mix": [["消費與通訊特殊製程代工", 56], ["車用、工控與 AI 電源／矽光子代工", 44]], "next": ["歐美日車用 IDM 庫存去化結束恢復長約投片", "新加坡新廠 22nm 承接車用與非中客戶轉單", "車用高可靠度特殊製程支撐穩健毛利與高股息"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 88, "d_short": "12 吋／8 吋特殊製程晶圓代工（22nm／28"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 20, "d_short": "車規 22nm／28nm OLED 顯示驅動"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 14, "d_short": "12 吋矽光子晶圓製程代工（imec iSiPP"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「車規 22nm／28nm OLED 顯示驅動」切入 歐美日一線車用 IDM 大廠（Infineon 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2462", "n": "良得電", "m": "上市", "p": 20, "lo": 17, "hi": 22, "q": "b", "per": "2026 公開財報與產品線推估", "grp": ["power"], "d": "電動車車用充電槍線束、高壓電池線材與歐美充電樁電源線", "cu": "美系電動車大廠、歐美車用 Tier 1 與充電設備廠", "w": "憑藉大電流高耐候線材認證切入電動車充電線束，配合墨西哥廠就近供應北美車廠。", "tiles": [{"l": "電動車與自駕純度", "v": "20%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車車用充電槍線束", "s": "美系電動車大廠"}, {"l": "純度區間／口徑", "v": "17% – 22%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 高速連接線束、AI 伺服器"}], "mix": [["AI 伺服器、車用與低軌衛星線束", 48], ["筆電與消費電源線", 52]], "next": ["墨西哥廠承接北美電動車與充電線束訂單", "高壓大電流車用線材毛利率遠優於傳統 AC 線", "AI 伺服器與電動車雙引擎推進"], "xref": [{"k": "conn", "l": "高速連接線束", "color": "#0891b2", "p": 78, "d_short": "AI 伺服器機櫃大電流電源線"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 32, "d_short": "AI 伺服器機櫃大電流電源線"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 20, "d_short": "電動車車用充電槍線束"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「電動車車用充電槍線束」切入 美系電動車大廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2492", "n": "華新科", "m": "上市", "p": 20, "lo": 17, "hi": 22, "q": "b", "per": "2026 公開財報與應用結構推估", "grp": ["semi"], "d": "電動車車規級高壓 MLCC、高功率晶片電阻與車用保護元件", "cu": "歐美日與中國新能源車廠、全球汽車 Tier 1 系統商", "w": "電動車單車 MLCC 用量突破萬顆（較燃油車倍增），華新科持續拉升車規認證品項與東南亞產能比重。", "tiles": [{"l": "電動車與自駕純度", "v": "20%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車車規級高壓 MLCC", "s": "歐美日與中國新能源車廠"}, {"l": "純度區間／口徑", "v": "17% – 22%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 被動元件、AI 伺服器"}], "mix": [["車用與工業高階被動元件", 38], ["AI 伺服器、網通與消費電子元件", 62]], "next": ["電動車高壓與高耐溫車規 MLCC 認證品項持續增加", "歐美車廠非中供應鏈轉單帶動馬來西亞與台灣產線", "車用與 AI 雙高毛利應用改善獲利"], "xref": [{"k": "pas", "l": "被動元件", "color": "#b45309", "p": 88, "d_short": "高容值 MLCC"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 22, "d_short": "AI 伺服器與 800G 網通專用高容高耐壓 M"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 20, "d_short": "電動車車規級高壓 MLCC"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「電動車車規級高壓 MLCC」切入 歐美日與中國新能源車廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "3714", "n": "富采", "m": "上市", "p": 20, "lo": 17, "hi": 22, "q": "a", "per": "2026Q2 法說揭露（車用占營收 20%，為加值事業主力）", "grp": ["adas"], "d": "車用智慧矩陣頭燈（ADB）LED 晶粒、貫穿式尾燈、座艙 Mini／Micro LED 車載顯示", "cu": "歐美與亞洲一線車燈大廠、全球新能源車與傳統車廠", "w": "車用業務已占富采營收約 20%，為「3+1」加值轉型中規模最大且最穩定的核心板塊，涵蓋車外智慧車燈到車內高亮度 Mini／Micro LED 顯示。", "tiles": [{"l": "電動車與自駕純度", "v": "20%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "車用智慧矩陣頭燈（ADB）L", "s": "歐美與亞洲一線車燈大廠"}, {"l": "純度區間／口徑", "v": "17% – 22%", "s": "法說揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 矽晶圓、矽光子 / 光通訊"}], "mix": [["車用光電（車燈與車載顯示）", 20], ["智能感測與專業照明", 25], ["背光與其他光電業務", 55]], "next": ["車用矩陣頭燈與座艙高階 Mini／Micro LED 滲透率攀升", "與母公司友達整合車載顯示與光電供應鏈", "加值應用占比朝五成邁進改善本業毛利"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 42, "d_short": "三五族化合物半導體磊晶（光通訊 VCSEL／CW"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 20, "d_short": "車用智慧矩陣頭燈（ADB）LED 晶粒"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 18, "d_short": "Micro LED 短距離 CPO 光源晶片"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「車用智慧矩陣頭燈（ADB）LED 晶粒」切入 歐美與亞洲一線車燈大廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "8261", "n": "富鼎", "m": "上市", "p": 20, "lo": 17, "hi": 22, "q": "b", "per": "2026 公開財報與產品線推估", "grp": ["semi"], "d": "電動車車規 MOSFET、車用 SiC 碳化矽功率元件與電動載具電控功率晶片", "cu": "鴻海 MIH 電動車聯盟、全球車用 Tier 1 與充電樁大廠", "w": "與鴻海集團在電動車功率半導體領域深度協同，佈局車用中低壓 MOSFET 與高壓 SiC 元件。", "tiles": [{"l": "電動車與自駕純度", "v": "20%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車車規 MOSFET", "s": "鴻海 MIH 電動車聯盟"}, {"l": "純度區間／口徑", "v": "17% – 22%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 IC 設計、AI 伺服器"}], "mix": [["運算與電源用 MOSFET", 68], ["電動車、工控與 SiC 功率元件", 32]], "next": ["車規級 MOSFET 與 SiC 元件切入新能源車與充電樁", "鴻海電動車與儲能生態系提供穩定出海口", "車用與工業高毛利產品比重逐年擴大"], "xref": [{"k": "icd", "l": "IC 設計", "color": "#4f46e5", "p": 95, "d_short": "AI 伺服器電源"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 26, "d_short": "AI 伺服器電源與加速卡用高壓 MOSFET"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 20, "d_short": "電動車車規 MOSFET"}], "moat": "在電動車與自駕屬於重要成長引擎（營收占比 20–49%），憑藉「電動車車規 MOSFET」切入 鴻海 MIH 電動車聯盟 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2374", "n": "佳能", "m": "上市", "p": 18, "lo": 15, "hi": 20, "q": "b", "per": "2026 公開財報與產品結構推估（車載光學為轉型應用之一）", "grp": ["adas"], "d": "車載 AI 駕駛監控（DMS）、環景鏡頭模組與智慧座艙光學影像系統", "cu": "日系與歐美車載 Tier 1 客戶、全球智慧影像品牌", "w": "將深厚光學組裝與邊緣 AI 影像演算法延伸至車用駕駛監控與環景鏡頭，結合越南非中製造基地拓展車電長單。", "tiles": [{"l": "電動車與自駕純度", "v": "18%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "車載 AI 駕駛監控（DMS", "s": "日系與歐美車載 Tier 1 客戶"}, {"l": "純度區間／口徑", "v": "15% – 20%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 無人機軍工、人形機器人"}], "mix": [["AI 視覺與消費影像模組", 56], ["無人機、機器人與車載光學模組", 44]], "next": ["日歐車載影像鏡頭模組長單穩定交付", "邊緣 AI 演算法整合進車用與無人機鏡頭提升附加價值", "越南產能比重提升滿足非中車電要求"], "xref": [{"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 28, "d_short": "非紅無人機光學影像酬載鏡頭模組"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 18, "d_short": "車載 AI 駕駛監控（DMS）"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 16, "d_short": "人形機器人雙目立體視覺相機模組（Stereo C"}], "moat": "在電動車與自駕屬於關鍵技術卡位與第二成長曲線，憑藉「車載 AI 駕駛監控（DMS）」切入 日系與歐美車載 Tier 1 客戶 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2421", "n": "建準", "m": "上市", "p": 18, "lo": 15, "hi": 20, "q": "a", "per": "2026 法說與產品結構揭露（車用散熱風扇為核心高毛利底盤）", "grp": ["power"], "d": "電動車 ADAS 自駕運算單元散熱風扇、智慧座艙螢幕、車載無線充電與電池熱管理風扇", "cu": "歐美日與中國全球一線電動車廠及汽車 Tier 1 系統商", "w": "全球車用散熱風扇核心供應商，具備長達 2–3 年認證門檻與高毛利穩定特性，隨自駕算力提升單車散熱風扇顆數由 2 顆倍增至 6 顆以上。", "tiles": [{"l": "電動車與自駕純度", "v": "18%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車 ADAS 自駕運算單", "s": "歐美日與中國全球一線電動車廠及汽車 "}, {"l": "純度區間／口徑", "v": "15% – 20%", "s": "法說揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 AI 伺服器、散熱"}], "mix": [["AI 伺服器與網通散熱", 48], ["車用電子散熱風扇與新能源／工控", 32], ["消費與 IT 風扇", 20]], "next": ["電動車 ADAS 運算單元與大尺寸座艙推升單車風扇用量", "歐美與新能源車廠長約提供高毛利防禦底盤", "菲律賓廠區強化非中車用供應彈性"], "xref": [{"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 46, "d_short": "AI 伺服器高壓 800V EC 風扇（全球首家"}, {"k": "thm", "l": "散熱", "color": "#dc2626", "p": 42, "d_short": "AI 伺服器高靜壓對轉散熱風扇"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 18, "d_short": "電動車 ADAS 自駕運算單元散熱風扇"}], "moat": "在電動車與自駕屬於關鍵技術卡位與第二成長曲線，憑藉「電動車 ADAS 自駕運算單元散熱風扇」切入 歐美日與中國全球一線電動車廠及汽車 Tier 1 系統商 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2426", "n": "鼎元", "m": "上市", "p": 18, "lo": 15, "hi": 20, "q": "b", "per": "2026 公開財報與產品結構推估（車用與穿戴感測為核心利基）", "grp": ["adas"], "d": "車用光電感測元件、車載紅外線／座艙手勢感測與車用高可靠度光耦合元件", "cu": "歐美日與亞洲車用電子模組廠、全球汽車 Tier 1 供應鏈", "w": "感測元件具備車規高可靠度認證，隨電動車座艙生物偵測、車用光學感測與功率隔離元件用量上升，成為穩健長尾業務。", "tiles": [{"l": "電動車與自駕純度", "v": "18%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "車用光電感測元件", "s": "歐美日與亞洲車用電子模組廠"}, {"l": "純度區間／口徑", "v": "15% – 20%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 矽光子 / 光通訊"}], "mix": [["感測與光通訊元件（含車用感測）", 68], ["發光與其他光電元件", 32]], "next": ["車用座艙感測與車規光電元件出貨穩步增加", "AI 穿戴與車用高階光感測新品推升毛利率", "高階光通訊與車用感測雙線並進"], "xref": [{"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 35, "d_short": "800G／1.6T 光通訊高速光電偵測器（PD）"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 18, "d_short": "車用光電感測元件"}], "moat": "在電動車與自駕屬於關鍵技術卡位與第二成長曲線，憑藉「車用光電感測元件」切入 歐美日與亞洲車用電子模組廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "3023", "n": "信邦", "m": "上市", "p": 18, "lo": 15, "hi": 21, "q": "a", "per": "2026Q3 法說揭露（汽車與電動車高壓液冷充電槍、車載電池與域控線束占營收約 18%）", "grp": ["power"], "d": "電動車 800V 液冷超充槍線束、高壓電池包線束、ADAS 感測器高速傳輸線", "cu": "歐美電動車大廠、國際充電樁營運商（ChargePoint 等）、新能源車廠", "w": "汽車事業深耕高毛利電動車高壓充電槍與車內耐高溫線束，並於墨西哥與匈牙利建置在地化工廠就近服務北美與歐洲車廠，受惠歐美超充基礎設施持續建置。此外，公司同時橫跨高速連接線束(85%)、AI 電力重電(26%)、人形機器人(12%)、低軌衛星(1.2%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用與充電占比", "v": "約 18%", "s": "高毛利超充槍與高壓線束"}, {"l": "歐美在地製造", "v": "墨西哥＋匈牙利廠", "s": "就近支援歐美車廠免除關稅"}, {"l": "純度區間／口徑", "v": "15% – 21%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 5 大產業", "s": "並涉足 高速連接線束、AI 電力重電 等"}], "mix": [["綠色能源與儲能線束", 26], ["工業與半導體設備線束", 30], ["車用與電動車充電線束", 18], ["醫療與通訊線束", 26]], "next": ["北美 NACS 與歐洲液冷超充槍 2027 年出貨回溫", "墨西哥新廠車用與工控產能稼動率爬坡", "跨產業協同放量：同步追蹤高速連接線束、AI 電力重電、人形機等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "conn", "l": "高速連接線束", "color": "#0891b2", "p": 85, "d_short": "半導體設備高階機櫃線束"}, {"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 26, "d_short": "風力發電機艙高壓線束"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 18, "d_short": "電動車 800V 液冷超充槍線束"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 12, "d_short": "人形機器人全身耐彎折關節線束總成"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 1.2, "d_short": "星間雷射通訊模組太空端線束"}], "moat": "堅持 MAGIC 五大高毛利利基客製線束策略（醫療/汽車/綠能/工控/通訊），成功切入 ASML 機台、歐美人形機器人與太空雷射線束，連續十餘年獲利穩健。", "cap": "台灣苗栗、中國桐城/江陰、墨西哥、匈牙利與美國俄亥俄廠，就近服務歐美客戶。", "risk": ["歐美綠能風電與太陽能微逆變器政策補貼變動影響能源線束拉貨速度", "人形機器人 2027 年尚屬初期放量，短期對龐大營收基期貢獻仍偏溫和"]}, {"c": "3504", "n": "揚明光", "m": "上市", "p": 18, "lo": 15, "hi": 20, "q": "b", "per": "2026 公開財報與法說業務分類", "grp": ["adas"], "d": "車載抬頭顯示器（AR-HUD）光機、智慧頭燈（ADB）投影光學與光達（LiDAR）鏡頭", "cu": "歐美與新能源車廠、全球一線車燈與 HUD 系統商", "w": "中光電集團旗下光學元件廠，除低軌衛星光學鏡頭外，亦深耕車載 AR-HUD、智慧車燈光機與 3D 機器視覺光學。", "tiles": [{"l": "電動車與自駕純度", "v": "18%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "車載抬頭顯示器（AR-HUD", "s": "歐美與新能源車廠"}, {"l": "純度區間／口徑", "v": "15% – 20%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 人形機器人、低軌衛星"}], "mix": [["微投影、光學元件與取像鏡頭", 64], ["車載 HUD／車燈光機、3D 視覺與衛星光學", 36]], "next": ["車載 AR-HUD 與智慧投射車燈光機切入新車款", "3D 機器視覺與低軌衛星光學鏡頭出貨比重攀升", "擺脫消費性投影機谷底朝車用與工業光學轉型"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 18, "d_short": "車載抬頭顯示器（AR-HUD）光機"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 16, "d_short": "工業與人形機器人 3D 結構光／ToF 光學感測"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 2.2, "d_short": "低軌衛星光學鏡頭（已量產出貨）"}], "moat": "在電動車與自駕屬於關鍵技術卡位與第二成長曲線，憑藉「車載抬頭顯示器（AR-HUD）光機」切入 歐美與新能源車廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "3665", "n": "貿聯-KY", "m": "上市", "p": 18, "lo": 15, "hi": 22, "q": "a", "per": "2026Q3 法說揭露（電動車高壓電源線束、充電線與矽膠線占營收近兩成）", "grp": ["power"], "d": "電動車 800V 高壓電池線束、車用矽膠耐高溫線材、超充站冷卻線纜", "cu": "Tesla（核心長期供應商）、Rivian、Lucid 與歐美車廠", "w": "美系電動車龍頭核心線束供應商，除 AI 伺服器 HPC 爆發外，車用高壓線束隨客戶平價車款與 Robotaxi 推出具備穩健回溫動能。此外，公司同時橫跨AI 伺服器(46%)、高速連接線束(46%)、AI 電力重電(32%)、人形機器人(8%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用高壓線束", "v": "約 18%", "s": "美系電動車龍頭核心夥伴"}, {"l": "高壓升級", "v": "800V 耐高溫線", "s": "受惠 Robotaxi 與平價電動車"}, {"l": "純度區間／口徑", "v": "15% – 22%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 6 大產業", "s": "並涉足 AI 伺服器、高速連接線束 等"}], "mix": [["HPC 高效能運算（AI 線束）", 46], ["工業與半導體設備線束", 22], ["車用與電器線束", 32]], "next": ["美系電動車新車型與 Robotaxi 線束拉貨", "北美與歐洲車用高壓線束市占穩固", "跨產業協同放量：同步追蹤AI 伺服器、高速連接線束、AI 電等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 46, "d_short": "機櫃大電流 Busbar 電源線束"}, {"k": "conn", "l": "高速連接線束", "color": "#0891b2", "p": 46, "d_short": "800G / 1.6T AEC 主動式乙太網路銅"}, {"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 32, "d_short": "ORv3 機櫃大電流 Busbar 電源線束"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 18, "d_short": "電動車 800V 高壓電池線束"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 14, "d_short": "低軌衛星地面接收站高耐候戶外電源線束"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 8, "d_short": "人形機器人耐數百萬次高頻彎折關節線束"}], "moat": "Credo AEC 主動銅纜生態系核心夥伴與 NVIDIA 認證大電流 Busbar 線束龍頭，併購德商 LEONI 工業事業後橫跨 AI、車用與人形機器人五大高壁壘賽道。", "cap": "馬來西亞、墨西哥、台灣台南、美國加州與歐洲東歐等超過 30 座全球據點，非中產能布局最完整。", "risk": ["標準規格 800G AEC 隨 Amphenol 與同業切入二供，2027 下半年面臨報價競爭", "車用與消費電器部門復甦節奏若偏緩，短期將拉低整體營收成長斜率"]}, {"c": "4536", "n": "拓凱", "m": "上市", "p": 18, "lo": 15, "hi": 20, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（電動車與自駕相關業務營收占比約 18%）", "grp": ["power"], "d": "電動車輕量化碳纖維電池盒蓋、高階車身結構複材與熱塑碳纖零件", "cu": "歐美豪華電動車品牌、全球航太與運動大廠", "w": "掌握自動化熱塑碳纖維複材成型技術，協助電動車大幅降低車重並提升電池續航力。", "tiles": [{"l": "電動車與自駕純度", "v": "18%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車輕量化碳纖維電池盒蓋", "s": "歐美豪華電動車品牌"}, {"l": "純度區間／口徑", "v": "15% – 20%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 無人機軍工、人形機器人"}], "mix": [["運動休閒碳纖複材", 58], ["航太、電動車與醫療複材", 42]], "next": ["歐美高階電動車輕量化碳纖維結構與電池盒蓋出貨成長", "熱塑碳纖自動化成型降本擴大車用滲透率", "航太與車用高毛利複材雙軸推進"], "xref": [{"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 24, "d_short": "航太飛機次結構件"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 18, "d_short": "高強度輕量化熱塑碳纖維複合材料"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 18, "d_short": "電動車輕量化碳纖維電池盒蓋"}], "moat": "在電動車與自駕屬於關鍵技術卡位與第二成長曲線，憑藉「電動車輕量化碳纖維電池盒蓋」切入 歐美豪華電動車品牌 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2379", "n": "瑞昱", "m": "上市", "p": 16, "lo": 14, "hi": 18, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（電動車與自駕相關業務營收占比約 16%）", "grp": ["adas"], "d": "車用乙太網路晶片（Automotive Ethernet，全球市占領先）與車載資訊娛樂通訊晶片", "cu": "歐美日與中國全球前十大車廠、一線車載通訊 Tier 1", "w": "全球車用乙太網路 PHY 與交換器晶片領先大廠，隨軟體定義汽車（SDV）與 L3 自駕車內感測器資料量暴增，單車乙太網埠數倍增。", "tiles": [{"l": "電動車與自駕純度", "v": "16%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "車用乙太網路晶片（Autom", "s": "歐美日與中國全球前十大車廠"}, {"l": "純度區間／口徑", "v": "14% – 18%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 IC 設計"}], "mix": [["網通 Wi-Fi 7／乙太網路與 PC 晶片", 76], ["車用乙太網路與邊緣 AI 晶片", 24]], "next": ["軟體定義汽車（SDV）與 L2+/L3 自駕推升車用乙太網晶片倍增", "高速 Multi-Gig 車用乙太網路導入歐美日新車平台", "車用高毛利長生命週期產品穩健墊高獲利"], "xref": [{"k": "icd", "l": "IC 設計", "color": "#4f46e5", "p": 30, "d_short": "Wi-Fi 7 無線晶片"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 16, "d_short": "車用乙太網路晶片（Automotive Ethe"}], "moat": "在電動車與自駕屬於關鍵技術卡位與第二成長曲線，憑藉「車用乙太網路晶片（Automotive Ethernet，全球市占領先）與車載資訊娛樂通訊晶片」切入 歐美日與中國全球前十大車廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "4938", "n": "和碩", "m": "上市", "p": 16, "lo": 14, "hi": 18, "q": "b", "per": "2026 法說與業務結構推估", "grp": ["adas", "power"], "d": "電動車中央車載電腦、車用充電控制模組、中控顯示總成與智慧座艙電子", "cu": "Tesla、北美新創電動車廠與歐美傳統車廠", "w": "美系電動車龍頭核心車載電腦與中控電子代工大廠，搭配北美墨西哥與東南亞廠區深化車電業務。", "tiles": [{"l": "電動車與自駕純度", "v": "16%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車中央車載電腦", "s": "Tesla"}, {"l": "純度區間／口徑", "v": "14% – 18%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["通訊與消費性電子代工", 68], ["AI 伺服器與電動車車載電腦／車電", 32]], "next": ["美系電動車新一代自駕電腦與車載控制模組持續出貨", "歐美傳統車廠電動化平台導入新增車電客戶", "AI 伺服器整機與車用電子雙軌轉型"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 16, "d_short": "電動車中央車載電腦"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 12, "d_short": "NVL72 整櫃液冷 AI 伺服器"}], "moat": "在電動車與自駕屬於關鍵技術卡位與第二成長曲線，憑藉「電動車中央車載電腦」切入 Tesla 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2308", "n": "台達電", "m": "上市", "p": 14, "lo": 11, "hi": 17, "q": "a", "per": "2026Q3 法說揭露（電動車動力系統、OBC 車載充電器與直流轉換器占營收逾一成四）", "grp": ["power"], "d": "電動車 800V 驅動馬達逆變器、車載充電器（OBC）、DC-DC 轉換器與直流快充樁", "cu": "歐美日一線傳統與電動車大廠（Stellantis、GM、歐系豪華車）", "w": "全球極少數同時掌握電動車「車內三電電力轉換＋車外超級充電樁」的一線供應商，隨車市去庫存尾聲與 800V 平台導入，車用部門獲利逐季改善。此外，公司同時橫跨AI 電力重電(58%)、AI 伺服器(24%)、散熱(12%)、人形機器人(6%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "電動車電力系統", "v": "約 14%", "s": "車內 OBC＋車外充電樁"}, {"l": "技術優勢", "v": "800V SiC 逆變器", "s": "打入歐美日一線車廠"}, {"l": "純度區間／口徑", "v": "11% – 17%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 5 大產業", "s": "並涉足 AI 電力重電、AI 伺服器 等"}], "mix": [["電源與 AI 資料中心基建", 62], ["電動車與交通基礎設施", 14], ["工業與樓宇自動化", 24]], "next": ["歐美車廠 800V 新平台三電系統 2027 放量", "高功率直流快充樁與儲能整合方案出貨", "跨產業協同放量：同步追蹤AI 電力重電、AI 伺服器、散熱、等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 58, "d_short": "AI 伺服器 33kW–110kW 電源架"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 24, "d_short": "33kW / 66kW 機櫃電源供應器"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 14, "d_short": "電動車 800V 驅動馬達逆變器"}, {"k": "thm", "l": "散熱", "color": "#dc2626", "p": 12, "d_short": "機櫃級/機房級液冷 CDU"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 6, "d_short": "無框力矩馬達"}], "moat": "全球 AI 伺服器電源市占逾 50%，是極少數同時掌握電網端固態變壓器（SST）、800V HVDC 電源架、BBU 與液冷 CDU 的系統級霸主。", "cap": "台灣中壢/台南、泰國（泰達電）、美國德州、印度與歐洲多地自動化廠區，具備高度彈性關稅調度能力。", "risk": ["電動車與工業自動化部門若復甦不如預期，短期恐抵銷部分 AI 電源高成長", "800V HVDC 機房改版進度若遞延，新架構毛利紅利認列時點將後移"]}, {"c": "2454", "n": "聯發科", "m": "上市", "p": 14, "lo": 12, "hi": 16, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（電動車與自駕相關業務營收占比約 14%）", "grp": ["adas"], "d": "天璣汽車（Dimensity Auto）智慧座艙 SoC（與 NVIDIA 合作整合 GPU）、車載 5G 與 ADAS 晶片", "cu": "全球與中國主流新能源車廠、一線車載系統 Tier 1", "w": "攜手 NVIDIA 打造旗艦 3nm 智慧座艙與 AI 車載晶片，將生成式 AI 模型導入車內互動與智慧駕駛，成為 2027 年後車電新主力。", "tiles": [{"l": "電動車與自駕純度", "v": "14%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "天璣汽車（Dimensity", "s": "全球與中國主流新能源車廠"}, {"l": "純度區間／口徑", "v": "12% – 16%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 4 大產業", "s": "並涉足 IC 設計、AI 伺服器 等"}], "mix": [["智慧手機與邊緣 AI 晶片", 56], ["AI ASIC 與資料中心", 24], ["車用天璣平台、PMIC 與其他", 20]], "next": ["與 NVIDIA 合作之 3nm 旗艦車用座艙晶片（C-X1）量產上車", "車載 5G 通訊與 Wi-Fi 7 模組打入多家國際車廠", "高單價 AI 車用晶片打開長期第二成長曲線"], "xref": [{"k": "icd", "l": "IC 設計", "color": "#4f46e5", "p": 25, "d_short": "旗艦邊緣 AI 手機 SoC（天璣 9400/9"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 18, "d_short": "雲端資料中心客製化 AI ASIC（搭配 224"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 14, "d_short": "224G 高速 SerDes IP"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 14, "d_short": "天璣汽車（Dimensity Auto）智慧座艙"}], "moat": "在電動車與自駕屬於關鍵技術卡位與第二成長曲線，憑藉「天璣汽車（Dimensity Auto）智慧座艙 SoC（與 NVIDIA 合作整合 GPU）」切入 全球與中國主流新能源車廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "3706", "n": "神達", "m": "上市", "p": 14, "lo": 12, "hi": 16, "q": "b", "per": "2026 公開財報與事業部揭露", "grp": ["adas"], "d": "車用行車記錄器、智慧聯網車隊管理終端、ADAS 警示系統與車載導航（旗下神達數位）", "cu": "全球商用車隊營運商、歐美日車廠（OEM）與售後通路", "w": "除神雲科技受惠美系 CSP AI 伺服器大爆發外，旗下神達數位（MiTAC Digital）深耕智慧車載視訊與車隊聯網解決方案，獲利穩健。", "tiles": [{"l": "電動車與自駕純度", "v": "14%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "車用行車記錄器", "s": "全球商用車隊營運商"}, {"l": "純度區間／口徑", "v": "12% – 16%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["雲端與 AI 伺服器（神雲科技）", 82], ["智慧車載、車隊聯網與智聯網（神達數位）", 18]], "next": ["歐美商用車隊 AI 智慧視訊行車安全方案訂閱增長", "北美與日本車廠 OEM 車載電子專案穩定出貨", "AI 伺服器本業爆發搭配車聯網高毛利雙軌成長"], "xref": [{"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 48, "d_short": "雲端資料中心伺服器"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 14, "d_short": "車用行車記錄器"}], "moat": "在電動車與自駕屬於關鍵技術卡位與第二成長曲線，憑藉「車用行車記錄器」切入 全球商用車隊營運商 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2324", "n": "仁寶", "m": "上市", "p": 12, "lo": 10, "hi": 13, "q": "b", "per": "2026 法說揭露（車用電子與伺服器為高毛利轉型重點）", "grp": ["adas"], "d": "電動車車載電子控制單元（ECU）、ADAS 運算模組與車用 5G 通訊模組", "cu": "賓士（Mercedes-Benz）等歐美日一線車廠與車用 Tier 1", "w": "仁寶積極降低低毛利筆電代工比重，將 AI 伺服器、車用電子（ECU／ADAS）與 5G 網通列為三大高毛利轉型支柱。", "tiles": [{"l": "電動車與自駕純度", "v": "12%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車車載電子控制單元（EC", "s": "賓士（Mercedes-Benz）等"}, {"l": "純度區間／口徑", "v": "10% – 13%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["PC 與智慧裝置代工", 74], ["AI 伺服器、車用電子與 5G／醫療新事業", 26]], "next": ["歐美車廠 ADAS 與車載 ECU 於波蘭／墨西哥廠放量", "AI 伺服器與車電雙高毛利事業推升毛利率站穩 5%+", "持續優化低毛利消費代工產品組合"], "xref": [{"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 14, "d_short": "AI 伺服器機櫃"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 12, "d_short": "電動車車載電子控制單元（ECU）"}], "moat": "在電動車與自駕屬於關鍵技術卡位與第二成長曲線，憑藉「電動車車載電子控制單元（ECU）」切入 賓士（Mercedes-Benz）等歐美日一線車廠與車用 Tier 1 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2356", "n": "英業達", "m": "上市", "p": 12, "lo": 10, "hi": 13, "q": "b", "per": "2026 法說揭露（車用電子於墨西哥與捷克廠量產放量）", "grp": ["adas"], "d": "電動車車載資訊系統、ADAS 域控制器、中央網關（Central Gateway）與車用伺服器", "cu": "歐美與日系一線汽車 Tier 1 大廠、國際新能源車廠", "w": "英業達近年將車用電子列為 AI 伺服器以外最核心的新事業，已於墨西哥、捷克與泰國建置 IATF 16949 車規產線並量產出貨。", "tiles": [{"l": "電動車與自駕純度", "v": "12%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車車載資訊系統", "s": "歐美與日系一線汽車 Tier 1 大"}, {"l": "純度區間／口徑", "v": "10% – 13%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["AI 伺服器與資料中心", 54], ["筆電與智慧裝置", 34], ["車用電子（ADAS 域控制器／中央網關）", 12]], "next": ["墨西哥與捷克廠車載中央網關與 ADAS 控制器放量交付", "切入國際車廠次世代電子電氣架構（E/E Architecture）", "2027 年車用電子營收挑戰倍數成長"], "xref": [{"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 32, "d_short": "雲端 AI 伺服器主機板（L6）"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 12, "d_short": "電動車車載資訊系統"}], "moat": "在電動車與自駕屬於關鍵技術卡位與第二成長曲線，憑藉「電動車車載資訊系統」切入 歐美與日系一線汽車 Tier 1 大廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "3406", "n": "玉晶光", "m": "上市", "p": 12, "lo": 10, "hi": 13, "q": "b", "per": "2026 公開財報與法說揭露", "grp": ["adas"], "d": "車載 ADAS 感測鏡頭、環景光學鏡頭與空間運算 AR／VR 光學模組", "cu": "美系科技巨頭、全球車用鏡頭模組廠與穿戴大廠", "w": "全球高階光學鏡頭二哥，在鞏固手機與空間運算鏡頭龍頭地位同時，持續擴大車載鏡頭認證與布局。", "tiles": [{"l": "電動車與自駕純度", "v": "12%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "車載 ADAS 感測鏡頭", "s": "美系科技巨頭"}, {"l": "純度區間／口徑", "v": "10% – 13%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 人形機器人"}], "mix": [["智慧型手機高階光學鏡頭", 76], ["VR／空間運算、機器人與車載鏡頭", 24]], "next": ["車載 ADAS 與座艙光學鏡頭認證專案陸續落地", "空間運算與 AI 智慧眼鏡 Pancake／光波導鏡片放量", "高階潛望式手機鏡頭與自動化良率支撐獲利"], "xref": [{"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 18, "d_short": "高精度光學鏡頭"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 12, "d_short": "車載 ADAS 感測鏡頭"}], "moat": "在電動車與自駕屬於關鍵技術卡位與第二成長曲線，憑藉「車載 ADAS 感測鏡頭」切入 美系科技巨頭 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2382", "n": "廣達", "m": "上市", "p": 8, "lo": 6, "hi": 10, "q": "c", "per": "2026Q3 法說推算（電動車 ADAS 自動駕駛域控制器 ECU 與智慧座艙電腦代工）", "grp": ["adas"], "d": "電動車 L2+/L3 自動駕駛中央域控制器（ADAS ECU）、車載 AI 運算電腦與智慧座艙主機", "cu": "Tesla（長期核心供應商）、GM、歐美一線傳統與電動車大廠", "w": "除 AI 伺服器霸主地位外，廣達深耕車用自駕電腦多年，墨西哥與德國廠專責供應歐美電動車 ADAS 中央運算主機，隨自駕算力升級至數百 TOPS，單機價值持續提升。此外，公司同時橫跨AI 伺服器(62%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "車用自駕運算推算", "v": "約 8%", "s": "美系與歐美車廠 ADAS ECU 主力"}, {"l": "歐美基地", "v": "墨西哥＋德國廠", "s": "就近支援歐美車廠在地組裝"}, {"l": "純度區間／口徑", "v": "6% – 10%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 AI 伺服器、人形機器人"}], "mix": [["AI 伺服器", 62.5], ["一般雲端伺服器", 17.5], ["車用自駕電腦（推算）", 8], ["筆電與其他", 12]], "next": ["歐美新世代軟體定義汽車（SDV）中央運算主機放量", "Robotaxi 自駕車載 AI 電腦算力大升級", "跨產業協同放量：同步追蹤AI 伺服器等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 62, "d_short": "NVL72 整櫃系統組裝（L10/L11）"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 12, "d_short": "透過轉投資達明機器人與自有智慧製造系統，跨足人形"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 8, "d_short": "電動車 L2+/L3 自動駕駛中央域控制器（AD"}], "moat": "美系四大 CSP 最核心雲端伺服器合作夥伴，掌握 L10/L11 整櫃液冷組裝與系統調校經驗，並橫跨電動車 ADAS 自駕電腦代工。", "cap": "台灣林口、美國加州/田納西、泰國、墨西哥與德國廠區同步擴充 AI 整櫃產線。", "risk": ["GPU 世代交替（GB200 → GB300 → Rubin）之間的單季拉貨空窗波動", "消費性筆電營收比重雖已下降，仍受整體 PC 換機景氣起伏牽動"]}, {"c": "3231", "n": "緯創", "m": "上市", "p": 8, "lo": 6, "hi": 11, "q": "b", "per": "2026 公開財報與新事業布局", "grp": ["adas"], "d": "電動車智慧座艙電子、自駕車載電腦控制器與車用顯示模組代工", "cu": "歐美與亞洲新能源車廠、一線車用電子系統商", "w": "憑藉高效能伺服器運算與車規製造實力，拓展新能源車車載電腦與車用顯示控制系統。", "tiles": [{"l": "電動車與自駕純度", "v": "8%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電動車智慧座艙電子", "s": "歐美與亞洲新能源車廠"}, {"l": "純度區間／口徑", "v": "6% – 11%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 AI 伺服器、人形機器人"}], "mix": [["AI 伺服器與雲端硬體", 62], ["筆電、顯示器與車用／新事業", 38]], "next": ["高階自駕車載運算平台與智慧座艙控制模組專案推進", "墨西哥與台灣車規產線承接北美車電訂單", "AI 伺服器與車載運算軟硬體技術高度協同"], "xref": [{"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 38, "d_short": "AI GPU 運算基板（Baseboard）"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 10, "d_short": "透過緯創醫學佈局醫療照護與動力外骨骼機器人，並結"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 8, "d_short": "電動車智慧座艙電子"}], "moat": "在電動車與自駕屬於關鍵技術卡位與第二成長曲線，憑藉「電動車智慧座艙電子」切入 歐美與亞洲新能源車廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "車電與精密零組件廠區橫跨台灣、東南亞與北美（墨西哥／美國），具備 IATF 16949 車規認證與在地供貨彈性。", "risk": ["歐美電動車補貼政策調整與全球車市價格戰持續考驗車電供應鏈毛利", "車規認證週期長且北美 USMCA 關稅變數仍在，海外非中廠區稼動率爬坡為關鍵"]}, {"c": "2317", "n": "鴻海", "m": "上市", "p": 6, "lo": 4, "hi": 8, "q": "c", "per": "2026Q3 法說（鴻華先進電動巴士/乘用車與日本傳統車廠 CDMS 委託設計製造推算）", "grp": ["power"], "d": "電動車整車委託設計製造（CDMS）、Model B/C/D 平台、車用電池與碳化矽模組", "cu": "裕隆納智捷、日本三菱等日系與歐美車廠客戶", "w": "以 CDMS（委託設計與製造服務）模式成功切入日本傳統車廠電動車代工供應鏈，並結合高雄橋頭電動巴士與電池基地建構完整車用生態。此外，公司同時橫跨AI 伺服器(54%)、高速連接線束(14%)、人形機器人(8%)、低軌衛星(3%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "電動車 CDMS", "v": "切入日系車廠", "s": "高雄電動車與電池基地投產"}, {"l": "平台布局", "v": "Model B/C/D/U", "s": "涵蓋乘用車、休旅與電動巴"}, {"l": "純度區間／口徑", "v": "4% – 8%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 5 大產業", "s": "並涉足 AI 伺服器、高速連接線束 等"}], "mix": [["雲端網路與 AI 伺服器", 54], ["消費智能與電腦終端", 40], ["電動車與元件其他（推算）", 6]], "next": ["日系車廠電動車 CDMS 專案 2027 年量產交付", "Model B 與海外市場電動車出貨放量", "跨產業協同放量：同步追蹤AI 伺服器、高速連接線束、人形機器等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 54, "d_short": "NVL72 整櫃機櫃組裝"}, {"k": "conn", "l": "高速連接線束", "color": "#0891b2", "p": 14, "d_short": "AI 伺服器背板高速連接器（224G）"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 8, "d_short": "人形機器人整機組裝代工"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 6, "d_short": "電動車整車委託設計製造（CDMS）"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 3, "d_short": "低軌衛星地面接收終端零組件"}], "moat": "全球最大 AI 伺服器 L6–L12 垂直整合製造商，結合鴻騰（FIT）高速互連、液冷分歧管與整櫃測試能量，市占穩居 NVL72 第一。", "cap": "美國休士頓與威州、墨西哥瓜達拉哈拉全球最大 AI 伺服器園區、台灣高雄與越南廠同步擴充。", "risk": ["AI 整櫃高單價零組件（GPU）過手金額大，產品組合變動易使表面毛利率承壓", "美墨關稅政策變數考驗北美供應鏈即時調度效率"]}], "debates": [["2027 年全球純電動車（BEV）增速放緩 vs. 油電混合車（HEV/PHEV）大爆發", "油電混合車（HEV/MHEV）同時需要燃油動力與 48V/高壓電控系統，單車電子元件用量不減反增，朋程（48V 模組滿載）、智伸科、胡連與敬鵬反而成為最大贏家。", "歐美電動車補助退場與充電焦慮使純電動車滲透率斜率不如前幾年陡峭，過度單押特定歐美純電新創車廠的供應商仍面臨拉貨不如預期風險。"], ["Robotaxi 自駕商轉（Tesla Cybercab / Waymo）帶動的感測器升級潮", "2027 年美中 Robotaxi 進入商業化車隊擴張期，單車鏡頭從 4 顆增至 11–14 顆且畫素升級至 500–800 萬，亞光、同欣電、佳凌、同致與為升直接受惠單車產值倍增。", "各國自駕法規核准與保險責任歸屬進度仍偏保守，Robotaxi 初期車隊規模相較全球年銷 9,000 萬輛汽車仍小，短期對業績貢獻仍以 L2+ 量產乘用車為主。"], ["車用功率半導體（SiC／IGBT／MOSFET）庫存去化後的復甦力道", "歐美 IDM 大廠（英飛凌、意法、安森美）歷經長達 6 季庫存調整後於 2026 年底見底，強茂、台半、德微與順德 2027 年迎來補庫存與 800V 平台升級雙重反彈。", "中國大陸車用碳化矽（SiC）與中低壓 MOSFET 產能大舉開出並發動價格戰，台廠必須靠歐美日一線車廠認證與 AI 伺服器電源跨界才能守住毛利率。"], ["中國新能源車「內捲砍價」對台灣車電供應鏈的毛利壓力", "中國自主品牌新能源車（比亞迪、吉利等）全球市占持續擴大，打入其核心高階件的台廠（如胡連、怡利電、凡甲）靠規模經濟與自動化仍維持優異獲利。", "中國車廠對供應商實施常態性年降（Annual Price Reduction）且帳期拉長，缺乏技術壁壘的傳統沖壓與中低階車電廠毛利率將持續承壓。"], ["800V 高壓平台與區域架構（Zonal Architecture）重塑車用板與線束", "車內電子控制單元整併為中央域控制器並導入高頻車用乙太網路，推升定穎投控高階 HDI 車用板、胡連高頻連接器與怡利電 3D AR-HUD 單車價值量。", "區域架構大幅縮減傳統低壓線束總長度（減少約 20–30%），傳統低壓線束廠若未成功轉型高壓快充線束或高頻高速線材，長期將面臨用量萎縮。"], ["北美 USMCA 與歐洲關稅壁壘下的「墨西哥／東南亞」產能洗牌", "聯嘉（墨西哥廠）、貿聯（北美/墨）、敬鵬（泰國）、定穎（泰國）提前完成非中產能布局，成為歐美車廠規避中國電動車與零件高關稅的首選合作夥伴。", "美國對墨西哥關稅政策仍具政治談判變數，跨國車用供應鏈需保持高度產能調度彈性以因應貿易政策變化。"]]}
+    };
+
+    const MIX_PALETTE = ['#e65100', '#0284c7', '#475569', '#94a3b8', '#cbd5e1'];
+    const CPO_PALETTE = ['#c2185b', '#4338ca', '#0d9488', '#94a3b8', '#cbd5e1'];
+    const BOT_PALETTE = ['#0052cc', '#059669', '#d97706', '#64748b', '#cbd5e1'];
+    const FAB_PALETTE = ['#0d9488', '#0284c7', '#d97706', '#64748b', '#cbd5e1'];
+    const SUB_PALETTE = ['#d97706', '#0284c7', '#7c3aed', '#64748b', '#cbd5e1'];
+    const MEM_PALETTE = ['#6d28d9', '#2563eb', '#0d9488', '#64748b', '#cbd5e1'];
+    const LEO_PALETTE = ['#0e6e8c', '#d97706', '#2563eb', '#64748b', '#cbd5e1'];
+    const OSAT_PALETTE = ['#e11d48', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const OPT_PALETTE = ['#0284c7', '#4f46e5', '#0d9488', '#64748b', '#cbd5e1'];
+    const PAS_PALETTE = ['#b45309', '#047857', '#0284c7', '#64748b', '#cbd5e1'];
+    const THM_PALETTE = ['#dc2626', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const ICD_PALETTE = ['#4f46e5', '#0d9488', '#d97706', '#64748b', '#cbd5e1'];
+    const MAT_PALETTE = ['#059669', '#2563eb', '#d97706', '#64748b', '#cbd5e1'];
+    const WAF_PALETTE = ['#0369a1', '#0d9488', '#6366f1', '#64748b', '#cbd5e1'];
+    const PWR_PALETTE = ['#ca8a04', '#0f766e', '#0284c7', '#64748b', '#cbd5e1'];
+    const CON_PALETTE = ['#0891b2', '#d97706', '#4f46e5', '#64748b', '#cbd5e1'];
+    const DEF_PALETTE = ['#3f6212', '#475569', '#d97706', '#94a3b8', '#cbd5e1'];
+    const EDG_PALETTE = ['#7c3aed', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const EV_PALETTE  = ['#15803d', '#0284c7', '#d97706', '#64748b', '#cbd5e1'];
+
+    let state = {
+      ind: CURRENT_IND,
+      stationIdx: 0,
+      explode: 0,
+      autoRotate: false,
+      filter: 'all',
+      search: '',
+      onlyXref: false
+    };
+
+    /* ================= Three.js 3D 結構解剖引擎 ================= */
+    let glReady = false;
+    let scene, camera, renderer, rootGroup;
+    let animParts = [];
+    let fluidParticles = [];
+    let opticalPulses = [];
+    let motorCoils = [];
+    let handJoints = [];
+    let calloutPins = [];
+    let activePartKey = 'all';
+    const IND_ACCENT_HEX = { ai: 0xff7a29, cpo: 0xff4db8, bot: 0x3b82f6, fab: 0x14b8a6, sub: 0xf59e0b, mem: 0x8b5cf6, leo: 0x38bdf8, osat: 0xfb7185, opt: 0x38bdf8, pas: 0xf59e0b, thm: 0xf87171, icd: 0x818cf8, mat: 0x34d399, waf: 0x38bdf8, pwr: 0xfacc15, conn: 0x22d3ee, def: 0x84cc16, edg: 0xa78bfa, ev: 0x4ade80 };
+    let keyLight, rimLight, focusSpotLight;
+    let curAz = 0.72, targetAz = 0.72;
+    let curPol = 1.02, targetPol = 1.02;
+    let curDist = 8.4, targetDist = 8.4;
+    let curPan = new THREE.Vector3(0, 0, 0), targetPan = new THREE.Vector3(0, 0, 0);
+    let curExplode = 0;
+
+    function makeTexture(w, h, drawFn) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      drawFn(c.getContext('2d'), w, h);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function showWebGLFallback(msg) {
+      const fb = $('#webglFallback');
+      fb.style.display = 'flex';
+      fb.innerHTML = `<div><strong style="font-size:16px;color:var(--ink-1);display:block;margin-bottom:6px;">3D 檢視台目前處於相容模式</strong><span>${esc(msg || '請確認瀏覽器已開啟硬體加速，或直接瀏覽下方完整技術架構與台股純度排行。')}</span></div>`;
+    }
+
+    function initThreeStage() {
+      const cvs = $('#stageCanvas');
+      if (!window.THREE || !cvs) {
+        showWebGLFallback('3D 引擎載入中或受網路限制。');
+        return;
+      }
+
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true, powerPreference: 'high-performance' });
+        if (!renderer.getContext()) throw new Error('無法取得 WebGL Context');
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(36, 1.4, 0.1, 100);
+
+        // 深色暗房 Studio 反射貼圖（高對比邊緣高光帶）
+        const envTex = makeTexture(1024, 512, (g, w, h) => {
+          const grad = g.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, '#334155');
+          grad.addColorStop(0.45, '#1e293b');
+          grad.addColorStop(0.55, '#0f172a');
+          grad.addColorStop(1, '#070b12');
+          g.fillStyle = grad;
+          g.fillRect(0, 0, w, h);
+
+          // 棚拍條形柔光箱反射，勾勒金屬稜角
+          g.fillStyle = 'rgba(255, 252, 245, 0.95)';
+          g.fillRect(w * 0.10, h * 0.08, w * 0.30, h * 0.10);
+          g.fillStyle = 'rgba(147, 197, 253, 0.85)';
+          g.fillRect(w * 0.60, h * 0.12, w * 0.28, h * 0.12);
+          g.fillStyle = 'rgba(255, 255, 255, 0.75)';
+          g.fillRect(0, h * 0.48, w, h * 0.025);
+        });
+        envTex.mapping = THREE.EquirectangularReflectionMapping;
+        scene.environment = envTex;
+
+        // 深色暗房三點布光＋動態聚光燈
+        const hemi = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.95);
+        scene.add(hemi);
+
+        keyLight = new THREE.DirectionalLight(0xfffaf0, 1.55);
+        keyLight.position.set(6, 10, 7);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(2048, 2048);
+        keyLight.shadow.camera.near = 1;
+        keyLight.shadow.camera.far = 30;
+        const d = 5.5;
+        keyLight.shadow.camera.left = -d;
+        keyLight.shadow.camera.right = d;
+        keyLight.shadow.camera.top = d;
+        keyLight.shadow.camera.bottom = -d;
+        keyLight.shadow.bias = -0.0005;
+        scene.add(keyLight);
+
+        rimLight = new THREE.DirectionalLight(0x60a5fa, 1.15);
+        rimLight.position.set(-7, 5, -6);
+        scene.add(rimLight);
+
+        focusSpotLight = new THREE.PointLight(0xff7a29, 0, 9);
+        focusSpotLight.position.set(0, 2.2, 0);
+        scene.add(focusSpotLight);
+
+        // 深色舞台地面軟陰影與發光精密工程網格
+        const shadowPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(24, 24),
+          new THREE.ShadowMaterial({ opacity: 0.45 })
+        );
+        shadowPlane.rotation.x = -Math.PI / 2;
+        shadowPlane.position.y = -1.18;
+        shadowPlane.receiveShadow = true;
+        scene.add(shadowPlane);
+
+        const gridHelper = new THREE.GridHelper(14, 28, 0x3b82f6, 0x1e293b);
+        gridHelper.position.y = -1.185;
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.55;
+        scene.add(gridHelper);
+
+        rootGroup = new THREE.Group();
+        scene.add(rootGroup);
+
+        glReady = true;
+        buildIndustrialModel(state.ind);
+        buildCalloutPins(state.ind);
+        bindStageInteractions(cvs);
+        requestAnimationFrame(animateStage);
+      } catch (err) {
+        console.error('3D Stage Error:', err);
+        showWebGLFallback('3D 渲染初始化異常：' + (err && err.message ? err.message : ''));
+      }
+    }
+
+    function registerPart(obj, explodeOffset, groupKey) {
+      obj.userData.basePos = obj.position.clone();
+      obj.userData.exOffset = explodeOffset.clone();
+      obj.userData.groupKey = groupKey;
+      obj.traverse(child => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          if (child.material && !child.userData.clonedMat) {
+            child.material = child.material.clone();
+            child.userData.clonedMat = true;
+          }
+          if (child.material) {
+            if (child.material.color && !child.userData.origColor) {
+              child.material.color = child.material.color.clone();
+              child.userData.origColor = child.material.color.clone();
+            }
+            child.userData.origOpacity = child.material.opacity !== undefined ? child.material.opacity : 1;
+            child.userData.origTransparent = Boolean(child.material.transparent);
+            child.userData.origEmissive = child.material.emissive ? child.material.emissive.clone() : null;
+            child.userData.origEmissiveIntensity = child.material.emissiveIntensity || 0;
+          }
+        }
+      });
+      rootGroup.add(obj);
+      animParts.push(obj);
+      return obj;
+    }
+
+    function buildCalloutPins(indKey) {
+      const layer = $('#calloutLayer');
+      const d = DATA[indKey];
+      layer.innerHTML = '';
+      calloutPins = d.stations.map((st, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'callout-pin' + (idx === state.stationIdx ? ' active' : '');
+        btn.innerHTML = `<i class="callout-dot" aria-hidden="true"></i><span class="callout-code">${esc(st.code)}</span><span>${esc(st.name.split('（')[0])}</span>`;
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          focusOnStation(idx);
+        });
+        layer.appendChild(btn);
+        return {
+          el: btn,
+          idx,
+          groupKey: st.partKey,
+          baseAnchor: new THREE.Vector3(...(st.pin || [0, 0.3, 0]))
+        };
+      });
+    }
+
+    function clearStageModels() {
+      while (rootGroup.children.length > 0) {
+        rootGroup.remove(rootGroup.children[0]);
+      }
+      animParts = [];
+      fluidParticles = [];
+      opticalPulses = [];
+      motorCoils = [];
+      handJoints = [];
+    }
+
+    function buildIndustrialModel(indKey) {
+      if (!glReady) return;
+      clearStageModels();
+
+      const aluMat = new THREE.MeshStandardMaterial({ color: 0xd9dde4, metalness: 0.85, roughness: 0.24 });
+      const darkAnodized = new THREE.MeshStandardMaterial({ color: 0x22262e, metalness: 0.72, roughness: 0.35 });
+      const greenMat = new THREE.MeshStandardMaterial({ color: 0x15803d, metalness: 0.62, roughness: 0.28 });
+      const blueMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.72, roughness: 0.25 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xf4c44e, metalness: 0.94, roughness: 0.18 });
+
+      const chGroup = new THREE.Group();
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 1.65), darkAnodized);
+      deck.position.set(0, -0.35, 0.1);
+      const battery = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.28, 1.25), greenMat);
+      battery.position.set(0, -0.28, 0.1);
+      chGroup.add(deck, battery);
+      [[-1.15, -0.82], [-1.15, 1.02], [1.15, -0.82], [1.15, 1.02]].forEach(([wx, wz]) => {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.22, 22), darkAnodized);
+        wheel.rotation.x = Math.PI / 2;
+        wheel.position.set(wx, -0.35, wz);
+        chGroup.add(wheel);
+      });
+      registerPart(chGroup, new THREE.Vector3(0, -0.45, 0), 'chassis');
+
+      const lidGroup = new THREE.Group();
+      const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.24, 24), darkAnodized);
+      pod.position.set(0, 0.58, -0.15);
+      const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.08, 24), blueMat);
+      lens.position.set(0, 0.6, -0.15);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 0.22), aluMat);
+      bar.position.set(0, 0.44, -0.15);
+      lidGroup.add(pod, lens, bar);
+      registerPart(lidGroup, new THREE.Vector3(0, 0.65, -0.15), 'lidar');
+
+      const radGroup = new THREE.Group();
+      const inv = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.34, 0.85), aluMat);
+      inv.position.set(1.35, 0.02, 0.05);
+      const radarBox = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.26, 0.58), goldMat);
+      radarBox.position.set(1.82, 0.02, 0.05);
+      radGroup.add(inv, radarBox);
+      registerPart(radGroup, new THREE.Vector3(0.65, 0.3, 0), 'radar');
+
+      const ckGroup = new THREE.Group();
+      const dash = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.36, 1.35), blueMat);
+      dash.position.set(-1.15, 0.12, 0.15);
+      const hud = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.95), aluMat);
+      hud.position.set(-1.15, 0.38, 0.15);
+      hud.rotation.z = 0.25;
+      ckGroup.add(dash, hud);
+      registerPart(ckGroup, new THREE.Vector3(-0.6, 0.4, 0.15), 'cockpit');
+    }
+    function bindStageInteractions(cvs) {
+      let dragging = false, prevX = 0, prevY = 0;
+
+      cvs.addEventListener('pointerdown', e => {
+        dragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        cvs.setPointerCapture(e.pointerId);
+      });
+
+      cvs.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        targetAz -= dx * 0.008;
+        targetPol = Math.max(0.25, Math.min(1.48, targetPol - dy * 0.007));
+      });
+
+      const stopDrag = e => {
+        dragging = false;
+        if (e.pointerId !== undefined && cvs.hasPointerCapture(e.pointerId)) {
+          cvs.releasePointerCapture(e.pointerId);
+        }
+      };
+      cvs.addEventListener('pointerup', stopDrag);
+      cvs.addEventListener('pointercancel', stopDrag);
+
+      cvs.addEventListener('wheel', e => {
+        e.preventDefault();
+        targetDist = Math.max(3.6, Math.min(14.5, targetDist + e.deltaY * 0.005));
+      }, { passive: false });
+    }
+
+    function applyCameraPreset(presetName) {
+      $$('.preset-btn[data-cam]').forEach(b => b.classList.toggle('active', b.dataset.cam === presetName));
+      const presets = {
+        overview: { az: 0.72, pol: 1.02, dist: 8.4, pan: [0, 0, 0] },
+        closeup: { az: 0.35, pol: 0.85, dist: 5.5, pan: [-0.3, -0.1, 0] },
+        macro: { az: -0.45, pol: 0.75, dist: 4.3, pan: [0.4, -0.1, 0.2] },
+        explode: { az: 0.88, pol: 0.96, dist: 9.6, pan: [0, 0.1, 0] }
+      };
+      const pr = presets[presetName] || presets.overview;
+      targetAz = pr.az;
+      targetPol = pr.pol;
+      targetDist = pr.dist;
+      targetPan.set(pr.pan[0], pr.pan[1], pr.pan[2]);
+
+      if (presetName === 'explode' && state.explode < 65) {
+        updateExplodeSlider(80);
+      } else if (presetName === 'overview') {
+        activePartKey = 'all';
+        if (state.explode > 0) updateExplodeSlider(0);
+      }
+    }
+
+    function focusOnStation(idx) {
+      const d = DATA[state.ind];
+      const st = d.stations[idx] || d.stations[0];
+      renderStation(idx);
+      activePartKey = st.partKey || 'all';
+      state.autoRotate = false;
+      const rotBtn = $('#btnAutoRotate');
+      if (rotBtn) {
+        rotBtn.classList.remove('active');
+        rotBtn.textContent = '自動旋轉：關';
+      }
+      if (st.focus) {
+        targetAz = st.focus.az;
+        targetPol = st.focus.pol;
+        targetDist = st.focus.dist;
+        targetPan.set(st.focus.target[0], st.focus.target[1], st.focus.target[2]);
+        if (typeof st.focus.explode === 'number') {
+          updateExplodeSlider(st.focus.explode);
+        }
+        $$('.preset-btn[data-cam]').forEach(b => b.classList.remove('active'));
+      } else if (st.cam) {
+        applyCameraPreset(st.cam);
+      }
+    }
+
+    function updateExplodeSlider(pct) {
+      state.explode = pct;
+      $('#explodeRange').value = pct;
+      $('#explodeVal').textContent = pct + '%';
+    }
+
+    let lastTime = performance.now();
+    let clock = 0;
+    const _projVec = new THREE.Vector3();
+
+    function animateStage(now) {
+      requestAnimationFrame(animateStage);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      clock += dt;
+
+      if (!glReady) return;
+
+      const box = renderer.domElement.parentElement;
+      const w = box.clientWidth;
+      const h = box.clientHeight;
+      if (renderer.domElement.width !== Math.round(w * renderer.getPixelRatio()) ||
+          renderer.domElement.height !== Math.round(h * renderer.getPixelRatio())) {
+        renderer.setSize(w, h, false);
+        camera.aspect = w / Math.max(1, h);
+        camera.updateProjectionMatrix();
+      }
+
+      if (state.autoRotate) {
+        targetAz += dt * 0.24;
+      }
+
+      const damp = 1 - Math.exp(-dt * 8);
+      curAz += (targetAz - curAz) * damp;
+      curPol += (targetPol - curPol) * damp;
+      curDist += (targetDist - curDist) * damp;
+      curPan.lerp(targetPan, damp);
+      curExplode += (state.explode / 100 - curExplode) * damp;
+
+      camera.position.set(
+        curPan.x + curDist * Math.sin(curPol) * Math.cos(curAz),
+        curPan.y + curDist * Math.cos(curPol),
+        curPan.z + curDist * Math.sin(curPol) * Math.sin(curAz)
+      );
+      camera.lookAt(curPan);
+
+      // 爆炸分解位移與深色暗房高對比部位突顯
+      const pulse = 0.5 + 0.5 * Math.sin(clock * 4.5);
+      const accentColor = new THREE.Color(IND_ACCENT_HEX[state.ind] || 0xff7a29);
+      let hasFocusedPart = false;
+      const focusCenter = new THREE.Vector3();
+      let focusCount = 0;
+
+      for (let i = 0; i < animParts.length; i++) {
+        const obj = animParts[i];
+        const bp = obj.userData.basePos;
+        const ex = obj.userData.exOffset;
+        const isAll = activePartKey === 'all';
+        const isSelected = isAll || obj.userData.groupKey === activePartKey;
+        const liftY = (!isAll && isSelected) ? 0.14 : 0;
+
+        obj.position.set(
+          bp.x + ex.x * curExplode,
+          bp.y + ex.y * curExplode + liftY,
+          bp.z + ex.z * curExplode
+        );
+
+        if (!isAll && isSelected) {
+          hasFocusedPart = true;
+          focusCenter.add(obj.position);
+          focusCount++;
+        }
+
+        obj.traverse(m => {
+          if (m.isMesh && m.material && m.userData.origColor) {
+            if (isAll) {
+              m.material.color.copy(m.userData.origColor);
+              m.material.opacity = m.userData.origOpacity;
+              m.material.transparent = m.userData.origTransparent;
+              m.material.depthWrite = true;
+              if (m.material.emissive && m.userData.origEmissive) {
+                m.material.emissive.copy(m.userData.origEmissive);
+                m.material.emissiveIntensity = m.userData.origEmissiveIntensity;
+              }
+            } else if (isSelected) {
+              // 深色暗房下選中部位：100% 實體不透明＋高亮度金屬提亮＋鮮明主題色自發光邊緣
+              m.material.color.copy(m.userData.origColor).lerp(new THREE.Color(0xffffff), 0.35);
+              m.material.opacity = 1.0;
+              m.material.transparent = false;
+              m.material.depthWrite = true;
+              if (m.material.emissive) {
+                m.material.emissive.copy(accentColor);
+                m.material.emissiveIntensity = Math.max(m.userData.origEmissiveIntensity, 0.45 + pulse * 0.35);
+              }
+            } else {
+              // 非選中部位：融入深色背景的低透明度暗影輪廓，完全不搶眼
+              m.material.color.copy(m.userData.origColor).multiplyScalar(0.28);
+              m.material.transparent = true;
+              m.material.opacity = 0.11;
+              m.material.depthWrite = false;
+              if (m.material.emissive && m.userData.origEmissive) {
+                m.material.emissive.copy(m.userData.origEmissive);
+                m.material.emissiveIntensity = 0;
+              }
+            }
+          }
+        });
+      }
+
+      if (focusSpotLight) {
+        if (hasFocusedPart && focusCount > 0) {
+          focusCenter.divideScalar(focusCount);
+          focusSpotLight.color.copy(accentColor);
+          focusSpotLight.position.set(curPan.x, curPan.y + 1.8, curPan.z);
+          focusSpotLight.intensity = 2.4 + pulse * 0.8;
+        } else {
+          focusSpotLight.intensity = 0;
+        }
+      }
+
+      // 動態粒子與機械運動
+      for (let i = 0; i < fluidParticles.length; i++) {
+        const fp = fluidParticles[i];
+        const t = (clock * 0.38 + fp.offset) % 1;
+        fp.mesh.position.copy(fp.curve.getPointAt(t));
+      }
+      for (let i = 0; i < opticalPulses.length; i++) {
+        const op = opticalPulses[i];
+        const t = (clock * 0.65 + op.offset) % 1;
+        op.mesh.position.copy(op.curve.getPointAt(t));
+      }
+      for (let i = 0; i < motorCoils.length; i++) {
+        const mc = motorCoils[i];
+        mc.mat.emissiveIntensity = 0.15 + Math.max(0, Math.sin(clock * 4 + mc.phase)) * 0.55;
+      }
+      for (let i = 0; i < handJoints.length; i++) {
+        const hj = handJoints[i];
+        const flex = 0.25 + 0.32 * Math.sin(clock * 1.8 - hj.delay);
+        hj.base.rotation.z = -flex;
+        if (hj.mid) hj.mid.rotation.z = -flex * 0.85;
+      }
+
+      // 3D 空間標註點即時投影對位
+      for (let i = 0; i < calloutPins.length; i++) {
+        const pin = calloutPins[i];
+        const targetPart = animParts.find(p => p.userData.groupKey === pin.groupKey);
+        _projVec.copy(pin.baseAnchor);
+        if (targetPart) {
+          _projVec.addScaledVector(targetPart.userData.exOffset, curExplode);
+          if (activePartKey !== 'all' && activePartKey === pin.groupKey) {
+            _projVec.y += 0.14;
+          }
+        }
+        _projVec.project(camera);
+        const visible = _projVec.z < 1 && _projVec.x > -1.05 && _projVec.x < 1.05 && _projVec.y > -1.05 && _projVec.y < 1.05;
+        pin.el.style.opacity = visible ? '1' : '0';
+        pin.el.style.pointerEvents = visible ? 'auto' : 'none';
+        if (visible) {
+          pin.el.style.left = ((_projVec.x * 0.5 + 0.5) * w).toFixed(1) + 'px';
+          pin.el.style.top = ((-_projVec.y * 0.5 + 0.5) * h).toFixed(1) + 'px';
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    /* ================= 頁面資料渲染邏輯 ================= */
+    function renderIndustry(indKey) {
+      const safeKey = (indKey && Object.prototype.hasOwnProperty.call(DATA, indKey)) ? indKey : CURRENT_IND;
+      state.ind = safeKey;
+      state.stationIdx = 0;
+      state.filter = 'all';
+      state.search = '';
+      state.onlyXref = false;
+      const xBtn = $('#btnOnlyXref'); if (xBtn) xBtn.classList.remove('on');
+      activePartKey = 'all';
+      $('#searchInput').value = '';
+      document.body.dataset.ind = safeKey;
+
+      $$('.pill-btn[data-ind]').forEach(btn => btn.classList.toggle('active', btn.dataset.ind === safeKey));
+
+      const d = DATA[safeKey] || DATA[CURRENT_IND];
+      $('#heroEyebrow').textContent = d.eyebrow;
+      $('#heroTitle').textContent = d.title;
+      $('#heroDesc').textContent = d.desc;
+      $('#vpSubtitle').textContent = d.vpSub;
+      $('#vpModelName').textContent = d.vpModel;
+
+      $('#subsysTabs').innerHTML = d.stations.map((s, i) => `
+        <button type="button" class="subsys-btn ${i === 0 ? 'active' : ''}" data-st="${i}">${esc(s.code)} ${esc(s.name.split('（')[0])}</button>
+      `).join('');
+
+      updateExplodeSlider(0);
+      renderStation(0);
+      applyCameraPreset('overview');
+      buildIndustrialModel(safeKey);
+      buildCalloutPins(safeKey);
+
+      $('#kpiStrip').innerHTML = d.kpis.map(k => `
+        <div class="kpi-card">
+          <small>${esc(k.label)}</small>
+          <b>${esc(k.val)}</b>
+          <span>${esc(k.sub)}</span>
+        </div>
+      `).join('');
+
+      $('#archSubtitle').textContent = d.archSubtitle;
+      $('#archGrid').innerHTML = d.arch.map(a => `
+        <article class="card">
+          <h3>${esc(a.title)}</h3>
+          <p class="lead">${esc(a.lead)}</p>
+          <div class="svg-box">${a.svg}</div>
+          <div class="bar-list">
+            ${a.bars.map(b => `
+              <div class="bar-item">
+                <div class="bar-top"><span>${esc(b.name)}</span><b>${esc(b.val)}</b></div>
+                <div class="bar-track"><div class="bar-fill ${b.alt ? 'alt' : ''}" style="width:${b.pct}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        </article>
+      `).join('');
+
+      $('#timelineGrid').innerHTML = d.timeline.map(t => `
+        <div class="tl-card">
+          <time>${esc(t.time)}</time>
+          <h4>${esc(t.title)}</h4>
+          <p>${esc(t.desc)}</p>
+        </div>
+      `).join('');
+
+      $('#filterPills').innerHTML = Object.entries(d.groups).map(([k, v]) => `
+        <button type="button" class="flt-btn ${k === 'all' ? 'on' : ''}" data-grp="${k}">${esc(v)}</button>
+      `).join('');
+
+      renderRanking();
+
+      $('#debateGrid').innerHTML = d.debates.map(([title, bull, bear]) => `
+        <article class="debate-card">
+          <h3>${esc(title)}</h3>
+          <div class="deb-row" style="margin-bottom:10px;">
+            <span class="deb-tag bull">多</span>
+            <span>${esc(bull)}</span>
+          </div>
+          <div class="deb-row">
+            <span class="deb-tag bear">空</span>
+            <span>${esc(bear)}</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderStation(idx) {
+      state.stationIdx = idx;
+      const d = DATA[state.ind];
+      const st = d.stations[idx] || d.stations[0];
+
+      $$('.subsys-btn').forEach(b => b.classList.toggle('active', +b.dataset.st === idx));
+      calloutPins.forEach(p => p.el.classList.toggle('active', p.idx === idx));
+
+      $('#stCode').textContent = st.code;
+      $('#stIndex').textContent = `${String(idx + 1).padStart(2, '0')} / ${String(d.stations.length).padStart(2, '0')}`;
+      $('#stTitle').textContent = st.name;
+      $('#stDetail').textContent = st.detail;
+      $('#stMetric').textContent = st.metric;
+      $('#stMetricSub').textContent = st.metricSub;
+
+      const byCode = Object.fromEntries(d.companies.map(c => [c.c, c]));
+      $('#stChips').innerHTML = st.chips.map(code => {
+        const co = byCode[code];
+        if (!co) return '';
+        return `<button type="button" class="chip" data-go="${co.c}">${esc(co.n)} <b>${co.p}%</b></button>`;
+      }).join('');
+    }
+
+    function renderRanking() {
+      const d = DATA[state.ind];
+      const q = state.search.trim().toLowerCase();
+      const paletteMap = { ai: MIX_PALETTE, cpo: CPO_PALETTE, bot: BOT_PALETTE, fab: FAB_PALETTE, sub: SUB_PALETTE, mem: MEM_PALETTE, leo: LEO_PALETTE, osat: OSAT_PALETTE, opt: OPT_PALETTE, pas: PAS_PALETTE, thm: THM_PALETTE, icd: ICD_PALETTE, mat: MAT_PALETTE, waf: WAF_PALETTE, pwr: PWR_PALETTE, conn: CON_PALETTE, def: DEF_PALETTE, edg: EDG_PALETTE, ev: EV_PALETTE };
+      const palette = paletteMap[state.ind] || MIX_PALETTE;
+
+      const filtered = d.companies
+        .filter(c => state.filter === 'all' || c.grp.includes(state.filter))
+        .filter(c => !state.onlyXref || (Array.isArray(c.xref) && c.xref.length >= 2))
+        .filter(c => !q || c.n.toLowerCase().includes(q) || c.c.includes(q) || (c.d && c.d.toLowerCase().includes(q)) || (c.cu && c.cu.toLowerCase().includes(q)))
+        .sort((a, b) => b.p - a.p);
+
+      const tiers = [
+        { title: '高純度核心指標（占比 50% 以上）', sub: '該業務已是營收絕對主力，產業波動直接反映於財報', list: filtered.filter(c => c.p >= 50) },
+        { title: '主要成長引擎（占比 20% – 49%）', sub: '營收貢獻顯著，帶動整體毛利率與評價提升', list: filtered.filter(c => c.p >= 20 && c.p < 50) },
+        { title: '關鍵切入與放量初期（占比 20% 以下）', sub: '技術卡位關鍵環節，靜待下一世代放量放大比重', list: filtered.filter(c => c.p < 20) }
+      ];
+
+      let idx = 0;
+      const html = tiers.filter(t => t.list.length > 0).map(t => `
+        <div class="tier-block">
+          <h3 class="tier-title">${esc(t.title)}<small>${esc(t.sub)}・共 ${t.list.length} 家</small></h3>
+          ${t.list.map(c => {
+            idx++;
+            const isEst = c.q === 'c';
+            const rangeHtml = (c.hi - c.lo >= 2)
+              ? `<span class="rk-range" style="left:${c.lo}%;width:${c.hi - c.lo}%"></span>`
+              : '';
+            const mixSum = c.mix.reduce((acc, m) => acc + m[1], 0) || 1;
+            const xrefArr = Array.isArray(c.xref) ? c.xref : [];
+            const isXref = xrefArr.length >= 2;
+            const xrefBadge = isXref ? `<span class="tag-xref">跨 ${xrefArr.length} 產業</span>` : '';
+            const xrefBarHtml = isXref ? `
+              <div class="xref-bar">
+                <span class="xref-label">跨產業連動（點擊直達該產業法說卡）：</span>
+                ${xrefArr.map(xr => {
+                  const isCur = xr.k === state.ind;
+                  if (isCur) {
+                    return `<span class="xref-pill cur" style="background:${xr.color}">本頁：${esc(xr.l)} ${xr.p}%</span>`;
+                  }
+                  return `<a class="xref-pill" href="${xr.k}.html#stock=${encodeURIComponent(c.c)}"><i class="xref-dot" style="background:${xr.color}"></i>${esc(xr.l)} <b>${xr.p}%</b> ↗</a>`;
+                }).join('')}
+              </div>
+            ` : '';
+            const riskHtml = (Array.isArray(c.risk) && c.risk.length) ? `
+              <div class="risk-box">
+                <h5>潛在風險與檢驗點</h5>
+                <ul class="risk-ul">
+                  ${c.risk.map(rk => `<li>${esc(rk)}</li>`).join('')}
+                </ul>
+              </div>
+            ` : '';
+            return `
+              <button type="button" class="rk-row" data-code="${c.c}" aria-expanded="false">
+                <span class="rk-no">${idx}</span>
+                <span class="rk-name">
+                  ${esc(c.n)}
+                  <small>${esc(c.c)}・${esc(c.m)}</small>
+                  <span class="tag-detail">深度細節</span>
+                  ${xrefBadge}
+                  ${c.grp.map(g => `<span class="tag-pill">${esc(d.groups[g] || g)}</span>`).join('')}
+                </span>
+                <span class="rk-bar">
+                  <span class="rk-fill ${isEst ? 'est' : ''}" style="width:${Math.min(100, c.p)}%"></span>
+                  ${rangeHtml}
+                </span>
+                <span class="rk-pct">${c.p}%</span>
+              </button>
+              <div class="rk-drawer" hidden>
+                <div class="drawer-head">
+                  <b>${c.p}%</b>
+                  <span class="caliber-badge">${isEst ? '部門比重推算' : '法說揭露口徑'}</span>
+                  <span>${esc(c.per)}</span>
+                </div>
+                ${xrefBarHtml}
+                <div class="vz-grid">
+                  <div class="vz-col">
+                    <h4>產品定位、護城河與全球產能</h4>
+                    <ul class="vz-ul">
+                      <li><strong>關鍵產品與規格：</strong>${esc(c.d)}</li>
+                      <li><strong>核心客戶群：</strong>${esc(c.cu)}</li>
+                      ${c.moat ? `<li><strong>技術護城河：</strong>${esc(c.moat)}</li>` : ''}
+                      ${c.cap ? `<li><strong>產能與製造基地：</strong>${esc(c.cap)}</li>` : ''}
+                    </ul>
+                  </div>
+                  <div class="vz-col">
+                    <h4>2026Q3 法說深度解析與營收結構</h4>
+                    <div class="vz-tiles">
+                      ${c.tiles.map(tl => `
+                        <div class="vz-tile">
+                          <small>${esc(tl.l)}</small>
+                          <b>${esc(tl.v)}</b>
+                          <span>${esc(tl.s)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                    <p class="vz-summary"><strong>法說重點：</strong>${esc(c.w)}</p>
+                    <div>
+                      <div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:5px;">合併營收產品組合（%）</div>
+                      <div class="vz-mixbar">
+                        ${c.mix.map((m, mi) => `<i style="display:block;height:100%;width:${(m[1] / mixSum * 100).toFixed(1)}%;background:${palette[mi % palette.length]}"></i>`).join('')}
+                      </div>
+                      <ul class="vz-mixleg">
+                        ${c.mix.map((m, mi) => `<li><span><i style="background:${palette[mi % palette.length]}"></i>${esc(m[0])}</span><b class="tnum">${m[1]}%</b></li>`).join('')}
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="vz-col">
+                    <h4>2027–2028 催化劑與風險檢驗</h4>
+                    <ul class="vz-ul">
+                      ${c.next.map(nx => `<li>${esc(nx)}</li>`).join('')}
+                    </ul>
+                    ${riskHtml}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+
+      $('#rankContainer').innerHTML = html || '<div class="card"><p class="lead">找不到符合篩選條件的公司，請嘗試清除搜尋關鍵字或取消「僅看跨產業股」篩選。</p></div>';
+    }
+
+    function jumpToCompany(code) {
+      state.filter = 'all';
+      state.onlyXref = false;
+      const xBtn = $('#btnOnlyXref'); if (xBtn) xBtn.classList.remove('on');
+      state.search = '';
+      $('#searchInput').value = '';
+      $$('.flt-btn').forEach(b => b.classList.toggle('on', b.dataset.grp === 'all'));
+      renderRanking();
+
+      const row = $(`.rk-row[data-code="${code}"]`);
+      if (!row) return;
+      const drawer = row.nextElementSibling;
+      drawer.hidden = false;
+      row.setAttribute('aria-expanded', 'true');
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      row.classList.add('hit');
+      setTimeout(() => row.classList.remove('hit'), 2200);
+    }
+
+    /* ================= 全域事件綁定 ================= */
+    document.addEventListener('click', e => {
+      const indBtn = e.target.closest('.pill-btn[data-ind]');
+      if (indBtn) {
+        renderIndustry(indBtn.dataset.ind);
+        return;
+      }
+
+      const subBtn = e.target.closest('.subsys-btn');
+      if (subBtn) {
+        const idx = +subBtn.dataset.st;
+        focusOnStation(idx);
+        return;
+      }
+
+      const camBtn = e.target.closest('.preset-btn[data-cam]');
+      if (camBtn) {
+        applyCameraPreset(camBtn.dataset.cam);
+        return;
+      }
+
+      const fltBtn = e.target.closest('.flt-btn[data-grp]');
+      if (fltBtn) {
+        state.filter = fltBtn.dataset.grp;
+        $$('.flt-btn').forEach(b => b.classList.toggle('on', b === fltBtn));
+        renderRanking();
+        return;
+      }
+
+      const goBtn = e.target.closest('[data-go]');
+      if (goBtn) {
+        jumpToCompany(goBtn.dataset.go);
+        return;
+      }
+
+      const rkRow = e.target.closest('.rk-row');
+      if (rkRow) {
+        const drawer = rkRow.nextElementSibling;
+        const willOpen = drawer.hidden;
+        drawer.hidden = !willOpen;
+        rkRow.setAttribute('aria-expanded', String(willOpen));
+      }
+    });
+
+    $('#explodeRange').addEventListener('input', e => {
+      updateExplodeSlider(+e.target.value);
+    });
+
+    $('#btnAutoRotate').addEventListener('click', e => {
+      state.autoRotate = !state.autoRotate;
+      e.currentTarget.classList.toggle('active', state.autoRotate);
+      e.currentTarget.textContent = `自動旋轉：${state.autoRotate ? '開' : '關'}`;
+    });
+
+    $('#btnResetView').addEventListener('click', () => {
+      activePartKey = 'all';
+      updateExplodeSlider(0);
+      applyCameraPreset('overview');
+    });
+
+    $('#btnOnlyXref').addEventListener('click', e => {
+      state.onlyXref = !state.onlyXref;
+      e.currentTarget.classList.toggle('on', state.onlyXref);
+      renderRanking();
+    });
+
+    $('#searchInput').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderRanking();
+    });
+
+    window.addEventListener('scroll', () => {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+      $('#scrollProgress').style.width = pct.toFixed(1) + '%';
+    }, { passive: true });
+
+    async function loadExternalIndustryData(indKey) {
+      const candidates = [
+        `./data/${indKey}.json?v=${Date.now()}`,
+        `./${indKey}.json?v=${Date.now()}`
+      ];
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const ext = await res.json();
+          if (ext && Array.isArray(ext.companies) && ext.companies.length > 0) {
+            DATA[indKey] = Object.assign({}, DATA[indKey], ext);
+            return true;
+          }
+        } catch (err) {
+          // 離線或檔案尚未上傳時，自動靜默退回內建備援資料，確保畫面永不損壞
+        }
+      }
+      return false;
+    }
+
+    window.addEventListener('load', async () => {
+      await loadExternalIndustryData(CURRENT_IND);
+      initThreeStage();
+      renderIndustry(CURRENT_IND);
+      const m = location.hash.match(/^#stock=([A-Za-z0-9-]+)$/);
+      if (m) {
+        setTimeout(() => jumpToCompany(m[1]), 120);
+      }
+    });
+  </script>
+</body>
+</html>

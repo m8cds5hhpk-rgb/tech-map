@@ -1,0 +1,2218 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>矽晶圓｜硬體結構與台股供應鏈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-body: #f4f4f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #ebebea;
+      --bg-pill: #e6e6e4;
+      --ink-1: #141518;
+      --ink-2: #4b4f58;
+      --ink-3: #838894;
+      --line: rgba(20, 21, 24, 0.08);
+      --line-strong: rgba(20, 21, 24, 0.16);
+      --accent: #e65100;
+      --accent-2: #b45309;
+      --accent-soft: rgba(230, 81, 0, 0.09);
+      --accent-glow: rgba(230, 81, 0, 0.25);
+      --shadow-card: 0 12px 36px -10px rgba(20, 21, 24, 0.06), 0 2px 6px -1px rgba(20, 21, 24, 0.04);
+      --shadow-float: 0 20px 50px -12px rgba(20, 21, 24, 0.12), 0 4px 12px -2px rgba(20, 21, 24, 0.05);
+      --sans: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --serif: "Noto Serif TC", Georgia, serif;
+    }
+
+    body[data-ind="cpo"] {
+      --accent: #c2185b;
+      --accent-2: #4338ca;
+      --accent-soft: rgba(194, 24, 91, 0.09);
+      --accent-glow: rgba(194, 24, 91, 0.25);
+    }
+
+    body[data-ind="bot"] {
+      --accent: #0052cc;
+      --accent-2: #475569;
+      --accent-soft: rgba(0, 82, 204, 0.09);
+      --accent-glow: rgba(0, 82, 204, 0.24);
+    }
+
+    body[data-ind="fab"] {
+      --accent: #0d9488;
+      --accent-2: #0369a1;
+      --accent-soft: rgba(13, 148, 136, 0.09);
+      --accent-glow: rgba(13, 148, 136, 0.25);
+    }
+
+    body[data-ind="sub"] {
+      --accent: #d97706;
+      --accent-2: #92400e;
+      --accent-soft: rgba(217, 119, 6, 0.10);
+      --accent-glow: rgba(217, 119, 6, 0.26);
+    }
+
+    body[data-ind="mem"] {
+      --accent: #6d28d9;
+      --accent-2: #2563eb;
+      --accent-soft: rgba(109, 40, 217, 0.09);
+      --accent-glow: rgba(109, 40, 217, 0.25);
+    }
+
+    body[data-ind="leo"] {
+      --accent: #0e6e8c;
+      --accent-2: #d97706;
+      --accent-soft: rgba(14, 110, 140, 0.10);
+      --accent-glow: rgba(14, 110, 140, 0.28);
+    }
+
+    body[data-ind="osat"] {
+      --accent: #e11d48;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(225, 29, 72, 0.09);
+      --accent-glow: rgba(225, 29, 72, 0.26);
+    }
+
+    body[data-ind="opt"] {
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --accent-soft: rgba(2, 132, 199, 0.09);
+      --accent-glow: rgba(2, 132, 199, 0.26);
+    }
+
+    body[data-ind="pas"] {
+      --accent: #b45309;
+      --accent-2: #047857;
+      --accent-soft: rgba(180, 83, 9, 0.10);
+      --accent-glow: rgba(180, 83, 9, 0.26);
+    }
+
+    body[data-ind="thm"] {
+      --accent: #dc2626;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(220, 38, 38, 0.09);
+      --accent-glow: rgba(220, 38, 38, 0.26);
+    }
+
+    body[data-ind="icd"] {
+      --accent: #4f46e5;
+      --accent-2: #0d9488;
+      --accent-soft: rgba(79, 70, 229, 0.09);
+      --accent-glow: rgba(79, 70, 229, 0.26);
+    }
+
+    body[data-ind="mat"] {
+      --accent: #059669;
+      --accent-2: #2563eb;
+      --accent-soft: rgba(5, 150, 105, 0.09);
+      --accent-glow: rgba(5, 150, 105, 0.26);
+    }
+
+    body[data-ind="waf"] {
+      --accent: #0369a1;
+      --accent-2: #0d9488;
+      --accent-soft: rgba(3, 105, 161, 0.10);
+      --accent-glow: rgba(3, 105, 161, 0.26);
+    }
+
+    body[data-ind="pwr"] {
+      --accent: #ca8a04;
+      --accent-2: #0f766e;
+      --accent-soft: rgba(202, 138, 4, 0.10);
+      --accent-glow: rgba(202, 138, 4, 0.26);
+    }
+    body[data-ind="conn"] {
+      --accent: #0891b2;
+      --accent-2: #d97706;
+      --accent-soft: rgba(8, 145, 178, 0.10);
+      --accent-glow: rgba(8, 145, 178, 0.26);
+    }
+    body[data-ind="def"] {
+      --accent: #3f6212;
+      --accent-2: #475569;
+      --accent-soft: rgba(63, 98, 18, 0.10);
+      --accent-glow: rgba(63, 98, 18, 0.26);
+    }
+    body[data-ind="edg"] {
+      --accent: #7c3aed;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(124, 58, 237, 0.10);
+      --accent-glow: rgba(124, 58, 237, 0.26);
+    }
+    body[data-ind="ev"] {
+      --accent: #15803d;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(21, 128, 61, 0.10);
+      --accent-glow: rgba(21, 128, 61, 0.26);
+    }
+
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-body);
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.35s ease;
+    }
+
+    .num { font-family: var(--serif); font-weight: 900; font-variant-numeric: tabular-nums; }
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    /* 頂部懸浮膠囊導覽列 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(244, 244, 242, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; letter-spacing: -0.02em; color: var(--ink-1); }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      transition: background-color 0.3s, box-shadow 0.3s;
+    }
+
+    /* 產業切換膠囊控制器 */
+    .ind-switch {
+      display: inline-flex;
+      background: var(--bg-pill);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      gap: 2px;
+    }
+    a.brand { text-decoration: none; }
+    .pill-btn {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+    }
+    .pill-btn:hover { color: var(--ink-1); }
+    .pill-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(20, 21, 24, 0.08);
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.on {
+      color: var(--ink-1);
+      background: rgba(20, 21, 24, 0.05);
+    }
+
+    .progress-bar {
+      height: 2px;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear, background-color 0.3s;
+    }
+
+    /* 主容器 */
+    .container { max-width: 1360px; margin: 0 auto; padding: 28px 24px 96px; }
+
+    /* Hero 標題區 */
+    .hero-head {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: clamp(32px, 4vw, 52px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--ink-1);
+    }
+    .hero-desc {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 15.5px;
+      line-height: 1.75;
+    }
+
+    /* 3D 結構解剖主舞台 */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 44px;
+    }
+    .viewport-card {
+      position: relative;
+      background: radial-gradient(circle at 50% 42%, #192231 0%, #0d131d 68%, #070a10 100%);
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 22px 50px -12px rgba(7, 10, 16, 0.45);
+      min-height: 540px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #stageCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #stageCanvas:active { cursor: grabbing; }
+
+    .vp-top {
+      position: relative;
+      z-index: 10;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .vp-badge {
+      pointer-events: auto;
+      background: rgba(15, 21, 32, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 8px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .vp-badge small { display: block; font-size: 11px; font-weight: 700; color: #ff8a3d; letter-spacing: 0.08em; }
+    body[data-ind="cpo"] .vp-badge small { color: #ff6ec7; }
+    body[data-ind="bot"] .vp-badge small { color: #60a5fa; }
+    body[data-ind="fab"] .vp-badge small { color: #2dd4bf; }
+    body[data-ind="sub"] .vp-badge small { color: #fbbf24; }
+    body[data-ind="mem"] .vp-badge small { color: #a78bfa; }
+    body[data-ind="leo"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="osat"] .vp-badge small { color: #fb7185; }
+    body[data-ind="opt"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="pas"] .vp-badge small { color: #fbbf24; }
+    body[data-ind="thm"] .vp-badge small { color: #f87171; }
+    body[data-ind="icd"] .vp-badge small { color: #818cf8; }
+    body[data-ind="mat"] .vp-badge small { color: #34d399; }
+    body[data-ind="waf"] .vp-badge small { color: #38bdf8; }
+    .vp-badge b { font-size: 14px; font-weight: 700; color: #f8fafc; }
+
+    .vp-actions {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+    .ctrl-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 21, 32, 0.84);
+      backdrop-filter: blur(14px);
+      color: #e2e8f0;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+    .ctrl-btn:hover { background: rgba(30, 41, 59, 0.95); border-color: rgba(255, 255, 255, 0.35); color: #fff; transform: translateY(-1px); }
+    .ctrl-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* 3D 空間懸浮標註點（深色玻璃膠囊） */
+    .callout-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+      overflow: hidden;
+    }
+    .callout-pin {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: auto;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px 5px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(13, 19, 29, 0.84);
+      backdrop-filter: blur(12px);
+      color: #f1f5f9;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s;
+      white-space: nowrap;
+    }
+    .callout-pin:hover {
+      background: rgba(30, 41, 59, 0.96);
+      border-color: #ffffff;
+      color: #ffffff;
+      z-index: 12;
+    }
+    .callout-pin.active {
+      background: var(--accent);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 22px var(--accent-glow), 0 8px 20px rgba(0, 0, 0, 0.5);
+      z-index: 13;
+    }
+    .callout-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff8a3d;
+      box-shadow: 0 0 8px #ff8a3d;
+      flex: none;
+    }
+    body[data-ind="cpo"] .callout-dot { background: #ff6ec7; box-shadow: 0 0 8px #ff6ec7; }
+    body[data-ind="bot"] .callout-dot { background: #60a5fa; box-shadow: 0 0 8px #60a5fa; }
+    body[data-ind="fab"] .callout-dot { background: #2dd4bf; box-shadow: 0 0 8px #2dd4bf; }
+    body[data-ind="sub"] .callout-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+    body[data-ind="mem"] .callout-dot { background: #a78bfa; box-shadow: 0 0 8px #a78bfa; }
+    body[data-ind="leo"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="osat"] .callout-dot { background: #fb7185; box-shadow: 0 0 8px #fb7185; }
+    body[data-ind="opt"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="pas"] .callout-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+    body[data-ind="thm"] .callout-dot { background: #f87171; box-shadow: 0 0 8px #f87171; }
+    body[data-ind="icd"] .callout-dot { background: #818cf8; box-shadow: 0 0 8px #818cf8; }
+    body[data-ind="mat"] .callout-dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
+    body[data-ind="waf"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    .callout-pin.active .callout-dot { background: #ffffff; box-shadow: 0 0 8px #ffffff; }
+    .callout-code { opacity: 0.78; font-weight: 600; font-size: 11px; }
+
+    /* 底部爆炸拆解與鏡位控制條（深色系） */
+    .vp-bottom {
+      position: relative;
+      z-index: 10;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .explode-box {
+      pointer-events: auto;
+      background: rgba(15, 21, 32, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 7px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .explode-box label { font-size: 12.5px; font-weight: 700; color: #e2e8f0; white-space: nowrap; }
+    .explode-box input[type="range"] {
+      width: 130px;
+      accent-color: #ff8a3d;
+      cursor: pointer;
+    }
+    body[data-ind="cpo"] .explode-box input[type="range"] { accent-color: #ff6ec7; }
+    body[data-ind="bot"] .explode-box input[type="range"] { accent-color: #60a5fa; }
+    body[data-ind="fab"] .explode-box input[type="range"] { accent-color: #2dd4bf; }
+    body[data-ind="sub"] .explode-box input[type="range"] { accent-color: #fbbf24; }
+    body[data-ind="mem"] .explode-box input[type="range"] { accent-color: #a78bfa; }
+    body[data-ind="leo"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="osat"] .explode-box input[type="range"] { accent-color: #fb7185; }
+    body[data-ind="opt"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="pas"] .explode-box input[type="range"] { accent-color: #fbbf24; }
+    body[data-ind="thm"] .explode-box input[type="range"] { accent-color: #f87171; }
+    body[data-ind="icd"] .explode-box input[type="range"] { accent-color: #818cf8; }
+    body[data-ind="mat"] .explode-box input[type="range"] { accent-color: #34d399; }
+    body[data-ind="waf"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    .explode-val { font-size: 12.5px; font-weight: 700; color: #ff8a3d; min-width: 38px; text-align: right; }
+    body[data-ind="cpo"] .explode-val { color: #ff6ec7; }
+    body[data-ind="bot"] .explode-val { color: #60a5fa; }
+    body[data-ind="fab"] .explode-val { color: #2dd4bf; }
+    body[data-ind="sub"] .explode-val { color: #fbbf24; }
+    body[data-ind="mem"] .explode-val { color: #a78bfa; }
+    body[data-ind="leo"] .explode-val { color: #38bdf8; }
+    body[data-ind="osat"] .explode-val { color: #fb7185; }
+    body[data-ind="opt"] .explode-val { color: #38bdf8; }
+    body[data-ind="pas"] .explode-val { color: #fbbf24; }
+    body[data-ind="thm"] .explode-val { color: #f87171; }
+    body[data-ind="icd"] .explode-val { color: #818cf8; }
+    body[data-ind="mat"] .explode-val { color: #34d399; }
+    body[data-ind="waf"] .explode-val { color: #38bdf8; }
+    .cam-presets {
+      pointer-events: auto;
+      display: inline-flex;
+      background: rgba(15, 21, 32, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .preset-btn {
+      border: 0;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-btn.active, .preset-btn:hover { background: var(--accent); color: #fff; }
+
+    /* 右側說明卡片 */
+    .inspector-card {
+      background: var(--bg-surface);
+      border-radius: 26px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-card);
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .subsys-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .subsys-btn {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--bg-body);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+      transition: all 0.2s;
+      line-height: 1.35;
+    }
+    .subsys-btn:hover { border-color: var(--line-strong); color: var(--ink-1); background: #fff; }
+    .subsys-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .station-eye {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .station-title {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 900;
+      margin: 0 0 10px;
+      line-height: 1.3;
+      color: var(--ink-1);
+    }
+    .station-desc {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+    .kpi-box {
+      background: var(--bg-body);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--line);
+    }
+    .kpi-box b { font-family: var(--serif); font-size: 22px; font-weight: 900; color: var(--accent); white-space: nowrap; }
+    .kpi-box span { font-size: 13px; color: var(--ink-2); text-align: right; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+    .chip b { color: var(--accent); font-weight: 800; }
+    .chip.dev { color: var(--ink-3); border-style: dashed; }
+    .chip.dev b { color: var(--ink-3); font-weight: 600; }
+
+    /* 關鍵指標列 */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-card small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-3); margin-bottom: 6px; }
+    .kpi-card b { display: block; font-family: var(--serif); font-size: 28px; font-weight: 900; color: var(--ink-1); line-height: 1.15; }
+    .kpi-card span { display: block; font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+
+    /* 章節標題 */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 48px 0 18px;
+    }
+    .sec-head h2 {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 900;
+      margin: 0;
+      color: var(--ink-1);
+    }
+    .sec-head p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+
+    /* 技術圖解與 Bento 卡片 */
+    .bento-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .bento-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: var(--ink-1); }
+    .card p.lead { margin: 0 0 14px; font-size: 14.5px; color: var(--ink-2); line-height: 1.7; }
+
+    .svg-box {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #11151c;
+      margin-bottom: 14px;
+    }
+    .svg-box svg { display: block; width: 100%; height: auto; }
+    @keyframes dashFlow { to { stroke-dashoffset: -28; } }
+    .flow-line { animation: dashFlow 1.4s linear infinite; }
+
+    /* 水平比較長條 */
+    .bar-list { display: grid; gap: 12px; margin-top: 10px; }
+    .bar-item { display: grid; gap: 5px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; color: var(--ink-1); }
+    .bar-top b { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .bar-track { height: 10px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.5s ease; }
+    .bar-fill.alt { background: var(--accent-2); }
+
+    /* 時程時間軸 */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .tl-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      position: relative;
+    }
+    .tl-card time {
+      display: inline-block;
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tl-card h4 { margin: 0 0 6px; font-size: 15.5px; font-weight: 800; }
+    .tl-card p { margin: 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+
+    /* 台股純度排行榜 */
+    .rank-toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .flt-btn {
+      border: 1px solid var(--line);
+      background: var(--bg-body);
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .flt-btn:hover { color: var(--ink-1); border-color: var(--line-strong); }
+    .flt-btn.on { background: var(--ink-1); color: #fff; border-color: var(--ink-1); }
+
+    .search-box {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      color: var(--ink-1);
+      width: 240px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); background: #fff; }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      font-size: 13px;
+      color: var(--ink-2);
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+    .legend-bar i {
+      display: inline-block;
+      width: 22px;
+      height: 10px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .tier-block {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .tier-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 10px;
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .tier-title small { font-weight: 500; color: var(--ink-3); font-size: 13.5px; }
+
+    .rk-row {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      padding: 12px 6px;
+      display: grid;
+      grid-template-columns: 32px 280px 1fr 84px;
+      gap: 12px;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--sans);
+      color: var(--ink-1);
+      transition: background-color 0.15s;
+    }
+    .rk-row:last-of-type { border-bottom: 0; }
+    .rk-row:hover { background: var(--bg-body); border-radius: 10px; }
+    .rk-row.hit { background: var(--accent-soft); transition: background 1.5s; }
+    .rk-no { font-family: var(--serif); font-weight: 700; color: var(--ink-3); text-align: right; font-size: 14px; }
+    .rk-name { font-weight: 800; font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rk-name small { font-weight: 500; color: var(--ink-3); font-size: 13px; }
+    .tag-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    .tag-detail {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .rk-bar {
+      position: relative;
+      height: 14px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .rk-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: var(--accent);
+      border-radius: 999px;
+      min-width: 4px;
+    }
+    .rk-fill.est {
+      background: repeating-linear-gradient(135deg, var(--accent) 0 5px, rgba(255,255,255,0.45) 5px 9px);
+    }
+    .rk-range {
+      position: absolute;
+      top: 50%;
+      height: 2px;
+      background: var(--ink-1);
+      transform: translateY(-50%);
+    }
+    .rk-pct {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 18px;
+      text-align: right;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+    }
+    .rk-pct.sm { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+
+    /* 展開三欄式視覺化細節卡 */
+    .rk-drawer {
+      background: var(--bg-body);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      margin: 6px 0 12px;
+    }
+    .drawer-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px 16px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-head b { font-family: var(--serif); font-size: 22px; color: var(--accent); }
+    .drawer-head span { font-size: 13.5px; color: var(--ink-2); }
+    .caliber-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      color: var(--ink-1);
+    }
+
+    .vz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 16px;
+    }
+    .vz-col {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .vz-col h4 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+    .vz-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .vz-tile { background: var(--bg-body); border-radius: 10px; padding: 9px 11px; }
+    .vz-tile small { display: block; font-size: 12px; color: var(--ink-3); }
+    .vz-tile b { display: block; font-family: var(--serif); font-size: 17px; color: var(--ink-1); margin: 2px 0; }
+    .vz-tile span { display: block; font-size: 12px; color: var(--ink-2); line-height: 1.4; }
+
+    .vz-mixbar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--bg-subtle); }
+    .vz-mixleg { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; }
+    .vz-mixleg li { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--ink-2); }
+    .vz-mixleg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+
+    .vz-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 13.5px; color: var(--ink-2); }
+    .vz-ul li { position: relative; padding-left: 14px; line-height: 1.55; }
+    .vz-ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.58em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* 多空分歧 */
+    .debate-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .debate-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .debate-card h3 { margin: 0 0 12px; font-size: 17px; font-weight: 800; }
+    .deb-row { display: grid; grid-template-columns: 24px 1fr; gap: 8px 10px; align-items: start; font-size: 14px; color: var(--ink-2); }
+    .deb-tag {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 12px; font-weight: 800; color: #fff;
+    }
+    .deb-tag.bull { background: #0e7490; }
+    .deb-tag.bear { background: #be123c; }
+
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line-strong);
+      color: var(--ink-3);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    #webglFallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      z-index: 20;
+    }
+
+
+    /* 跨產業重疊與深度研究卡片增強樣式 */
+    .tag-xref {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #141518;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+    .xref-toggle {
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .xref-toggle:hover { background: var(--accent); color: #fff; }
+    .xref-toggle.on { background: var(--accent); color: #fff; box-shadow: 0 4px 12px var(--accent-glow); }
+
+    .xref-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+    }
+    .xref-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-2);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .xref-pill {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      color: var(--ink-1);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .xref-pill:hover {
+      background: #141518;
+      color: #fff;
+      border-color: #141518;
+      transform: translateY(-1px);
+    }
+    .xref-pill.cur {
+      color: #fff;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+    .xref-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: none;
+    }
+    .vz-summary {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.65;
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg-body);
+      border-radius: 10px;
+      border-left: 3px solid var(--accent);
+    }
+    .risk-box {
+      margin-top: 6px;
+      background: #fff5f5;
+      border: 1px solid rgba(190, 18, 60, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .risk-box h5 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #be123c;
+      letter-spacing: 0.06em;
+    }
+    .risk-ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 5px;
+      font-size: 12.8px;
+      color: #7f1d1d;
+    }
+    .risk-ul li {
+      position: relative;
+      padding-left: 12px;
+      line-height: 1.5;
+    }
+    .risk-ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.56em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #be123c;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-head, .stage-grid, .vz-grid { grid-template-columns: 1fr; }
+      .kpi-strip, .timeline-grid { grid-template-columns: repeat(2, 1fr); }
+      .bento-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .kpi-strip, .bento-2, .timeline-grid, .debate-grid, .subsys-tabs { grid-template-columns: 1fr; }
+      .rk-row { grid-template-columns: 26px 1fr 72px; }
+      .rk-bar { grid-column: 2 / 4; }
+      .viewport-card { min-height: 440px; }
+    }
+  </style>
+</head>
+<body data-ind="waf">
+
+  <!-- 頂部懸浮膠囊導覽列 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+            <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>硬體結構與台股供應鏈</span>
+      </a>
+      <div class="ind-switch" role="navigation" aria-label="切換產業主題" style="overflow-x:auto;max-width:100%;">
+        <a class="pill-btn" href="index.html">總覽</a>
+        <a class="pill-btn" href="ai.html">AI 伺服器</a>
+        <a class="pill-btn" href="cpo.html">矽光子 / 光通訊</a>
+        <a class="pill-btn" href="bot.html">人形機器人</a>
+        <a class="pill-btn" href="fab.html">廠務設備</a>
+        <a class="pill-btn" href="sub.html">基板材料</a>
+        <a class="pill-btn" href="mem.html">記憶體</a>
+        <a class="pill-btn" href="leo.html">低軌衛星</a>
+        <a class="pill-btn" href="osat.html">封裝測試</a>
+        <a class="pill-btn" href="pas.html">被動元件</a>
+        <a class="pill-btn" href="thm.html">散熱</a>
+        <a class="pill-btn" href="icd.html">IC 設計</a>
+        <a class="pill-btn" href="mat.html">半導體材料</a>
+        <a class="pill-btn active" href="waf.html">矽晶圓</a>
+        <a class="pill-btn" href="pwr.html">AI 電力重電</a>
+        <a class="pill-btn" href="conn.html">高速連接線束</a>
+        <a class="pill-btn" href="def.html">無人機軍工</a>
+        <a class="pill-btn" href="edg.html">邊緣AI與資安</a>
+        <a class="pill-btn" href="ev.html">電動車與自駕</a>
+      </div>
+
+      <nav class="nav-links" aria-label="頁面章節">
+        <a href="#sec-stage" class="on">3D 結構</a>
+        <a href="#sec-arch">技術架構</a>
+        <a href="#sec-timeline">量產時程</a>
+        <a href="#sec-rank">台股純度</a>
+        <a href="#sec-debate">多空分歧</a>
+      </nav>
+    </div>
+    <div class="progress-bar" id="scrollProgress"></div>
+  </header>
+
+  <main class="container">
+    <!-- Hero 標題區 -->
+    <section class="hero-head">
+      <div>
+        <div class="eyebrow" id="heroEyebrow">2026–2028 晶圓製造源頭核心材料</div>
+        <h1 class="hero-title" id="heroTitle">矽晶圓：12 吋先進磊晶、SOI 絕緣層上覆矽與再生晶圓</h1>
+      </div>
+      <p class="hero-desc" id="heroDesc">
+        矽晶圓是所有邏輯晶片、HBM 記憶體與高壓功率元件的物理起點。隨 2026 年下半年全球大廠 12 吋產能全面滿載並重啟報價調漲，加上 2nm 製程與 Hybrid Bonding 堆疊推升晶圓與再生片消耗，拖曳旋轉模型直接透視關鍵環節與 15 檔台股核心供應鏈。
+      </p>
+    </section>
+
+    <!-- 3D 結構解剖主舞台 -->
+    <section class="stage-grid" id="sec-stage">
+      <div class="viewport-card">
+        <canvas id="stageCanvas"></canvas>
+        <div id="webglFallback"></div>
+        <div class="callout-layer" id="calloutLayer"></div>
+
+        <div class="vp-top">
+          <div class="vp-badge">
+            <small id="vpSubtitle">3D 矽晶圓製造與磊晶解剖台</small>
+            <b id="vpModelName">12 吋單晶矽晶圓・外延磊晶層（Epi）・SOI 絕緣層與再生晶圓</b>
+          </div>
+          <div class="vp-actions">
+            <button type="button" class="ctrl-btn" id="btnAutoRotate">自動旋轉：關</button>
+            <button type="button" class="ctrl-btn" id="btnResetView">重置視角</button>
+          </div>
+        </div>
+
+        <div class="vp-bottom">
+          <div class="explode-box">
+            <label for="explodeRange">爆炸拆解</label>
+            <input type="range" id="explodeRange" min="0" max="100" value="0">
+            <span class="explode-val tnum" id="explodeVal">0%</span>
+          </div>
+          <div class="cam-presets" role="group" aria-label="視角預設">
+            <button type="button" class="preset-btn active" data-cam="overview">總覽</button>
+            <button type="button" class="preset-btn" data-cam="closeup">特寫</button>
+            <button type="button" class="preset-btn" data-cam="macro">微距</button>
+            <button type="button" class="preset-btn" data-cam="explode">全拆</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector-card">
+        <div>
+          <div class="subsys-tabs" id="subsysTabs"></div>
+          <div style="margin-top: 18px;">
+            <div class="station-eye">
+              <span id="stCode">晶圓 01</span>
+              <span id="stIndex">01 / 04</span>
+            </div>
+            <h2 class="station-title" id="stTitle">12 吋單晶矽晶圓與超平坦拋光基底</h2>
+            <p class="station-desc" id="stDetail"></p>
+          </div>
+        </div>
+
+        <div class="kpi-box">
+          <b id="stMetric">12 吋原子級平坦度</b>
+          <span id="stMetricSub">2nm / HBM 與 Hybrid Bonding 基礎片</span>
+        </div>
+
+        <div>
+          <div style="font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.08em; margin-bottom: 8px;">台股關鍵供應鏈（點擊跳轉詳情）</div>
+          <div class="chip-row" id="stChips"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 四大關鍵數據指標列 -->
+    <section class="kpi-strip" id="kpiStrip"></section>
+
+    <!-- 技術架構與圖解 -->
+    <section id="sec-arch">
+      <div class="sec-head">
+        <h2>技術架構與規格演進</h2>
+        <p id="archSubtitle">從單晶拉棒、拋光磊晶到再生晶圓與載具，看清 2026–2028 漲價與放量循環</p>
+      </div>
+      <div class="bento-2" id="archGrid"></div>
+    </section>
+
+    <!-- 量產時程 -->
+    <section id="sec-timeline">
+      <div class="sec-head">
+        <h2>2026 – 2028 量產與報價循環節奏</h2>
+        <p>決定矽晶圓、磊晶與再生晶圓廠獲利何時爆發的關鍵時間點</p>
+      </div>
+      <div class="timeline-grid" id="timelineGrid"></div>
+    </section>
+
+    <!-- 台股純度排行榜 -->
+    <section id="sec-rank">
+      <div class="sec-head">
+        <h2>台股營收純度排行（核對 2026Q3 最新法說會）</h2>
+        <p>依「矽晶圓、磊晶／碳化矽基板、再生晶圓與晶圓載具通路營收占比」排序，點擊任一列展開三欄式財務與產品細節卡</p>
+      </div>
+
+      <div class="rank-toolbar">
+        <div class="filter-pills" id="filterPills"></div>
+        <input type="search" class="search-box" id="searchInput" placeholder="搜尋公司名稱或代號（如 6488、3016）">
+      </div>
+
+      <div class="legend-bar">
+        <span><i style="background:var(--accent)"></i>法說會或財報明確揭露比重</span>
+        <span><i style="background:repeating-linear-gradient(135deg,var(--accent) 0 5px,rgba(255,255,255,0.45) 5px 9px)"></i>未單獨拆出，依所屬部門比重推算</span>
+        <span>├─┤ 法說給出之區間範圍</span>
+      </div>
+
+      <div id="rankContainer"></div>
+    </section>
+
+    <!-- 市場多空分歧 -->
+    <section id="sec-debate">
+      <div class="sec-head">
+        <h2>市場看法分歧焦點</h2>
+        <p>同一輪矽晶圓復甦與漲價循環，樂觀與保守資金各自定價的關鍵</p>
+      </div>
+      <div class="debate-grid" id="debateGrid"></div>
+    </section>
+
+    <footer>
+      <span>數據口徑說明：核對至 2026 年 12 月初之各公司 2026Q3 財報與最新法說會簡報公告；未單獨拆分之業務以所屬產品線比重推算並以斜紋標示。</span>
+      <span>3D 模型為工程結構示意，僅供產業研究參考，非投資建議。</span>
+    </footer>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    /* ================= 產業資料庫（核對至 2026 年 12 月初最新 2026Q3 財報與法說會數據） ================= */
+    const CURRENT_IND = 'waf';
+    const DATA = {
+      waf: {"eyebrow": "2026–2028 晶圓製造源頭核心材料", "title": "矽晶圓：12 吋先進磊晶、SOI 絕緣層上覆矽與再生晶圓", "desc": "矽晶圓是所有邏輯晶片、HBM 記憶體與高壓功率元件的物理起點。隨 2026 年下半年全球前三大廠 12 吋產能全面滿載並睽違三年重啟漲價通知，加上 2nm 製程、HBM3E/HBM4 與 Hybrid Bonding 堆疊推升晶圓消耗，12 吋高階片、磊晶圓、SiC 基板與再生晶圓成為關鍵觀察指標。", "vpSub": "3D 矽晶圓製造與磊晶解剖台", "vpModel": "12 吋單晶矽晶圓・外延磊晶層（Epi）・SOI 絕緣層與再生晶圓", "kpis": [{"label": "12 吋高階晶圓產能與報價", "val": "全面滿載・啟動調價", "sub": "信越、SUMCO、環球晶 2026/7 發漲價通知，2027Q1 起反映"}, {"label": "HBM3E 晶圓消耗倍數", "val": "標準 DDR5 約 3 倍", "sub": "AI 晶片、HBM 堆疊與 Hybrid Bonding 放大 12 吋面積需求"}, {"label": "12 吋再生晶圓擴產規模", "val": "昇陽半拚 120 萬片", "sub": "2nm 先進製程光罩與機台控片消耗量倍增"}, {"label": "美歐在地化與策略入股", "val": "美光認購 5 億美元", "sub": "環球晶德州 12 吋廠獲美光私募可轉債力挺放量"}], "stations": [{"id": "ingot", "code": "晶圓 01", "name": "12 吋單晶矽晶圓與超平坦拋光基底", "detail": "高純度多晶矽經柴可拉斯基（CZ）單晶拉晶、切片、倒角與雙面化學機械拋光（CMP），達到原子級表面平坦度。2026Q3 起 12 吋既有產能已全數滿載，美光、台積電與 HBM 擴產持續推升高階拋光片與 FOSB 出貨盒需求。", "metric": "12 吋原子級平坦度", "metricSub": "2nm / HBM 與 Hybrid Bonding 基礎片", "partKey": "ingot", "cam": "closeup", "pin": [0, 0.08, 0], "focus": {"target": [0, 0.05, 0], "az": 0.45, "pol": 0.85, "dist": 3.6, "explode": 42}, "chips": ["6488", "3532", "5483", "6182", "3680"]}, {"id": "epi", "code": "晶圓 02", "name": "外延磊晶層（Epi）與 SiC / GaN 化合物基板", "detail": "在單晶矽或碳化矽基底上氣相沉積精準電阻率之磊晶層，廣泛應用於 AI 伺服器 800V HVDC 高壓供電、電源管理晶片（PMIC）、功率 MOSFET/IGBT 與車用電子；2026 下半年矽磊晶與 SiC/GaN 稼動率同步顯著反彈。", "metric": "AI 800V 電源與重摻核心", "metricSub": "矽磊晶、重摻片與 SiC / GaN 基板", "partKey": "epi", "cam": "macro", "pin": [0.95, 0.35, 0.25], "focus": {"target": [0.72, 0.28, 0.18], "az": 0.82, "pol": 0.82, "dist": 3.4, "explode": 52}, "chips": ["3016", "6182", "3707", "6930", "8121"]}, {"id": "soi", "code": "晶圓 03", "name": "SOI 絕緣層上覆矽與矽光子低損耗基板", "detail": "在矽晶圓表面導入二氧化矽絕緣層，具備低寄生電容、抗輻射與低光損耗特性，應用於射頻前端（RF SOI）、車用感測與 AI 矽光子（Silicon Photonics）光波導與特殊磊晶整合。", "metric": "低寄生電容與低光損耗", "metricSub": "射頻前端、矽光子與高階材料代理", "partKey": "soi", "cam": "explode", "pin": [-0.95, 0.28, -0.25], "focus": {"target": [-0.72, 0.22, -0.18], "az": -0.45, "pol": 0.85, "dist": 3.4, "explode": 50}, "chips": ["6488", "3016", "3532", "5434", "3010"]}, {"id": "reclaim", "code": "晶圓 04", "name": "12 吋再生晶圓（Reclaim Wafer）與晶圓薄化", "detail": "晶圓廠在控片、檔片與機台調校後回收晶圓，經去膜、研磨與拋光再生重複使用；2nm 製程因光罩與測試次數大增，昇陽半、中砂與辛耘皆大舉擴充 12 吋再生產能，晶呈科亦推出乾式晶圓重生方案。", "metric": "2nm 消耗比達 1 : 2.5", "metricSub": "先進製程高稼動率下的剛性循環耗材", "partKey": "reclaim", "cam": "overview", "pin": [0.0, -0.32, 0.75], "focus": {"target": [0.0, -0.22, 0.45], "az": 0.65, "pol": 0.94, "dist": 4.1, "explode": 45}, "chips": ["8028", "1560", "3583", "4768"]}], "archSubtitle": "從單晶拉棒、拋光磊晶、碳化矽基板到再生晶圓與載具，掌握 2026–2028 報價與放量循環", "arch": [{"title": "矽晶圓四大核心賽道：拋光、磊晶/SiC、再生與載具", "lead": "先進邏輯與 HBM 驅動 12 吋拋光片滿載漲價；AI 伺服器 800V 電源與車用拉動重摻磊晶與 SiC；2nm 放量則讓 12 吋再生晶圓與 FOSB/FOUP 載具率先創高。", "svg": "<svg viewBox=\"0 0 420 190\" role=\"img\" aria-label=\"矽晶圓三大品類\">\n              <rect width=\"420\" height=\"190\" fill=\"#11151c\"/>\n              <g transform=\"translate(22,34)\">\n                <rect width=\"114\" height=\"122\" rx=\"10\" fill=\"#0c283a\" stroke=\"#0284c7\" stroke-width=\"1.5\"/>\n                <text x=\"57\" y=\"32\" fill=\"#7dd3fc\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">12 吋拋光片</text>\n                <text x=\"57\" y=\"64\" fill=\"#ffffff\" font-size=\"16\" font-weight=\"900\" text-anchor=\"middle\">邏輯 / HBM</text>\n                <text x=\"57\" y=\"92\" fill=\"#bae6fd\" font-size=\"10.5\" text-anchor=\"middle\">2nm / Hybrid Bonding</text>\n              </g>\n              <g transform=\"translate(153,34)\">\n                <rect width=\"114\" height=\"122\" rx=\"10\" fill=\"#0d2e2a\" stroke=\"#0d9488\" stroke-width=\"1.5\"/>\n                <text x=\"57\" y=\"32\" fill=\"#5eead4\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">磊晶與 SiC/GaN</text>\n                <text x=\"57\" y=\"64\" fill=\"#ffffff\" font-size=\"16\" font-weight=\"900\" text-anchor=\"middle\">800V 電源</text>\n                <text x=\"57\" y=\"92\" fill=\"#99f6e4\" font-size=\"10.5\" text-anchor=\"middle\">AI 供電與矽光子磊晶</text>\n              </g>\n              <g transform=\"translate(284,34)\">\n                <rect width=\"114\" height=\"122\" rx=\"10\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/>\n                <text x=\"57\" y=\"32\" fill=\"#bae6fd\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">再生晶圓＆載具</text>\n                <text x=\"57\" y=\"64\" fill=\"#e0f2fe\" font-size=\"16\" font-weight=\"900\" text-anchor=\"middle\">2nm 剛需</text>\n                <text x=\"57\" y=\"92\" fill=\"#7dd3fc\" font-size=\"10.5\" text-anchor=\"middle\">控片循環與 FOSB 盒</text>\n              </g>\n            </svg>", "bars": [{"name": "2026Q3 全球前五大與台廠 12 吋既有產能稼動率", "val": "全面滿載（95–100%）", "pct": 97}, {"name": "12 吋再生晶圓在 2nm 製程單片消耗比", "val": "約 1 : 2.5 倍增", "pct": 90, "alt": true}]}, {"title": "2026–2027 長約（LTA）重談漲價與在地化擴產", "lead": "2021–2022 簽署之舊長約集中於 2025 底至 2026 到期，大廠擴產克制使議價權重回賣方；同時美國德州、歐洲與台灣麥寮／二林新廠陸續完成客戶認證。", "svg": "<svg viewBox=\"0 0 420 190\" role=\"img\" aria-label=\"矽晶圓全球產能布局\">\n              <rect width=\"420\" height=\"190\" fill=\"#11151c\"/>\n              <rect x=\"24\" y=\"36\" width=\"372\" height=\"34\" rx=\"8\" fill=\"#0c283a\" stroke=\"#38bdf8\"/>\n              <text x=\"40\" y=\"58\" fill=\"#bae6fd\" font-size=\"12.5\" font-weight=\"700\">美國德州與歐洲廠區：美光私募結盟，就近供應美歐 12 吋廠</text>\n              <rect x=\"24\" y=\"80\" width=\"372\" height=\"34\" rx=\"8\" fill=\"#0d2e2a\" stroke=\"#2dd4bf\"/>\n              <text x=\"40\" y=\"102\" fill=\"#99f6e4\" font-size=\"12.5\" font-weight=\"700\">台灣麥寮與二林基地：12 吋先進邏輯、HBM 與重摻磊晶滿載</text>\n              <rect x=\"24\" y=\"124\" width=\"372\" height=\"34\" rx=\"8\" fill=\"#1e293b\" stroke=\"#60a5fa\"/>\n              <text x=\"40\" y=\"146\" fill=\"#bfdbfe\" font-size=\"12.5\" font-weight=\"700\">2027 新長約定價週期：12 吋高階先行調漲，8 吋取消折價</text>\n            </svg>", "bars": [{"name": "12 吋晶圓占台勝科與環球晶高階營收比重", "val": "約 65 – 80%", "pct": 78}, {"name": "2027Q1 新合約報價反映與毛利率修復預期", "val": "逐季轉強", "pct": 82, "alt": true}]}], "timeline": [{"time": "2026 Q3", "title": "12 吋產能全數滿載・重啟漲價通知", "desc": "信越、SUMCO、環球晶於 7 月同步啟動漲價；台勝科、環球晶 12 吋滿載，中砂與辛耘獲利創單季新高。"}, {"time": "2026 Q4", "title": "新長約重談・美光結盟與新產線驗證", "desc": "環球晶通過美光 5 億美元私募可轉債案，昇陽半 12 吋再生月產能邁向 110–120 萬片，8 吋需求全面回溫。"}, {"time": "2027 Q1–H1", "title": "平均售價（ASP）反映漲價與 2nm 放量", "desc": "新長約價格自 2027Q1 起逐步反映至營收毛利；2nm 大量投片帶動 12 吋高階片、再生晶圓與矽光子磊晶倍增。"}, {"time": "2027 H2–2028", "title": "高階 12 吋潛在供給缺口與新廠折舊收斂", "desc": "隨德州與麥寮新廠稼動率爬坡，折舊壓力緩解；AI 與 HBM4 持續擴產下，2028 年高階 12 吋恐再現供需吃緊。"}], "groups": {"all": "全部", "poly": "12 吋與 8 吋矽晶圓", "epi": "外延磊晶與碳化矽", "reclaim": "再生晶圓與薄化", "eco": "晶圓載具與材料通路"}, "companies": [{"c": "3016", "n": "嘉晶", "m": "上市", "p": 100, "lo": 100, "hi": 100, "q": "a", "per": "2026Q3 財報揭露（100% 專注矽磊晶與 SiC／GaN 化合物半導體磊晶圓）", "grp": ["epi"], "d": "矽磊晶圓（Silicon Epi）、碳化矽（SiC）與氮化鎵（GaN）磊晶圓、AI 矽光子特殊磊晶", "cu": "國際 IDM 功率大廠、晶圓代工廠與 AI 伺服器電源管理供應鏈", "w": "漢磊持股逾 5 成子公司，2026 前三季營收 38.69 億元（年增 36.9%）、稅後淨利 5.24 億元轉虧為盈，Q3 毛利率升至 25.8%、單季 EPS 0.81 元（季增 24.6%），並於 2026/11/30 盤後正式納入 MSCI 成分股。", "tiles": [{"l": "2026Q3 毛利／EPS", "v": "25.8% / 0.81 元", "s": "前三季營收年增 36.9% 轉盈"}, {"l": "新成長引擎", "v": "矽光子與高功率磊晶", "s": "2027 年新業務估翻倍成長 3.5–4 倍"}, {"l": "純度區間／口徑", "v": "100%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 電動車與自駕、AI 電力重電"}], "mix": [["矽磊晶圓（Silicon Epi）", 84], ["SiC / GaN 化合物磊晶", 14], ["AI 矽光子等高毛利新業務", 2]], "next": ["高毛利 AI 矽光子與高壓電源磊晶 2026 底占比衝 3–5%", "現金增資擴充產能於 2027 年放量貢獻", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 100, "d_short": "矽磊晶圓（Silicon Epi）"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 45, "d_short": "電動車碳化矽（SiC）與氮化鎵（GaN）化合物半"}, {"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 36, "d_short": "AI 伺服器高壓電源與儲能逆變器用 GaN／Si"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「矽磊晶圓（Silicon Epi）」切入 國際 IDM 功率大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["新擴建 12 吋廠區初期折舊費用龐大，若 2027 年長約調價幅度不如預期將壓抑 EPS 修復", "成熟製程 8 吋晶圓與中國大陸 6/8 吋 SiC 基板產能競爭仍對中階產品報價形成壓力"]}, {"c": "3532", "n": "台勝科", "m": "上市", "p": 100, "lo": 100, "hi": 100, "q": "a", "per": "2026Q3 法說揭露（100% 專注半導體矽晶圓製造，12 吋占比達 70–80%）", "grp": ["poly", "epi"], "d": "12 吋先進製程與記憶體拋光矽晶圓、8 吋矽晶圓（日商 SUMCO 與台塑集團合資）", "cu": "台積電、美光、聯電、華邦電與主要 DRAM／HBM 製造商", "w": "2026Q3 營收 39.84 億元（季增 10.4%、年增 29.0%），毛利率季增 3.31 個百分點回升至 10.2%，單季 EPS 0.39 元、前三季轉虧為盈（EPS 0.34 元）；11/26 法說證實 8 吋與 12 吋（含麥寮新廠）已全面滿載。", "tiles": [{"l": "2026Q3 營收／EPS", "v": "39.84 億 / 0.39 元", "s": "營收年增 29%，前三季轉盈"}, {"l": "產能與毛利動能", "v": "全線滿載 / 10.2%", "s": "EBITDA Margin 回升至 28.36%"}, {"l": "純度區間／口徑", "v": "100%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 半導體材料"}], "mix": [["12 吋半導體矽晶圓", 75], ["8 吋半導體矽晶圓", 25]], "next": ["2027Q1 新合約漲價對毛利率修復斜率", "HBM 與 AI 先進封裝 Hybrid Bonding 堆疊帶動 12 吋長線用量", "跨產業協同放量：同步追蹤半導體材料等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "mat", "l": "半導體材料", "color": "#059669", "p": 100, "d_short": "12 吋先進製程與 HBM 記憶體拋光矽晶圓"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 100, "d_short": "12 吋先進製程與記憶體拋光矽晶圓"}], "moat": "日商 SUMCO 與台塑集團合資，100% 專注半導體矽晶圓（12 吋占 70–80%），技術直接承襲全球第二大廠 SUMCO，2026Q3 8 吋與 12 吋產能已全面滿載。", "cap": "台灣雲林麥寮 12 吋一廠與新擴建 12 吋新廠全面投入先進邏輯與 HBM 記憶體供應。", "risk": ["麥寮 12 吋新廠進入折舊攤提高峰期，須仰賴 2027Q1 新長約調價拉升毛利率", "股價已先行反映漲價循環，若現貨與長約漲幅不如預期易面臨評價修正"]}, {"c": "2455", "n": "全新", "m": "上市", "p": 98, "lo": 96, "hi": 100, "q": "a", "per": "2026Q3 法說揭露（100% 專注化合物半導體砷化鎵與磷化銦磊晶圓製造）", "grp": ["epi"], "d": "磷化銦（InP）高速光偵測器與 CW 雷射磊晶圓、砷化鎵（GaAs）射頻磊晶圓", "cu": "穩懋、宏捷科、美系光通訊與矽光子晶片大廠", "w": "全球前二大化合物半導體磊晶圓廠，3Q26 光電子磊晶圓占比躍升至 43%、帶動毛利率衝上 44.9%，成為 AI 資料中心與矽光子關鍵上游。此外，公司同時橫跨光通訊(30%)、矽光子 / CPO(26%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "化合物磊晶圓純度", "v": "98%", "s": "全球化合物磊晶龍頭"}, {"l": "3Q26 毛利率", "v": "44.9%", "s": "光電子占比跳升至 43%"}, {"l": "純度區間／口徑", "v": "96% – 100%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 矽光子 / 光通訊、低軌衛星"}], "mix": [["微電子射頻磊晶圓（GaAs）", 57], ["光電子與矽光子磊晶圓（InP）", 43]], "next": ["200G/lane 光偵測器與 CW 雷射磊晶圓放量", "低軌衛星與 Wi-Fi 7 射頻磊晶穩健成長", "跨產業協同放量：同步追蹤光通訊、矽光子 / CPO等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 98, "d_short": "磷化銦（InP）高速光偵測器與 CW 雷射磊晶圓"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 30, "d_short": "800G / 1.6T 高速光偵測器（PD）磊晶"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 22, "d_short": "低軌衛星太空級太陽能電池磊晶片（三五族砷化鎵／磷"}], "moat": "全球砷化鎵/磷化銦磊晶雙龍頭，穩居資料中心接收端高速光偵測器（PD）磊晶霸主並切入發射端 CW 雷射，3Q26 光電子占比躍升至 43%、毛利率達 44.9%。", "cap": "台灣桃園平鎮與大園廠具備全球最大 MOCVD 機台群之一，彈性調度微電子與光電子產能。", "risk": ["手機與 Wi-Fi 微電子射頻磊晶（占 57%）仍受消費性手機出貨景氣循環影響", "光通訊發射端 CW 雷射磊晶放量速度須持續追蹤美系客戶認證進度"]}, {"c": "3081", "n": "聯亞", "m": "上櫃", "p": 98, "lo": 96, "hi": 100, "q": "a", "per": "2026Q3 法說揭露（磷化銦 InP 雷射磊晶圓占營收核心，DataCom 占 80–85%）", "grp": ["epi"], "d": "磷化銦（InP）CW 連續波雷射磊晶圓、矽光子光源磊晶圓、高速光偵測器磊晶圓", "cu": "美系大型 CSP、全球光收發模組與矽光子領導廠", "w": "台灣矽光子與資料中心磷化銦磊晶圓龍頭，3Q26 毛利率高達 58.56%，新增 MOCVD 機台投入量產支應 1.6T 與 CPO 強勁需求。此外，公司同時橫跨矽光子 / CPO(82.5%)、光通訊(82.5%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "InP 磊晶圓純度", "v": "98%", "s": "DataCom 占比達 80–85%"}, {"l": "3Q26 毛利率", "v": "58.56%", "s": "矽光子 CW 雷射磊晶滿載"}, {"l": "純度區間／口徑", "v": "96% – 100%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 矽光子 / 光通訊"}], "mix": [["資料中心與矽光子磊晶圓", 82.5], ["電信與工業應用磊晶圓", 17.5]], "next": ["新增 MOCVD 機台 2027 年全面貢獻營收", "1.6T 世代每通道雷射磊晶圓用量倍增", "跨產業協同放量：同步追蹤矽光子 / CPO、光通訊等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 98, "d_short": "磷化銦（InP）CW 連續波雷射磊晶圓"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 82.5, "d_short": "磷化銦（InP）CW 連續波雷射磊晶片"}], "moat": "台灣磷化銦（InP）雷射磊晶絕對龍頭，DataCom 占比達 80–85% 帶動 3Q26 毛利率衝上 58.56%，為美系 CSP 矽光子 CW 連續波雷射磊晶核心供應商。", "cap": "台灣台南廠新增高階 MOCVD 磊晶機台陸續投入量產，滿足 800G/1.6T 雷射需求。", "risk": ["磷化銦（InP）上游基板供應高度集中，若發生缺料將限制磊晶出貨爬坡速度", "客戶矽光子方案切換節奏若出現季度調整，易放大單季營收起伏"]}, {"c": "4971", "n": "IET-KY", "m": "上櫃", "p": 98, "lo": 96, "hi": 100, "q": "a", "per": "2026Q3 法說揭露（100% 專注分子束磊晶 MBE 磷化銦、砷化鎵與銻化鎵磊晶圓）", "grp": ["epi"], "d": "磷化銦（InP）高速光通訊磊晶圓、砷化鎵（GaAs）車用與射頻磊晶圓、國防銻化鎵磊晶圓", "cu": "美系光收發模組大廠、美國國防航太與射頻晶片巨頭", "w": "美國德州在地 MBE 磊晶圓大廠，受惠 800G/1.6T 光通訊磷化銦需求爆發及美國晶片法案補助擴產，InP 磊晶圓占比逼近五成。此外，公司同時橫跨光通訊(48%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "化合物磊晶圓純度", "v": "98%", "s": "美國德州 MBE 磊晶大廠"}, {"l": "政策紅利", "v": "獲美國晶片法補助", "s": "在地擴充 InP 光通訊產能"}, {"l": "純度區間／口徑", "v": "96% – 100%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 矽光子 / 光通訊"}], "mix": [["磷化銦 InP 光通訊磊晶圓", 48], ["砷化鎵 GaAs 射頻磊晶圓", 34], ["國防銻化鎵與硬體服務", 18]], "next": ["德州新廠擴建機台 2027 年量產放量", "AI 資料中心 200G 光偵測器磊晶圓成長", "跨產業協同放量：同步追蹤光通訊等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 98, "d_short": "磷化銦（InP）高速光通訊磊晶圓"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 48, "d_short": "分子束磊晶（MBE）磷化銦（InP）高速光偵測器"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「磷化銦（InP）高速光通訊磊晶圓」切入 美系光收發模組大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨光通訊等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 美國德州，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["新擴建 12 吋廠區初期折舊費用龐大，若 2027 年長約調價幅度不如預期將壓抑 EPS 修復", "成熟製程 8 吋晶圓與中國大陸 6/8 吋 SiC 基板產能競爭仍對中階產品報價形成壓力"]}, {"c": "6488", "n": "環球晶", "m": "上櫃", "p": 98, "lo": 96, "hi": 100, "q": "a", "per": "2026Q3 法說揭露（半導體矽晶圓占營收 98%，既有 12 吋產能全數滿載）", "grp": ["poly", "epi"], "d": "3 至 12 吋半導體矽晶圓、磊晶圓、SOI 晶圓與碳化矽（SiC）晶圓", "cu": "台積電、美光、三星、Intel、聯電與全球一線晶圓廠", "w": "2026Q3 營收 148.71 億元（年增 2.6%）、毛利率 20.0%、EPS 3.13 元（受義大利廠火災與新廠折舊壓抑；若採不含新廠折舊模擬毛利率近 33%、前九月模擬 EPS 18.66 元）。11/3 通過美光 5 億美元私募可轉債案支持德州 12 吋新廠。", "tiles": [{"l": "2026Q3 營收／EPS", "v": "148.71 億 / 3.13 元", "s": "前九月模擬 EPS 達 18.66 元"}, {"l": "策略結盟亮點", "v": "美光 5 億美元 CB", "s": "德州 12 吋廠通過一線客戶驗證"}, {"l": "純度區間／口徑", "v": "96% – 100%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 半導體材料"}], "mix": [["12 吋半導體矽晶圓", 65], ["8 吋與中小尺寸晶圓", 33], ["化合物半導體與其他", 2]], "next": ["2027Q1 平均售價（ASP）優於 2026Q4 正式反映漲價", "美國德州廠與義大利新線 2027 年放量緩解折舊影響", "跨產業協同放量：同步追蹤半導體材料等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "mat", "l": "半導體材料", "color": "#059669", "p": 98, "d_short": "12 吋與 8 吋先進半導體矽晶圓"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 98, "d_short": "3 至 12 吋半導體矽晶圓"}], "moat": "全球前三大半導體矽晶圓供應商，涵蓋 3–12 吋拋光、磊晶、SOI 與 SiC 晶圓；獲美光認購 5 億美元私募可轉債力挺德州 12 吋新廠，具歐美在地化獨家優勢。", "cap": "橫跨台、美（德州 12 吋新廠）、義（歐洲 12 吋新線）、日、韓等 9 國 18 座營運據點。", "risk": ["美歐新廠建置完成後前期折舊費用龐大，壓抑短期帳面毛利率與 EPS 表現", "8 吋與成熟製程長約（LTA）漲價幅度若低於預期，獲利修復斜率將放緩"]}, {"c": "6182", "n": "合晶", "m": "上櫃", "p": 96, "lo": 94, "hi": 98, "q": "a", "per": "2026Q3 法說揭露（半導體矽晶圓與重摻磊晶圓占營收 96%，二林 12 吋廠擴產）", "grp": ["epi", "poly"], "d": "12 吋低阻重摻矽晶圓、8 吋與 4–6 吋車用／工控功率半導體矽晶圓與磊晶圓", "cu": "英飛凌、意法半導體、安森美、台積電與電源管理 IC 廠", "w": "全球前三大低阻重摻矽晶圓供應商，4–5 吋拋光晶圓全球市占逾 3 成、8 吋約 8.9%。2026Q3 營收 30.0 億元（年增 17.2%）、單季 EPS 0.12 元、累計前三季 EPS 0.18 元，受惠 8 吋 PMIC 與功率元件庫存回補。", "tiles": [{"l": "2026Q3 營收／EPS", "v": "30.0 億 / 0.12 元", "s": "年增 17.2%，前三季 EPS 0.18 元"}, {"l": "產品與擴產重心", "v": "重摻片＋二林 12 吋", "s": "搶攻 AI 電源與車用 MOSFET"}, {"l": "純度區間／口徑", "v": "94% – 98%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 半導體材料"}], "mix": [["8 吋與中小尺寸矽晶圓／磊晶", 68], ["12 吋半導體矽晶圓", 28], ["其他", 4]], "next": ["彰化二林與鄭州 12 吋新產能驗證與稼動率提升", "AI 伺服器電源管理晶片（PMIC）帶動 8 吋重摻片報價回穩", "跨產業協同放量：同步追蹤半導體材料等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "mat", "l": "半導體材料", "color": "#059669", "p": 96, "d_short": "12 吋與 8 吋低阻重摻矽晶圓"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 96, "d_short": "12 吋低阻重摻矽晶圓"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「12 吋低阻重摻矽晶圓」切入 英飛凌 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨半導體材料等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 台灣彰化二林，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["新擴建 12 吋廠區初期折舊費用龐大，若 2027 年長約調價幅度不如預期將壓抑 EPS 修復", "成熟製程 8 吋晶圓與中國大陸 6/8 吋 SiC 基板產能競爭仍對中階產品報價形成壓力"]}, {"c": "6930", "n": "盛新", "m": "興櫃", "p": 95, "lo": 92, "hi": 98, "q": "a", "per": "2026/10 興櫃法說揭露（專攻碳化矽 SiC 長晶晶錠與基板製造）", "grp": ["epi"], "d": "N 型導電型碳化矽（SiC）基板、半絕緣型 SiC 晶圓基板與 SiC 晶錠", "cu": "海內外化合物半導體磊晶廠、功率元件 IDM、AI 散熱與射頻客戶", "w": "廣運集團旗下碳化矽晶錠與基板廠，於 2026 年 10 月 15 日正式登錄興櫃。掌握從 SiC 晶體成長至基板切割拋光關鍵技術，產品涵蓋電動車功率元件、射頻與 AI 高導熱散熱基板。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "資本市場進度", "v": "2026/10 登錄興櫃", "s": "廣運集團第三代半導體旗艦"}, {"l": "高階產品焦點", "v": "半絕緣＆8 吋 SiC", "s": "瞄準 AI 散熱與高壓功率應用"}, {"l": "純度區間／口徑", "v": "92% – 98%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「矽晶圓」"}], "mix": [["導電型 SiC 晶圓基板", 70], ["半絕緣型 SiC 基板與晶錠", 25], ["其他材料與服務", 5]], "next": ["半絕緣 SiC 基板於 2027 年進入量產放大期", "8 吋大尺寸 SiC 基板良率爬坡與國際客戶認證", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 95, "d_short": "N 型導電型碳化矽（SiC）基板"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「N 型導電型碳化矽（SiC）基板」切入 海內外化合物半導體磊晶廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["新擴建 12 吋廠區初期折舊費用龐大，若 2027 年長約調價幅度不如預期將壓抑 EPS 修復", "成熟製程 8 吋晶圓與中國大陸 6/8 吋 SiC 基板產能競爭仍對中階產品報價形成壓力"]}, {"c": "5347", "n": "世界", "m": "上櫃", "p": 94, "lo": 80, "hi": 100, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（矽晶圓相關業務營收占比約 94%）", "grp": ["poly"], "d": "8 吋特殊製程晶圓代工（PMIC 電源管理、車用高壓 BCD、氮化鎵 GaN）與新加坡 12 吋新廠", "cu": "台積電生態系、歐美功率與車用 IDM 大廠（NXP 等）、台灣 PMIC 廠", "w": "台積電轉投資特殊製程代工旗艦，與恩智浦（NXP）合資興建新加坡 VSMC 12 吋晶圓廠將於 2027 年量產，鎖定車用與 AI 電源管理晶片。", "tiles": [{"l": "矽晶圓純度", "v": "94%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "8 吋特殊製程晶圓代工（PM", "s": "台積電生態系"}, {"l": "純度區間／口徑", "v": "80% – 100%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 AI 電力重電、電動車與自駕"}], "mix": [["電源管理 IC（PMIC）與車用 BCD 晶圓代工", 72], ["大中小尺寸驅動 IC 與 GaN 特殊代工", 28]], "next": ["新加坡 12 吋合資晶圓廠（VSMC）2027 年正式量產挹注長線動能", "AI 伺服器 PMIC 與氮化鎵（GaN）代工需求加速放量", "歐美客戶非中產能轉單推升 8 吋廠稼動率"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 94, "d_short": "8 吋特殊製程晶圓代工（PMIC 電源管理"}, {"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 34, "d_short": "AI 資料中心與伺服器電源管理 IC（PMIC）"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 26, "d_short": "車用高壓 BCD 電源管理晶片"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「8 吋特殊製程晶圓代工（PMIC 電源管理」切入 台積電生態系 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "晶圓製造與磊晶產線深耕台灣並具美日歐跨區佈局，強化對全球半導體大廠在地化供應能力。", "risk": ["晶圓代工與矽晶圓長約（LTA）議價受成熟製程供給過剩與客戶庫存調整影響", "化合物半導體（SiC／GaN）價格近年快速修正，考驗良率與成本控制能力"]}, {"c": "6788", "n": "華景電", "m": "上櫃", "p": 90, "lo": 86, "hi": 94, "q": "a", "per": "2026Q3 法說揭露（12 吋晶圓微環境 AMC 氣態分子污染防治與 RFID 傳載占 90%）", "grp": ["eco"], "d": "12 吋晶圓微環境 AMC 氣態分子污染防治設備、晶圓盒 RFID 智慧追蹤系統", "cu": "台積電（2nm 與先進製程晶圓廠主力供應商）", "w": "專攻 12 吋先進製程晶圓傳載微環境的 AMC 氣體防治設備，防止矽晶圓在 2nm 製程中受空氣微量酸鹼氣體污染，3Q26 獲利創高。此外，公司同時橫跨廠務設備(90%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "晶圓微環境防治", "v": "90%", "s": "2nm 晶圓製程良率守護者"}, {"l": "客戶黏著度", "v": "EUV 機台標配", "s": "隨海內外新廠同步出貨"}, {"l": "純度區間／口徑", "v": "86% – 94%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 廠務設備"}], "mix": [["晶圓微環境 AMC 防治設備", 72], ["RFID 晶圓傳載系統", 18], ["其他", 10]], "next": ["新竹與高雄 2nm 廠區密集交機認列", "海外晶圓廠 AMC 防治設備訂單放量", "跨產業協同放量：同步追蹤廠務設備等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 90, "d_short": "晶圓微環境氣態分子污染物（AMC）防治設備"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 90, "d_short": "12 吋晶圓微環境 AMC 氣態分子污染防治設備"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「12 吋晶圓微環境 AMC 氣態分子污染防治設備」切入 台積電（2nm 與先進製程晶圓廠主力供應商） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨廠務設備等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 台灣高雄、台灣新竹，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["新擴建 12 吋廠區初期折舊費用龐大，若 2027 年長約調價幅度不如預期將壓抑 EPS 修復", "成熟製程 8 吋晶圓與中國大陸 6/8 吋 SiC 基板產能競爭仍對中階產品報價形成壓力"]}, {"c": "2303", "n": "聯電", "m": "上市", "p": 88, "lo": 75, "hi": 99, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（矽晶圓相關業務營收占比約 88%）", "grp": ["poly", "epi"], "d": "12 吋／8 吋特殊製程晶圓代工（22nm／28nm OLED DDI、高壓、RF-SOI 與矽光子中介層）", "cu": "高通、聯發科、Intel、聯詠、英飛凌及全球 IC 設計大廠", "w": "全球前四大晶圓代工廠，與 Intel 攜手開發 12nm 美國在地製程，並憑藉 22／28nm 特殊製程與矽光子中介層卡位非中成熟製程轉單。", "tiles": [{"l": "矽晶圓純度", "v": "88%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "12 吋／8 吋特殊製程晶圓", "s": "高通"}, {"l": "純度區間／口徑", "v": "75% – 99%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 電動車與自駕、矽光子 / 光通訊"}], "mix": [["22nm／28nm 特殊製程晶圓代工", 36], ["40nm 及以上成熟與車用特殊製程", 64]], "next": ["與 Intel 合作之 12nm 製程於 2027 年進入量產貢獻", "歐美客戶去中化轉單帶動新加坡新廠 22nm 稼動率攀升", "矽光子矽中介層與高壓特殊製程推升平均售價"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 88, "d_short": "12 吋／8 吋特殊製程晶圓代工（22nm／28"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 20, "d_short": "車規 22nm／28nm OLED 顯示驅動"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 14, "d_short": "12 吋矽光子晶圓製程代工（imec iSiPP"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「12 吋／8 吋特殊製程晶圓代工（22nm／28nm OLED DDI」切入 高通 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "晶圓製造與磊晶產線深耕台灣並具美日歐跨區佈局，強化對全球半導體大廠在地化供應能力。", "risk": ["晶圓代工與矽晶圓長約（LTA）議價受成熟製程供給過剩與客戶庫存調整影響", "化合物半導體（SiC／GaN）價格近年快速修正，考驗良率與成本控制能力"]}, {"c": "2342", "n": "茂矽", "m": "上市", "p": 88, "lo": 75, "hi": 99, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（矽晶圓相關業務營收占比約 88%）", "grp": ["poly", "epi"], "d": "6 吋功率半導體晶圓代工（IGBT、FS-IGBT、SiC 碳化矽元件與車用二極體代工）", "cu": "朋程、強茂、台半及亞洲功率半導體設計大廠", "w": "朋程入股結盟之專業功率晶圓代工廠，專攻高耐壓 IGBT 與車用二極體／SiC 晶圓製造，避開一般邏輯代工紅海。", "tiles": [{"l": "矽晶圓純度", "v": "88%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "6 吋功率半導體晶圓代工（I", "s": "朋程"}, {"l": "純度區間／口徑", "v": "75% – 99%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 電動車與自駕"}], "mix": [["IGBT 與高壓功率 MOSFET 晶圓代工", 68], ["車用二極體與 SiC 碳化矽代工", 32]], "next": ["車用高壓 IGBT 與溝槽式功率元件代工比重持續拉升", "與大股東朋程在車用功率半導體生態系深度整合", "SiC 碳化矽與新能源儲能功率元件代工逐步放量"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 88, "d_short": "6 吋功率半導體晶圓代工（IGBT"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 42, "d_short": "車用高壓 IGBT"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「6 吋功率半導體晶圓代工（IGBT」切入 朋程 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "晶圓製造與磊晶產線深耕台灣並具美日歐跨區佈局，強化對全球半導體大廠在地化供應能力。", "risk": ["晶圓代工與矽晶圓長約（LTA）議價受成熟製程供給過剩與客戶庫存調整影響", "化合物半導體（SiC／GaN）價格近年快速修正，考驗良率與成本控制能力"]}, {"c": "5483", "n": "中美晶", "m": "上櫃", "p": 86, "lo": 82, "hi": 90, "q": "a", "per": "2026Q3 財報揭露（環球晶母公司，合併營收逾 85% 來自半導體矽晶圓業務）", "grp": ["poly", "epi"], "d": "透過持股逾 5 成之環球晶主導全球矽晶圓業務，並整合太陽能電池／綠電與車用元件", "cu": "全球一線半導體晶圓廠（環球晶）、國內外綠電購電與車用客戶", "w": "2026Q3 合併營收 208.79 億元（年增 9.4%）創歷年同期次高，單季 EPS 1.58 元；前三季累計合併營收 613.80 億元（年增 4.6%）、EPS 6.60 元，董事會決議上半年配發現金股利 2.8 元。", "tiles": [{"l": "2026Q3 營收／EPS", "v": "208.79 億 / 1.58 元", "s": "前三季累計 EPS 達 6.60 元"}, {"l": "集團控股與配息", "v": "上半年配息 2.8 元", "s": "兼具高殖利率與環球晶成長動能"}, {"l": "純度區間／口徑", "v": "82% – 90%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 低軌衛星"}], "mix": [["半導體矽晶圓（環球晶）", 86], ["太陽能電池、模組與再生能源", 10], ["車用與半導體關聯投資", 4]], "next": ["子公司環球晶 2027 年漲價與德州新廠放量挹注合併獲利", "綠電售電事業與半導體特氣／車用轉投資穩定現金流", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 86, "d_short": "透過持股逾 5 成之環球晶主導全球矽晶圓業務，並"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 18, "d_short": "低軌衛星太陽能電源系統與轉投資環球晶／宏捷科之航"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「透過持股逾 5 成之環球晶主導全球矽晶圓業務，並整合太陽能電池／綠電與車用元件」切入 全球一線半導體晶圓廠（環球晶） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["新擴建 12 吋廠區初期折舊費用龐大，若 2027 年長約調價幅度不如預期將壓抑 EPS 修復", "成熟製程 8 吋晶圓與中國大陸 6/8 吋 SiC 基板產能競爭仍對中階產品報價形成壓力"]}, {"c": "6770", "n": "力積電", "m": "上市", "p": 84, "lo": 71, "hi": 94, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（矽晶圓相關業務營收占比約 84%）", "grp": ["poly"], "d": "12 吋邏輯／記憶體晶圓代工、3D AI 先進封裝（WoW 晶圓堆疊中介層）與銅鑼新廠", "cu": "全球顯示驅動／感測器 IC 廠、記憶體設計商與 AI 3D 堆疊新創", "w": "同時具備邏輯與 DRAM 晶圓製造能力之獨特代工廠，積極開發 3D WoW（Wafer-on-Wafer）異質晶圓堆疊與矽中介層，轉型切入 AI 邊緣運算。", "tiles": [{"l": "矽晶圓純度", "v": "84%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "12 吋邏輯／記憶體晶圓代工", "s": "全球顯示驅動／感測器 IC 廠"}, {"l": "純度區間／口徑", "v": "71% – 94%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 記憶體、封裝測試"}], "mix": [["邏輯與高壓／感測器晶圓代工", 62], ["DRAM／Flash 記憶體晶圓代工與中介層", 38]], "next": ["AI 矽中介層與 3D WoW 晶圓堆疊專案獲國際大廠認證推進", "銅鑼 12 吋新廠承接非中供應鏈成熟與車用製程轉單", "記憶體代工景氣回溫帶動稼動率改善"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 84, "d_short": "12 吋邏輯／記憶體晶圓代工"}, {"k": "mem", "l": "記憶體", "color": "#6d28d9", "p": 38, "d_short": "利基型 DRAM／Flash 晶圓代工"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 18, "d_short": "2.5D 矽中介層（Silicon Interp"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「12 吋邏輯／記憶體晶圓代工」切入 全球顯示驅動／感測器 IC 廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "晶圓製造與磊晶產線深耕台灣並具美日歐跨區佈局，強化對全球半導體大廠在地化供應能力。", "risk": ["晶圓代工與矽晶圓長約（LTA）議價受成熟製程供給過剩與客戶庫存調整影響", "化合物半導體（SiC／GaN）價格近年快速修正，考驗良率與成本控制能力"]}, {"c": "8086", "n": "宏捷科", "m": "上櫃", "p": 84, "lo": 71, "hi": 94, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（矽晶圓相關業務營收占比約 84%）", "grp": ["epi"], "d": "砷化鎵（GaAs）化合物半導體晶圓代工（PA 功率放大器、Wi-Fi 7 與光通訊感測）", "cu": "立積、唯捷創芯、美系與亞洲射頻 IC 設計大廠", "w": "中美晶集團旗下砷化鎵代工二哥，與聯發科／立積深度合作 Wi-Fi 7 與 5G PA，並跨入低軌衛星與光通訊感測代工。", "tiles": [{"l": "矽晶圓純度", "v": "84%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "砷化鎵（GaAs）化合物半導", "s": "立積"}, {"l": "純度區間／口徑", "v": "71% – 94%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 矽光子 / 光通訊"}], "mix": [["手機與 Wi-Fi 7 砷化鎵 PA 晶圓代工", 86], ["光通訊、感測與車用雷達代工", 14]], "next": ["Wi-Fi 7 路由器與手機滲透率大增帶動代工產能滿載", "車用 LiDAR 與光通訊 VCSEL 新案陸續導入", "與母集團中美晶在三五族材料端深度協同"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 84, "d_short": "砷化鎵（GaAs）化合物半導體晶圓代工（PA 功"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 12, "d_short": "資料中心短距光通訊 VCSEL 陣列代工"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「砷化鎵（GaAs）化合物半導體晶圓代工（PA 功率放大器」切入 立積 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "晶圓製造與磊晶產線深耕台灣並具美日歐跨區佈局，強化對全球半導體大廠在地化供應能力。", "risk": ["晶圓代工與矽晶圓長約（LTA）議價受成熟製程供給過剩與客戶庫存調整影響", "化合物半導體（SiC／GaN）價格近年快速修正，考驗良率與成本控制能力"]}, {"c": "3551", "n": "世禾", "m": "上櫃", "p": 82, "lo": 78, "hi": 86, "q": "a", "per": "2026Q3 法說揭露（晶圓廠與先進製程設備腔體零件精密再生清洗占營收 82%）", "grp": ["eco"], "d": "2nm / 3nm 晶圓製程機台腔體零件精密再生清洗、貴金屬回收與表面處理", "cu": "台積電（2nm 清洗主力）、聯電、美光與海內外晶圓廠", "w": "台灣半導體設備精密清洗龍頭，隨 12 吋晶圓廠稼動率滿載與 2nm 機台裝機量倍增，清洗耗材需求呈剛性成長，毛利率逾 36%。此外，公司同時橫跨廠務設備(82%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "晶圓廠清洗純度", "v": "82%", "s": "2nm 機台裝機剛性受惠"}, {"l": "獲利體質", "v": "毛利率逾 36%", "s": "台南與新竹新廠產能滿載"}, {"l": "純度區間／口徑", "v": "78% – 86%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 廠務設備"}], "mix": [["半導體晶圓廠設備再生清洗", 82], ["光電面板設備清洗", 18]], "next": ["2027 年 2nm 廠區全面投片帶動清洗倍增", "先進封裝設備零組件清洗業務擴大", "跨產業協同放量：同步追蹤廠務設備等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 82, "d_short": "2nm 與 3nm 蝕刻/薄膜沉積機台腔體零件精"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 82, "d_short": "2nm / 3nm 晶圓製程機台腔體零件精密再生"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「2nm / 3nm 晶圓製程機台腔體零件精密再生清洗」切入 台積電（2nm 清洗主力） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨廠務設備等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["新擴建 12 吋廠區初期折舊費用龐大，若 2027 年長約調價幅度不如預期將壓抑 EPS 修復", "成熟製程 8 吋晶圓與中國大陸 6/8 吋 SiC 基板產能競爭仍對中階產品報價形成壓力"]}, {"c": "8028", "n": "昇陽半導體", "m": "上市", "p": 82, "lo": 78, "hi": 86, "q": "a", "per": "2026Q3 法說揭露（12 吋再生晶圓占營收逾八成，2026 底月產能拚 110–120 萬片）", "grp": ["reclaim"], "d": "12 吋高階再生晶圓（Reclaim Wafer）、晶圓薄化代工、先進材料解決方案（AMS）", "cu": "台積電、美光、聯電與國際先進製程晶圓代工大廠", "w": "2026Q3 營收 15.32 億元（前三季 42.62 億元、年增 29.5%）、單季 EPS 1.71 元，EBITDA Margin 維持 45% 以上、ROE 約 21%。新竹與台中廠積極擴充自動化產線，穩居全球最大再生晶圓供應商。", "tiles": [{"l": "2026Q3 營收／EPS", "v": "15.32 億 / 1.71 元", "s": "EBITDA Margin 逾 45%、ROE 21%"}, {"l": "12 吋再生月產能", "v": "衝刺 110–120 萬片", "s": "穩居全球最大再生晶圓龍頭"}, {"l": "純度區間／口徑", "v": "78% – 86%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 半導體材料"}], "mix": [["12 吋再生晶圓", 82], ["晶圓薄化與先進材料（AMS）", 18]], "next": ["2027 年 2nm 大量投片推升高階再生晶圓出貨比重", "晶圓薄化與先進封裝承載片（AMS）開闢第二成長曲線", "跨產業協同放量：同步追蹤半導體材料等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "mat", "l": "半導體材料", "color": "#059669", "p": 82, "d_short": "12 吋高階再生晶圓（Reclaim Wafer"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 82, "d_short": "12 吋高階再生晶圓（Reclaim Wafer"}], "moat": "全球最大 12 吋再生晶圓廠，受惠 2nm 製程單片控片消耗比大幅倍增，3Q26 EBITDA Margin 維持 45% 以上、ROE 達 21%，並跨足晶圓薄化與先進承載片（AMS）。", "cap": "台灣新竹與台中港自動化智慧新廠積極擴產，12 吋再生晶圓月產能朝 110–120 萬片邁進。", "risk": ["大規模擴產帶來的新增設備折舊費用，須維持九成以上高稼動率才能守住獲利", "美日同業同步擴充再生晶圓產能，2027 下半年起中階再生片議價空間恐受壓"]}, {"c": "4991", "n": "環宇-KY", "m": "上櫃", "p": 78, "lo": 66, "hi": 87, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（矽晶圓相關業務營收占比約 78%）", "grp": ["epi"], "d": "北美在地三五族化合物半導體（InP／GaAs）晶圓代工與高速光通訊 PD 磊晶元件", "cu": "美系光通訊大廠、國防航太與射頻晶片設計商", "w": "擁有美國加州稀缺化合物晶圓廠，受惠美國非紅供應鏈政策與 800G／1.6T 光電磊晶爆發。", "tiles": [{"l": "矽晶圓純度", "v": "78%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "北美在地三五族化合物半導體（", "s": "美系光通訊大廠"}, {"l": "純度區間／口徑", "v": "66% – 87%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 矽光子 / 光通訊"}], "mix": [["光通訊高速光電晶圓與 KGD 元件", 62], ["RF 射頻與國防化合物晶圓代工", 38]], "next": ["800G／1.6T 光偵測器與 CW 雷射晶圓需求強勁", "美國在地製造享有國防與美系 CSP 採購優先權", "高毛利光電晶圓比重提高帶動獲利改善"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 78, "d_short": "北美在地三五族化合物半導體（InP／GaAs）晶"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 62, "d_short": "800G／1.6T 光通訊用高速 PD 光偵測器"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「北美在地三五族化合物半導體（InP／GaAs）晶圓代工與高速光通訊 PD 磊晶元件」切入 美系光通訊大廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "晶圓製造與磊晶產線深耕台灣並具美日歐跨區佈局，強化對全球半導體大廠在地化供應能力。", "risk": ["晶圓代工與矽晶圓長約（LTA）議價受成熟製程供給過剩與客戶庫存調整影響", "化合物半導體（SiC／GaN）價格近年快速修正，考驗良率與成本控制能力"]}, {"c": "3105", "n": "穩懋", "m": "上櫃", "p": 76, "lo": 65, "hi": 85, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（矽晶圓相關業務營收占比約 76%）", "grp": ["epi"], "d": "全球最大砷化鎵（GaAs）與磷化銦（InP）化合物半導體晶圓代工廠", "cu": "美系射頻大廠（Skyworks／Qorvo）、美系 3D 感測與光通訊雷射大廠", "w": "穩居全球三五族化合物半導體代工霸主，通吃 5G／Wi-Fi 7 PA、低軌衛星射頻與 AI 光通訊高速雷射代工。", "tiles": [{"l": "矽晶圓純度", "v": "76%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "全球最大砷化鎵（GaAs）與", "s": "美系射頻大廠（Skyworks／Qo"}, {"l": "純度區間／口徑", "v": "65% – 85%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 矽光子 / 光通訊、低軌衛星"}], "mix": [["5G／Wi-Fi 7 射頻與衛星化合物晶圓代工", 78], ["光通訊與 3D 感測雷射晶圓代工", 22]], "next": ["AI 光通訊雷射與低軌衛星射頻晶圓代工雙線增長", "AI 手機 Wi-Fi 7 PA 升級推升稼動率回升", "磷化銦（InP）高頻光電製程拉高毛利率"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 76, "d_short": "全球最大砷化鎵（GaAs）與磷化銦（InP）化合"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 14, "d_short": "AI 資料中心高速光偵測器（PD）"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 12, "d_short": "相位陣列天線用砷化鎵／氮化鎵功率放大器（PA）與"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「全球最大砷化鎵（GaAs）與磷化銦（InP）化合物半導體晶圓代工廠」切入 美系射頻大廠（Skyworks／Qorvo） 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "晶圓製造與磊晶產線深耕台灣並具美日歐跨區佈局，強化對全球半導體大廠在地化供應能力。", "risk": ["晶圓代工與矽晶圓長約（LTA）議價受成熟製程供給過剩與客戶庫存調整影響", "化合物半導體（SiC／GaN）價格近年快速修正，考驗良率與成本控制能力"]}, {"c": "3707", "n": "漢磊", "m": "上櫃", "p": 60, "lo": 56, "hi": 64, "q": "a", "per": "2026Q3 法說揭露（合併營收約 60% 來自子公司嘉晶磊晶圓，其餘為功率晶圓代工）", "grp": ["epi"], "d": "矽與 SiC／GaN 磊晶圓（併表嘉晶）、碳化矽與氮化鎵功率半導體晶圓代工", "cu": "AI 伺服器電源、工業控制、新能源車與消費性快充功率元件廠", "w": "世界先進持股 12.61% 之策略夥伴。2026 前三季合併營收 53.0 億元（年增 26.2%），Q3 毛利率季增 2.11 個百分點升至 13.41%；法說指出 GaN 產能已滿載，SiC 呈 V 型反彈、Q4 利用率力拚衝上 80%。", "tiles": [{"l": "2026Q3 毛利率走勢", "v": "回升至 13.41%", "s": "季增 211 bps，虧損持續收斂"}, {"l": "化合物產能稼動", "v": "GaN 滿載／SiC 80%", "s": "AI 電源與快充驅動稼動率反彈"}, {"l": "純度區間／口徑", "v": "56% – 64%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 電動車與自駕、AI 電力重電"}], "mix": [["矽與化合物磊晶圓（嘉晶）", 60], ["功率與 SiC／GaN 晶圓代工", 40]], "next": ["SiC 代工利用率站穩 80% 帶動單季獲利力拚轉盈", "攜手世界先進推進 8 吋 SiC 功率晶圓代工平台", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 60, "d_short": "矽與 SiC／GaN 磊晶圓（併表嘉晶）"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 42, "d_short": "電動車 800V 平台專用碳化矽（SiC）與氮化"}, {"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 38, "d_short": "AI 資料中心 800V HVDC 電源用氮化鎵"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「矽與 SiC／GaN 磊晶圓（併表嘉晶）」切入 AI 伺服器電源 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["新擴建 12 吋廠區初期折舊費用龐大，若 2027 年長約調價幅度不如預期將壓抑 EPS 修復", "成熟製程 8 吋晶圓與中國大陸 6/8 吋 SiC 基板產能競爭仍對中階產品報價形成壓力"]}, {"c": "6789", "n": "采鈺", "m": "上市", "p": 54, "lo": 46, "hi": 60, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（矽晶圓相關業務營收占比約 54%）", "grp": ["eco", "epi"], "d": "12 吋晶圓級微光學元件代工（CIS 濾光膜／微透鏡）與矽光子超穎透鏡加工", "cu": "台積電生態系、全球高階影像感測器與車用感測大廠", "w": "台積電轉投資晶圓級光學加工旗艦，專精 12 吋晶圓後段光學薄膜與微影加工。", "tiles": [{"l": "矽晶圓純度", "v": "54%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "12 吋晶圓級微光學元件代工", "s": "台積電生態系"}, {"l": "純度區間／口徑", "v": "46% – 60%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 封裝測試、矽光子 / 光通訊"}], "mix": [["12 吋 CIS 晶圓級微光學加工", 74], ["超穎透鏡與矽光子光學加工", 26]], "next": ["高階手機與車用感測器微光學加工規格升級", "超穎透鏡（MetaLens）與矽光子耦合元件研發推進", "12 吋晶圓級加工稼動率穩健攀升"], "xref": [{"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 58, "d_short": "晶圓級彩色濾光膜"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 54, "d_short": "12 吋晶圓級微光學元件代工（CIS 濾光膜／微"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 26, "d_short": "矽光子微光學元件"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「12 吋晶圓級微光學元件代工（CIS 濾光膜／微透鏡）與矽光子超穎透鏡加工」切入 台積電生態系 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "晶圓製造與磊晶產線深耕台灣並具美日歐跨區佈局，強化對全球半導體大廠在地化供應能力。", "risk": ["晶圓代工與矽晶圓長約（LTA）議價受成熟製程供給過剩與客戶庫存調整影響", "化合物半導體（SiC／GaN）價格近年快速修正，考驗良率與成本控制能力"]}, {"c": "1560", "n": "中砂", "m": "上市", "p": 46, "lo": 44, "hi": 48, "q": "a", "per": "2026Q3 法說揭露（晶圓事業部 12 吋高階再生晶圓占營收約 46%，月產能 40 萬片滿載）", "grp": ["reclaim"], "d": "12 吋高階再生晶圓（SBU）、先進製程 CMP 鑽石碟（DBU）與傳統砂輪（ABU）", "cu": "台積電（3nm 以下鑽石碟市占 70–80%）、美光與海內外晶圓廠", "w": "2026Q3 營收 26.94 億元、毛利率連 7 季走高至 42.22%、單季 EPS 3.91 元，前三季 EPS 達 10.35 元；10 月營收 9.27 億元連 4 月創高，全年營收首度挑戰破百億。12 吋再生晶圓月產能 40 萬片滿載至年底並持續擴充。", "tiles": [{"l": "2026Q3 毛利／EPS", "v": "42.22% / 3.91 元", "s": "前三季 EPS 10.35 元，全年衝百億"}, {"l": "再生與鑽石碟雙引擎", "v": "40 萬片／市占 70–80%", "s": "2nm 與 1.6nm 先進耗材需求強勁"}, {"l": "純度區間／口徑", "v": "44% – 48%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 半導體材料"}], "mix": [["12 吋半導體再生晶圓（SBU）", 46], ["CMP 鑽石碟（DBU）", 31], ["傳統砂輪（ABU）", 23]], "next": ["全年 15 億元資本支出持續擴充再生晶圓與鑽石碟產能", "美系記憶體大廠鑽石碟市占目標拉升至 50%", "跨產業協同放量：同步追蹤半導體材料等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "mat", "l": "半導體材料", "color": "#059669", "p": 76, "d_short": "2nm 先進製程 CMP 鑽石碟（DBU）"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 46, "d_short": "12 吋高階再生晶圓（SBU）"}], "moat": "在 2nm/3nm 先進製程 CMP 鑽石碟市占高達 70–80% 幾乎獨占，搭配 40 萬片滿載之 12 吋再生晶圓，3Q26 毛利率連 7 季走高至 42.22%、全年營收挑戰破百億。", "cap": "台灣竹北、樹林與中科廠區投入 15 億元資本支出持續擴充再生晶圓與鑽石碟產能。", "risk": ["傳統砂輪業務（占 23%）受工具機景氣影響，成長動能幾乎全數仰賴半導體兩大部門", "若 12 吋再生晶圓同業大幅擴產導致中階片價格競爭，須靠 2nm 高階片守住毛利"]}, {"c": "3714", "n": "富采", "m": "上市", "p": 42, "lo": 36, "hi": 47, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（矽晶圓相關業務營收占比約 42%）", "grp": ["epi"], "d": "三五族化合物半導體磊晶（光通訊 VCSEL／CW 雷射、Micro LED、車用感測與 Mini LED）", "cu": "美系與歐美車廠、光通訊元件廠、全球高階顯示器品牌", "w": "台灣最大三五族光電磊晶集團，積極推動「雙加值引擎」轉型，運用深厚砷化鎵／磷化銦磊晶產能切入 AI 光通訊雷射與 Micro LED 車用顯示。", "tiles": [{"l": "矽晶圓純度", "v": "42%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "三五族化合物半導體磊晶（光通", "s": "美系與歐美車廠"}, {"l": "純度區間／口徑", "v": "36% – 47%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 電動車與自駕、矽光子 / 光通訊"}], "mix": [["車用照明、感測與高階光電磊晶", 56], ["AI 光通訊雷射、Micro LED 與傳統背光", 44]], "next": ["AI 光通訊 VCSEL／CW 雷射磊晶送樣與認證推進", "Micro LED 車用透明顯示與感測元件逐步放量", "產能收斂整併並聚焦高毛利化合物光電應用"], "xref": [{"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 42, "d_short": "三五族化合物半導體磊晶（光通訊 VCSEL／CW"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 20, "d_short": "車用智慧矩陣頭燈（ADB）LED 晶粒"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 18, "d_short": "Micro LED 短距離 CPO 光源晶片"}], "moat": "在矽晶圓屬於重要成長引擎（營收占比 20–49%），憑藉「三五族化合物半導體磊晶（光通訊 VCSEL／CW 雷射」切入 美系與歐美車廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "晶圓製造與磊晶產線深耕台灣並具美日歐跨區佈局，強化對全球半導體大廠在地化供應能力。", "risk": ["晶圓代工與矽晶圓長約（LTA）議價受成熟製程供給過剩與客戶庫存調整影響", "化合物半導體（SiC／GaN）價格近年快速修正，考驗良率與成本控制能力"]}, {"c": "3680", "n": "家登", "m": "上櫃", "p": 35, "lo": 30, "hi": 40, "q": "c", "per": "2026Q3 財報與法說推算（12 吋晶圓載具 FOUP 與矽晶圓出貨盒 FOSB 占載具營收核心）", "grp": ["eco"], "d": "12 吋前開式晶圓傳送盒（FOUP）、12 吋矽晶圓出貨盒（FOSB）、EUV 光罩傳送盒", "cu": "台積電、全球主要 12 吋矽晶圓廠、美系與日韓先進晶圓廠", "w": "2026Q3 稅後純益 4.3 億元（年增約 1.9 倍）、EPS 4.45 元，前三季累計 EPS 達 12.54 元（較去年同期 4.2 元大幅翻倍）。除 EUV POD 獨占優勢外，12 吋 FOUP 與矽晶圓廠必備之 FOSB 出貨隨 12 吋滿載強勁放量。", "tiles": [{"l": "2026Q3／前三季 EPS", "v": "4.45 元 / 12.54 元", "s": "前三季獲利年增近 2 倍"}, {"l": "晶圓載具動能", "v": "FOUP＋FOSB 雙成長", "s": "大客戶擴產訂單能見度達 2028 年"}, {"l": "純度區間／口徑", "v": "30% – 40%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 廠務設備、半導體材料"}], "mix": [["EUV 與光罩載具（POD）", 50], ["12 吋晶圓載具（FOUP / FOSB）", 35], ["航太與設備其他業務", 15]], "next": ["打入全球前五大矽晶圓廠 12 吋 FOSB 出貨盒長線替換商機", "先進封裝大尺寸載具與日本／美國在地倉儲放量", "跨產業協同放量：同步追蹤廠務設備、半導體材料等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 85, "d_short": "全自動光罩清洗與檢測設備"}, {"k": "mat", "l": "半導體材料", "color": "#059669", "p": 85, "d_short": "EUV 極紫外光罩傳載盒（POD）"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 35, "d_short": "12 吋前開式晶圓傳送盒（FOUP）"}], "moat": "在矽晶圓屬於主要成長引擎（營收占比 20–49%），憑藉「12 吋前開式晶圓傳送盒（FOUP）」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨廠務設備、半導體材料等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 美國、日本，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["新擴建 12 吋廠區初期折舊費用龐大，若 2027 年長約調價幅度不如預期將壓抑 EPS 修復", "成熟製程 8 吋晶圓與中國大陸 6/8 吋 SiC 基板產能競爭仍對中階產品報價形成壓力"]}, {"c": "5434", "n": "崇越", "m": "上市", "p": 26, "lo": 22, "hi": 30, "q": "c", "per": "2026Q3 財報推算（代理日本信越矽晶圓與晶圓載具占半導體材料通路重要比重）", "grp": ["eco", "poly"], "d": "日本信越化學 12 吋／8 吋矽晶圓、先進製程光阻液、石英、晶圓載具與研磨液整合供應", "cu": "台積電、聯電、美光與台美日海內外晶圓廠", "w": "2026Q3 合併營收達 236.7 億元（年增 34.9%）創單季歷史新高，累計前三季 EPS 達 25.19 元。隨 AI 算力推升 3nm／2nm 與 HBM 投片，代理之光阻、矽晶圓、石英與研磨液需求全面暢旺。", "tiles": [{"l": "2026Q3 營收／前三季 EPS", "v": "236.7 億 / 25.19 元", "s": "單季營收年增 34.9% 創歷史新高"}, {"l": "核心供應地位", "v": "信越化學核心夥伴", "s": "同步卡位台、美、日晶圓廠聚落"}, {"l": "純度區間／口徑", "v": "22% – 30%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 半導體材料"}], "mix": [["半導體光阻、矽晶圓與石英材料", 68], ["廠務環保與無塵室工程", 14], ["安永生技與其他", 18]], "next": ["美日海外晶圓廠 2027 年量產帶動在地倉儲材料放量", "矽晶圓與先進光阻調價循環下之通路營收擴張", "跨產業協同放量：同步追蹤半導體材料等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "mat", "l": "半導體材料", "color": "#059669", "p": 82, "d_short": "EUV 光阻液"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 26, "d_short": "日本信越化學 12 吋／8 吋矽晶圓"}], "moat": "在矽晶圓屬於主要成長引擎（營收占比 20–49%），憑藉「日本信越化學 12 吋／8 吋矽晶圓」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨半導體材料等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 日本，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["新擴建 12 吋廠區初期折舊費用龐大，若 2027 年長約調價幅度不如預期將壓抑 EPS 修復", "成熟製程 8 吋晶圓與中國大陸 6/8 吋 SiC 基板產能競爭仍對中階產品報價形成壓力"]}, {"c": "3583", "n": "辛耘", "m": "上市", "p": 22, "lo": 18, "hi": 26, "q": "a", "per": "2026Q3 法說揭露（製造事業占 53% 首度過半，12 吋再生晶圓擴至約 25 萬片）", "grp": ["reclaim"], "d": "12 吋再生晶圓、自製先進封裝（CoWoS）濕製程設備、半導體設備代理與服務", "cu": "台積電、美光與海內外先進製程及封裝大廠", "w": "2026Q3 稅後淨利 4.39 億元續創單季新高，前三季稅後淨利 11.78 億元已超越去年全年。12/1 法說指出 2026 年再生晶圓新增 4 萬片產能完工（月產能推進至約 25 萬片），2026–2027 再生業務維持雙位數成長。", "tiles": [{"l": "2026Q3／前三季淨利", "v": "4.39 億 / 11.78 億", "s": "前三季獲利已超越去年全年"}, {"l": "製造與再生比重", "v": "製造占 53% 首度過半", "s": "再生晶圓 2026–2027 雙位數成長"}, {"l": "純度區間／口徑", "v": "18% – 26%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 4 大產業", "s": "並涉足 廠務設備、半導體材料 等"}], "mix": [["半導體設備代理與服務", 47], ["自製先進封裝與濕製程設備", 31], ["12 吋再生晶圓", 22]], "next": ["2026 年新增 4 萬片再生晶圓產能於 2027 年完整貢獻全年營收", "台南新廠與湖口自製先進封裝設備出貨續強", "跨產業協同放量：同步追蹤廠務設備、半導體材料、矽光子 / C等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 78, "d_short": "CoWoS 暫時性鍵合/解鍵合機"}, {"k": "mat", "l": "半導體材料", "color": "#059669", "p": 22, "d_short": "12 吋高階半導體再生晶圓（Reclaim Wa"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 22, "d_short": "12 吋再生晶圓"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 16, "d_short": "矽光子晶圓級異質整合暫時性鍵合/解鍵合機（TBD"}], "moat": "在矽晶圓屬於主要成長引擎（營收占比 20–49%），憑藉「12 吋再生晶圓」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨廠務設備、半導體材料、矽光子 / CPO等 4 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 台灣台南、台灣湖口，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["新擴建 12 吋廠區初期折舊費用龐大，若 2027 年長約調價幅度不如預期將壓抑 EPS 修復", "成熟製程 8 吋晶圓與中國大陸 6/8 吋 SiC 基板產能競爭仍對中階產品報價形成壓力"]}, {"c": "3010", "n": "華立", "m": "上市", "p": 18, "lo": 14, "hi": 22, "q": "c", "per": "2026Q3 財報推算（代理日本大廠矽晶圓、先進光阻液與半導體特用材料）", "grp": ["eco", "poly"], "d": "12 吋／8 吋半導體矽晶圓代理、先進製程光阻液、電子級特氣、研磨液與 IC 載板材料", "cu": "台積電、日月光、聯電與台灣及東南亞半導體大廠", "w": "2026Q3 單季毛利達 20.6 億元（年增 28.7%）創單季歷史新高，累計前三季 EPS 達 9.40 元刷新紀錄。受惠 AI／HPC 先進製程光阻、矽晶圓與大宗電子氣體拉貨，營運展現高韌性。", "tiles": [{"l": "2026Q3 毛利／前三季 EPS", "v": "20.6 億 / 9.40 元", "s": "單季毛利年增 28.7% 創高"}, {"l": "半導體材料矩陣", "v": "矽晶圓＋光阻＋特氣", "s": "切入先進製程與先進封裝耗材"}, {"l": "純度區間／口徑", "v": "14% – 22%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 半導體材料"}], "mix": [["資訊通訊與工程塑膠材料", 45], ["半導體矽晶圓、光阻與特氣", 35], ["PCB／載板與綠能光電材料", 20]], "next": ["2nm 光阻液與先進矽晶圓代理份額隨大客戶擴產提升", "東南亞與日本半導體供應鏈據點出貨放大", "跨產業協同放量：同步追蹤半導體材料等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "mat", "l": "半導體材料", "color": "#059669", "p": 68, "d_short": "EUV / ArF 光阻液"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 18, "d_short": "12 吋／8 吋半導體矽晶圓代理"}], "moat": "在矽晶圓屬於高壁壘關鍵卡位（放量初期），憑藉「12 吋／8 吋半導體矽晶圓代理」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨半導體材料等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 日本，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["新擴建 12 吋廠區初期折舊費用龐大，若 2027 年長約調價幅度不如預期將壓抑 EPS 修復", "成熟製程 8 吋晶圓與中國大陸 6/8 吋 SiC 基板產能競爭仍對中階產品報價形成壓力"]}, {"c": "8121", "n": "越峰", "m": "上櫃", "p": 12, "lo": 8, "hi": 16, "q": "c", "per": "2026/11 法說揭露（以軟性鐵氧磁鐵芯為主力，高純度 SiC 碳化矽粉體為第二成長引擎）", "grp": ["epi"], "d": "N 型高純度碳化矽（SiC）粉體、碳化矽單晶長晶材料、軟性鐵氧磁鐵芯", "cu": "台灣與國際 SiC 基板長晶廠、AI 伺服器電源電感與功率元件供應鏈", "w": "2026 前三季合併營收 26.65 億元（年增 19.9%），毛利率自 15.4% 提升至 17.1%，營業利益由虧轉盈。11/27 法說透露 N 型 SiC 粉體已針對 AI 伺服器 800V 高壓直流（HVDC）供電功率元件應用送樣驗證。", "tiles": [{"l": "2026 前三季營運", "v": "26.65 億／本業轉盈", "s": "營收年增 19.9%、毛利率升至 17.1%"}, {"l": "SiC 上游卡位", "v": "800V HVDC 粉體送樣", "s": "台廠少數掌握高純度 SiC 粉料技術"}, {"l": "純度區間／口徑", "v": "8% – 16%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 被動元件"}], "mix": [["軟性鐵氧磁鐵芯與電感材料", 88], ["碳化矽（SiC）粉體與長晶材料", 12]], "next": ["AI 伺服器 800V HVDC 用 N 型 SiC 粉體客戶驗證與放量", "台廠 SiC 基板本土化採購帶動高純度粉料出貨倍增", "跨產業協同放量：同步追蹤被動元件等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "pas", "l": "被動元件", "color": "#b45309", "p": 88, "d_short": "高頻低損耗軟性鐵氧磁鐵芯（電感核心材料）"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 12, "d_short": "N 型高純度碳化矽（SiC）粉體"}], "moat": "在矽晶圓屬於高壁壘關鍵卡位（放量初期），憑藉「N 型高純度碳化矽（SiC）粉體」切入 台灣與國際 SiC 基板長晶廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨被動元件等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["新擴建 12 吋廠區初期折舊費用龐大，若 2027 年長約調價幅度不如預期將壓抑 EPS 修復", "成熟製程 8 吋晶圓與中國大陸 6/8 吋 SiC 基板產能競爭仍對中階產品報價形成壓力"]}, {"c": "4768", "n": "晶呈科技", "m": "上櫃", "p": 9, "lo": 6, "hi": 12, "q": "a", "per": "2026/11 法說揭露（特氣占逾 91%，並具備乾式晶圓重生 Stripper 與 TGV 技術）", "grp": ["reclaim", "eco"], "d": "半導體特殊氣體、乾式去光阻／晶圓重生（Stripper）服務與玻璃載板 TGV 製程", "cu": "國內外記憶體廠、晶圓代工廠與先進封裝大廠", "w": "2026Q3 營收 3.78 億元（年增約 57%），本業營業利益已轉虧為盈，單季每股淨損大幅收斂至 0.24 元。除特氣出貨大增外，獨創乾式晶圓重生技術能減少傳統研磨厚度損耗，搭配 TGV 布局搶攻先進封裝。", "tiles": [{"l": "2026Q3 營收／本業", "v": "3.78 億／營益轉盈", "s": "單季營收年增 57%，虧損大幅收斂"}, {"l": "差異化再生技術", "v": "乾式晶圓重生＋TGV", "s": "降低晶圓薄化損耗並切入玻璃基板"}, {"l": "純度區間／口徑", "v": "6% – 12%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 半導體材料"}], "mix": [["半導體特殊氣體（含 C4F6 等）", 91], ["晶圓重生（Stripper）、TGV 與其他", 9]], "next": ["2027 年 TGV 玻璃基板與乾式晶圓重生營收力拚翻倍", "記憶體大廠稼動率回升帶動蝕刻特氣長線放量", "跨產業協同放量：同步追蹤半導體材料等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "mat", "l": "半導體材料", "color": "#059669", "p": 92, "d_short": "半導體製程用特殊氣體（如 C4F6 等蝕刻氣體）"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 9, "d_short": "半導體特殊氣體"}], "moat": "在矽晶圓屬於高壁壘關鍵卡位（放量初期），憑藉「半導體特殊氣體」切入 國內外記憶體廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨半導體材料等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["新擴建 12 吋廠區初期折舊費用龐大，若 2027 年長約調價幅度不如預期將壓抑 EPS 修復", "成熟製程 8 吋晶圓與中國大陸 6/8 吋 SiC 基板產能競爭仍對中階產品報價形成壓力"]}], "debates": [["2027Q1 12 吋長約（LTA）重啟漲價 vs. 海外新廠折舊壓力的拉鋸", "信越、SUMCO 與環球晶已於 2026/7 啟動漲價通知，既有 12 吋產能全面滿載，2027Q1 新長約漲價將正式反映至平均售價（ASP），大幅修復台勝科與環球晶毛利率。", "環球晶美國德州／義大利廠與台勝科麥寮新廠初期折舊金額極高，若 2027 年長約漲幅不及預期或新線爬坡較慢，實質 EPS 復甦速度可能低於市場樂觀預估。"], ["AI、HBM3E/HBM4（3 倍晶圓耗量）與 Hybrid Bonding 催生 2028 供給缺口", "高階邏輯 2nm、HBM 堆疊與先進封裝混合鍵合（Hybrid Bonding）大幅放大 12 吋高階片面積消耗，加上全球大廠擴產克制，2028 年高階 12 吋恐再現結構性供不應求。", "消費性電子、一般工業與車用成熟製程復甦相對溫和，8 吋與一般 12 吋標準片報價仍處止穩階段，全產業呈現「高階滿載缺貨、成熟溫和修復」的兩極化格局。"], ["美光 5 億美元私募結盟與美國在地化（CHIPS Act）長線紅利", "環球晶德州 12 吋廠獲美光 5 億美元私募可轉債力挺並通過一線客戶驗證，成為美國本土唯一先進 12 吋矽晶圓廠，享有政策補助與長期在地供應鎖單優勢。", "美國本土能源、化學耗材與技術人力成本顯著高於亞洲，長期營運效率仍需靠高稼動率與較高的在地合約定價來平衡。"], ["12 吋再生晶圓大擴產（昇陽半拚 120 萬片）是否引發 2027 下半年競爭", "2nm 製程光罩層數與機台控片消耗比攀升至 1 : 2.5，昇陽半、中砂（40 萬片滿載）與辛耘（擴至 25 萬片）產能供不應求，訂單能見度已直達 2027–2028 年。", "台灣三大再生晶圓廠與日本同業同步大舉擴產，且晶呈科技亦推出乾式晶圓重生方案；若 2nm 量產節奏微調或客戶提高單片重複再生次數，2027 下半年毛利率恐面臨檢驗。"], ["AI 伺服器 800V HVDC 供電與矽光子磊晶帶動 SiC／GaN 谷底翻身", "800V 高壓直流機櫃與矽光子浪潮為第三代半導體開闢車用以外的新戰場，嘉晶（納入 MSCI、矽光子磊晶 2027 看增 3.5–4 倍）、漢磊（GaN 滿載／SiC 拚 80%）、盛新材料與越峰（800V SiC 粉體送樣）迎來 V 型反彈。", "中國大陸 6 吋與 8 吋碳化矽基板產能持續開出並發動價格戰，台廠必須加速轉向高純度 N 型粉體、半絕緣 SiC 散熱基板與矽光子等高壁壘利基規格，才能避開紅海競爭。"], ["股價提前反映景氣復甦 vs. 實質財報獲利兌現節奏", "矽晶圓屬半導體最上游景氣循環股，歷史經驗顯示股價往往領先實質 EPS 觸底反彈 2–3 季，2027 年漲價與折舊收斂的雙重槓桿具高度獲利彈性。", "部分矽晶圓與磊晶股在 2026 下半年已提前大幅反彈，但前三季實質獲利仍處低基期，若 2027Q1 財報毛利率回升幅度不如預期，短線須提防籌碼面獲利了結賣壓。"]]}
+    };
+
+    const MIX_PALETTE = ['#e65100', '#0284c7', '#475569', '#94a3b8', '#cbd5e1'];
+    const CPO_PALETTE = ['#c2185b', '#4338ca', '#0d9488', '#94a3b8', '#cbd5e1'];
+    const BOT_PALETTE = ['#0052cc', '#059669', '#d97706', '#64748b', '#cbd5e1'];
+    const FAB_PALETTE = ['#0d9488', '#0284c7', '#d97706', '#64748b', '#cbd5e1'];
+    const SUB_PALETTE = ['#d97706', '#0284c7', '#7c3aed', '#64748b', '#cbd5e1'];
+    const MEM_PALETTE = ['#6d28d9', '#2563eb', '#0d9488', '#64748b', '#cbd5e1'];
+    const LEO_PALETTE = ['#0e6e8c', '#d97706', '#2563eb', '#64748b', '#cbd5e1'];
+    const OSAT_PALETTE = ['#e11d48', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const OPT_PALETTE = ['#0284c7', '#4f46e5', '#0d9488', '#64748b', '#cbd5e1'];
+    const PAS_PALETTE = ['#b45309', '#047857', '#0284c7', '#64748b', '#cbd5e1'];
+    const THM_PALETTE = ['#dc2626', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const ICD_PALETTE = ['#4f46e5', '#0d9488', '#d97706', '#64748b', '#cbd5e1'];
+    const MAT_PALETTE = ['#059669', '#2563eb', '#d97706', '#64748b', '#cbd5e1'];
+    const WAF_PALETTE = ['#0369a1', '#0d9488', '#6366f1', '#64748b', '#cbd5e1'];
+    const PWR_PALETTE = ['#ca8a04', '#0f766e', '#0284c7', '#64748b', '#cbd5e1'];
+    const CON_PALETTE = ['#0891b2', '#d97706', '#4f46e5', '#64748b', '#cbd5e1'];
+    const DEF_PALETTE = ['#3f6212', '#475569', '#d97706', '#94a3b8', '#cbd5e1'];
+    const EDG_PALETTE = ['#7c3aed', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const EV_PALETTE  = ['#15803d', '#0284c7', '#d97706', '#64748b', '#cbd5e1'];
+
+    let state = {
+      ind: CURRENT_IND,
+      stationIdx: 0,
+      explode: 0,
+      autoRotate: false,
+      filter: 'all',
+      search: '',
+      onlyXref: false
+    };
+
+    /* ================= Three.js 3D 結構解剖引擎 ================= */
+    let glReady = false;
+    let scene, camera, renderer, rootGroup;
+    let animParts = [];
+    let fluidParticles = [];
+    let opticalPulses = [];
+    let motorCoils = [];
+    let handJoints = [];
+    let calloutPins = [];
+    let activePartKey = 'all';
+    const IND_ACCENT_HEX = { ai: 0xff7a29, cpo: 0xff4db8, bot: 0x3b82f6, fab: 0x14b8a6, sub: 0xf59e0b, mem: 0x8b5cf6, leo: 0x38bdf8, osat: 0xfb7185, opt: 0x38bdf8, pas: 0xf59e0b, thm: 0xf87171, icd: 0x818cf8, mat: 0x34d399, waf: 0x38bdf8 };
+    let keyLight, rimLight, focusSpotLight;
+    let curAz = 0.72, targetAz = 0.72;
+    let curPol = 1.02, targetPol = 1.02;
+    let curDist = 8.4, targetDist = 8.4;
+    let curPan = new THREE.Vector3(0, 0, 0), targetPan = new THREE.Vector3(0, 0, 0);
+    let curExplode = 0;
+
+    function makeTexture(w, h, drawFn) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      drawFn(c.getContext('2d'), w, h);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function showWebGLFallback(msg) {
+      const fb = $('#webglFallback');
+      fb.style.display = 'flex';
+      fb.innerHTML = `<div><strong style="font-size:16px;color:var(--ink-1);display:block;margin-bottom:6px;">3D 檢視台目前處於相容模式</strong><span>${esc(msg || '請確認瀏覽器已開啟硬體加速，或直接瀏覽下方完整技術架構與台股純度排行。')}</span></div>`;
+    }
+
+    function initThreeStage() {
+      const cvs = $('#stageCanvas');
+      if (!window.THREE || !cvs) {
+        showWebGLFallback('3D 引擎載入中或受網路限制。');
+        return;
+      }
+
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true, powerPreference: 'high-performance' });
+        if (!renderer.getContext()) throw new Error('無法取得 WebGL Context');
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(36, 1.4, 0.1, 100);
+
+        // 深色暗房 Studio 反射貼圖（高對比邊緣高光帶）
+        const envTex = makeTexture(1024, 512, (g, w, h) => {
+          const grad = g.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, '#334155');
+          grad.addColorStop(0.45, '#1e293b');
+          grad.addColorStop(0.55, '#0f172a');
+          grad.addColorStop(1, '#070b12');
+          g.fillStyle = grad;
+          g.fillRect(0, 0, w, h);
+
+          // 棚拍條形柔光箱反射，勾勒金屬稜角
+          g.fillStyle = 'rgba(255, 252, 245, 0.95)';
+          g.fillRect(w * 0.10, h * 0.08, w * 0.30, h * 0.10);
+          g.fillStyle = 'rgba(147, 197, 253, 0.85)';
+          g.fillRect(w * 0.60, h * 0.12, w * 0.28, h * 0.12);
+          g.fillStyle = 'rgba(255, 255, 255, 0.75)';
+          g.fillRect(0, h * 0.48, w, h * 0.025);
+        });
+        envTex.mapping = THREE.EquirectangularReflectionMapping;
+        scene.environment = envTex;
+
+        // 深色暗房三點布光＋動態聚光燈
+        const hemi = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.95);
+        scene.add(hemi);
+
+        keyLight = new THREE.DirectionalLight(0xfffaf0, 1.55);
+        keyLight.position.set(6, 10, 7);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(2048, 2048);
+        keyLight.shadow.camera.near = 1;
+        keyLight.shadow.camera.far = 30;
+        const d = 5.5;
+        keyLight.shadow.camera.left = -d;
+        keyLight.shadow.camera.right = d;
+        keyLight.shadow.camera.top = d;
+        keyLight.shadow.camera.bottom = -d;
+        keyLight.shadow.bias = -0.0005;
+        scene.add(keyLight);
+
+        rimLight = new THREE.DirectionalLight(0x60a5fa, 1.15);
+        rimLight.position.set(-7, 5, -6);
+        scene.add(rimLight);
+
+        focusSpotLight = new THREE.PointLight(0xff7a29, 0, 9);
+        focusSpotLight.position.set(0, 2.2, 0);
+        scene.add(focusSpotLight);
+
+        // 深色舞台地面軟陰影與發光精密工程網格
+        const shadowPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(24, 24),
+          new THREE.ShadowMaterial({ opacity: 0.45 })
+        );
+        shadowPlane.rotation.x = -Math.PI / 2;
+        shadowPlane.position.y = -1.18;
+        shadowPlane.receiveShadow = true;
+        scene.add(shadowPlane);
+
+        const gridHelper = new THREE.GridHelper(14, 28, 0x3b82f6, 0x1e293b);
+        gridHelper.position.y = -1.185;
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.55;
+        scene.add(gridHelper);
+
+        rootGroup = new THREE.Group();
+        scene.add(rootGroup);
+
+        glReady = true;
+        buildIndustrialModel(state.ind);
+        buildCalloutPins(state.ind);
+        bindStageInteractions(cvs);
+        requestAnimationFrame(animateStage);
+      } catch (err) {
+        console.error('3D Stage Error:', err);
+        showWebGLFallback('3D 渲染初始化異常：' + (err && err.message ? err.message : ''));
+      }
+    }
+
+    function registerPart(obj, explodeOffset, groupKey) {
+      obj.userData.basePos = obj.position.clone();
+      obj.userData.exOffset = explodeOffset.clone();
+      obj.userData.groupKey = groupKey;
+      obj.traverse(child => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          if (child.material && !child.userData.clonedMat) {
+            child.material = child.material.clone();
+            child.userData.clonedMat = true;
+          }
+          if (child.material) {
+            if (child.material.color && !child.userData.origColor) {
+              child.material.color = child.material.color.clone();
+              child.userData.origColor = child.material.color.clone();
+            }
+            child.userData.origOpacity = child.material.opacity !== undefined ? child.material.opacity : 1;
+            child.userData.origTransparent = Boolean(child.material.transparent);
+            child.userData.origEmissive = child.material.emissive ? child.material.emissive.clone() : null;
+            child.userData.origEmissiveIntensity = child.material.emissiveIntensity || 0;
+          }
+        }
+      });
+      rootGroup.add(obj);
+      animParts.push(obj);
+      return obj;
+    }
+
+    function buildCalloutPins(indKey) {
+      const layer = $('#calloutLayer');
+      const d = DATA[indKey];
+      layer.innerHTML = '';
+      calloutPins = d.stations.map((st, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'callout-pin' + (idx === state.stationIdx ? ' active' : '');
+        btn.innerHTML = `<i class="callout-dot" aria-hidden="true"></i><span class="callout-code">${esc(st.code)}</span><span>${esc(st.name.split('（')[0])}</span>`;
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          focusOnStation(idx);
+        });
+        layer.appendChild(btn);
+        return {
+          el: btn,
+          idx,
+          groupKey: st.partKey,
+          baseAnchor: new THREE.Vector3(...(st.pin || [0, 0.3, 0]))
+        };
+      });
+    }
+
+    function clearStageModels() {
+      while (rootGroup.children.length > 0) {
+        rootGroup.remove(rootGroup.children[0]);
+      }
+      animParts = [];
+      fluidParticles = [];
+      opticalPulses = [];
+      motorCoils = [];
+      handJoints = [];
+    }
+
+    function buildIndustrialModel(indKey) {
+      if (!glReady) return;
+      clearStageModels();
+
+      const aluMat = new THREE.MeshStandardMaterial({ color: 0xd9dde4, metalness: 0.85, roughness: 0.24 });
+      const darkAnodized = new THREE.MeshStandardMaterial({ color: 0x22262e, metalness: 0.72, roughness: 0.35 });
+      const copperMat = new THREE.MeshStandardMaterial({ color: 0xd4743b, metalness: 0.9, roughness: 0.22 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xf4c44e, metalness: 0.94, roughness: 0.18 });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf2f4f8, metalness: 0.96, roughness: 0.1 });
+
+        /* 14. 矽晶圓：12 吋單晶矽晶圓＋外延磊晶層＋SOI 絕緣層＋12 吋再生晶圓 */
+        const ingotGroup = new THREE.Group();
+        const mainWafer = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.68, 1.68, 0.06, 56),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.96, roughness: 0.08 })
+        );
+        mainWafer.position.set(0, -0.04, 0);
+        const rimBevel = new THREE.Mesh(
+          new THREE.TorusGeometry(1.68, 0.025, 12, 56),
+          chromeMat
+        );
+        rimBevel.rotation.x = Math.PI / 2;
+        rimBevel.position.set(0, -0.04, 0);
+        ingotGroup.add(mainWafer, rimBevel);
+        registerPart(ingotGroup, new THREE.Vector3(0, -0.15, 0), 'ingot');
+
+        const epiGroup = new THREE.Group();
+        const epiDisc = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.42, 1.42, 0.045, 48),
+          new THREE.MeshStandardMaterial({ color: 0x0369a1, emissive: 0x38bdf8, emissiveIntensity: 0.42, metalness: 0.88, roughness: 0.14 })
+        );
+        epiDisc.position.set(0.55, 0.24, 0.15);
+        epiGroup.add(epiDisc);
+        registerPart(epiGroup, new THREE.Vector3(0.55, 0.55, 0.2), 'epi');
+
+        const soiGroup = new THREE.Group();
+        const soiDisc = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.32, 1.32, 0.045, 48),
+          new THREE.MeshStandardMaterial({ color: 0x0d9488, emissive: 0x2dd4bf, emissiveIntensity: 0.35, metalness: 0.82, roughness: 0.18 })
+        );
+        soiDisc.position.set(-0.55, 0.14, -0.15);
+        soiGroup.add(soiDisc);
+        registerPart(soiGroup, new THREE.Vector3(-0.55, 0.42, -0.2), 'soi');
+
+        const reclaimGroup = new THREE.Group();
+        const reclaimBase = new THREE.Mesh(
+          new THREE.BoxGeometry(3.8, 0.14, 3.8),
+          darkAnodized
+        );
+        reclaimBase.position.set(0, -0.45, 0);
+        const reclaimWafer = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.25, 1.25, 0.04, 40),
+          new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.85, roughness: 0.22 })
+        );
+        reclaimWafer.position.set(0, -0.35, 0.55);
+        reclaimGroup.add(reclaimBase, reclaimWafer);
+        registerPart(reclaimGroup, new THREE.Vector3(0, -0.55, 0.35), 'reclaim');
+      
+    }
+    function bindStageInteractions(cvs) {
+      let dragging = false, prevX = 0, prevY = 0;
+
+      cvs.addEventListener('pointerdown', e => {
+        dragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        cvs.setPointerCapture(e.pointerId);
+      });
+
+      cvs.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        targetAz -= dx * 0.008;
+        targetPol = Math.max(0.25, Math.min(1.48, targetPol - dy * 0.007));
+      });
+
+      const stopDrag = e => {
+        dragging = false;
+        if (e.pointerId !== undefined && cvs.hasPointerCapture(e.pointerId)) {
+          cvs.releasePointerCapture(e.pointerId);
+        }
+      };
+      cvs.addEventListener('pointerup', stopDrag);
+      cvs.addEventListener('pointercancel', stopDrag);
+
+      cvs.addEventListener('wheel', e => {
+        e.preventDefault();
+        targetDist = Math.max(3.6, Math.min(14.5, targetDist + e.deltaY * 0.005));
+      }, { passive: false });
+    }
+
+    function applyCameraPreset(presetName) {
+      $$('.preset-btn[data-cam]').forEach(b => b.classList.toggle('active', b.dataset.cam === presetName));
+      const presets = {
+        overview: { az: 0.72, pol: 1.02, dist: 8.4, pan: [0, 0, 0] },
+        closeup: { az: 0.35, pol: 0.85, dist: 5.5, pan: [-0.3, -0.1, 0] },
+        macro: { az: -0.45, pol: 0.75, dist: 4.3, pan: [0.4, -0.1, 0.2] },
+        explode: { az: 0.88, pol: 0.96, dist: 9.6, pan: [0, 0.1, 0] }
+      };
+      const pr = presets[presetName] || presets.overview;
+      targetAz = pr.az;
+      targetPol = pr.pol;
+      targetDist = pr.dist;
+      targetPan.set(pr.pan[0], pr.pan[1], pr.pan[2]);
+
+      if (presetName === 'explode' && state.explode < 65) {
+        updateExplodeSlider(80);
+      } else if (presetName === 'overview') {
+        activePartKey = 'all';
+        if (state.explode > 0) updateExplodeSlider(0);
+      }
+    }
+
+    function focusOnStation(idx) {
+      const d = DATA[state.ind];
+      const st = d.stations[idx] || d.stations[0];
+      renderStation(idx);
+      activePartKey = st.partKey || 'all';
+      state.autoRotate = false;
+      const rotBtn = $('#btnAutoRotate');
+      if (rotBtn) {
+        rotBtn.classList.remove('active');
+        rotBtn.textContent = '自動旋轉：關';
+      }
+      if (st.focus) {
+        targetAz = st.focus.az;
+        targetPol = st.focus.pol;
+        targetDist = st.focus.dist;
+        targetPan.set(st.focus.target[0], st.focus.target[1], st.focus.target[2]);
+        if (typeof st.focus.explode === 'number') {
+          updateExplodeSlider(st.focus.explode);
+        }
+        $$('.preset-btn[data-cam]').forEach(b => b.classList.remove('active'));
+      } else if (st.cam) {
+        applyCameraPreset(st.cam);
+      }
+    }
+
+    function updateExplodeSlider(pct) {
+      state.explode = pct;
+      $('#explodeRange').value = pct;
+      $('#explodeVal').textContent = pct + '%';
+    }
+
+    let lastTime = performance.now();
+    let clock = 0;
+    const _projVec = new THREE.Vector3();
+
+    function animateStage(now) {
+      requestAnimationFrame(animateStage);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      clock += dt;
+
+      if (!glReady) return;
+
+      const box = renderer.domElement.parentElement;
+      const w = box.clientWidth;
+      const h = box.clientHeight;
+      if (renderer.domElement.width !== Math.round(w * renderer.getPixelRatio()) ||
+          renderer.domElement.height !== Math.round(h * renderer.getPixelRatio())) {
+        renderer.setSize(w, h, false);
+        camera.aspect = w / Math.max(1, h);
+        camera.updateProjectionMatrix();
+      }
+
+      if (state.autoRotate) {
+        targetAz += dt * 0.24;
+      }
+
+      const damp = 1 - Math.exp(-dt * 8);
+      curAz += (targetAz - curAz) * damp;
+      curPol += (targetPol - curPol) * damp;
+      curDist += (targetDist - curDist) * damp;
+      curPan.lerp(targetPan, damp);
+      curExplode += (state.explode / 100 - curExplode) * damp;
+
+      camera.position.set(
+        curPan.x + curDist * Math.sin(curPol) * Math.cos(curAz),
+        curPan.y + curDist * Math.cos(curPol),
+        curPan.z + curDist * Math.sin(curPol) * Math.sin(curAz)
+      );
+      camera.lookAt(curPan);
+
+      // 爆炸分解位移與深色暗房高對比部位突顯
+      const pulse = 0.5 + 0.5 * Math.sin(clock * 4.5);
+      const accentColor = new THREE.Color(IND_ACCENT_HEX[state.ind] || 0xff7a29);
+      let hasFocusedPart = false;
+      const focusCenter = new THREE.Vector3();
+      let focusCount = 0;
+
+      for (let i = 0; i < animParts.length; i++) {
+        const obj = animParts[i];
+        const bp = obj.userData.basePos;
+        const ex = obj.userData.exOffset;
+        const isAll = activePartKey === 'all';
+        const isSelected = isAll || obj.userData.groupKey === activePartKey;
+        const liftY = (!isAll && isSelected) ? 0.14 : 0;
+
+        obj.position.set(
+          bp.x + ex.x * curExplode,
+          bp.y + ex.y * curExplode + liftY,
+          bp.z + ex.z * curExplode
+        );
+
+        if (!isAll && isSelected) {
+          hasFocusedPart = true;
+          focusCenter.add(obj.position);
+          focusCount++;
+        }
+
+        obj.traverse(m => {
+          if (m.isMesh && m.material && m.userData.origColor) {
+            if (isAll) {
+              m.material.color.copy(m.userData.origColor);
+              m.material.opacity = m.userData.origOpacity;
+              m.material.transparent = m.userData.origTransparent;
+              m.material.depthWrite = true;
+              if (m.material.emissive && m.userData.origEmissive) {
+                m.material.emissive.copy(m.userData.origEmissive);
+                m.material.emissiveIntensity = m.userData.origEmissiveIntensity;
+              }
+            } else if (isSelected) {
+              // 深色暗房下選中部位：100% 實體不透明＋高亮度金屬提亮＋鮮明主題色自發光邊緣
+              m.material.color.copy(m.userData.origColor).lerp(new THREE.Color(0xffffff), 0.35);
+              m.material.opacity = 1.0;
+              m.material.transparent = false;
+              m.material.depthWrite = true;
+              if (m.material.emissive) {
+                m.material.emissive.copy(accentColor);
+                m.material.emissiveIntensity = Math.max(m.userData.origEmissiveIntensity, 0.45 + pulse * 0.35);
+              }
+            } else {
+              // 非選中部位：融入深色背景的低透明度暗影輪廓，完全不搶眼
+              m.material.color.copy(m.userData.origColor).multiplyScalar(0.28);
+              m.material.transparent = true;
+              m.material.opacity = 0.11;
+              m.material.depthWrite = false;
+              if (m.material.emissive && m.userData.origEmissive) {
+                m.material.emissive.copy(m.userData.origEmissive);
+                m.material.emissiveIntensity = 0;
+              }
+            }
+          }
+        });
+      }
+
+      if (focusSpotLight) {
+        if (hasFocusedPart && focusCount > 0) {
+          focusCenter.divideScalar(focusCount);
+          focusSpotLight.color.copy(accentColor);
+          focusSpotLight.position.set(curPan.x, curPan.y + 1.8, curPan.z);
+          focusSpotLight.intensity = 2.4 + pulse * 0.8;
+        } else {
+          focusSpotLight.intensity = 0;
+        }
+      }
+
+      // 動態粒子與機械運動
+      for (let i = 0; i < fluidParticles.length; i++) {
+        const fp = fluidParticles[i];
+        const t = (clock * 0.38 + fp.offset) % 1;
+        fp.mesh.position.copy(fp.curve.getPointAt(t));
+      }
+      for (let i = 0; i < opticalPulses.length; i++) {
+        const op = opticalPulses[i];
+        const t = (clock * 0.65 + op.offset) % 1;
+        op.mesh.position.copy(op.curve.getPointAt(t));
+      }
+      for (let i = 0; i < motorCoils.length; i++) {
+        const mc = motorCoils[i];
+        mc.mat.emissiveIntensity = 0.15 + Math.max(0, Math.sin(clock * 4 + mc.phase)) * 0.55;
+      }
+      for (let i = 0; i < handJoints.length; i++) {
+        const hj = handJoints[i];
+        const flex = 0.25 + 0.32 * Math.sin(clock * 1.8 - hj.delay);
+        hj.base.rotation.z = -flex;
+        if (hj.mid) hj.mid.rotation.z = -flex * 0.85;
+      }
+
+      // 3D 空間標註點即時投影對位
+      for (let i = 0; i < calloutPins.length; i++) {
+        const pin = calloutPins[i];
+        const targetPart = animParts.find(p => p.userData.groupKey === pin.groupKey);
+        _projVec.copy(pin.baseAnchor);
+        if (targetPart) {
+          _projVec.addScaledVector(targetPart.userData.exOffset, curExplode);
+          if (activePartKey !== 'all' && activePartKey === pin.groupKey) {
+            _projVec.y += 0.14;
+          }
+        }
+        _projVec.project(camera);
+        const visible = _projVec.z < 1 && _projVec.x > -1.05 && _projVec.x < 1.05 && _projVec.y > -1.05 && _projVec.y < 1.05;
+        pin.el.style.opacity = visible ? '1' : '0';
+        pin.el.style.pointerEvents = visible ? 'auto' : 'none';
+        if (visible) {
+          pin.el.style.left = ((_projVec.x * 0.5 + 0.5) * w).toFixed(1) + 'px';
+          pin.el.style.top = ((-_projVec.y * 0.5 + 0.5) * h).toFixed(1) + 'px';
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    /* ================= 頁面資料渲染邏輯 ================= */
+    function renderIndustry(indKey) {
+      const safeKey = (indKey && Object.prototype.hasOwnProperty.call(DATA, indKey)) ? indKey : CURRENT_IND;
+      state.ind = safeKey;
+      state.stationIdx = 0;
+      state.filter = 'all';
+      state.search = '';
+      state.onlyXref = false;
+      const xBtn = $('#btnOnlyXref'); if (xBtn) xBtn.classList.remove('on');
+      activePartKey = 'all';
+      $('#searchInput').value = '';
+      document.body.dataset.ind = safeKey;
+
+      $$('.pill-btn[data-ind]').forEach(btn => btn.classList.toggle('active', btn.dataset.ind === safeKey));
+
+      const d = DATA[safeKey] || DATA[CURRENT_IND];
+      $('#heroEyebrow').textContent = d.eyebrow;
+      $('#heroTitle').textContent = d.title;
+      $('#heroDesc').textContent = d.desc;
+      $('#vpSubtitle').textContent = d.vpSub;
+      $('#vpModelName').textContent = d.vpModel;
+
+      $('#subsysTabs').innerHTML = d.stations.map((s, i) => `
+        <button type="button" class="subsys-btn ${i === 0 ? 'active' : ''}" data-st="${i}">${esc(s.code)} ${esc(s.name.split('（')[0])}</button>
+      `).join('');
+
+      updateExplodeSlider(0);
+      renderStation(0);
+      applyCameraPreset('overview');
+      buildIndustrialModel(safeKey);
+      buildCalloutPins(safeKey);
+
+      $('#kpiStrip').innerHTML = d.kpis.map(k => `
+        <div class="kpi-card">
+          <small>${esc(k.label)}</small>
+          <b>${esc(k.val)}</b>
+          <span>${esc(k.sub)}</span>
+        </div>
+      `).join('');
+
+      $('#archSubtitle').textContent = d.archSubtitle;
+      $('#archGrid').innerHTML = d.arch.map(a => `
+        <article class="card">
+          <h3>${esc(a.title)}</h3>
+          <p class="lead">${esc(a.lead)}</p>
+          <div class="svg-box">${a.svg}</div>
+          <div class="bar-list">
+            ${a.bars.map(b => `
+              <div class="bar-item">
+                <div class="bar-top"><span>${esc(b.name)}</span><b>${esc(b.val)}</b></div>
+                <div class="bar-track"><div class="bar-fill ${b.alt ? 'alt' : ''}" style="width:${b.pct}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        </article>
+      `).join('');
+
+      $('#timelineGrid').innerHTML = d.timeline.map(t => `
+        <div class="tl-card">
+          <time>${esc(t.time)}</time>
+          <h4>${esc(t.title)}</h4>
+          <p>${esc(t.desc)}</p>
+        </div>
+      `).join('');
+
+      $('#filterPills').innerHTML = Object.entries(d.groups).map(([k, v]) => `
+        <button type="button" class="flt-btn ${k === 'all' ? 'on' : ''}" data-grp="${k}">${esc(v)}</button>
+      `).join('');
+
+      renderRanking();
+
+      $('#debateGrid').innerHTML = d.debates.map(([title, bull, bear]) => `
+        <article class="debate-card">
+          <h3>${esc(title)}</h3>
+          <div class="deb-row" style="margin-bottom:10px;">
+            <span class="deb-tag bull">多</span>
+            <span>${esc(bull)}</span>
+          </div>
+          <div class="deb-row">
+            <span class="deb-tag bear">空</span>
+            <span>${esc(bear)}</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderStation(idx) {
+      state.stationIdx = idx;
+      const d = DATA[state.ind];
+      const st = d.stations[idx] || d.stations[0];
+
+      $$('.subsys-btn').forEach(b => b.classList.toggle('active', +b.dataset.st === idx));
+      calloutPins.forEach(p => p.el.classList.toggle('active', p.idx === idx));
+
+      $('#stCode').textContent = st.code;
+      $('#stIndex').textContent = `${String(idx + 1).padStart(2, '0')} / ${String(d.stations.length).padStart(2, '0')}`;
+      $('#stTitle').textContent = st.name;
+      $('#stDetail').textContent = st.detail;
+      $('#stMetric').textContent = st.metric;
+      $('#stMetricSub').textContent = st.metricSub;
+
+      const byCode = Object.fromEntries(d.companies.map(c => [c.c, c]));
+      $('#stChips').innerHTML = st.chips.map(code => {
+        const co = byCode[code];
+        if (!co) return '';
+        return `<button type="button" class="chip" data-go="${co.c}">${esc(co.n)} <b>${co.p}%</b></button>`;
+      }).join('');
+    }
+
+    function renderRanking() {
+      const d = DATA[state.ind];
+      const q = state.search.trim().toLowerCase();
+      const paletteMap = { ai: MIX_PALETTE, cpo: CPO_PALETTE, bot: BOT_PALETTE, fab: FAB_PALETTE, sub: SUB_PALETTE, mem: MEM_PALETTE, leo: LEO_PALETTE, osat: OSAT_PALETTE, opt: OPT_PALETTE, pas: PAS_PALETTE, thm: THM_PALETTE, icd: ICD_PALETTE, mat: MAT_PALETTE, waf: WAF_PALETTE, pwr: PWR_PALETTE, conn: CON_PALETTE, def: DEF_PALETTE, edg: EDG_PALETTE, ev: EV_PALETTE };
+      const palette = paletteMap[state.ind] || MIX_PALETTE;
+
+      const filtered = d.companies
+        .filter(c => state.filter === 'all' || c.grp.includes(state.filter))
+        .filter(c => !state.onlyXref || (Array.isArray(c.xref) && c.xref.length >= 2))
+        .filter(c => !q || c.n.toLowerCase().includes(q) || c.c.includes(q) || (c.d && c.d.toLowerCase().includes(q)) || (c.cu && c.cu.toLowerCase().includes(q)))
+        .sort((a, b) => b.p - a.p);
+
+      const tiers = [
+        { title: '高純度核心指標（占比 50% 以上）', sub: '該業務已是營收絕對主力，產業波動直接反映於財報', list: filtered.filter(c => c.p >= 50) },
+        { title: '主要成長引擎（占比 20% – 49%）', sub: '營收貢獻顯著，帶動整體毛利率與評價提升', list: filtered.filter(c => c.p >= 20 && c.p < 50) },
+        { title: '關鍵切入與放量初期（占比 20% 以下）', sub: '技術卡位關鍵環節，靜待下一世代放量放大比重', list: filtered.filter(c => c.p < 20) }
+      ];
+
+      let idx = 0;
+      const html = tiers.filter(t => t.list.length > 0).map(t => `
+        <div class="tier-block">
+          <h3 class="tier-title">${esc(t.title)}<small>${esc(t.sub)}・共 ${t.list.length} 家</small></h3>
+          ${t.list.map(c => {
+            idx++;
+            const isEst = c.q === 'c';
+            const rangeHtml = (c.hi - c.lo >= 2)
+              ? `<span class="rk-range" style="left:${c.lo}%;width:${c.hi - c.lo}%"></span>`
+              : '';
+            const mixSum = c.mix.reduce((acc, m) => acc + m[1], 0) || 1;
+            const xrefArr = Array.isArray(c.xref) ? c.xref : [];
+            const isXref = xrefArr.length >= 2;
+            const xrefBadge = isXref ? `<span class="tag-xref">跨 ${xrefArr.length} 產業</span>` : '';
+            const xrefBarHtml = isXref ? `
+              <div class="xref-bar">
+                <span class="xref-label">跨產業連動（點擊直達該產業法說卡）：</span>
+                ${xrefArr.map(xr => {
+                  const isCur = xr.k === state.ind;
+                  if (isCur) {
+                    return `<span class="xref-pill cur" style="background:${xr.color}">本頁：${esc(xr.l)} ${xr.p}%</span>`;
+                  }
+                  return `<a class="xref-pill" href="${xr.k}.html#stock=${encodeURIComponent(c.c)}"><i class="xref-dot" style="background:${xr.color}"></i>${esc(xr.l)} <b>${xr.p}%</b> ↗</a>`;
+                }).join('')}
+              </div>
+            ` : '';
+            const riskHtml = (Array.isArray(c.risk) && c.risk.length) ? `
+              <div class="risk-box">
+                <h5>潛在風險與檢驗點</h5>
+                <ul class="risk-ul">
+                  ${c.risk.map(rk => `<li>${esc(rk)}</li>`).join('')}
+                </ul>
+              </div>
+            ` : '';
+            return `
+              <button type="button" class="rk-row" data-code="${c.c}" aria-expanded="false">
+                <span class="rk-no">${idx}</span>
+                <span class="rk-name">
+                  ${esc(c.n)}
+                  <small>${esc(c.c)}・${esc(c.m)}</small>
+                  <span class="tag-detail">深度細節</span>
+                  ${xrefBadge}
+                  ${c.grp.map(g => `<span class="tag-pill">${esc(d.groups[g] || g)}</span>`).join('')}
+                </span>
+                <span class="rk-bar">
+                  <span class="rk-fill ${isEst ? 'est' : ''}" style="width:${Math.min(100, c.p)}%"></span>
+                  ${rangeHtml}
+                </span>
+                <span class="rk-pct">${c.p}%</span>
+              </button>
+              <div class="rk-drawer" hidden>
+                <div class="drawer-head">
+                  <b>${c.p}%</b>
+                  <span class="caliber-badge">${isEst ? '部門比重推算' : '法說揭露口徑'}</span>
+                  <span>${esc(c.per)}</span>
+                </div>
+                ${xrefBarHtml}
+                <div class="vz-grid">
+                  <div class="vz-col">
+                    <h4>產品定位、護城河與全球產能</h4>
+                    <ul class="vz-ul">
+                      <li><strong>關鍵產品與規格：</strong>${esc(c.d)}</li>
+                      <li><strong>核心客戶群：</strong>${esc(c.cu)}</li>
+                      ${c.moat ? `<li><strong>技術護城河：</strong>${esc(c.moat)}</li>` : ''}
+                      ${c.cap ? `<li><strong>產能與製造基地：</strong>${esc(c.cap)}</li>` : ''}
+                    </ul>
+                  </div>
+                  <div class="vz-col">
+                    <h4>2026Q3 法說深度解析與營收結構</h4>
+                    <div class="vz-tiles">
+                      ${c.tiles.map(tl => `
+                        <div class="vz-tile">
+                          <small>${esc(tl.l)}</small>
+                          <b>${esc(tl.v)}</b>
+                          <span>${esc(tl.s)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                    <p class="vz-summary"><strong>法說重點：</strong>${esc(c.w)}</p>
+                    <div>
+                      <div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:5px;">合併營收產品組合（%）</div>
+                      <div class="vz-mixbar">
+                        ${c.mix.map((m, mi) => `<i style="display:block;height:100%;width:${(m[1] / mixSum * 100).toFixed(1)}%;background:${palette[mi % palette.length]}"></i>`).join('')}
+                      </div>
+                      <ul class="vz-mixleg">
+                        ${c.mix.map((m, mi) => `<li><span><i style="background:${palette[mi % palette.length]}"></i>${esc(m[0])}</span><b class="tnum">${m[1]}%</b></li>`).join('')}
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="vz-col">
+                    <h4>2027–2028 催化劑與風險檢驗</h4>
+                    <ul class="vz-ul">
+                      ${c.next.map(nx => `<li>${esc(nx)}</li>`).join('')}
+                    </ul>
+                    ${riskHtml}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+
+      $('#rankContainer').innerHTML = html || '<div class="card"><p class="lead">找不到符合篩選條件的公司，請嘗試清除搜尋關鍵字或取消「僅看跨產業股」篩選。</p></div>';
+    }
+
+    function jumpToCompany(code) {
+      state.filter = 'all';
+      state.onlyXref = false;
+      const xBtn = $('#btnOnlyXref'); if (xBtn) xBtn.classList.remove('on');
+      state.search = '';
+      $('#searchInput').value = '';
+      $$('.flt-btn').forEach(b => b.classList.toggle('on', b.dataset.grp === 'all'));
+      renderRanking();
+
+      const row = $(`.rk-row[data-code="${code}"]`);
+      if (!row) return;
+      const drawer = row.nextElementSibling;
+      drawer.hidden = false;
+      row.setAttribute('aria-expanded', 'true');
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      row.classList.add('hit');
+      setTimeout(() => row.classList.remove('hit'), 2200);
+    }
+
+    /* ================= 全域事件綁定 ================= */
+    document.addEventListener('click', e => {
+      const indBtn = e.target.closest('.pill-btn[data-ind]');
+      if (indBtn) {
+        renderIndustry(indBtn.dataset.ind);
+        return;
+      }
+
+      const subBtn = e.target.closest('.subsys-btn');
+      if (subBtn) {
+        const idx = +subBtn.dataset.st;
+        focusOnStation(idx);
+        return;
+      }
+
+      const camBtn = e.target.closest('.preset-btn[data-cam]');
+      if (camBtn) {
+        applyCameraPreset(camBtn.dataset.cam);
+        return;
+      }
+
+      const fltBtn = e.target.closest('.flt-btn[data-grp]');
+      if (fltBtn) {
+        state.filter = fltBtn.dataset.grp;
+        $$('.flt-btn').forEach(b => b.classList.toggle('on', b === fltBtn));
+        renderRanking();
+        return;
+      }
+
+      const goBtn = e.target.closest('[data-go]');
+      if (goBtn) {
+        jumpToCompany(goBtn.dataset.go);
+        return;
+      }
+
+      const rkRow = e.target.closest('.rk-row');
+      if (rkRow) {
+        const drawer = rkRow.nextElementSibling;
+        const willOpen = drawer.hidden;
+        drawer.hidden = !willOpen;
+        rkRow.setAttribute('aria-expanded', String(willOpen));
+      }
+    });
+
+    $('#explodeRange').addEventListener('input', e => {
+      updateExplodeSlider(+e.target.value);
+    });
+
+    $('#btnAutoRotate').addEventListener('click', e => {
+      state.autoRotate = !state.autoRotate;
+      e.currentTarget.classList.toggle('active', state.autoRotate);
+      e.currentTarget.textContent = `自動旋轉：${state.autoRotate ? '開' : '關'}`;
+    });
+
+    $('#btnResetView').addEventListener('click', () => {
+      activePartKey = 'all';
+      updateExplodeSlider(0);
+      applyCameraPreset('overview');
+    });
+
+    $('#btnOnlyXref').addEventListener('click', e => {
+      state.onlyXref = !state.onlyXref;
+      e.currentTarget.classList.toggle('on', state.onlyXref);
+      renderRanking();
+    });
+
+    $('#searchInput').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderRanking();
+    });
+
+    window.addEventListener('scroll', () => {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+      $('#scrollProgress').style.width = pct.toFixed(1) + '%';
+    }, { passive: true });
+
+    async function loadExternalIndustryData(indKey) {
+      const candidates = [
+        `./data/${indKey}.json?v=${Date.now()}`,
+        `./${indKey}.json?v=${Date.now()}`
+      ];
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const ext = await res.json();
+          if (ext && Array.isArray(ext.companies) && ext.companies.length > 0) {
+            DATA[indKey] = Object.assign({}, DATA[indKey], ext);
+            return true;
+          }
+        } catch (err) {
+          // 離線或檔案尚未上傳時，自動靜默退回內建備援資料，確保畫面永不損壞
+        }
+      }
+      return false;
+    }
+
+    window.addEventListener('load', async () => {
+      await loadExternalIndustryData(CURRENT_IND);
+      initThreeStage();
+      renderIndustry(CURRENT_IND);
+      const m = location.hash.match(/^#stock=([A-Za-z0-9-]+)$/);
+      if (m) {
+        setTimeout(() => jumpToCompany(m[1]), 120);
+      }
+    });
+  </script>
+</body>
+</html>

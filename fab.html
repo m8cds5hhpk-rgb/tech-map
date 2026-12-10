@@ -1,0 +1,2275 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>廠務設備｜硬體結構與台股供應鏈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-body: #f4f4f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #ebebea;
+      --bg-pill: #e6e6e4;
+      --ink-1: #141518;
+      --ink-2: #4b4f58;
+      --ink-3: #838894;
+      --line: rgba(20, 21, 24, 0.08);
+      --line-strong: rgba(20, 21, 24, 0.16);
+      --accent: #e65100;
+      --accent-2: #b45309;
+      --accent-soft: rgba(230, 81, 0, 0.09);
+      --accent-glow: rgba(230, 81, 0, 0.25);
+      --shadow-card: 0 12px 36px -10px rgba(20, 21, 24, 0.06), 0 2px 6px -1px rgba(20, 21, 24, 0.04);
+      --shadow-float: 0 20px 50px -12px rgba(20, 21, 24, 0.12), 0 4px 12px -2px rgba(20, 21, 24, 0.05);
+      --sans: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --serif: "Noto Serif TC", Georgia, serif;
+    }
+
+    body[data-ind="cpo"] {
+      --accent: #c2185b;
+      --accent-2: #4338ca;
+      --accent-soft: rgba(194, 24, 91, 0.09);
+      --accent-glow: rgba(194, 24, 91, 0.25);
+    }
+
+    body[data-ind="bot"] {
+      --accent: #0052cc;
+      --accent-2: #475569;
+      --accent-soft: rgba(0, 82, 204, 0.09);
+      --accent-glow: rgba(0, 82, 204, 0.24);
+    }
+
+    body[data-ind="fab"] {
+      --accent: #0d9488;
+      --accent-2: #0369a1;
+      --accent-soft: rgba(13, 148, 136, 0.09);
+      --accent-glow: rgba(13, 148, 136, 0.25);
+    }
+
+    body[data-ind="sub"] {
+      --accent: #d97706;
+      --accent-2: #92400e;
+      --accent-soft: rgba(217, 119, 6, 0.10);
+      --accent-glow: rgba(217, 119, 6, 0.26);
+    }
+
+    body[data-ind="mem"] {
+      --accent: #6d28d9;
+      --accent-2: #2563eb;
+      --accent-soft: rgba(109, 40, 217, 0.09);
+      --accent-glow: rgba(109, 40, 217, 0.25);
+    }
+
+    body[data-ind="leo"] {
+      --accent: #0e6e8c;
+      --accent-2: #d97706;
+      --accent-soft: rgba(14, 110, 140, 0.10);
+      --accent-glow: rgba(14, 110, 140, 0.28);
+    }
+
+    body[data-ind="osat"] {
+      --accent: #e11d48;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(225, 29, 72, 0.09);
+      --accent-glow: rgba(225, 29, 72, 0.26);
+    }
+
+    body[data-ind="opt"] {
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --accent-soft: rgba(2, 132, 199, 0.09);
+      --accent-glow: rgba(2, 132, 199, 0.26);
+    }
+
+    body[data-ind="pas"] {
+      --accent: #b45309;
+      --accent-2: #047857;
+      --accent-soft: rgba(180, 83, 9, 0.10);
+      --accent-glow: rgba(180, 83, 9, 0.26);
+    }
+
+    body[data-ind="thm"] {
+      --accent: #dc2626;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(220, 38, 38, 0.09);
+      --accent-glow: rgba(220, 38, 38, 0.26);
+    }
+
+    body[data-ind="icd"] {
+      --accent: #4f46e5;
+      --accent-2: #0d9488;
+      --accent-soft: rgba(79, 70, 229, 0.09);
+      --accent-glow: rgba(79, 70, 229, 0.26);
+    }
+
+    body[data-ind="mat"] {
+      --accent: #059669;
+      --accent-2: #2563eb;
+      --accent-soft: rgba(5, 150, 105, 0.09);
+      --accent-glow: rgba(5, 150, 105, 0.26);
+    }
+
+    body[data-ind="waf"] {
+      --accent: #0369a1;
+      --accent-2: #0d9488;
+      --accent-soft: rgba(3, 105, 161, 0.10);
+      --accent-glow: rgba(3, 105, 161, 0.26);
+    }
+
+    body[data-ind="pwr"] {
+      --accent: #ca8a04;
+      --accent-2: #0f766e;
+      --accent-soft: rgba(202, 138, 4, 0.10);
+      --accent-glow: rgba(202, 138, 4, 0.26);
+    }
+    body[data-ind="conn"] {
+      --accent: #0891b2;
+      --accent-2: #d97706;
+      --accent-soft: rgba(8, 145, 178, 0.10);
+      --accent-glow: rgba(8, 145, 178, 0.26);
+    }
+    body[data-ind="def"] {
+      --accent: #3f6212;
+      --accent-2: #475569;
+      --accent-soft: rgba(63, 98, 18, 0.10);
+      --accent-glow: rgba(63, 98, 18, 0.26);
+    }
+    body[data-ind="edg"] {
+      --accent: #7c3aed;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(124, 58, 237, 0.10);
+      --accent-glow: rgba(124, 58, 237, 0.26);
+    }
+    body[data-ind="ev"] {
+      --accent: #15803d;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(21, 128, 61, 0.10);
+      --accent-glow: rgba(21, 128, 61, 0.26);
+    }
+
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-body);
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.35s ease;
+    }
+
+    .num { font-family: var(--serif); font-weight: 900; font-variant-numeric: tabular-nums; }
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    /* 頂部懸浮膠囊導覽列 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(244, 244, 242, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; letter-spacing: -0.02em; color: var(--ink-1); }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      transition: background-color 0.3s, box-shadow 0.3s;
+    }
+
+    /* 產業切換膠囊控制器 */
+    .ind-switch {
+      display: inline-flex;
+      background: var(--bg-pill);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      gap: 2px;
+    }
+    a.brand { text-decoration: none; }
+    .pill-btn {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+    }
+    .pill-btn:hover { color: var(--ink-1); }
+    .pill-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(20, 21, 24, 0.08);
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.on {
+      color: var(--ink-1);
+      background: rgba(20, 21, 24, 0.05);
+    }
+
+    .progress-bar {
+      height: 2px;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear, background-color 0.3s;
+    }
+
+    /* 主容器 */
+    .container { max-width: 1360px; margin: 0 auto; padding: 28px 24px 96px; }
+
+    /* Hero 標題區 */
+    .hero-head {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: clamp(32px, 4vw, 52px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--ink-1);
+    }
+    .hero-desc {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 15.5px;
+      line-height: 1.75;
+    }
+
+    /* 3D 結構解剖主舞台 */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 44px;
+    }
+    .viewport-card {
+      position: relative;
+      background: radial-gradient(circle at 50% 42%, #192231 0%, #0d131d 68%, #070a10 100%);
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 22px 50px -12px rgba(7, 10, 16, 0.45);
+      min-height: 540px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #stageCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #stageCanvas:active { cursor: grabbing; }
+
+    .vp-top {
+      position: relative;
+      z-index: 10;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .vp-badge {
+      pointer-events: auto;
+      background: rgba(15, 21, 32, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 8px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .vp-badge small { display: block; font-size: 11px; font-weight: 700; color: #ff8a3d; letter-spacing: 0.08em; }
+    body[data-ind="cpo"] .vp-badge small { color: #ff6ec7; }
+    body[data-ind="bot"] .vp-badge small { color: #60a5fa; }
+    body[data-ind="fab"] .vp-badge small { color: #2dd4bf; }
+    body[data-ind="sub"] .vp-badge small { color: #fbbf24; }
+    body[data-ind="mem"] .vp-badge small { color: #a78bfa; }
+    body[data-ind="leo"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="osat"] .vp-badge small { color: #fb7185; }
+    body[data-ind="opt"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="pas"] .vp-badge small { color: #fbbf24; }
+    body[data-ind="thm"] .vp-badge small { color: #f87171; }
+    body[data-ind="icd"] .vp-badge small { color: #818cf8; }
+    body[data-ind="mat"] .vp-badge small { color: #34d399; }
+    body[data-ind="waf"] .vp-badge small { color: #38bdf8; }
+    .vp-badge b { font-size: 14px; font-weight: 700; color: #f8fafc; }
+
+    .vp-actions {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+    .ctrl-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 21, 32, 0.84);
+      backdrop-filter: blur(14px);
+      color: #e2e8f0;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+    .ctrl-btn:hover { background: rgba(30, 41, 59, 0.95); border-color: rgba(255, 255, 255, 0.35); color: #fff; transform: translateY(-1px); }
+    .ctrl-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* 3D 空間懸浮標註點（深色玻璃膠囊） */
+    .callout-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+      overflow: hidden;
+    }
+    .callout-pin {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: auto;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px 5px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(13, 19, 29, 0.84);
+      backdrop-filter: blur(12px);
+      color: #f1f5f9;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s;
+      white-space: nowrap;
+    }
+    .callout-pin:hover {
+      background: rgba(30, 41, 59, 0.96);
+      border-color: #ffffff;
+      color: #ffffff;
+      z-index: 12;
+    }
+    .callout-pin.active {
+      background: var(--accent);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 22px var(--accent-glow), 0 8px 20px rgba(0, 0, 0, 0.5);
+      z-index: 13;
+    }
+    .callout-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff8a3d;
+      box-shadow: 0 0 8px #ff8a3d;
+      flex: none;
+    }
+    body[data-ind="cpo"] .callout-dot { background: #ff6ec7; box-shadow: 0 0 8px #ff6ec7; }
+    body[data-ind="bot"] .callout-dot { background: #60a5fa; box-shadow: 0 0 8px #60a5fa; }
+    body[data-ind="fab"] .callout-dot { background: #2dd4bf; box-shadow: 0 0 8px #2dd4bf; }
+    body[data-ind="sub"] .callout-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+    body[data-ind="mem"] .callout-dot { background: #a78bfa; box-shadow: 0 0 8px #a78bfa; }
+    body[data-ind="leo"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="osat"] .callout-dot { background: #fb7185; box-shadow: 0 0 8px #fb7185; }
+    body[data-ind="opt"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="pas"] .callout-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+    body[data-ind="thm"] .callout-dot { background: #f87171; box-shadow: 0 0 8px #f87171; }
+    body[data-ind="icd"] .callout-dot { background: #818cf8; box-shadow: 0 0 8px #818cf8; }
+    body[data-ind="mat"] .callout-dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
+    body[data-ind="waf"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    .callout-pin.active .callout-dot { background: #ffffff; box-shadow: 0 0 8px #ffffff; }
+    .callout-code { opacity: 0.78; font-weight: 600; font-size: 11px; }
+
+    /* 底部爆炸拆解與鏡位控制條（深色系） */
+    .vp-bottom {
+      position: relative;
+      z-index: 10;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .explode-box {
+      pointer-events: auto;
+      background: rgba(15, 21, 32, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 7px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .explode-box label { font-size: 12.5px; font-weight: 700; color: #e2e8f0; white-space: nowrap; }
+    .explode-box input[type="range"] {
+      width: 130px;
+      accent-color: #ff8a3d;
+      cursor: pointer;
+    }
+    body[data-ind="cpo"] .explode-box input[type="range"] { accent-color: #ff6ec7; }
+    body[data-ind="bot"] .explode-box input[type="range"] { accent-color: #60a5fa; }
+    body[data-ind="fab"] .explode-box input[type="range"] { accent-color: #2dd4bf; }
+    body[data-ind="sub"] .explode-box input[type="range"] { accent-color: #fbbf24; }
+    body[data-ind="mem"] .explode-box input[type="range"] { accent-color: #a78bfa; }
+    body[data-ind="leo"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="osat"] .explode-box input[type="range"] { accent-color: #fb7185; }
+    body[data-ind="opt"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="pas"] .explode-box input[type="range"] { accent-color: #fbbf24; }
+    body[data-ind="thm"] .explode-box input[type="range"] { accent-color: #f87171; }
+    body[data-ind="icd"] .explode-box input[type="range"] { accent-color: #818cf8; }
+    body[data-ind="mat"] .explode-box input[type="range"] { accent-color: #34d399; }
+    body[data-ind="waf"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    .explode-val { font-size: 12.5px; font-weight: 700; color: #ff8a3d; min-width: 38px; text-align: right; }
+    body[data-ind="cpo"] .explode-val { color: #ff6ec7; }
+    body[data-ind="bot"] .explode-val { color: #60a5fa; }
+    body[data-ind="fab"] .explode-val { color: #2dd4bf; }
+    body[data-ind="sub"] .explode-val { color: #fbbf24; }
+    body[data-ind="mem"] .explode-val { color: #a78bfa; }
+    body[data-ind="leo"] .explode-val { color: #38bdf8; }
+    body[data-ind="osat"] .explode-val { color: #fb7185; }
+    body[data-ind="opt"] .explode-val { color: #38bdf8; }
+    body[data-ind="pas"] .explode-val { color: #fbbf24; }
+    body[data-ind="thm"] .explode-val { color: #f87171; }
+    body[data-ind="icd"] .explode-val { color: #818cf8; }
+    body[data-ind="mat"] .explode-val { color: #34d399; }
+    body[data-ind="waf"] .explode-val { color: #38bdf8; }
+    .cam-presets {
+      pointer-events: auto;
+      display: inline-flex;
+      background: rgba(15, 21, 32, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .preset-btn {
+      border: 0;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-btn.active, .preset-btn:hover { background: var(--accent); color: #fff; }
+
+    /* 右側說明卡片 */
+    .inspector-card {
+      background: var(--bg-surface);
+      border-radius: 26px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-card);
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .subsys-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .subsys-btn {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--bg-body);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+      transition: all 0.2s;
+      line-height: 1.35;
+    }
+    .subsys-btn:hover { border-color: var(--line-strong); color: var(--ink-1); background: #fff; }
+    .subsys-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .station-eye {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .station-title {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 900;
+      margin: 0 0 10px;
+      line-height: 1.3;
+      color: var(--ink-1);
+    }
+    .station-desc {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+    .kpi-box {
+      background: var(--bg-body);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--line);
+    }
+    .kpi-box b { font-family: var(--serif); font-size: 22px; font-weight: 900; color: var(--accent); white-space: nowrap; }
+    .kpi-box span { font-size: 13px; color: var(--ink-2); text-align: right; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+    .chip b { color: var(--accent); font-weight: 800; }
+    .chip.dev { color: var(--ink-3); border-style: dashed; }
+    .chip.dev b { color: var(--ink-3); font-weight: 600; }
+
+    /* 關鍵指標列 */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-card small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-3); margin-bottom: 6px; }
+    .kpi-card b { display: block; font-family: var(--serif); font-size: 28px; font-weight: 900; color: var(--ink-1); line-height: 1.15; }
+    .kpi-card span { display: block; font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+
+    /* 章節標題 */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 48px 0 18px;
+    }
+    .sec-head h2 {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 900;
+      margin: 0;
+      color: var(--ink-1);
+    }
+    .sec-head p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+
+    /* 技術圖解與 Bento 卡片 */
+    .bento-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .bento-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: var(--ink-1); }
+    .card p.lead { margin: 0 0 14px; font-size: 14.5px; color: var(--ink-2); line-height: 1.7; }
+
+    .svg-box {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #11151c;
+      margin-bottom: 14px;
+    }
+    .svg-box svg { display: block; width: 100%; height: auto; }
+    @keyframes dashFlow { to { stroke-dashoffset: -28; } }
+    .flow-line { animation: dashFlow 1.4s linear infinite; }
+
+    /* 水平比較長條 */
+    .bar-list { display: grid; gap: 12px; margin-top: 10px; }
+    .bar-item { display: grid; gap: 5px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; color: var(--ink-1); }
+    .bar-top b { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .bar-track { height: 10px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.5s ease; }
+    .bar-fill.alt { background: var(--accent-2); }
+
+    /* 時程時間軸 */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .tl-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      position: relative;
+    }
+    .tl-card time {
+      display: inline-block;
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tl-card h4 { margin: 0 0 6px; font-size: 15.5px; font-weight: 800; }
+    .tl-card p { margin: 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+
+    /* 台股純度排行榜 */
+    .rank-toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .flt-btn {
+      border: 1px solid var(--line);
+      background: var(--bg-body);
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .flt-btn:hover { color: var(--ink-1); border-color: var(--line-strong); }
+    .flt-btn.on { background: var(--ink-1); color: #fff; border-color: var(--ink-1); }
+
+    .search-box {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      color: var(--ink-1);
+      width: 240px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); background: #fff; }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      font-size: 13px;
+      color: var(--ink-2);
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+    .legend-bar i {
+      display: inline-block;
+      width: 22px;
+      height: 10px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .tier-block {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .tier-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 10px;
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .tier-title small { font-weight: 500; color: var(--ink-3); font-size: 13.5px; }
+
+    .rk-row {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      padding: 12px 6px;
+      display: grid;
+      grid-template-columns: 32px 280px 1fr 84px;
+      gap: 12px;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--sans);
+      color: var(--ink-1);
+      transition: background-color 0.15s;
+    }
+    .rk-row:last-of-type { border-bottom: 0; }
+    .rk-row:hover { background: var(--bg-body); border-radius: 10px; }
+    .rk-row.hit { background: var(--accent-soft); transition: background 1.5s; }
+    .rk-no { font-family: var(--serif); font-weight: 700; color: var(--ink-3); text-align: right; font-size: 14px; }
+    .rk-name { font-weight: 800; font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rk-name small { font-weight: 500; color: var(--ink-3); font-size: 13px; }
+    .tag-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    .tag-detail {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .rk-bar {
+      position: relative;
+      height: 14px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .rk-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: var(--accent);
+      border-radius: 999px;
+      min-width: 4px;
+    }
+    .rk-fill.est {
+      background: repeating-linear-gradient(135deg, var(--accent) 0 5px, rgba(255,255,255,0.45) 5px 9px);
+    }
+    .rk-range {
+      position: absolute;
+      top: 50%;
+      height: 2px;
+      background: var(--ink-1);
+      transform: translateY(-50%);
+    }
+    .rk-pct {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 18px;
+      text-align: right;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+    }
+    .rk-pct.sm { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+
+    /* 展開三欄式視覺化細節卡 */
+    .rk-drawer {
+      background: var(--bg-body);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      margin: 6px 0 12px;
+    }
+    .drawer-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px 16px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-head b { font-family: var(--serif); font-size: 22px; color: var(--accent); }
+    .drawer-head span { font-size: 13.5px; color: var(--ink-2); }
+    .caliber-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      color: var(--ink-1);
+    }
+
+    .vz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 16px;
+    }
+    .vz-col {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .vz-col h4 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+    .vz-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .vz-tile { background: var(--bg-body); border-radius: 10px; padding: 9px 11px; }
+    .vz-tile small { display: block; font-size: 12px; color: var(--ink-3); }
+    .vz-tile b { display: block; font-family: var(--serif); font-size: 17px; color: var(--ink-1); margin: 2px 0; }
+    .vz-tile span { display: block; font-size: 12px; color: var(--ink-2); line-height: 1.4; }
+
+    .vz-mixbar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--bg-subtle); }
+    .vz-mixleg { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; }
+    .vz-mixleg li { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--ink-2); }
+    .vz-mixleg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+
+    .vz-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 13.5px; color: var(--ink-2); }
+    .vz-ul li { position: relative; padding-left: 14px; line-height: 1.55; }
+    .vz-ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.58em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* 多空分歧 */
+    .debate-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .debate-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .debate-card h3 { margin: 0 0 12px; font-size: 17px; font-weight: 800; }
+    .deb-row { display: grid; grid-template-columns: 24px 1fr; gap: 8px 10px; align-items: start; font-size: 14px; color: var(--ink-2); }
+    .deb-tag {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 12px; font-weight: 800; color: #fff;
+    }
+    .deb-tag.bull { background: #0e7490; }
+    .deb-tag.bear { background: #be123c; }
+
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line-strong);
+      color: var(--ink-3);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    #webglFallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      z-index: 20;
+    }
+
+
+    /* 跨產業重疊與深度研究卡片增強樣式 */
+    .tag-xref {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #141518;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+    .xref-toggle {
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .xref-toggle:hover { background: var(--accent); color: #fff; }
+    .xref-toggle.on { background: var(--accent); color: #fff; box-shadow: 0 4px 12px var(--accent-glow); }
+
+    .xref-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+    }
+    .xref-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-2);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .xref-pill {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      color: var(--ink-1);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .xref-pill:hover {
+      background: #141518;
+      color: #fff;
+      border-color: #141518;
+      transform: translateY(-1px);
+    }
+    .xref-pill.cur {
+      color: #fff;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+    .xref-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: none;
+    }
+    .vz-summary {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.65;
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg-body);
+      border-radius: 10px;
+      border-left: 3px solid var(--accent);
+    }
+    .risk-box {
+      margin-top: 6px;
+      background: #fff5f5;
+      border: 1px solid rgba(190, 18, 60, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .risk-box h5 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #be123c;
+      letter-spacing: 0.06em;
+    }
+    .risk-ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 5px;
+      font-size: 12.8px;
+      color: #7f1d1d;
+    }
+    .risk-ul li {
+      position: relative;
+      padding-left: 12px;
+      line-height: 1.5;
+    }
+    .risk-ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.56em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #be123c;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-head, .stage-grid, .vz-grid { grid-template-columns: 1fr; }
+      .kpi-strip, .timeline-grid { grid-template-columns: repeat(2, 1fr); }
+      .bento-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .kpi-strip, .bento-2, .timeline-grid, .debate-grid, .subsys-tabs { grid-template-columns: 1fr; }
+      .rk-row { grid-template-columns: 26px 1fr 72px; }
+      .rk-bar { grid-column: 2 / 4; }
+      .viewport-card { min-height: 440px; }
+    }
+  </style>
+</head>
+<body data-ind="fab">
+
+  <!-- 頂部懸浮膠囊導覽列 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+            <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>硬體結構與台股供應鏈</span>
+      </a>
+      <div class="ind-switch" role="navigation" aria-label="切換產業主題" style="overflow-x:auto;max-width:100%;">
+        <a class="pill-btn" href="index.html">總覽</a>
+        <a class="pill-btn" href="ai.html">AI 伺服器</a>
+        <a class="pill-btn" href="cpo.html">矽光子 / 光通訊</a>
+        <a class="pill-btn" href="bot.html">人形機器人</a>
+        <a class="pill-btn active" href="fab.html">廠務設備</a>
+        <a class="pill-btn" href="sub.html">基板材料</a>
+        <a class="pill-btn" href="mem.html">記憶體</a>
+        <a class="pill-btn" href="leo.html">低軌衛星</a>
+        <a class="pill-btn" href="osat.html">封裝測試</a>
+        <a class="pill-btn" href="pas.html">被動元件</a>
+        <a class="pill-btn" href="thm.html">散熱</a>
+        <a class="pill-btn" href="icd.html">IC 設計</a>
+        <a class="pill-btn" href="mat.html">半導體材料</a>
+        <a class="pill-btn" href="waf.html">矽晶圓</a>
+        <a class="pill-btn" href="pwr.html">AI 電力重電</a>
+        <a class="pill-btn" href="conn.html">高速連接線束</a>
+        <a class="pill-btn" href="def.html">無人機軍工</a>
+        <a class="pill-btn" href="edg.html">邊緣AI與資安</a>
+        <a class="pill-btn" href="ev.html">電動車與自駕</a>
+      </div>
+
+      <nav class="nav-links" aria-label="頁面章節">
+        <a href="#sec-stage" class="on">3D 結構</a>
+        <a href="#sec-arch">技術架構</a>
+        <a href="#sec-timeline">量產時程</a>
+        <a href="#sec-rank">台股純度</a>
+        <a href="#sec-debate">多空分歧</a>
+      </nav>
+    </div>
+    <div class="progress-bar" id="scrollProgress"></div>
+  </header>
+
+  <main class="container">
+    <!-- Hero 標題區 -->
+    <section class="hero-head">
+      <div>
+        <div class="eyebrow" id="heroEyebrow">2026–2027 算力基礎設施</div>
+        <h1 class="hero-title" id="heroTitle">AI 伺服器：從機板到整櫃液冷</h1>
+      </div>
+      <p class="hero-desc" id="heroDesc">
+        單顆 GPU 功耗突破千瓦、整櫃功耗邁向 120 kW 以上，散熱從氣冷跨入水冷閉迴路，銅箔基板升級至 M8/M9。拖曳旋轉或點擊下方子系統按鈕，直接透視關鍵零件與台股受惠指標。
+      </p>
+    </section>
+
+    <!-- 3D 結構解剖主舞台 -->
+    <section class="stage-grid" id="sec-stage">
+      <div class="viewport-card">
+        <canvas id="stageCanvas"></canvas>
+        <div id="webglFallback"></div>
+        <div class="callout-layer" id="calloutLayer"></div>
+
+        <div class="vp-top">
+          <div class="vp-badge">
+            <small id="vpSubtitle">3D 結構即時檢視台</small>
+            <b id="vpModelName">NVL72 液冷運算托盤（Compute Tray）</b>
+          </div>
+          <div class="vp-actions">
+            <button type="button" class="ctrl-btn" id="btnAutoRotate">自動旋轉：關</button>
+            <button type="button" class="ctrl-btn" id="btnResetView">重置視角</button>
+          </div>
+        </div>
+
+        <div class="vp-bottom">
+          <div class="explode-box">
+            <label for="explodeRange">爆炸拆解</label>
+            <input type="range" id="explodeRange" min="0" max="100" value="0">
+            <span class="explode-val tnum" id="explodeVal">0%</span>
+          </div>
+          <div class="cam-presets" role="group" aria-label="視角預設">
+            <button type="button" class="preset-btn active" data-cam="overview">總覽</button>
+            <button type="button" class="preset-btn" data-cam="closeup">特寫</button>
+            <button type="button" class="preset-btn" data-cam="macro">微距</button>
+            <button type="button" class="preset-btn" data-cam="explode">全拆</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector-card">
+        <div>
+          <div class="subsys-tabs" id="subsysTabs"></div>
+          <div style="margin-top: 18px;">
+            <div class="station-eye">
+              <span id="stCode">模組 01</span>
+              <span id="stIndex">01 / 04</span>
+            </div>
+            <h2 class="station-title" id="stTitle">雙顆 GPU 封裝與 HBM 記憶體</h2>
+            <p class="station-desc" id="stDetail"></p>
+          </div>
+        </div>
+
+        <div class="kpi-box">
+          <b id="stMetric">高熱流密度封裝</b>
+          <span id="stMetricSub">CoWoS 先進封裝與多晶片互連</span>
+        </div>
+
+        <div>
+          <div style="font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.08em; margin-bottom: 8px;">台股關鍵供應鏈（點擊跳轉詳情）</div>
+          <div class="chip-row" id="stChips"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 四大關鍵數據指標列 -->
+    <section class="kpi-strip" id="kpiStrip"></section>
+
+    <!-- 技術架構與圖解 -->
+    <section id="sec-arch">
+      <div class="sec-head">
+        <h2>技術架構與規格演進</h2>
+        <p id="archSubtitle">從單點零組件升級到系統級整合，看清價值量往哪裡集中</p>
+      </div>
+      <div class="bento-2" id="archGrid"></div>
+    </section>
+
+    <!-- 量產時程 -->
+    <section id="sec-timeline">
+      <div class="sec-head">
+        <h2>2026 – 2028 量產與世代節奏</h2>
+        <p>決定零組件廠營收何時放量的關鍵時間點</p>
+      </div>
+      <div class="timeline-grid" id="timelineGrid"></div>
+    </section>
+
+    <!-- 台股純度排行榜 -->
+    <section id="sec-rank">
+      <div class="sec-head">
+        <h2>台股營收純度排行（核對 2026Q3 最新法說會）</h2>
+        <p>依「該產業相關營收占公司合併營收比重」排序，點擊任一列展開三欄式財務與產品細節卡</p>
+      </div>
+
+      <div class="rank-toolbar">
+        <div class="filter-pills" id="filterPills"></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="xref-toggle" id="btnOnlyXref">僅看跨產業重疊股</button>
+          <input type="search" class="search-box" id="searchInput" placeholder="搜尋公司、代號、產品或客戶">
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <span><i style="background:var(--accent)"></i>法說會或財報明確揭露比重</span>
+        <span><i style="background:repeating-linear-gradient(135deg,var(--accent) 0 5px,rgba(255,255,255,0.45) 5px 9px)"></i>未單獨拆出，依所屬部門比重推算</span>
+        <span>├─┤ 法說給出之區間範圍</span>
+      </div>
+
+      <div id="rankContainer"></div>
+    </section>
+
+    <!-- 市場多空分歧 -->
+    <section id="sec-debate">
+      <div class="sec-head">
+        <h2>市場看法分歧焦點</h2>
+        <p>同一項技術演進，樂觀與保守資金各自定價的關鍵</p>
+      </div>
+      <div class="debate-grid" id="debateGrid"></div>
+    </section>
+
+    <footer>
+      <span>數據口徑說明：核對各公司 2026 年第三季法說會簡報與財報公告；未單獨拆分之業務以所屬產品線比重推算並以斜紋標示。</span>
+      <span>3D 模型為工程結構示意，僅供產業研究參考，非投資建議。</span>
+    </footer>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    /* ================= 產業資料庫（核對 2026Q3 法說會數據） ================= */
+    const CURRENT_IND = 'fab';
+    const DATA = {
+      fab: {"eyebrow": "2026–2028 先進製程擴產潮", "title": "廠務設備：潔淨室、特氣供應與二次配工程", "desc": "晶圓代工 2 奈米與 CoWoS 先進封裝全球同步建廠，在機器設備進駐之前，無塵室空調（FFU）、特殊氣體與化學品供應系統（Hook-up）以及廢水/AMC 減排工程率先認列營收。", "vpSub": "3D 晶圓廠廠務檢視台", "vpModel": "先進製程潔淨室與 Sub-Fab 廠務管線模組", "kpis": [{"label": "晶圓代工 2026–2027 資本支出", "val": "逾 350–400 億美元", "sub": "海內外 10 座以上新廠同步推進"}, {"label": "廠務在手訂單能見度", "val": "直達 2027 年底", "sub": "龍頭廠在手訂單金額連創歷史新高"}, {"label": "機電二次配（Hook-up）", "val": "高毛利認列高峰", "sub": "隨 EUV 與先進封裝機台進駐放量"}, {"label": "AMC 氣態分子控制標準", "val": "2nm 嚴苛度倍增", "sub": "帶動精密化學濾網與監控設備需求"}], "stations": [{"id": "cleanroom", "code": "廠務 01", "name": "無塵室層流天花板與 FFU 過濾網組", "detail": "頂部鋁擠型龍骨網格配置高密度 FFU（風機過濾機組）與 ULPA 超低穿透率濾網，將潔淨空氣以垂直層流穩定下壓，維持微粒與 AMC 極低濃度。", "metric": "ISO Class 1–3 潔淨度", "metricSub": "垂直層流氣流與微振動抑制設計", "partKey": "cleanroom", "cam": "closeup", "pin": [0, 0.85, 0], "focus": {"target": [0, 0.72, 0], "az": 0.65, "pol": 0.78, "dist": 4.5, "explode": 45}, "chips": ["2404", "6196", "6139", "5536", "6691"]}, {"id": "gaschem", "code": "廠務 02", "name": "特殊氣體櫃（VMB）與超純化學品供應", "detail": "不鏽鋼雙層防爆氣體鋼瓶櫃與閥門分流箱（VMB），搭配高純度 PFA 管路，穩定輸送矽烷、氨氣與光阻液等關鍵製程材料至機台。", "metric": "ppb 級超高純度輸送", "metricSub": "全自動氣體偵測與緊急遮斷聯鎖", "partKey": "gaschem", "cam": "macro", "pin": [-1.45, 0.05, 0.65], "focus": {"target": [-1.35, -0.05, 0.5], "az": -0.45, "pol": 0.92, "dist": 3.8, "explode": 35}, "chips": ["6196", "3413", "6613", "6667"]}, {"id": "hookup", "code": "廠務 03", "name": "Sub-Fab 機電二次配（Hook-up）管線橋架", "detail": "無塵室下層（Sub-Fab）密集交錯的不鏽鋼工藝冷卻水（PCW）、超純水（UPW）、真空泵浦排氣管與匯流排，連接每一台微影與蝕刻設備。", "metric": "高毛利二次配工程", "metricSub": "隨先進製程機台進駐分批認列", "partKey": "hookup", "cam": "explode", "pin": [0.4, -0.42, 0.2], "focus": {"target": [0.2, -0.35, 0.1], "az": 0.82, "pol": 0.96, "dist": 4.4, "explode": 55}, "chips": ["2404", "6139", "5536", "6667", "2464"]}, {"id": "scrubber", "code": "廠務 04", "name": "尾氣處理（Local Scrubber）與水資源再生", "detail": "製程機台排出的含氟與毒性尾氣經電漿/燃燒式 Local Scrubber 分解洗滌，搭配超純水回收與綠色廠務節能系統，滿足 ESG 減碳規範。", "metric": "綠色廠務與零排放", "metricSub": "含氟尾氣處理與水資源循環設備", "partKey": "scrubber", "cam": "overview", "pin": [1.55, -0.08, -0.55], "focus": {"target": [1.35, -0.1, -0.4], "az": 0.92, "pol": 0.94, "dist": 3.9, "explode": 42}, "chips": ["6667", "5536", "6788", "3551"]}], "archSubtitle": "建廠工程分階段推進，土建機電先行、二次配與設備緊接放量", "arch": [{"title": "晶圓廠建廠資本支出認列節奏", "lead": "一座 12 吋先進製程晶圓廠從動土到量產歷時約 18–24 個月，廠務系統貫穿主體機電、無塵室與機台二次配三大階段。", "svg": "<svg viewBox=\"0 0 420 190\" role=\"img\" aria-label=\"晶圓廠建廠階段示意\">\n              <rect width=\"420\" height=\"190\" fill=\"#11151c\"/>\n              <rect x=\"20\" y=\"46\" width=\"112\" height=\"96\" rx=\"10\" fill=\"#132a2e\" stroke=\"#14b8a6\" stroke-width=\"1.5\"/>\n              <text x=\"76\" y=\"84\" fill=\"#5eead4\" font-size=\"12.5\" font-weight=\"700\" text-anchor=\"middle\">第一階段：主體機電</text>\n              <text x=\"76\" y=\"106\" fill=\"#94a3b8\" font-size=\"10.5\" text-anchor=\"middle\">電力、冰水主機、消防</text>\n              <path class=\"flow-line\" d=\"M132 94 H156\" stroke=\"#2dd4bf\" stroke-width=\"2.5\" stroke-dasharray=\"6 4\"/>\n              <rect x=\"156\" y=\"46\" width=\"112\" height=\"96\" rx=\"10\" fill=\"#132a2e\" stroke=\"#0ea5e9\" stroke-width=\"1.5\"/>\n              <text x=\"212\" y=\"84\" fill=\"#7dd3fc\" font-size=\"12.5\" font-weight=\"700\" text-anchor=\"middle\">第二階段：無塵室</text>\n              <text x=\"212\" y=\"106\" fill=\"#94a3b8\" font-size=\"10.5\" text-anchor=\"middle\">FFU、高架地板、AMC</text>\n              <path class=\"flow-line\" d=\"M268 94 H292\" stroke=\"#2dd4bf\" stroke-width=\"2.5\" stroke-dasharray=\"6 4\"/>\n              <rect x=\"292\" y=\"46\" width=\"108\" height=\"96\" rx=\"10\" fill=\"#1e293b\" stroke=\"#f59e0b\" stroke-width=\"1.5\"/>\n              <text x=\"346\" y=\"84\" fill=\"#fcd34d\" font-size=\"12.5\" font-weight=\"700\" text-anchor=\"middle\">第三階段：二次配</text>\n              <text x=\"346\" y=\"106\" fill=\"#94a3b8\" font-size=\"10.5\" text-anchor=\"middle\">特氣/化學品管線銜接</text>\n            </svg>", "bars": [{"name": "台積電 2nm 廠區廠務單廠工程規模", "val": "約 350–450 億元", "pct": 92}, {"name": "二次配（Hook-up）毛利率水準", "val": "約 18–25%", "pct": 76, "alt": true}]}, {"title": "AMC 氣態分子污染物控制與特氣安全", "lead": "2 奈米與 EUV 微影製程對氨氣、酸鹼氣體與有機揮發物極度敏感，無塵室必須導入化學濾網與全自動氣體監控櫃。", "svg": "<svg viewBox=\"0 0 420 190\" role=\"img\" aria-label=\"特氣與AMC過濾示意\">\n              <rect width=\"420\" height=\"190\" fill=\"#11151c\"/>\n              <rect x=\"28\" y=\"38\" width=\"150\" height=\"48\" rx=\"8\" fill=\"#1e293b\" stroke=\"#38bdf8\"/>\n              <text x=\"103\" y=\"66\" fill=\"#bae6fd\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">外氣空調箱 MAU＋化學濾網</text>\n              <path class=\"flow-line\" d=\"M178 62 H242\" stroke=\"#38bdf8\" stroke-width=\"2.5\" stroke-dasharray=\"6 4\"/>\n              <rect x=\"242\" y=\"38\" width=\"150\" height=\"48\" rx=\"8\" fill=\"#132a2e\" stroke=\"#2dd4bf\"/>\n              <text x=\"317\" y=\"66\" fill=\"#99f6e4\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">FFU 層流微環境控制</text>\n              <rect x=\"28\" y=\"108\" width=\"150\" height=\"48\" rx=\"8\" fill=\"#291d12\" stroke=\"#f59e0b\"/>\n              <text x=\"103\" y=\"136\" fill=\"#fde68a\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">VMB 特氣分流鋼瓶櫃</text>\n              <path class=\"flow-line\" d=\"M178 132 H242\" stroke=\"#fbbf24\" stroke-width=\"2.5\" stroke-dasharray=\"6 4\"/>\n              <rect x=\"242\" y=\"108\" width=\"150\" height=\"48\" rx=\"8\" fill=\"#2a151b\" stroke=\"#fb7185\"/>\n              <text x=\"317\" y=\"136\" fill=\"#fecdd3\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">Local Scrubber 尾氣洗滌</text>\n            </svg>", "bars": [{"name": "海外建廠（美/日/德）對廠務營收貢獻占比", "val": "已達 35–45%", "pct": 80}, {"name": "先進封裝 CoWoS 廠務擴產年增幅", "val": "逾 50%", "pct": 88, "alt": true}]}], "timeline": [{"time": "2026 Q3", "title": "台灣 2nm 廠區二次配高峰", "desc": "新竹與高雄 2 奈米晶圓廠進入機台進駐與二次配（Hook-up）密集認列期。"}, {"time": "2026 Q4", "title": "美日二期與 CoWoS 新廠動工", "desc": "美國亞利桑那二廠與台灣南科/嘉義先進封裝廠務大單陸續簽約入帳。"}, {"time": "2027 H1", "title": "海外廠務營收比重再攀升", "desc": "美、日、德三地建廠工程同步推進，在地化工程管理效益顯現。"}, {"time": "2027 H2–2028", "title": "A16 / 1.4nm 新世代廠區啟動", "desc": "背面供電與更嚴格潔淨度標準帶動新一輪廠務設備升級需求。"}], "groups": {"all": "全部", "clean": "無塵室與機電", "gas": "特氣與化學品供應", "scrub": "環保與尾氣處理", "sub": "製程設備與次系統"}, "companies": [{"c": "7734", "n": "印能科技", "m": "上櫃", "p": 94, "lo": 80, "hi": 100, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 94%）", "grp": ["sub"], "d": "先進封裝專用高壓除泡烤箱（VPA）、翹曲抑制系統（WSAS）與次世代面板級封裝熱製程機台", "cu": "台積電、日月光投控、Amkor、美光與全球一線先進封裝大廠", "w": "全球 CoWoS／先進封裝除泡機市占逾八成之獨霸股王級設備商，隨著晶片尺寸放大與翹曲問題加劇，單機售價與出貨量雙重躍升，毛利率高達 65%+。", "tiles": [{"l": "廠務設備純度", "v": "94%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "先進封裝專用高壓除泡烤箱（V", "s": "台積電"}, {"l": "純度區間／口徑", "v": "80% – 100%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 封裝測試"}], "mix": [["高壓除泡與翹曲抑制先進封裝設備", 94], ["耗材與技術維護服務", 6]], "next": ["CoWoS-L／SoIC 大尺寸封裝翹曲控制新機台放量", "切入面板級封裝（FOPLP）與 HBM 除泡製程", "美日歐海外晶圓與封測新廠裝機潮延續至 2028"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 94, "d_short": "先進封裝專用高壓除泡烤箱（VPA）"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 94, "d_short": "CoWoS／SoIC／FOPLP 先進封裝專用高"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「先進封裝專用高壓除泡烤箱（VPA）」切入 台積電 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "7556", "n": "意德士", "m": "上櫃", "p": 92, "lo": 78, "hi": 100, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 92%）", "grp": ["sub", "gas"], "d": "半導體前段蝕刻／薄膜製程專用全氟橡膠密封環（O-Ring）、真空吸盤與維修翻新", "cu": "台積電（主要大客戶）、聯電、美光與海外晶圓代工廠", "w": "台灣少數通過台積電最嚴苛先進製程驗證之全氟密封材大廠，隨 3nm／2nm 蝕刻道次增加與耗材定期更換需求，享有長尾高毛利。", "tiles": [{"l": "廠務設備純度", "v": "92%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "半導體前段蝕刻／薄膜製程專用", "s": "台積電（主要大客戶）"}, {"l": "純度區間／口徑", "v": "78% – 100%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 半導體材料"}], "mix": [["全氟橡膠密封材（O-Ring）與真空吸盤", 84], ["設備零組件維修與再生服務", 16]], "next": ["2nm 先進製程量產推升耐電漿全氟密封環消耗量", "竹東新廠產能開出承接大客戶美日海外廠訂單", "轉投資半導體真空吸盤與耗材貢獻擴大"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 92, "d_short": "半導體前段蝕刻／薄膜製程專用全氟橡膠密封環（O-"}, {"k": "mat", "l": "半導體材料", "color": "#059669", "p": 84, "d_short": "半導體先進製程耐電漿全氟橡膠密封材（O-Ring"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「半導體前段蝕刻／薄膜製程專用全氟橡膠密封環（O-Ring）」切入 台積電（主要大客戶） 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "6788", "n": "華景電", "m": "上櫃", "p": 90, "lo": 86, "hi": 94, "q": "a", "per": "2026Q3 法說揭露（晶圓微環境 AMC 防治設備占營收 90%）", "grp": ["clean"], "d": "晶圓微環境氣態分子污染物（AMC）防治設備、RFID 智慧傳載系統", "cu": "台積電（2nm 與先進製程廠區主力供應商）", "w": "專攻 2 奈米與 EUV 機台微環境 AMC 氣體防治設備，3Q26 營收與獲利創歷史新高，隨 2nm 廠區擴建滲透率大幅提升。此外，公司同時橫跨矽晶圓(90%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "AMC 防治設備純度", "v": "90%", "s": "3Q26 法說實績"}, {"l": "2nm 剛性需求", "v": "EUV 機台標配", "s": "防止微環境氣體污染良率"}, {"l": "純度區間／口徑", "v": "86% – 94%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 矽晶圓"}], "mix": [["微環境 AMC 防治設備", 72], ["RFID 廠務自動化系統", 18], ["其他", 10]], "next": ["高雄與新竹 2nm 廠區 AMC 設備密集交機", "2027 年海外晶圓廠 AMC 防治訂單認列", "跨產業協同放量：同步追蹤矽晶圓等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 90, "d_short": "晶圓微環境氣態分子污染物（AMC）防治設備"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 90, "d_short": "12 吋晶圓微環境 AMC 氣態分子污染防治設備"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「晶圓微環境氣態分子污染物（AMC）防治設備」切入 台積電（2nm 與先進製程廠區主力供應商） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨矽晶圓等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 台灣高雄、台灣新竹，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "6937", "n": "天虹", "m": "上市", "p": 90, "lo": 76, "hi": 100, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 90%）", "grp": ["sub"], "d": "半導體前段原子層沉積（ALD）、物理氣相沉積（PVD）設備與關鍵零組件耗材", "cu": "台灣與全球晶圓代工廠、第三代半導體（SiC）與先進封裝廠", "w": "台灣極少數成功自主研發半導體前段 ALD／PVD 薄膜沉積主機台的本土設備商，並切入先進封裝與面板級封裝製程，成長斜率陡峭。", "tiles": [{"l": "廠務設備純度", "v": "90%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "半導體前段原子層沉積（ALD", "s": "台灣與全球晶圓代工廠"}, {"l": "純度區間／口徑", "v": "76% – 100%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["ALD／PVD 自有品牌半導體製程設備", 55], ["半導體設備關鍵零組件與維修耗材", 45]], "next": ["自有品牌 ALD／PVD 機台導入先進封裝與 12 吋晶圓廠", "歐美與東南亞新客戶拓展拉升設備營收占比", "高毛利耗材與備品提供穩定現金流"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 90, "d_short": "半導體前段原子層沉積（ALD）"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「半導體前段原子層沉積（ALD）」切入 台灣與全球晶圓代工廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "3131-T", "n": "添鴻（弘塑子公司）", "m": "未上市", "p": 88, "lo": 84, "hi": 92, "q": "a", "per": "2026Q3 法說揭露（半導體濕製程特用化學品與廠務化學品供應占營收 88%）", "grp": ["gas", "scrub"], "d": "半導體晶圓與先進封裝蝕刻液、清洗液、特用化學品調配與供應", "cu": "台積電、日月光投控、全球晶圓代工與封測廠", "w": "弘塑集團旗下特用化學品核心，隨先進製程與 CoWoS 濕製程機台裝機量倍增，高毛利特用化學品消耗量同步穩定放大。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "半導體特化純度", "v": "88%", "s": "隨晶圓與封裝機台剛性消耗"}, {"l": "營運模式優勢", "v": "高黏著度耗材", "s": "裝機越多化學品用量越大"}, {"l": "純度區間／口徑", "v": "84% – 92%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["半導體特用化學品", 88], ["其他工業化學品", 12]], "next": ["2nm 與 CoWoS 濕製程化學品配方放量", "配合母公司設備裝機擴大耗材市占", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 88, "d_short": "半導體晶圓與先進封裝蝕刻液"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「半導體晶圓與先進封裝蝕刻液」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "3402", "n": "漢科", "m": "上櫃", "p": 88, "lo": 75, "hi": 99, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 88%）", "grp": ["gas", "clean"], "d": "半導體晶圓廠特殊氣體管路系統工程（Hook-up）、二次配工程與特氣供應設備", "cu": "台積電、美光、聯電、世界先進與海外晶圓廠", "w": "漢唐轉投資之半導體特氣管路與廠務系統工程大廠，跟隨晶圓雙雄與記憶體大廠赴美、日、德與新加坡建廠，在手訂單能見度高。", "tiles": [{"l": "廠務設備純度", "v": "88%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "半導體晶圓廠特殊氣體管路系統", "s": "台積電"}, {"l": "純度區間／口徑", "v": "75% – 99%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["半導體特殊氣體與化學品管路工程", 88], ["廠務設備銷售與駐廠維運", 12]], "next": ["台積電 2nm 台灣廠區與美國／日本／德國廠二次配工程認列", "新加坡與台灣記憶體廠務擴建訂單挹注", "駐廠維運長約提供高穩定度毛利"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 88, "d_short": "半導體晶圓廠特殊氣體管路系統工程（Hook-up"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「半導體晶圓廠特殊氣體管路系統工程（Hook-up）」切入 台積電 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "3413", "n": "京鼎", "m": "上市", "p": 88, "lo": 85, "hi": 91, "q": "a", "per": "2026Q3 法說揭露（半導體設備模組與備品占營收 88%）", "grp": ["sub", "gas"], "d": "蝕刻與薄膜沉積設備次系統模組、ALD 原子層沉積備品", "cu": "應用材料（Applied Materials）、晶圓代工大廠", "w": "3Q26 半導體設備與備品占營收高達 88%，受惠大客戶先進製程與 HBM 設備需求強勁，泰國新廠產能順利開出。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "半導體設備占比", "v": "88%", "s": "3Q26 法說實績"}, {"l": "泰國新廠", "v": "量產爬坡", "s": "支應美系設備大廠擴產"}, {"l": "純度區間／口徑", "v": "85% – 91%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["半導體製程設備模組", 68], ["耗材與備品（Spare Parts）", 20], ["自動化與其他", 12]], "next": ["2nm 世代薄膜與蝕刻模組放量", "泰國廠產能利用率持續提升", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 88, "d_short": "蝕刻與薄膜沉積設備次系統模組"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「蝕刻與薄膜沉積設備次系統模組」切入 應用材料（Applied Materials） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "製造與營運基地涵蓋 泰國，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "6613", "n": "朋億*", "m": "上櫃", "p": 88, "lo": 85, "hi": 91, "q": "a", "per": "2026Q3 法說揭露（半導體高潔淨度化學品與特氣供應系統占營收 88%）", "grp": ["gas"], "d": "超高純度化學品供應系統（CDS）、特殊氣體供應設備、廢溶劑再生系統", "cu": "台積電、聯電、美光、中芯、新加坡 VSMC", "w": "聖暉集團旗下特氣與化學品廠務核心，3Q26 半導體應用占比高達 88%，受惠台灣、新加坡與中國大陸晶圓廠同步建廠，毛利率維持 28% 以上。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "半導體特氣占比", "v": "88%", "s": "3Q26 法說實績"}, {"l": "區域多元優勢", "v": "台/星/中同步認列", "s": "單季毛利率表現亮眼"}, {"l": "純度區間／口徑", "v": "85% – 91%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["半導體特氣與化學品系統", 88], ["光電與其他工業工程", 12]], "next": ["新加坡與台灣 12 吋新廠特氣工程認列", "高純度化學品分流設備出貨增溫", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 88, "d_short": "超高純度化學品供應系統（CDS）"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「超高純度化學品供應系統（CDS）」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "製造與營運基地涵蓋 新加坡、中國大陸，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "6532", "n": "瑞耘", "m": "上櫃", "p": 86, "lo": 82, "hi": 90, "q": "a", "per": "2026Q3 法說揭露（半導體蝕刻與薄膜沉積設備關鍵零組件占營收 86%）", "grp": ["sub"], "d": "靜電吸盤（E-Chuck）、晶圓夾持環（Clamp Ring）、氣體擴散盤（Showerhead）", "cu": "應用材料（Applied Materials）、晶圓代工大廠", "w": "全球主要半導體前段設備商關鍵腔體零組件與耗材供應商，受惠 2nm 蝕刻與沉積設備裝機量增加，高毛利耗材更換需求穩健成長。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "半導體設備零件", "v": "86%", "s": "前段蝕刻/薄膜關鍵耗材"}, {"l": "高毛利優勢", "v": "靜電吸盤放量", "s": "2nm 設備腔體精密零件"}, {"l": "純度區間／口徑", "v": "82% – 90%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["半導體設備關鍵零組件", 86], ["光電與其他精密加工", 14]], "next": ["新產能開出支應美系設備大廠 2nm 訂單", "高單價靜電吸盤與陶瓷件比重提升", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 86, "d_short": "靜電吸盤（E-Chuck）"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「靜電吸盤（E-Chuck）」切入 應用材料（Applied Materials） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "6877", "n": "鏵友益", "m": "上櫃", "p": 86, "lo": 73, "hi": 96, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 86%）", "grp": ["sub"], "d": "先進封裝晶圓級／面板級自動光學檢測（AOI）、雷射微加工與智慧搬運自動化設備", "cu": "台積電先進封裝供應鏈、日月光投控、兩岸與東南亞封測大廠", "w": "半導體檢測與自動化設備黑馬，深耕 CoWoS 與 FOPLP 晶圓外觀檢驗與智慧搬運系統，搭上先進封裝設備本土化浪潮。", "tiles": [{"l": "廠務設備純度", "v": "86%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "先進封裝晶圓級／面板級自動光", "s": "台積電先進封裝供應鏈"}, {"l": "純度區間／口徑", "v": "73% – 96%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 封裝測試"}], "mix": [["半導體先進封裝檢測與自動化設備", 86], ["面板與 PCB 智慧檢測設備", 14]], "next": ["先進封裝晶圓級 AOI 檢驗設備獲一線大廠追加訂單", "FOPLP 面板級封裝專用自動化搬運與檢測機台出貨", "半導體設備占比攀升推升整體毛利率"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 86, "d_short": "先進封裝晶圓級／面板級自動光學檢測（AOI）"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 86, "d_short": "先進封裝（CoWoS／FOPLP）晶圓級／面板級"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「先進封裝晶圓級／面板級自動光學檢測（AOI）」切入 台積電先進封裝供應鏈 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "3680", "n": "家登", "m": "上櫃", "p": 85, "lo": 81, "hi": 89, "q": "a", "per": "2026Q3 法說揭露（晶圓與光罩傳載自動化設備與載具占 85%）", "grp": ["sub", "clean"], "d": "全自動光罩清洗與檢測設備、EUV 光罩傳載盒、12 吋 FOUP 晶圓載具", "cu": "台積電、ASML、Intel、美光", "w": "從耗材載具延伸至廠務端光罩自動化儲存與清洗機台，受惠 2nm 廠區全面建置自動化光罩傳載系統，營收與毛利同步走高。此外，公司同時橫跨半導體材料(85%)、矽晶圓(35%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "半導體設備與載具", "v": "85%", "s": "EUV 載具＋自動化機台"}, {"l": "2nm 建廠受惠", "v": "FOUP 大幅放量", "s": "海內外晶圓廠同步拉貨"}, {"l": "純度區間／口徑", "v": "81% – 89%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 半導體材料、矽晶圓"}], "mix": [["半導體傳載與自動化設備", 85], ["航太精密加工", 15]], "next": ["2027 年 CoWoS 大型載具與自動化機台認列", "美日新廠建置帶動光罩盒長約需求", "跨產業協同放量：同步追蹤半導體材料、矽晶圓等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 85, "d_short": "全自動光罩清洗與檢測設備"}, {"k": "mat", "l": "半導體材料", "color": "#059669", "p": 85, "d_short": "EUV 極紫外光罩傳載盒（POD）"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 35, "d_short": "12 吋前開式晶圓傳送盒（FOUP）"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「全自動光罩清洗與檢測設備」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨半導體材料、矽晶圓等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "6667", "n": "信紘科", "m": "上櫃", "p": 84, "lo": 80, "hi": 87, "q": "a", "per": "2026Q3 法說揭露（廠務供應系統與綠色製程占 84%）", "grp": ["gas", "scrub"], "d": "化學品供應系統（CDS）、特殊氣體二次配、製程廢液減量設備", "cu": "台積電、美光、聯電", "w": "3Q26 營收創單季歷史新高，受惠台灣 2 奈米廠區化學品供應系統與二次配大幅拉貨，綠色製程設備滲透率提升。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "廠務與綠色製程", "v": "84%", "s": "3Q26 法說實績"}, {"l": "成長動能", "v": "化學品供應系統", "s": "2nm 建廠核心受惠股"}, {"l": "純度區間／口徑", "v": "80% – 87%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["廠務供應系統（CDS/氣體）", 66], ["綠色製程與廢液處理", 18], ["其他", 16]], "next": ["跟隨大客戶海外廠區擴展二次配", "製程特殊廢液回收設備放量", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 84, "d_short": "化學品供應系統（CDS）"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「化學品供應系統（CDS）」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "2404", "n": "漢唐", "m": "上市", "p": 82, "lo": 78, "hi": 85, "q": "a", "per": "2026Q3 法說揭露（半導體無塵室與機電統包占營收逾八成）", "grp": ["clean"], "d": "晶圓廠無塵室整合工程、機電空調系統、二次配工程", "cu": "台積電、美光、華邦電", "w": "3Q26 受惠台灣 2 奈米廠區與美國廠工程密集認列，在手訂單維持千億元以上歷史高檔，毛利率穩健回升。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "半導體廠務占比", "v": "逾 80%", "s": "3Q26 法說口徑"}, {"l": "在手訂單規模", "v": "逾 1,000 億", "s": "台美同步建廠認列"}, {"l": "純度區間／口徑", "v": "78% – 85%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["半導體無塵室與機電", 82], ["光電與其他工程", 18]], "next": ["台灣高雄/新竹 2nm 廠二次配放量", "美國二廠與先進封裝廠務接單", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 82, "d_short": "晶圓廠無塵室整合工程"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「晶圓廠無塵室整合工程」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "製造與營運基地涵蓋 美國、台灣高雄、台灣新竹，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "3551", "n": "世禾", "m": "上櫃", "p": 82, "lo": 78, "hi": 86, "q": "a", "per": "2026Q3 法說揭露（半導體設備腔體零組件精密再生清洗占營收 82%）", "grp": ["sub", "scrub"], "d": "2nm 與 3nm 蝕刻/薄膜沉積機台腔體零件精密清洗、貴金屬回收與表面處理", "cu": "台積電（先進製程設備清洗主力）、聯電、美光", "w": "台灣半導體設備清洗龍頭，隨著 2nm 與 EUV 機台裝機量大幅增加，腔體零件定期再生清洗需求呈剛性倍增，毛利率逾 36%。此外，公司同時橫跨矽晶圓(82%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "半導體清洗純度", "v": "82%", "s": "3Q26 法說實績"}, {"l": "2nm 剛性需求", "v": "機台裝機量倍增", "s": "定期清洗維護不可或缺"}, {"l": "純度區間／口徑", "v": "78% – 86%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 矽晶圓"}], "mix": [["半導體設備零件再生清洗", 82], ["面板光電設備清洗", 18]], "next": ["台南與新竹新廠 2nm 清洗產能全面滿載", "先進封裝設備零組件清洗業務持續擴大", "跨產業協同放量：同步追蹤矽晶圓等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 82, "d_short": "2nm 與 3nm 蝕刻/薄膜沉積機台腔體零件精"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 82, "d_short": "2nm / 3nm 晶圓製程機台腔體零件精密再生"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「2nm 與 3nm 蝕刻/薄膜沉積機台腔體零件精密清洗」切入 台積電（先進製程設備清洗主力） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨矽晶圓等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 台灣台南、台灣新竹，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "4770", "n": "上品", "m": "上市", "p": 82, "lo": 78, "hi": 86, "q": "a", "per": "2026Q3 法說揭露（半導體廠務超高純度特化氟素樹脂槽車、儲槽與耐腐蝕管線占 82%）", "grp": ["gas"], "d": "半導體廠務 PTFE/PFA 內襯槽車、超高純度化學品儲槽、廠務耐腐蝕管件與化學品供應配件", "cu": "台積電、美光、聯電、國際電子級特用化學品大廠", "w": "全球半導體氟素樹脂（鐵氟龍）防腐蝕設備龍頭，無論台灣 2nm、美國亞利桑那或日本熊本建廠，所有超高純度酸鹼特化從槽車運輸到廠內管線皆須採用上品設備，毛利率常年逾 40%。此外，公司同時橫跨半導體材料(82%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "半導體廠務純度", "v": "82%", "s": "全球氟素樹脂槽車儲槽龍頭"}, {"l": "高毛利護城河", "v": "毛利率逾 40%", "s": "海內外晶圓廠建廠剛性標配"}, {"l": "純度區間／口徑", "v": "78% – 86%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 半導體材料"}], "mix": [["半導體廠務特化槽車與管件", 82], ["一般化工與其他工業", 18]], "next": ["2027 年美系與台系新晶圓廠二期特化廠務大單認列", "特化槽車換代與先進封裝濕製程耐腐蝕管件需求增溫", "跨產業協同放量：同步追蹤半導體材料等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 82, "d_short": "半導體廠務 PTFE/PFA 內襯槽車"}, {"k": "mat", "l": "半導體材料", "color": "#059669", "p": 82, "d_short": "半導體超高純度特用化學品氟素樹脂（PTFE/PF"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「半導體廠務 PTFE/PFA 內襯槽車」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨半導體材料等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 美國亞利桑那、日本，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "6187", "n": "萬潤", "m": "上櫃", "p": 80, "lo": 76, "hi": 84, "q": "a", "per": "2026Q3 法說揭露（半導體先進封裝點膠、植散熱片與 AOI 設備占營收逾八成）", "grp": ["sub"], "d": "CoWoS 點膠機、散熱片貼合機、晶圓級 AOI 自動光學檢測設備", "cu": "台積電（CoWoS 核心設備商）、日月光投控", "w": "受惠 CoWoS-L 擴產潮，點膠與檢測設備交機量連創歷史新高，並切入矽光子耦合與 FOPLP 新世代設備認證。此外，公司同時橫跨封裝測試(80%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "半導體設備純度", "v": "逾 80%", "s": "CoWoS 點膠與 AOI 主力"}, {"l": "技術延伸", "v": "切入 CPO 與 FOPLP", "s": "2027 訂單能見度高"}, {"l": "純度區間／口徑", "v": "76% – 84%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 封裝測試、矽光子 / 光通訊"}], "mix": [["半導體先進封裝設備", 80], ["被動元件設備與其他", 20]], "next": ["2027 年 CoWoS-L 與矽光子新設備放量", "海外封測廠擴產交機認列", "跨產業協同放量：同步追蹤封裝測試等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 80, "d_short": "CoWoS 點膠機"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 80, "d_short": "CoWoS 先進封裝底部填充點膠機（Underf"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 22, "d_short": "矽光子 CPO 光纖陣列（FAU）自動耦合貼合設"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「CoWoS 點膠機」切入 台積電（CoWoS 核心設備商） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨封裝測試等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "3131", "n": "弘塑", "m": "上櫃", "p": 78, "lo": 74, "hi": 82, "q": "a", "per": "2026Q3 法說揭露（先進封裝濕製程設備與廠務端清洗機占營收近八成）", "grp": ["sub"], "d": "CoWoS / SoIC 單晶圓清洗機、去光阻與蝕刻濕製程機台、特用化學品", "cu": "台積電、日月光投控、美光、Amkor", "w": "台灣先進封裝濕製程設備龍頭，在手訂單能見度排至 2027 年，二期新廠開出後交機量大幅提升，帶動營收與獲利連創新高。此外，公司同時橫跨半導體材料(28%)、矽光子 / CPO(22%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "半導體設備占比", "v": "約 78%", "s": "CoWoS 濕製程設備主力"}, {"l": "在手訂單", "v": "排程滿載至 2027", "s": "新廠產能倍增紓解交期"}, {"l": "純度區間／口徑", "v": "74% – 82%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 半導體材料、矽光子 / 光通訊"}], "mix": [["先進封裝與晶圓廠濕製程設備", 72], ["特用化學品耗材（添鴻）", 28]], "next": ["2027 年 CoWoS-L 與面板級封裝設備密集交機", "裝機基數擴大帶動耗材營收穩步成長", "跨產業協同放量：同步追蹤半導體材料、矽光子 / CPO等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 78, "d_short": "CoWoS / SoIC 單晶圓清洗機"}, {"k": "mat", "l": "半導體材料", "color": "#059669", "p": 28, "d_short": "（旗下添鴻科技）CoWoS 與晶圓級封裝蝕刻液"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 22, "d_short": "先進封裝單晶圓清洗機"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「CoWoS / SoIC 單晶圓清洗機」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨半導體材料、矽光子 / CPO等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "3583", "n": "辛耘", "m": "上市", "p": 78, "lo": 74, "hi": 82, "q": "a", "per": "2026Q3 法說揭露（自製濕製程設備與設備代理合計占營收近八成）", "grp": ["sub"], "d": "CoWoS 暫時性鍵合/解鍵合機、批次濕製程清洗機、12 吋再生晶圓", "cu": "台積電、日月光投控、美光", "w": "自製先進封裝濕製程設備產能滿載，交期排至 2027 年，加上代理國外大廠先進製程設備同步放量，3Q26 營收與獲利連創歷史新高。此外，公司同時橫跨半導體材料(22%)、矽晶圓(22%)、矽光子 / CPO(16%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "半導體設備占比", "v": "約 78%", "s": "自製設備＋國際大廠代理"}, {"l": "擴產進度", "v": "湖口新廠投產", "s": "自製 CoWoS 設備產能倍增"}, {"l": "純度區間／口徑", "v": "74% – 82%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 4 大產業", "s": "並涉足 半導體材料、矽晶圓 等"}], "mix": [["半導體設備代理與服務", 48], ["自製先進封裝濕製程設備", 30], ["12 吋再生晶圓", 22]], "next": ["2027 年 CoWoS-L 與面板級濕製程設備交機", "湖口新廠自製設備營收貢獻放大", "跨產業協同放量：同步追蹤半導體材料、矽晶圓、矽光子 / CP等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 78, "d_short": "CoWoS 暫時性鍵合/解鍵合機"}, {"k": "mat", "l": "半導體材料", "color": "#059669", "p": 22, "d_short": "12 吋高階半導體再生晶圓（Reclaim Wa"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 22, "d_short": "12 吋再生晶圓"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 16, "d_short": "矽光子晶圓級異質整合暫時性鍵合/解鍵合機（TBD"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「CoWoS 暫時性鍵合/解鍵合機」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨半導體材料、矽晶圓、矽光子 / CPO等 4 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 台灣湖口，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "6139", "n": "亞翔", "m": "上市", "p": 78, "lo": 74, "hi": 82, "q": "a", "per": "2026Q3 法說揭露（半導體與電子無塵室工程占營收近八成）", "grp": ["clean"], "d": "半導體無塵室統包、Sub-Fab 二次配、新加坡與台灣晶圓廠工程", "cu": "聯電、台積電、美光、世界先進新加坡廠", "w": "3Q26 單季營收與獲利表現亮眼，台灣榮工處與新加坡 12 吋晶圓廠無塵室專案同步進入認列高峰，在手訂單創高。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "半導體工程占比", "v": "約 78%", "s": "台灣＋新加坡雙引擎"}, {"l": "在手訂單", "v": "創歷史新高", "s": "能見度看至 2027 年底"}, {"l": "純度區間／口徑", "v": "74% – 82%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["半導體無塵室工程", 78], ["公共工程與生技", 22]], "next": ["新加坡 VSMC 12 吋廠無塵室認列", "台灣先進封裝廠務工程持續進帳", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 78, "d_short": "半導體無塵室統包"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「半導體無塵室統包」切入 聯電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "製造與營運基地涵蓋 新加坡，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "7769", "n": "鴻勁", "m": "上市", "p": 78, "lo": 66, "hi": 87, "q": "a", "per": "2026Q3 法說揭露（後段半導體自動化測試與溫控設備全球龍頭）", "grp": ["sub"], "d": "半導體後段高階測試分類機（Handler）、主動式溫控（ATC）與 Mega Tray 大封裝自動化機台", "cu": "台積電、日月光投控、京元電子、Amkor 與美系 AI 晶片巨頭", "w": "全球半導體後段 AI 晶片分選與溫控設備霸主，產能滿載並持續擴充，2027 年季產能上看 750 台。", "tiles": [{"l": "廠務設備純度", "v": "78%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "半導體後段高階測試分類機（H", "s": "台積電"}, {"l": "純度區間／口徑", "v": "66% – 87%", "s": "法說揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 5 大產業", "s": "並涉足 AI 伺服器、封裝測試 等"}], "mix": [["AI／HPC／ASIC 測試分類機與主動溫控系統（ATC）", 78], ["車用與一般 IC 分選機", 22]], "next": ["2027 年每季產能擴充至 750 台滿足 AI GPU／ASIC 訂單", "Mega Tray 大尺寸先進封裝分選機通過驗證量產", "CPO 測試機台成為 2027 下半年新動能"], "xref": [{"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 78, "d_short": "AI GPU／ASIC 專用高階測試分類機（Ha"}, {"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 78, "d_short": "半導體後段高階測試分類機（Handler）"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 78, "d_short": "AI GPU／ASIC 先進封裝系統級測試（SL"}, {"k": "thm", "l": "散熱", "color": "#dc2626", "p": 45, "d_short": "高功耗 AI 晶片測試用主動式液冷／冷媒溫控系統"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 20, "d_short": "矽光子／CPO 光電共封裝專用溫控測試分選機台與"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「半導體後段高階測試分類機（Handler）」切入 台積電 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "8027", "n": "鈦昇", "m": "上櫃", "p": 78, "lo": 66, "hi": 87, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 78%）", "grp": ["sub"], "d": "先進封裝雷射標記／開槽／切割機、電漿清洗機（Plasma）與玻璃基板（TGV）雷射改質設備", "cu": "台積電、日月光投控、Intel 與全球一線封測及載板大廠", "w": "台灣雷射與電漿半導體設備領導廠，率先切入 Intel 玻璃基板（TGV）雷射改質與 CoWoS／FOPLP 雷射製程，題材與實績兼具。", "tiles": [{"l": "廠務設備純度", "v": "78%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "先進封裝雷射標記／開槽／切割", "s": "台積電"}, {"l": "純度區間／口徑", "v": "66% – 87%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 封裝測試"}], "mix": [["半導體先進封裝雷射與電漿設備", 78], ["SiP 與軟板自動化設備", 22]], "next": ["玻璃基板（TGV）雷射改質設備隨次世代封裝放量", "CoWoS 與 FOPLP 雷射切割／電漿清洗機台持續交機", "美系 IDM 與台灣封測大廠資本支出帶動訂單"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 78, "d_short": "先進封裝雷射標記／開槽／切割機"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 78, "d_short": "先進封裝雷射標記／開槽／切割機"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「先進封裝雷射標記／開槽／切割機」切入 台積電 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "3580", "n": "友威科", "m": "上櫃", "p": 76, "lo": 65, "hi": 85, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 76%）", "grp": ["sub"], "d": "先進封裝電漿蝕刻機（Plasma Etching）、真空濺鍍機（PVD）與 EMI 濺鍍代工", "cu": "台積電、日月光投控、全球封測與車用／消費電子模組廠", "w": "台灣電漿乾蝕刻與真空鍍膜設備專家，電漿蝕刻機順利打入先進封裝（CoWoS／FOPLP）除膠渣與表面改質產線。", "tiles": [{"l": "廠務設備純度", "v": "76%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "先進封裝電漿蝕刻機（Plas", "s": "台積電"}, {"l": "純度區間／口徑", "v": "65% – 85%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 封裝測試"}], "mix": [["半導體先進封裝水平電漿蝕刻與鍍膜設備", 68], ["真空濺鍍代工與耗材服務", 32]], "next": ["FOPLP 面板級封裝與 CoWoS 電漿蝕刻機台接單暢旺", "車用電子與低軌衛星 EMI 真空鍍膜需求成長", "高毛利設備營收比重拉升優化獲利"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 76, "d_short": "先進封裝電漿蝕刻機（Plasma Etching"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 76, "d_short": "先進封裝（CoWoS／FOPLP）水平電漿蝕刻機"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「先進封裝電漿蝕刻機（Plasma Etching）」切入 台積電 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "6196", "n": "帆宣", "m": "上市", "p": 76, "lo": 72, "hi": 80, "q": "a", "per": "2026Q3 法說揭露（廠務工程與半導體設備代工合計占 76%）", "grp": ["clean", "gas", "sub"], "d": "特氣與化學品供應系統、廠務工程、EUV 次系統模組代工", "cu": "台積電、ASML、應用材料", "w": "3Q26 廠務工程與設備代工合計占 76%，美國廠工程逐步進入收尾並轉向高毛利二次配與 EUV 次系統模組出貨。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "半導體相關占比", "v": "76%", "s": "廠務工程＋設備代工"}, {"l": "在手訂單", "v": "逾 650 億元", "s": "能見度延伸至 2027"}, {"l": "純度區間／口徑", "v": "72% – 80%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["廠務系統與氣化工程", 44], ["半導體設備與模組代工", 32], ["平面顯示器與其他", 24]], "next": ["美國廠毛利率壓力解除回升", "EUV 次系統模組 2027 年出貨增溫", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 76, "d_short": "特氣與化學品供應系統"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「特氣與化學品供應系統」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "製造與營運基地涵蓋 美國，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "6691", "n": "洋基工程", "m": "上市", "p": 76, "lo": 72, "hi": 80, "q": "a", "per": "2026Q3 法說揭露（半導體與 AI 資料中心無塵室機電工程占營收逾七成五）", "grp": ["clean"], "d": "高科技無塵室恆溫恆濕空調（HVAC）、大型冰水主機與機電統包", "cu": "台積電、ASML、美系雲端資料中心與一線 PCB/載板廠", "w": "3Q26 隨 2nm 與先進封裝廠務工程密集入帳，在手訂單維持高檔，並積極拓展泰國與馬來西亞資料中心及 PCB 廠務市場。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "半導體與基建", "v": "約 76%", "s": "無塵室空調與機電統包"}, {"l": "在手訂單", "v": "維持歷史高檔", "s": "台灣＋泰國同步推進"}, {"l": "純度區間／口徑", "v": "72% – 80%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["半導體無塵室空調機電", 62], ["資料中心與 PCB 廠務", 24], ["其他商業與民生工程", 14]], "next": ["2027 年台灣 CoWoS 與泰國廠務認列高峰", "AI 資料中心大型冰水空調系統訂單擴大", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 76, "d_short": "高科技無塵室恆溫恆濕空調（HVAC）"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「高科技無塵室恆溫恆濕空調（HVAC）」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "製造與營運基地涵蓋 泰國、馬來西亞，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "6727", "n": "亞泰金屬", "m": "上櫃", "p": 76, "lo": 65, "hi": 85, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 76%）", "grp": ["sub"], "d": "AI 伺服器高速銅箔基板（CCL）專用立式／臥式含浸塗佈設備、複合材料含浸機", "cu": "台光電、台燿、聯茂、南亞及日韓泰系高階 CCL 大廠", "w": "全球高階銅箔基板（CCL）含浸設備市占逾七成之隱形冠軍，AI 伺服器 M8／M9 高速板材全球擴產潮直接引爆交機潮。", "tiles": [{"l": "廠務設備純度", "v": "76%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 伺服器高速銅箔基板（C", "s": "台光電"}, {"l": "純度區間／口徑", "v": "65% – 85%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 基板材料"}], "mix": [["高階 CCL 含浸塗佈設備", 76], ["軟板、碳纖複材與其他塗佈設備", 24]], "next": ["各大 CCL 廠於台灣、泰國與馬來西亞大舉擴充 M8／M9 產線", "高階含浸設備訂單能見度直達 2027 下半年", "軟板與航太碳纖複材塗佈設備拓展第二曲線"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 76, "d_short": "AI 伺服器高速銅箔基板（CCL）專用立式／臥式"}, {"k": "sub", "l": "基板材料", "color": "#d97706", "p": 42, "d_short": "高階高速銅箔基板（M8／M9 CCL）專用含浸塗"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「AI 伺服器高速銅箔基板（CCL）專用立式／臥式含浸塗佈設備」切入 台光電 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "6640", "n": "均華", "m": "上櫃", "p": 75, "lo": 70, "hi": 80, "q": "a", "per": "2026Q3 法說揭露（先進封裝設備占營收比重逾七成五）", "grp": ["sub"], "d": "晶片挑揀機（Chip Sorter）、高精度黏晶機（Die Bonder）", "cu": "台積電、日月光投控、京元電", "w": "受惠 CoWoS 與 WMCM 先進封裝擴產，晶片挑揀機市占居台灣第一，3Q26 先進封裝設備占比達 75% 以上。此外，公司同時橫跨矽光子 / CPO(18%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "先進封裝占比", "v": "逾 75%", "s": "3Q26 法說揭露"}, {"l": "主力設備", "v": "晶片挑揀機", "s": "台系封測與晶圓廠主力"}, {"l": "純度區間／口徑", "v": "70% – 80%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 矽光子 / 光通訊"}], "mix": [["先進封裝設備（CoWoS 等）", 75], ["傳統封裝與模具", 25]], "next": ["新一代高精度黏晶機驗證出貨", "2027 年先進封裝擴產訂單延續", "跨產業協同放量：同步追蹤矽光子 / CPO等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 75, "d_short": "晶片挑揀機（Chip Sorter）"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 18, "d_short": "光學引擎微米級高精度黏晶機（Die Bonder"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「晶片挑揀機（Chip Sorter）」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨矽光子 / CPO等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "3455", "n": "由田", "m": "上櫃", "p": 74, "lo": 63, "hi": 83, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 74%）", "grp": ["sub"], "d": "先進封裝（CoWoS／FOPLP）RDL 與黃光製程自動光學檢測（AOI）及載板檢測機", "cu": "台積電、日月光投控、欣興、南電與兩岸高階載板封測廠", "w": "成功由面板 AOI 華麗轉型為半導體先進封裝與載板檢測大廠，半導體檢測機台營收占比已過半，毛利率突破 50%。", "tiles": [{"l": "廠務設備純度", "v": "74%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "先進封裝（CoWoS／FOP", "s": "台積電"}, {"l": "純度區間／口徑", "v": "63% – 83%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 封裝測試"}], "mix": [["半導體先進封裝與 IC 載板 AOI 設備", 74], ["面板與 PCB 檢測設備", 26]], "next": ["CoWoS／FOPLP 與 RDL 黃光檢測設備放量交機", "東南亞封測與載板新廠裝機需求湧現", "半導體高毛利設備占比邁向七成以上"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 74, "d_short": "先進封裝（CoWoS／FOPLP）RDL 與黃光"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 74, "d_short": "先進封裝（CoWoS／FOPLP）RDL 黃光製"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「先進封裝（CoWoS／FOPLP）RDL 與黃光製程自動光學檢測（AOI）及載板檢測機」切入 台積電 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "6895", "n": "宏碩系統", "m": "上櫃", "p": 74, "lo": 63, "hi": 83, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 74%）", "grp": ["sub"], "d": "半導體離子植入機關鍵高壓耗材、微波真空管與異質金屬焊接精密零組件", "cu": "台積電、美系半導體設備龍頭（Applied Materials 等）、國防研究機構", "w": "全球極少數具備軍用行波管與超高真空異質焊接技術之廠家，獨家切入美系設備巨頭離子植入機關鍵耗材，毛利率長年逾 45%。", "tiles": [{"l": "廠務設備純度", "v": "74%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "半導體離子植入機關鍵高壓耗材", "s": "台積電"}, {"l": "純度區間／口徑", "v": "63% – 83%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 無人機軍工"}], "mix": [["半導體設備高階零組件與耗材", 62], ["國防微波真空管與航太特種組件", 38]], "next": ["美系設備大廠 2nm／先進製程離子植入機耗材拉貨倍增", "軍用雷達與飛彈用高功率微波真空管國防長約穩定", "新世代半導體真空腔體零件驗證通過"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 74, "d_short": "半導體離子植入機關鍵高壓耗材"}, {"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 38, "d_short": "國防雷達與飛彈導引系統專用高功率微波真空管（行波"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「半導體離子植入機關鍵高壓耗材」切入 台積電 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "5536", "n": "聖暉*", "m": "上櫃", "p": 72, "lo": 68, "hi": 76, "q": "a", "per": "2026Q3 法說揭露（半導體與高科技無塵室機電整合工程占營收逾七成）", "grp": ["clean", "scrub"], "d": "無塵室機電統包工程、綠能節能空調與製程水氣化整合", "cu": "台積電供應鏈、美光、日月光、東南亞電子與半導體廠", "w": "受惠台灣與東南亞半導體及資料中心建廠熱潮，在手訂單屢創歷史新高，旗下朋億* 專攻特氣供應系統形成集團綜效。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "高科技廠務占比", "v": "逾 72%", "s": "台灣＋東南亞雙引擎"}, {"l": "在手訂單", "v": "逾 350 億元", "s": "能見度延伸至 2027 年"}, {"l": "純度區間／口徑", "v": "68% – 76%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["半導體與高科技無塵室", 72], ["綠色節能與水氣化工程", 18], ["其他", 10]], "next": ["東南亞與台灣先進封裝無塵室工程認列", "資料中心液冷與機電統包接單成長", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 72, "d_short": "無塵室機電統包工程"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「無塵室機電統包工程」切入 台積電供應鏈 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "6664", "n": "群翊", "m": "上櫃", "p": 72, "lo": 61, "hi": 81, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 72%）", "grp": ["sub"], "d": "先進封裝（FOPLP／CoWoS）與高階 ABF 載板專用自動塗佈、曝光乾燥與烘烤設備", "cu": "台積電、日月光投控、欣興、景碩、全球高階載板與 PCB 廠", "w": "全球高階載板與封裝熱製程乾燥設備龍頭，乾燥／烘烤機台切入玻璃基板、面板級封裝（FOPLP）與先進封裝產線，獲利穩健。", "tiles": [{"l": "廠務設備純度", "v": "72%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "先進封裝（FOPLP／CoW", "s": "台積電"}, {"l": "純度區間／口徑", "v": "61% – 81%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 封裝測試"}], "mix": [["半導體先進封裝與高階載板乾燥塗佈設備", 72], ["一般 PCB 與自動化烘烤設備", 28]], "next": ["FOPLP 面板級封裝與玻璃基板熱製程設備認列放大", "東南亞（泰國）高階 PCB／載板廠擴建交機潮", "半導體應用營收比重持續突破新高"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 72, "d_short": "先進封裝（FOPLP／CoWoS）與高階 ABF"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 72, "d_short": "先進封裝（FOPLP／CoWoS）與玻璃基板專用"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「先進封裝（FOPLP／CoWoS）與高階 ABF 載板專用自動塗佈」切入 台積電 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "5443", "n": "均豪", "m": "上櫃", "p": 68, "lo": 64, "hi": 72, "q": "a", "per": "均豪（5443）2026Q3 法說揭露（半導體製程與先進封裝設備占營收比重近七成）", "grp": ["sub", "clean"], "d": "CMP 研磨拋光機、晶圓與面板級封裝設備、自動化智慧製造系統", "cu": "台積電、均華、志聖、半導體封測與面板廠", "w": "均豪（5443）與均華、志聖組成半導體設備聯盟，受惠晶圓廠與先進封裝擴產，半導體設備營收比重持續拉升並帶動獲利改善。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "半導體設備占比", "v": "約 68%", "s": "均豪（5443）半導體轉型放量"}, {"l": "設備聯盟綜效", "v": "G2C 聯盟合作", "s": "整合量測、黏晶與濕製程設備"}, {"l": "純度區間／口徑", "v": "64% – 72%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["半導體設備與自動化（推算）", 68], ["顯示器與綠能設備", 32]], "next": ["2027 年半導體先進封裝設備訂單持續放量", "提升自製設備與高毛利零組件比重", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 68, "d_short": "CMP 研磨拋光機"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「CMP 研磨拋光機」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "3581", "n": "博磊", "m": "上櫃", "p": 66, "lo": 56, "hi": 74, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 66%）", "grp": ["sub"], "d": "先進封裝晶圓植球機、雷射切割／測試介面治具與封裝精密耗材", "cu": "日月光投控、力成、京元電子及全球封測大廠", "w": "深耕後段封測設備與測試治具逾二十年，產品涵蓋晶圓植球、雷射切割與先進封裝測試介面，受惠 AI 晶片封測擴產。", "tiles": [{"l": "廠務設備純度", "v": "66%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "先進封裝晶圓植球機", "s": "日月光投控"}, {"l": "純度區間／口徑", "v": "56% – 74%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 封裝測試"}], "mix": [["半導體封測設備與雷射／植球機台", 54], ["測試介面治具與精密耗材", 46]], "next": ["先進封裝晶圓植球與測試介面治具出貨增長", "東南亞封測廠建置帶動後段設備外銷", "高階測試介面耗材拉高毛利率"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 66, "d_short": "先進封裝晶圓植球機"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 66, "d_short": "先進封裝晶圓植球機"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「先進封裝晶圓植球機」切入 日月光投控 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "2464", "n": "盟立", "m": "上市", "p": 65, "lo": 60, "hi": 70, "q": "a", "per": "2026Q3 法說揭露（半導體廠務 OHT 空中走行無人搬運車與自動化系統占 65%）", "grp": ["clean", "sub"], "d": "晶圓廠與 CoWoS 廠務 OHT 空中天車系統、Stocker 智慧晶圓倉儲系統", "cu": "台積電、日月光投控、美光、聯電", "w": "打破日商在半導體無塵室 OHT 空中天車的壟斷，成功打入台灣先進封裝與晶圓廠廠務自動化供應鏈，在手訂單創歷史新高。此外，公司同時橫跨人形機器人(7%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "半導體廠務自動化", "v": "約 65%", "s": "OHT 空中天車與智慧倉儲"}, {"l": "國產替代突破", "v": "打入先進封裝廠", "s": "取代日系大廠廠務搬運設備"}, {"l": "純度區間／口徑", "v": "60% – 70%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 人形機器人"}], "mix": [["半導體廠務自動化（OHT/Stocker）", 65], ["機器人關節與智能製造", 15], ["資訊系統整合", 20]], "next": ["2027 年先進封裝新廠 OHT 空中天車密集交機", "海外晶圓廠廠務自動化標案接單延續", "跨產業協同放量：同步追蹤人形機器人等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 65, "d_short": "晶圓廠與 CoWoS 廠務 OHT 空中天車系統"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 7, "d_short": "人形機器人諧波減速機與關節模組（合資盟英）"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「晶圓廠與 CoWoS 廠務 OHT 空中天車系統」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨人形機器人等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "7728", "n": "光焱科技", "m": "上櫃", "p": 65, "lo": 55, "hi": 73, "q": "a", "per": "2026Q3 法說揭露（2026H1 毛利率 63.66%，半導體檢測為最核心成長動能）", "grp": ["sub"], "d": "半導體晶圓級光電檢測設備（矽光子 PIC／車用 CIS 影像感測器／SPAD 檢測機台）", "cu": "台灣晶圓代工大廠、車用 CIS 晶片大廠與光電半導體廠", "w": "由科研級光電量測成功轉型半導體量產線檢測設備，毛利率高達 63.7%，車用 CIS 檢測已打入客戶量產線，矽光子設備成未來 5–10 年核心成長引擎。", "tiles": [{"l": "廠務設備純度", "v": "65%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "半導體晶圓級光電檢測設備（矽", "s": "台灣晶圓代工大廠"}, {"l": "純度區間／口徑", "v": "55% – 73%", "s": "法說揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 矽光子 / 光通訊"}], "mix": [["半導體光電與車用 CIS 量產檢測設備", 45], ["科研模擬光源與光電量測設備", 55]], "next": ["車用 CIS 影像感測器檢測機台穩定貢獻量產線營收", "矽光子 PIC 晶圓檢測設備由研發驗證切入量產線", "路竹新廠建置擴充半導體高階檢測機台交機量能"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 65, "d_short": "半導體晶圓級光電檢測設備（矽光子 PIC／車用 "}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 45, "d_short": "矽光子（PIC）晶圓級高通量光電檢測平台（Nig"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「半導體晶圓級光電檢測設備（矽光子 PIC／車用 CIS 影像感測器／SPAD 檢測機台）」切入 台灣晶圓代工大廠 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "2467", "n": "志聖", "m": "上市", "p": 64, "lo": 60, "hi": 68, "q": "a", "per": "2026Q3 法說揭露（半導體與先進封裝熱製程/烘烤/壓膜設備占營收比重逾六成）", "grp": ["sub"], "d": "CoWoS 與 3D IC 熱固化烘烤設備、真空壓膜機、高階 PCB 製程設備", "cu": "台積電、日月光投控、全球一線 PCB 與載板廠", "w": "受惠先進封裝產能大幅擴充，熱製程與壓膜設備在手訂單維持高檔，與均豪、均華深化半導體設備合作搶攻海內外大單。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "半導體設備占比", "v": "逾 64%", "s": "CoWoS 熱製程與壓膜設備"}, {"l": "在手訂單能見度", "v": "排程延伸至 2027", "s": "先進封裝擴產直接受惠"}, {"l": "純度區間／口徑", "v": "60% – 68%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["半導體與先進封裝設備", 64], ["高階 PCB 製程設備", 36]], "next": ["2027 年先進封裝設備密集交機認列", "擴充台灣與東南亞設備組裝產能", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 64, "d_short": "CoWoS 與 3D IC 熱固化烘烤設備"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「CoWoS 與 3D IC 熱固化烘烤設備」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "3167", "n": "大量", "m": "上市", "p": 64, "lo": 54, "hi": 72, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 64%）", "grp": ["sub"], "d": "先進封裝高精度背鑽機、PCB 成型機與半導體晶圓級量測／檢測設備", "cu": "台積電封裝供應鏈、欣興、金像電與全球高階伺服器板廠", "w": "高階 PCB 背鑽機全球市占領先，同時跨足半導體晶圓級量測（CMP 厚度／翹曲量測）設備，AI 伺服器與半導體雙引擎驅動。", "tiles": [{"l": "廠務設備純度", "v": "64%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "先進封裝高精度背鑽機", "s": "台積電封裝供應鏈"}, {"l": "純度區間／口徑", "v": "54% – 72%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 基板材料、矽光子 / 光通訊"}], "mix": [["高階伺服器 PCB 背鑽與成型機", 68], ["半導體晶圓與先進封裝量測設備", 32]], "next": ["AI 伺服器 20–40 層主板帶動高精度背鑽機大缺貨", "半導體先進封裝量測設備出貨占比快速攀升", "高毛利背鑽機與半導體設備推升獲利創新高"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 64, "d_short": "先進封裝高精度背鑽機"}, {"k": "sub", "l": "基板材料", "color": "#d97706", "p": 38, "d_short": "AI 伺服器超高層板專用高精度背鑽機"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 28, "d_short": "半導體晶圓與封裝級自動光學檢測（AOI）設備"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「先進封裝高精度背鑽機」切入 台積電封裝供應鏈 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "6192", "n": "巨路", "m": "上市", "p": 64, "lo": 54, "hi": 72, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 64%）", "grp": ["clean", "gas"], "d": "半導體廠務製程程控系統（DCS）、控制閥、氣體分析儀與電子級特氣系統整合", "cu": "台積電、中油、台塑、半導體晶圓廠與大型電廠", "w": "美商 Emerson 台灣與中國華東區主要代理暨系統整合商，深度切入半導體廠務程控、電廠與石化自動化，獲利與配息極為穩健。", "tiles": [{"l": "廠務設備純度", "v": "64%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "半導體廠務製程程控系統（DC", "s": "台積電"}, {"l": "純度區間／口徑", "v": "54% – 72%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["半導體與工業製程控制系統（程控）", 68], ["電子材料與設備通路", 32]], "next": ["台灣與海外晶圓廠擴建帶動程控儀表與閥門需求", "AI 資料中心與電廠智慧監控程控標案增加", "高毛利程控維護與備品業務穩健成長"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 64, "d_short": "半導體廠務製程程控系統（DCS）"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「半導體廠務製程程控系統（DCS）」切入 台積電 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "3030", "n": "德律", "m": "上市", "p": 62, "lo": 53, "hi": 69, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 62%）", "grp": ["sub"], "d": "AI 伺服器主板與先進封裝 3D AOI／3D SPI／3D X-Ray 自動檢測設備", "cu": "美系 AI 伺服器組裝廠、NVIDIA 生態系 ODM、全球汽車電子與封測廠", "w": "台灣板階自動光學與 X 光檢測龍頭，受惠 AI 伺服器主板元件密度暴增帶動 3D AOI／AXI 換機潮，並推出先進封裝檢測新機。", "tiles": [{"l": "廠務設備純度", "v": "62%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 伺服器主板與先進封裝 ", "s": "美系 AI 伺服器組裝廠"}, {"l": "純度區間／口徑", "v": "53% – 69%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 AI 伺服器、封裝測試"}], "mix": [["自動光學／錫膏／X 光檢測設備（AOI／SPI／AXI）", 86], ["電路板電性測試機（ICT）", 14]], "next": ["AI 伺服器主板與水冷模組產線擴充帶動高階 3D AOI 訂單", "半導體先進封裝晶圓／封裝級檢測新機台逐步放量", "毛利率站穩 55% 以上且高股息政策穩健"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 62, "d_short": "AI 伺服器主板與先進封裝 3D AOI／3D "}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 48, "d_short": "AI 伺服器高密度主板專用 3D AOI"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 22, "d_short": "半導體先進封裝晶圓級／封裝級自動光學檢測（AOI"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「AI 伺服器主板與先進封裝 3D AOI／3D SPI／3D X-Ray 自動檢測設備」切入 美系 AI 伺服器組裝廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "6517", "n": "保勝光學", "m": "上櫃", "p": 62, "lo": 53, "hi": 69, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 62%）", "grp": ["sub"], "d": "半導體光學檢測（AOI）高精密鏡頭、晶圓微影與航太／國防光學鏡頭元件", "cu": "全球半導體 AOI 檢測設備大廠、美國航太與國防光學客戶", "w": "台灣稀缺的大口徑玻璃光學鏡頭廠，專攻高毛利半導體檢測設備鏡頭與太空／軍工光學元件，避開手機紅海競爭。", "tiles": [{"l": "廠務設備純度", "v": "62%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "半導體光學檢測（AOI）高精", "s": "全球半導體 AOI 檢測設備大廠"}, {"l": "純度區間／口徑", "v": "53% – 69%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 無人機軍工、低軌衛星"}], "mix": [["半導體檢測設備與工業光學鏡頭", 62], ["航太、軍工與投影光學鏡頭", 38]], "next": ["AI 先進封裝 AOI 設備需求推升高階光學鏡頭出貨", "低軌衛星與無人機／軍工光學鏡頭認證放量", "大口徑客製化玻璃鏡片維繫高毛利結構"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 62, "d_short": "半導體光學檢測（AOI）高精密鏡頭"}, {"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 26, "d_short": "無人機長距離偵蒐大口徑玻璃鏡頭"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 22, "d_short": "低軌衛星光學通訊與太空遙測大口徑抗輻射玻璃鏡頭元"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「半導體光學檢測（AOI）高精密鏡頭」切入 全球半導體 AOI 檢測設備大廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "3535", "n": "晶彩科", "m": "上市", "p": 58, "lo": 49, "hi": 65, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 58%）", "grp": ["sub"], "d": "先進封裝（FOPLP／Micro LED）自動光學檢測（AOI）與量測修補設備", "cu": "面板級封裝大廠（群創等）、晶圓代工與封測廠、台灣面板廠", "w": "面板前段 AOI 龍頭，積極跨入面板級扇出封裝（FOPLP）與先進封裝檢測機台，隨 FOPLP 商業化進程加速具備轉型爆發力。", "tiles": [{"l": "廠務設備純度", "v": "58%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "先進封裝（FOPLP／Mic", "s": "面板級封裝大廠（群創等）"}, {"l": "純度區間／口徑", "v": "49% – 65%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["面板級封裝與先進封裝 AOI 設備", 58], ["TFT-LCD 與 Micro LED 檢測設備", 42]], "next": ["FOPLP 面板級封裝檢測機台獲台灣大廠採用交機", "2.5D／3D 先進封裝光學量測新設備驗證推進", "高毛利半導體設備占比提高改善獲利"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 58, "d_short": "先進封裝（FOPLP／Micro LED）自動光"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「先進封裝（FOPLP／Micro LED）自動光學檢測（AOI）與量測修補設備」切入 面板級封裝大廠（群創等） 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "6894", "n": "衛司特", "m": "上櫃", "p": 58, "lo": 49, "hi": 65, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 58%）", "grp": ["scrub"], "d": "半導體與 PCB 晶圓廠含銅廢液電解再生設備（BOO 駐廠模式）與金屬資源回收", "cu": "台積電、聯電、欣興、臻鼎-KY、日月光投控", "w": "獨創「BOO 駐廠設備＋再生銅管銷售」模式，協助晶圓廠與高階載板廠實現含銅廢液循環再生，毛利率與現金流極具防禦性。", "tiles": [{"l": "廠務設備純度", "v": "58%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "半導體與 PCB 晶圓廠含銅", "s": "台積電"}, {"l": "純度區間／口徑", "v": "49% – 65%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 半導體材料"}], "mix": [["含銅廢液電解再生設備與 BOO 營運", 68], ["再生銅金屬資源與耗材", 32]], "next": ["晶圓代工與東南亞高階載板新廠導入 BOO 再生設備", "ESG 綠色製造法規趨嚴推升滲透率", "隨裝機基數擴大享有高續約經常性收入"], "xref": [{"k": "mat", "l": "半導體材料", "color": "#059669", "p": 72, "d_short": "半導體與高階載板晶圓廠銅製程廢液電解再生系統"}, {"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 58, "d_short": "半導體與 PCB 晶圓廠含銅廢液電解再生設備（B"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「半導體與 PCB 晶圓廠含銅廢液電解再生設備（BOO 駐廠模式）與金屬資源回收」切入 台積電 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "3498", "n": "陽程", "m": "上櫃", "p": 54, "lo": 46, "hi": 60, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 54%）", "grp": ["sub"], "d": "先進封裝（FOPLP／CoWoS）與高階 PCB 自動化搬運（OHT／AMHS）及製程自動化系統", "cu": "鴻海集團、全球高階 PCB／載板廠、面板級封裝與自動化工廠", "w": "鴻海集團關係自動化設備廠，專攻整廠物流自動化與高階載板／面板級封裝搬運設備，搭上東南亞建廠與 FOPLP 自動化浪潮。", "tiles": [{"l": "廠務設備純度", "v": "54%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "先進封裝（FOPLP／CoW", "s": "鴻海集團"}, {"l": "純度區間／口徑", "v": "46% – 60%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["高階 PCB／封裝自動化搬運與製程設備", 68], ["智慧倉儲與工業自動化設備", 32]], "next": ["FOPLP 與高階載板廠自動化搬運設備接單回溫", "東南亞（泰國）PCB 聚落建廠帶動整廠自動化輸出", "AI 智慧工廠物流整合方案毛利改善"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 54, "d_short": "先進封裝（FOPLP／CoWoS）與高階 PCB"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「先進封裝（FOPLP／CoWoS）與高階 PCB 自動化搬運（OHT／AMHS）及製程自動化系統」切入 鴻海集團 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "6829", "n": "千附精密", "m": "上櫃", "p": 52, "lo": 48, "hi": 56, "q": "a", "per": "2026Q3 法說揭露（半導體前段設備真空腔體與光電精密件占合併營收 52%）", "grp": ["sub"], "d": "半導體前段蝕刻/薄膜沉積機台大型真空腔體（Chamber）、精密底座與光電設備關鍵件", "cu": "美系全球前兩大半導體設備龍頭、歐系微影設備供應鏈", "w": "同時掌握「半導體設備真空腔體（52%）＋美系軍工飛彈結構件（48%）」兩大高門檻賽道，嘉義馬稠後智慧新廠投產大幅擴充大型五軸加工產能，直接受惠 2nm 設備裝機潮。此外，公司同時橫跨無人機軍工(48%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "半導體與光電設備", "v": "52%", "s": "美系半導體設備龍頭腔體主力"}, {"l": "擴產引擎", "v": "嘉義馬稠後新廠", "s": "大型真空腔體五軸精密加工"}, {"l": "純度區間／口徑", "v": "48% – 56%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 無人機軍工"}], "mix": [["半導體設備真空腔體與光電", 52], ["國防軍工與航太發動機零件", 48]], "next": ["2027 年嘉義新廠半導體真空腔體產能爬坡放量", "隨 2nm 與 HBM 設備裝機潮帶動美系設備大廠追單", "跨產業協同放量：同步追蹤無人機軍工等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 52, "d_short": "半導體前段蝕刻/薄膜沉積機台大型真空腔體（Cha"}, {"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 48, "d_short": "美系愛國者飛彈控制箱與軍工結構件"}], "moat": "在廠務設備屬於高純度核心指標（營收占比逾五成），憑藉「半導體前段蝕刻/薄膜沉積機台大型真空腔體（Chamber）」切入 美系全球前兩大半導體設備龍頭 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨無人機軍工等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 台灣嘉義，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "6438", "n": "迅得", "m": "上市", "p": 45, "lo": 40, "hi": 50, "q": "a", "per": "2026Q3 法說揭露（半導體廠務 AMHS 智慧倉儲與晶圓搬運設備占營收逾四成五）", "grp": ["clean", "sub"], "d": "晶圓廠 AMHS 自動物料搬運系統、Stocker 智慧倉儲、CoWoS 廠務自動化設備", "cu": "台積電、日月光投控、欣興、景碩", "w": "成功由 PCB 自動化轉型半導體廠務搬運設備，受惠台灣 2nm 與先進封裝新廠導入大量 Stocker 與搬運系統，毛利率顯著優化。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "半導體廠務占比", "v": "約 45%", "s": "AMHS 智慧倉儲放量"}, {"l": "雙軸動能", "v": "半導體＋IC 載板", "s": "受惠 2nm 與 ABF 擴產"}, {"l": "純度區間／口徑", "v": "40% – 50%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["半導體廠務自動化設備", 45], ["IC 載板與 PCB 自動化設備", 55]], "next": ["2027 年半導體設備營收比重挑戰過半", "隨晶圓代工赴美日建廠輸出搬運系統", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 45, "d_short": "晶圓廠 AMHS 自動物料搬運系統"}], "moat": "在廠務設備屬於主要成長引擎（營收占比 20–49%），憑藉「晶圓廠 AMHS 自動物料搬運系統」切入 台積電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "6125", "n": "廣運", "m": "上櫃", "p": 42, "lo": 38, "hi": 46, "q": "c", "per": "2026Q3 法說推算（半導體自動化搬運 AMHS 設備、無塵室天車與子公司盛新材料 SiC 布局）", "grp": ["clean", "sub"], "d": "晶圓廠與封測廠 AMHS 自動物料搬運系統、空中天車（OHT）、智慧倉儲與液冷系統", "cu": "台灣晶圓代工與封測大廠、國際物流自動化與 AI 資料中心客戶", "w": "深耕自動化整廠物流與半導體搬運設備，結合旗下盛新材料（SiC 基板）與兩相浸沒式液冷團隊，全面由傳統自動化轉型為半導體廠務自動化與 AI 散熱整合商。此外，公司同時橫跨AI 伺服器(18%)、散熱(18%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "自動化與半導體", "v": "約 42%", "s": "半導體 AMHS＋智慧物流"}, {"l": "集團轉投資", "v": "盛新材料（SiC）", "s": "2026/10 登錄興櫃擴大布局"}, {"l": "純度區間／口徑", "v": "38% – 46%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 AI 伺服器、散熱"}], "mix": [["智慧物流與半導體自動化設備", 58], ["AI 液冷散熱與能源系統", 24], ["第三代半導體與其他", 18]], "next": ["半導體封測廠自動化搬運與 OHT 專案 2027 年認列", "兩相浸沒式液冷與 CDU 系統切入 AI 資料中心", "跨產業協同放量：同步追蹤AI 伺服器、散熱等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 42, "d_short": "晶圓廠與封測廠 AMHS 自動物料搬運系統"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 18, "d_short": "AI 資料中心液冷 CDU（冷卻分配單元）"}, {"k": "thm", "l": "散熱", "color": "#dc2626", "p": 18, "d_short": "兩相浸沒式冷卻系統（Two-Phase Imme"}], "moat": "在廠務設備屬於主要成長引擎（營收占比 20–49%），憑藉「晶圓廠與封測廠 AMHS 自動物料搬運系統」切入 台灣晶圓代工與封測大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨AI 伺服器、散熱等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "6207", "n": "雷科", "m": "上櫃", "p": 42, "lo": 36, "hi": 47, "q": "b", "per": "2026 公開財報與業務結構", "grp": ["sub"], "d": "代理德商高階 CoWoS／FOPLP 先進封裝雷射切割與量測設備、自製被動元件雷射設備", "cu": "台積電先進封裝供應鏈、日月光投控、國巨*與華新科", "w": "除穩居被動元件捲裝材料龍頭外，獨家代理德系高階雷射設備切入 CoWoS 先進封裝與面板級封裝，成為半導體設備成長引擎。", "tiles": [{"l": "廠務設備純度", "v": "42%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "代理德商高階 CoWoS／F", "s": "台積電先進封裝供應鏈"}, {"l": "純度區間／口徑", "v": "36% – 47%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 被動元件"}], "mix": [["SMD 被動元件捲裝材料", 58], ["先進封裝與被動元件雷射設備", 42]], "next": ["德系高階先進封裝雷射設備交機認列推升獲利", "FOPLP 與玻璃基板雷射加工設備認證拓展", "半導體設備高毛利占比持續墊高"], "xref": [{"k": "pas", "l": "被動元件", "color": "#b45309", "p": 74, "d_short": "被動元件雷射修阻／切割設備"}, {"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 42, "d_short": "代理德商高階 CoWoS／FOPLP 先進封裝雷"}], "moat": "在廠務設備屬於重要成長引擎（營收占比 20–49%），憑藉「代理德商高階 CoWoS／FOPLP 先進封裝雷射切割與量測設備」切入 台積電先進封裝供應鏈 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "8064", "n": "東捷", "m": "上櫃", "p": 38, "lo": 34, "hi": 42, "q": "c", "per": "2026Q3 法說（FOPLP 面板級封裝重布線雷射修補與自動化設備推算）", "grp": ["sub"], "d": "FOPLP 面板級封裝雷射修補機、玻璃基板 TGV 雷射鑽孔與自動化搬運設備", "cu": "群創、力成、國際先進封裝與面板大廠", "w": "東台集團旗下精密設備廠，率先切入群創與封測大廠 FOPLP 面板級封裝產線，半導體封裝設備占比快速攀升。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "半導體封裝設備", "v": "約 38%", "s": "FOPLP 雷射與自動化主力"}, {"l": "技術卡位", "v": "玻璃基板 TGV", "s": "搶攻下一代方形封裝"}, {"l": "純度區間／口徑", "v": "34% – 42%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["半導體與 FOPLP 封裝設備（推算）", 38], ["面板與光電製程設備", 62]], "next": ["2027 年 FOPLP 擴產帶動雷射設備交機", "玻璃載板設備認證與出貨進度", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 38, "d_short": "FOPLP 面板級封裝雷射修補機"}], "moat": "在廠務設備屬於主要成長引擎（營收占比 20–49%），憑藉「FOPLP 面板級封裝雷射修補機」切入 群創 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "2360", "n": "致茂", "m": "上市", "p": 36, "lo": 31, "hi": 40, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 36%）", "grp": ["sub"], "d": "半導體先進封裝光學量測（Metrology）設備與晶圓／系統級測試（SLT）主機台", "cu": "台積電、NVIDIA、AMD、日月光投控", "w": "自主開發 CoWoS 凸塊與矽中介層光學量測機台，加上獨家 AI GPU SLT 系統級測試主機台，成為台灣最高階半導體設備代表。", "tiles": [{"l": "廠務設備純度", "v": "36%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "半導體先進封裝光學量測（Me", "s": "台積電"}, {"l": "純度區間／口徑", "v": "31% – 40%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 5 大產業", "s": "並涉足 AI 伺服器、封裝測試 等"}], "mix": [["半導體量測與 SLT 測試主機台", 48], ["電源與電動車量測儀器", 42], ["自動化整合", 10]], "next": ["CoWoS／SoIC 光學量測設備打入一線晶圓廠量產線", "次世代 AI GPU 系統級測試設備需求翻倍", "超高毛利半導體設備占比持續拉升"], "xref": [{"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 48, "d_short": "AI GPU／ASIC 系統級測試（SLT）設備"}, {"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 36, "d_short": "半導體先進封裝光學量測（Metrology）設備"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 34, "d_short": "AI GPU／ASIC 系統級測試（SLT）設備"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 24, "d_short": "電動車三電（馬達／電控／電池包）自動化量測測試系"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 22, "d_short": "矽光子光引擎／光收發模組自動化測試設備與光電整合"}], "moat": "在廠務設備屬於重要成長引擎（營收占比 20–49%），憑藉「半導體先進封裝光學量測（Metrology）設備與晶圓／系統級測試（SLT）主機台」切入 台積電 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "4541", "n": "晟田", "m": "上櫃", "p": 36, "lo": 32, "hi": 40, "q": "a", "per": "2026Q3 法說揭露（半導體設備腔體與精密加工零組件占合併營收約 36%）", "grp": ["sub"], "d": "半導體前段製程設備精密金屬加工件、真空腔體結構與自動化設備零組件", "cu": "歐美與日系半導體前段設備大廠、漢翔與航太原廠", "w": "以航太級五軸精密加工與特殊表面處理實力切入半導體設備供應鏈，隨半導體設備庫存調整結束與先進製程擴產，半導體精密件營收比重攀升至逾三成五並推升毛利率。此外，公司同時橫跨無人機軍工(64%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "半導體精密件占比", "v": "約 36%", "s": "航太＋半導體雙高門檻加工"}, {"l": "核心壁壘", "v": "航太級五軸精度", "s": "微米級公差與嚴苛潔淨要求"}, {"l": "純度區間／口徑", "v": "32% – 40%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 無人機軍工"}], "mix": [["航太發動機與起落架精密件", 64], ["半導體與工業精密加工", 36]], "next": ["2027 年高毛利半導體前段設備精密件出貨續增", "搭配法商 LEAP 航太發動機長約形成雙引擎成長", "跨產業協同放量：同步追蹤無人機軍工等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 64, "d_short": "LEAP 噴射發動機機匣與懸吊零件"}, {"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 36, "d_short": "半導體前段製程設備精密金屬加工件"}], "moat": "在廠務設備屬於主要成長引擎（營收占比 20–49%），憑藉「半導體前段製程設備精密金屬加工件」切入 歐美與日系半導體前段設備大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨無人機軍工等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "4576", "n": "大銀微系統", "m": "上市", "p": 36, "lo": 32, "hi": 40, "q": "c", "per": "2026Q3 法說揭露（半導體微影、量測與先進封裝機台用奈米定位平台為最大成長動能）", "grp": ["sub"], "d": "半導體前段量測與先進封裝機台用高精度奈米定位平台、線性馬達、高階伺服驅動器", "cu": "全球前三大半導體量測設備商、台灣先進封裝設備大廠", "w": "受惠全球半導體先進製程與 CoWoS 封裝設備大擴產，高精度微米/奈米級定位平台訂單滿載，3Q26 營收年增 77% 且毛利率顯著翻揚，訂單能見度延伸至 2027 年。此外，公司同時橫跨矽光子 / CPO(24%)、人形機器人(22%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "半導體設備占比", "v": "約 36%", "s": "3Q26 營收年增高達 77%"}, {"l": "技術定位", "v": "奈米級精密定位", "s": "全球頂尖設備商指定平台"}, {"l": "純度區間／口徑", "v": "32% – 40%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 矽光子 / 光通訊、人形機器人"}], "mix": [["半導體與 CPO 設備定位平台", 36], ["自動化精密元件與馬達", 64]], "next": ["2027 年半導體先進製程與 CoWoS 檢測定位平台續旺", "與母公司上銀整合擴大先進封裝機電方案市占", "跨產業協同放量：同步追蹤矽光子 / CPO、人形機器人等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 36, "d_short": "半導體前段量測與先進封裝機台用高精度奈米定位平台"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 24, "d_short": "矽光子 CPO 晶圓級檢測與光纖耦合用奈米級精密"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 22, "d_short": "無框力矩馬達"}], "moat": "在廠務設備屬於主要成長引擎（營收占比 20–49%），憑藉「半導體前段量測與先進封裝機台用高精度奈米定位平台」切入 全球前三大半導體量測設備商 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨矽光子 / CPO、人形機器人等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "3563", "n": "牧德", "m": "上市", "p": 35, "lo": 30, "hi": 40, "q": "c", "per": "2026Q3 法說（日月光入股策略結盟，半導體晶圓與先進封裝 AOI 檢測設備放量推算）", "grp": ["sub"], "d": "先進封裝晶圓 AOI 自動光學檢測設備、六面檢設備、高階載板檢測機", "cu": "日月光投控、台積電供應鏈、一線 ABF 載板廠", "w": "獲日月光投控策略入股後加速切入 CoWoS 與先進封裝光學檢測領域，高毛利半導體檢測設備成為 2026–2027 年最大成長動能。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "半導體檢測推算", "v": "約 35%", "s": "日月光策略結盟放量"}, {"l": "產品升級", "v": "晶圓與封裝 AOI", "s": "毛利率維持逾 55% 高檔"}, {"l": "純度區間／口徑", "v": "30% – 40%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「廠務設備」"}], "mix": [["半導體與先進封裝 AOI（推算）", 35], ["PCB 與載板光學檢測設備", 65]], "next": ["2027 年半導體檢測設備出貨比重倍增", "新世代 FOPLP 檢測設備認證進度", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 35, "d_short": "先進封裝晶圓 AOI 自動光學檢測設備"}], "moat": "在廠務設備屬於主要成長引擎（營收占比 20–49%），憑藉「先進封裝晶圓 AOI 自動光學檢測設備」切入 日月光投控 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "1514", "n": "亞力", "m": "上市", "p": 32, "lo": 28, "hi": 36, "q": "c", "per": "2026Q3 法說推算（台積電海內外台/美/日/德晶圓廠建廠專用配電盤與模鑄變壓器主力）", "grp": ["clean"], "d": "半導體晶圓廠專用高低壓配電盤、非晶質與模鑄式變壓器、不斷電系統配電盤", "cu": "台積電（海內外建廠電力核心夥伴）、聯電、美光", "w": "長期跟隨晶圓代工龍頭赴台灣南科/高雄、美國亞利桑那、日本熊本與德國德勒斯登建廠，供應廠務核心配電盤與變壓器，在手訂單維持逾百億元高檔，楊梅新廠產能滿載。此外，公司同時橫跨AI 電力重電(74%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "晶圓廠電力廠務", "v": "約 32%", "s": "台積電台美日德建廠核心夥伴"}, {"l": "在手訂單", "v": "逾 100 億元", "s": "重電強韌電網＋晶圓廠雙引擎"}, {"l": "純度區間／口徑", "v": "28% – 36%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 電力重電"}], "mix": [["台電強韌電網與軌道重電", 42], ["半導體晶圓廠電力配電設備（推算）", 32], ["機電工程與通訊電源", 26]], "next": ["台積電高雄 2nm 與美日德二期晶圓廠配電設備認列", "楊梅變壓器二廠滿載支應海內外建廠拉貨", "跨產業協同放量：同步追蹤AI 電力重電等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 74, "d_short": "半導體晶圓廠專用配電盤"}, {"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 32, "d_short": "半導體晶圓廠專用高低壓配電盤"}], "moat": "在廠務設備屬於主要成長引擎（營收占比 20–49%），憑藉「半導體晶圓廠專用高低壓配電盤」切入 台積電（海內外建廠電力核心夥伴） 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨AI 電力重電等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 美國亞利桑那、日本、德國、台灣高雄，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["海外建廠（美/日/歐）人力法規繁瑣且初期成本較高，恐略微稀釋高毛利本土工程結構", "晶圓廠資本支出核准與機台交機遞延易使工程專案認列呈現季度鋸齒波動"]}, {"c": "6706", "n": "惠特", "m": "上市", "p": 32, "lo": 27, "hi": 36, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（廠務設備相關業務營收占比約 32%）", "grp": ["sub"], "d": "先進封裝雷射微加工（雷射鑽孔／切割／剝離）與矽光子晶圓點測分選設備", "cu": "台灣晶圓代工、封測與載板大廠、光電晶片廠", "w": "以深厚雷射光學技術開發先進封裝雷射剝離與 TGV 鑽孔機台，搭上台灣先進封裝設備自主化趨勢。", "tiles": [{"l": "廠務設備純度", "v": "32%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "先進封裝雷射微加工（雷射鑽孔", "s": "台灣晶圓代工"}, {"l": "純度區間／口徑", "v": "27% – 36%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 矽光子 / 光通訊"}], "mix": [["雷射微加工與矽光子點測設備", 42], ["LED 點測分選與代工", 58]], "next": ["先進封裝雷射加工設備通過大客戶驗證並進入交機期", "矽光子 CPO 晶圓級點測設備打開新成長動能", "半導體與光電設備比重提升優化獲利"], "xref": [{"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 42, "d_short": "矽光子／CPO 晶圓級點測與光學耦合對準設備"}, {"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 32, "d_short": "先進封裝雷射微加工（雷射鑽孔／切割／剝離）與矽光"}], "moat": "在廠務設備屬於重要成長引擎（營收占比 20–49%），憑藉「先進封裝雷射微加工（雷射鑽孔／切割／剝離）與矽光子晶圓點測分選設備」切入 台灣晶圓代工 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "6830", "n": "汎銓", "m": "上市", "p": 25, "lo": 21, "hi": 28, "q": "a", "per": "2026 股東會與法說揭露（由純分析服務跨足自有矽光子設備）", "grp": ["sub"], "d": "自研矽光子光電測試平台設備（MSS HG）、客製化微結構檢測載台與分析解決方案", "cu": "台積電生態系、國際光電半導體與封測大廠", "w": "從全球領先的材料分析實驗室向上延伸推出自有矽光子測試設備，打通半導體研發分析與量產線設備商機。", "tiles": [{"l": "廠務設備純度", "v": "25%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "自研矽光子光電測試平台設備（", "s": "台積電生態系"}, {"l": "純度區間／口徑", "v": "21% – 28%", "s": "法說揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 封裝測試、矽光子 / 光通訊"}], "mix": [["先進製程材料分析服務（MA）", 68], ["自有矽光子檢測設備與故障分析", 32]], "next": ["MSS HG 矽光子自有設備機台出貨台數逐季擴大", "攜手國際量測大廠共同搶攻全球 CPO 測試標準", "設備銷售與耗材服務拉升營運成長斜率"], "xref": [{"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 95, "d_short": "半導體先進製程（2nm／1.4nm）與 CoWo"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 38, "d_short": "矽光子 CPO 專用光電測試分析設備（MSS H"}, {"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 25, "d_short": "自研矽光子光電測試平台設備（MSS HG）"}], "moat": "在廠務設備屬於重要成長引擎（營收占比 20–49%），憑藉「自研矽光子光電測試平台設備（MSS HG）」切入 台積電生態系 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "工程設計、設備組裝與無塵室整合團隊立足台灣，隨晶圓代工與封測大廠同步建置美、日、歐與東南亞海外據點。", "risk": ["半導體資本支出具高度景氣循環特性，大客戶海外擴廠進度遞延將影響設備認列時點", "單機認證週期長達 1–2 年，客製化設備交機節奏容易造成單季營收鋸齒狀波動"]}, {"c": "2049", "n": "上銀", "m": "上市", "p": 16, "lo": 13, "hi": 19, "q": "c", "per": "2026Q3 法說推算（半導體前段設備晶圓移載機器人 EFEM、晶圓機器人與精密螺桿）", "grp": ["sub"], "d": "半導體無塵室晶圓移載機器人（Wafer Robot）、EFEM 前端模組、先進封裝精密定位螺桿", "cu": "台灣晶圓代工與封測大廠、國際半導體前段與先進封裝設備商", "w": "上銀將精密傳動技術延伸至半導體無塵室晶圓移載機器人（EFEM）與先進封裝機台零組件，隨著 2nm 與 CoWoS 擴產，高毛利半導體應用成為除人形機器人外的重要成長動能。此外，公司同時橫跨人形機器人(12%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "半導體自動化推算", "v": "約 16%", "s": "晶圓移載機器人＋EFEM"}, {"l": "國產替代優勢", "v": "取代日系晶圓手臂", "s": "打入台灣先進封裝設備鏈"}, {"l": "純度區間／口徑", "v": "13% – 19%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 人形機器人"}], "mix": [["線性滑軌（含半導體設備）", 56], ["滾珠螺桿", 24], ["工業/晶圓與人形機器人", 12], ["其他", 8]], "next": ["CoWoS 與 2nm 晶圓移載系統 2027 年出貨增溫", "搭配子公司大銀微系統提供機電整合定位方案", "跨產業協同放量：同步追蹤人形機器人等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 16, "d_short": "半導體無塵室晶圓移載機器人（Wafer Robo"}, {"k": "bot", "l": "人形機器人", "color": "#0052cc", "p": 12, "d_short": "行星式滾柱螺桿"}], "moat": "全球前三大滾珠螺桿與線性滑軌霸主，3Q26 機器人占比由 7% 跳升至 12%，自研人形機器人專用行星式滾柱螺桿於 2026 底量產，並延伸至半導體晶圓移載機器人。", "cap": "台灣台中精密園區、義大利、德國、日本神戶與美國芝加哥全球自動化基地。", "risk": ["傳統工具機與製造業資本支出復甦力道若偏弱，短期仍影響線軌稼動率", "行星滾柱螺桿進入人形機器人量產仍須通過數千小時耐久疲勞與成本降價考驗"]}], "debates": [["2027–2028 年晶圓代工 2nm／A16 與 CoWoS 建廠資本支出延續性", "台積電台灣新竹、高雄、中科與美、日、德海外 10 餘座新廠同步推進，加上 CoWoS-L 與面板級封裝擴產，漢唐、亞翔、帆宣、洋基工程在手訂單能見度已直達 2027–2028 年。", "大型無塵室土建與主體機電屬一次性資本支出，若 2028 年後全球晶圓廠擴建節奏由爆發轉為溫和，廠務工程廠的營收年增率將面臨高基期挑戰。"], ["高毛利「二次配（Hook-up）」與海外建廠毛利率的結構拉鋸", "2026 下半年至 2027 年台灣 2nm 廠區進入機台進駐與二次配密集認列期，二次配毛利率高達 18–25%，加上美國廠初期學習曲線已過，有助推升廠務龍頭獲利反彈。", "美國與歐洲建廠仍面臨高昂人工成本、工會法規與施工延誤風險，若海外專案比重持續拉高且合約變更議價不易，仍可能壓抑單季毛利率表現。"], ["2nm 世代 AMC（氣態分子污染物）控制與設備清洗的剛性增量", "2nm GAA 與 High-NA EUV 製程對微環境污染容忍度降至 ppt 級，華景電 AMC 防治設備與世禾腔體精密再生清洗成為隨裝機量倍增的長尾耗材，抗景氣波動能力強。", "AMC 防治與再生清洗屬高毛利利基市場，隨著市場規模放大，日韓與本土同業正加速認證切入，2027 年後須觀察龍頭廠能否靠技術升級維持市占與毛利率。"], ["CoWoS 濕製程與挑揀設備（弘塑／辛耘／均華）的擴產與交期", "先進封裝產能供不應求帶動自製設備本土化，弘塑、辛耘、均華、志聖與均豪透過設備聯盟搶攻 2027 年 CoWoS-L 與 FOPLP 新產線，且搭配特化耗材貢獻穩定長尾獲利。", "設備類股股價高度領先資本支出循環，一旦晶圓代工與封測廠先進封裝擴產步調放緩，或外商設備廠降價搶回市占，設備廠訂單能見度與估值恐同步下修。"], ["半導體特氣與化學品供應系統（CDS）在東南亞與新加坡的擴張", "朋億*、聖暉* 與信紘科受惠新加坡 VSMC 12 吋廠、馬來西亞封測聚落與台灣 2nm 同步建廠，區域多元布局有效分散單一市場波動，2027 年認列動能穩健。", "東南亞與中國大陸成熟製程廠務競爭者眾，價格戰較台灣先進製程激烈，廠務廠必須嚴控工程接單毛利與應收帳款品質。"], ["ESG 減碳法規推升綠色廠務、Local Scrubber 與水資源再生需求", "全球晶圓廠承諾 2030/2050 淨零排放，2nm 製程耗水耗電大增迫使客戶加碼採購廢液減量、超純水回收與高效能尾氣洗滌設備，成為 2027–2029 年額外增量。", "綠色廠務設備導入需配合客戶歲修或新廠規劃，認證與驗收期長，短期對營收貢獻斜率較主體無塵室工程平緩。"]]}
+    };
+
+    const MIX_PALETTE = ['#e65100', '#0284c7', '#475569', '#94a3b8', '#cbd5e1'];
+    const CPO_PALETTE = ['#c2185b', '#4338ca', '#0d9488', '#94a3b8', '#cbd5e1'];
+    const BOT_PALETTE = ['#0052cc', '#059669', '#d97706', '#64748b', '#cbd5e1'];
+    const FAB_PALETTE = ['#0d9488', '#0284c7', '#d97706', '#64748b', '#cbd5e1'];
+    const SUB_PALETTE = ['#d97706', '#0284c7', '#7c3aed', '#64748b', '#cbd5e1'];
+    const MEM_PALETTE = ['#6d28d9', '#2563eb', '#0d9488', '#64748b', '#cbd5e1'];
+    const LEO_PALETTE = ['#0e6e8c', '#d97706', '#2563eb', '#64748b', '#cbd5e1'];
+    const OSAT_PALETTE = ['#e11d48', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const OPT_PALETTE = ['#0284c7', '#4f46e5', '#0d9488', '#64748b', '#cbd5e1'];
+    const PAS_PALETTE = ['#b45309', '#047857', '#0284c7', '#64748b', '#cbd5e1'];
+    const THM_PALETTE = ['#dc2626', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const ICD_PALETTE = ['#4f46e5', '#0d9488', '#d97706', '#64748b', '#cbd5e1'];
+    const MAT_PALETTE = ['#059669', '#2563eb', '#d97706', '#64748b', '#cbd5e1'];
+    const WAF_PALETTE = ['#0369a1', '#0d9488', '#6366f1', '#64748b', '#cbd5e1'];
+    const PWR_PALETTE = ['#ca8a04', '#0f766e', '#0284c7', '#64748b', '#cbd5e1'];
+    const CON_PALETTE = ['#0891b2', '#d97706', '#4f46e5', '#64748b', '#cbd5e1'];
+    const DEF_PALETTE = ['#3f6212', '#475569', '#d97706', '#94a3b8', '#cbd5e1'];
+    const EDG_PALETTE = ['#7c3aed', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const EV_PALETTE  = ['#15803d', '#0284c7', '#d97706', '#64748b', '#cbd5e1'];
+
+    let state = {
+      ind: CURRENT_IND,
+      stationIdx: 0,
+      explode: 0,
+      autoRotate: false,
+      filter: 'all',
+      search: '',
+      onlyXref: false
+    };
+
+    /* ================= Three.js 3D 結構解剖引擎 ================= */
+    let glReady = false;
+    let scene, camera, renderer, rootGroup;
+    let animParts = [];
+    let fluidParticles = [];
+    let opticalPulses = [];
+    let motorCoils = [];
+    let handJoints = [];
+    let calloutPins = [];
+    let activePartKey = 'all';
+    const IND_ACCENT_HEX = { ai: 0xff7a29, cpo: 0xff4db8, bot: 0x3b82f6, fab: 0x14b8a6, sub: 0xf59e0b, mem: 0x8b5cf6, leo: 0x38bdf8, osat: 0xfb7185, opt: 0x38bdf8, pas: 0xf59e0b, thm: 0xf87171, icd: 0x818cf8, mat: 0x34d399, waf: 0x38bdf8 };
+    let keyLight, rimLight, focusSpotLight;
+    let curAz = 0.72, targetAz = 0.72;
+    let curPol = 1.02, targetPol = 1.02;
+    let curDist = 8.4, targetDist = 8.4;
+    let curPan = new THREE.Vector3(0, 0, 0), targetPan = new THREE.Vector3(0, 0, 0);
+    let curExplode = 0;
+
+    function makeTexture(w, h, drawFn) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      drawFn(c.getContext('2d'), w, h);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function showWebGLFallback(msg) {
+      const fb = $('#webglFallback');
+      fb.style.display = 'flex';
+      fb.innerHTML = `<div><strong style="font-size:16px;color:var(--ink-1);display:block;margin-bottom:6px;">3D 檢視台目前處於相容模式</strong><span>${esc(msg || '請確認瀏覽器已開啟硬體加速，或直接瀏覽下方完整技術架構與台股純度排行。')}</span></div>`;
+    }
+
+    function initThreeStage() {
+      const cvs = $('#stageCanvas');
+      if (!window.THREE || !cvs) {
+        showWebGLFallback('3D 引擎載入中或受網路限制。');
+        return;
+      }
+
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true, powerPreference: 'high-performance' });
+        if (!renderer.getContext()) throw new Error('無法取得 WebGL Context');
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(36, 1.4, 0.1, 100);
+
+        // 深色暗房 Studio 反射貼圖（高對比邊緣高光帶）
+        const envTex = makeTexture(1024, 512, (g, w, h) => {
+          const grad = g.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, '#334155');
+          grad.addColorStop(0.45, '#1e293b');
+          grad.addColorStop(0.55, '#0f172a');
+          grad.addColorStop(1, '#070b12');
+          g.fillStyle = grad;
+          g.fillRect(0, 0, w, h);
+
+          // 棚拍條形柔光箱反射，勾勒金屬稜角
+          g.fillStyle = 'rgba(255, 252, 245, 0.95)';
+          g.fillRect(w * 0.10, h * 0.08, w * 0.30, h * 0.10);
+          g.fillStyle = 'rgba(147, 197, 253, 0.85)';
+          g.fillRect(w * 0.60, h * 0.12, w * 0.28, h * 0.12);
+          g.fillStyle = 'rgba(255, 255, 255, 0.75)';
+          g.fillRect(0, h * 0.48, w, h * 0.025);
+        });
+        envTex.mapping = THREE.EquirectangularReflectionMapping;
+        scene.environment = envTex;
+
+        // 深色暗房三點布光＋動態聚光燈
+        const hemi = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.95);
+        scene.add(hemi);
+
+        keyLight = new THREE.DirectionalLight(0xfffaf0, 1.55);
+        keyLight.position.set(6, 10, 7);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(2048, 2048);
+        keyLight.shadow.camera.near = 1;
+        keyLight.shadow.camera.far = 30;
+        const d = 5.5;
+        keyLight.shadow.camera.left = -d;
+        keyLight.shadow.camera.right = d;
+        keyLight.shadow.camera.top = d;
+        keyLight.shadow.camera.bottom = -d;
+        keyLight.shadow.bias = -0.0005;
+        scene.add(keyLight);
+
+        rimLight = new THREE.DirectionalLight(0x60a5fa, 1.15);
+        rimLight.position.set(-7, 5, -6);
+        scene.add(rimLight);
+
+        focusSpotLight = new THREE.PointLight(0xff7a29, 0, 9);
+        focusSpotLight.position.set(0, 2.2, 0);
+        scene.add(focusSpotLight);
+
+        // 深色舞台地面軟陰影與發光精密工程網格
+        const shadowPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(24, 24),
+          new THREE.ShadowMaterial({ opacity: 0.45 })
+        );
+        shadowPlane.rotation.x = -Math.PI / 2;
+        shadowPlane.position.y = -1.18;
+        shadowPlane.receiveShadow = true;
+        scene.add(shadowPlane);
+
+        const gridHelper = new THREE.GridHelper(14, 28, 0x3b82f6, 0x1e293b);
+        gridHelper.position.y = -1.185;
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.55;
+        scene.add(gridHelper);
+
+        rootGroup = new THREE.Group();
+        scene.add(rootGroup);
+
+        glReady = true;
+        buildIndustrialModel(state.ind);
+        buildCalloutPins(state.ind);
+        bindStageInteractions(cvs);
+        requestAnimationFrame(animateStage);
+      } catch (err) {
+        console.error('3D Stage Error:', err);
+        showWebGLFallback('3D 渲染初始化異常：' + (err && err.message ? err.message : ''));
+      }
+    }
+
+    function registerPart(obj, explodeOffset, groupKey) {
+      obj.userData.basePos = obj.position.clone();
+      obj.userData.exOffset = explodeOffset.clone();
+      obj.userData.groupKey = groupKey;
+      obj.traverse(child => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          if (child.material && !child.userData.clonedMat) {
+            child.material = child.material.clone();
+            child.userData.clonedMat = true;
+          }
+          if (child.material) {
+            if (child.material.color && !child.userData.origColor) {
+              child.material.color = child.material.color.clone();
+              child.userData.origColor = child.material.color.clone();
+            }
+            child.userData.origOpacity = child.material.opacity !== undefined ? child.material.opacity : 1;
+            child.userData.origTransparent = Boolean(child.material.transparent);
+            child.userData.origEmissive = child.material.emissive ? child.material.emissive.clone() : null;
+            child.userData.origEmissiveIntensity = child.material.emissiveIntensity || 0;
+          }
+        }
+      });
+      rootGroup.add(obj);
+      animParts.push(obj);
+      return obj;
+    }
+
+    function buildCalloutPins(indKey) {
+      const layer = $('#calloutLayer');
+      const d = DATA[indKey];
+      layer.innerHTML = '';
+      calloutPins = d.stations.map((st, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'callout-pin' + (idx === state.stationIdx ? ' active' : '');
+        btn.innerHTML = `<i class="callout-dot" aria-hidden="true"></i><span class="callout-code">${esc(st.code)}</span><span>${esc(st.name.split('（')[0])}</span>`;
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          focusOnStation(idx);
+        });
+        layer.appendChild(btn);
+        return {
+          el: btn,
+          idx,
+          groupKey: st.partKey,
+          baseAnchor: new THREE.Vector3(...(st.pin || [0, 0.3, 0]))
+        };
+      });
+    }
+
+    function clearStageModels() {
+      while (rootGroup.children.length > 0) {
+        rootGroup.remove(rootGroup.children[0]);
+      }
+      animParts = [];
+      fluidParticles = [];
+      opticalPulses = [];
+      motorCoils = [];
+      handJoints = [];
+    }
+
+    function buildIndustrialModel(indKey) {
+      if (!glReady) return;
+      clearStageModels();
+
+      const aluMat = new THREE.MeshStandardMaterial({ color: 0xd9dde4, metalness: 0.85, roughness: 0.24 });
+      const darkAnodized = new THREE.MeshStandardMaterial({ color: 0x22262e, metalness: 0.72, roughness: 0.35 });
+      const copperMat = new THREE.MeshStandardMaterial({ color: 0xd4743b, metalness: 0.9, roughness: 0.22 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xf4c44e, metalness: 0.94, roughness: 0.18 });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf2f4f8, metalness: 0.96, roughness: 0.1 });
+
+        /* 4. 廠務設備：潔淨室 FFU 天花板＋VMB 特氣櫃＋Sub-Fab 二次配管線＋尾氣洗滌塔 */
+        const steelMat = new THREE.MeshStandardMaterial({ color: 0xdbe2ea, metalness: 0.86, roughness: 0.22 });
+
+        // 頂部無塵室層流天花板與 FFU 過濾網組 (cleanroom)
+        const cleanGroup = new THREE.Group();
+        const gridFrame = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.12, 3.2), steelMat);
+        gridFrame.position.y = 0.88;
+        cleanGroup.add(gridFrame);
+
+        for (let gx = -1; gx <= 1; gx++) {
+          for (let gz = -1; gz <= 1; gz++) {
+            const ffuBox = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.18, 0.88), aluMat);
+            ffuBox.position.set(gx * 1.5, 1.0, gz * 1.0);
+            const ulpaGlow = new THREE.Mesh(
+              new THREE.BoxGeometry(1.22, 0.03, 0.78),
+              new THREE.MeshStandardMaterial({ color: 0x99f6e4, emissive: 0x14b8a6, emissiveIntensity: 0.45 })
+            );
+            ulpaGlow.position.set(gx * 1.5, 0.81, gz * 1.0);
+            cleanGroup.add(ffuBox, ulpaGlow);
+          }
+        }
+        registerPart(cleanGroup, new THREE.Vector3(0, 0.95, 0), 'cleanroom');
+
+        // 特殊氣體櫃（VMB）與超純化學品鋼瓶 (gaschem)
+        const gasGroup = new THREE.Group();
+        const vmbCabinet = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.45, 0.95), steelMat);
+        vmbCabinet.position.set(-1.45, -0.1, 0.55);
+        gasGroup.add(vmbCabinet);
+
+        const glassDoor = new THREE.Mesh(
+          new THREE.BoxGeometry(0.95, 1.15, 0.04),
+          new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.45, roughness: 0.1 })
+        );
+        glassDoor.position.set(-1.45, -0.08, 1.04);
+        gasGroup.add(glassDoor);
+
+        [-1.72, -1.45, -1.18].forEach((cx, ci) => {
+          const cylMat = new THREE.MeshStandardMaterial({
+            color: ci === 0 ? 0x0284c7 : ci === 1 ? 0xd97706 : 0x0d9488,
+            metalness: 0.75,
+            roughness: 0.25
+          });
+          const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.05, 16), cylMat);
+          tank.position.set(cx, -0.22, 0.55);
+          const valve = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.16, 12), goldMat);
+          valve.position.set(cx, 0.36, 0.55);
+          gasGroup.add(tank, valve);
+        });
+        registerPart(gasGroup, new THREE.Vector3(-0.75, 0, 0.35), 'gaschem');
+
+        // Sub-Fab 機電二次配（Hook-up）管線橋架 (hookup)
+        const hookupGroup = new THREE.Group();
+        const subFloor = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.12, 3.2), darkAnodized);
+        subFloor.position.y = -0.82;
+        hookupGroup.add(subFloor);
+
+        const pipeColors = [0x0284c7, 0x14b8a6, 0xf59e0b, 0xe11d48];
+        for (let p = 0; p < 4; p++) {
+          const z = -0.6 + p * 0.42;
+          const pipeCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-2.2, -0.48 + (p % 2) * 0.12, z),
+            new THREE.Vector3(-0.6, -0.48 + (p % 2) * 0.12, z),
+            new THREE.Vector3(0.8, -0.25, z),
+            new THREE.Vector3(2.2, -0.25, z)
+          ]);
+          const pipe = new THREE.Mesh(
+            new THREE.TubeGeometry(pipeCurve, 32, 0.065, 12, false),
+            new THREE.MeshStandardMaterial({ color: pipeColors[p], metalness: 0.65, roughness: 0.28 })
+          );
+          hookupGroup.add(pipe);
+
+          for (let d = 0; d < 4; d++) {
+            const dot = new THREE.Mesh(
+              new THREE.SphereGeometry(0.036, 8, 8),
+              new THREE.MeshBasicMaterial({ color: 0x5eead4 })
+            );
+            hookupGroup.add(dot);
+            fluidParticles.push({ mesh: dot, curve: pipeCurve, offset: (p * 0.2 + d * 0.25) % 1 });
+          }
+        }
+        registerPart(hookupGroup, new THREE.Vector3(0, -0.45, 0), 'hookup');
+
+        // Local Scrubber 尾氣洗滌與水資源再生塔 (scrubber)
+        const scrubGroup = new THREE.Group();
+        const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 1.48, 24), chromeMat);
+        tower.position.set(1.55, -0.08, -0.55);
+        scrubGroup.add(tower);
+
+        [0.35, 0.0, -0.35].forEach(ry => {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.035, 10, 24), new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.3 }));
+          ring.rotation.x = Math.PI / 2;
+          ring.position.set(1.55, ry, -0.55);
+          scrubGroup.add(ring);
+        });
+
+        const plasmaCore = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.28, 0.28, 0.42, 18),
+          new THREE.MeshStandardMaterial({ color: 0x0f766e, emissive: 0x2dd4bf, emissiveIntensity: 0.65 })
+        );
+        plasmaCore.position.set(1.55, 0.45, -0.55);
+        scrubGroup.add(plasmaCore);
+        registerPart(scrubGroup, new THREE.Vector3(0.75, 0, -0.35), 'scrubber');
+    }
+    function bindStageInteractions(cvs) {
+      let dragging = false, prevX = 0, prevY = 0;
+
+      cvs.addEventListener('pointerdown', e => {
+        dragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        cvs.setPointerCapture(e.pointerId);
+      });
+
+      cvs.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        targetAz -= dx * 0.008;
+        targetPol = Math.max(0.25, Math.min(1.48, targetPol - dy * 0.007));
+      });
+
+      const stopDrag = e => {
+        dragging = false;
+        if (e.pointerId !== undefined && cvs.hasPointerCapture(e.pointerId)) {
+          cvs.releasePointerCapture(e.pointerId);
+        }
+      };
+      cvs.addEventListener('pointerup', stopDrag);
+      cvs.addEventListener('pointercancel', stopDrag);
+
+      cvs.addEventListener('wheel', e => {
+        e.preventDefault();
+        targetDist = Math.max(3.6, Math.min(14.5, targetDist + e.deltaY * 0.005));
+      }, { passive: false });
+    }
+
+    function applyCameraPreset(presetName) {
+      $$('.preset-btn[data-cam]').forEach(b => b.classList.toggle('active', b.dataset.cam === presetName));
+      const presets = {
+        overview: { az: 0.72, pol: 1.02, dist: 8.4, pan: [0, 0, 0] },
+        closeup: { az: 0.35, pol: 0.85, dist: 5.5, pan: [-0.3, -0.1, 0] },
+        macro: { az: -0.45, pol: 0.75, dist: 4.3, pan: [0.4, -0.1, 0.2] },
+        explode: { az: 0.88, pol: 0.96, dist: 9.6, pan: [0, 0.1, 0] }
+      };
+      const pr = presets[presetName] || presets.overview;
+      targetAz = pr.az;
+      targetPol = pr.pol;
+      targetDist = pr.dist;
+      targetPan.set(pr.pan[0], pr.pan[1], pr.pan[2]);
+
+      if (presetName === 'explode' && state.explode < 65) {
+        updateExplodeSlider(80);
+      } else if (presetName === 'overview') {
+        activePartKey = 'all';
+        if (state.explode > 0) updateExplodeSlider(0);
+      }
+    }
+
+    function focusOnStation(idx) {
+      const d = DATA[state.ind];
+      const st = d.stations[idx] || d.stations[0];
+      renderStation(idx);
+      activePartKey = st.partKey || 'all';
+      state.autoRotate = false;
+      const rotBtn = $('#btnAutoRotate');
+      if (rotBtn) {
+        rotBtn.classList.remove('active');
+        rotBtn.textContent = '自動旋轉：關';
+      }
+      if (st.focus) {
+        targetAz = st.focus.az;
+        targetPol = st.focus.pol;
+        targetDist = st.focus.dist;
+        targetPan.set(st.focus.target[0], st.focus.target[1], st.focus.target[2]);
+        if (typeof st.focus.explode === 'number') {
+          updateExplodeSlider(st.focus.explode);
+        }
+        $$('.preset-btn[data-cam]').forEach(b => b.classList.remove('active'));
+      } else if (st.cam) {
+        applyCameraPreset(st.cam);
+      }
+    }
+
+    function updateExplodeSlider(pct) {
+      state.explode = pct;
+      $('#explodeRange').value = pct;
+      $('#explodeVal').textContent = pct + '%';
+    }
+
+    let lastTime = performance.now();
+    let clock = 0;
+    const _projVec = new THREE.Vector3();
+
+    function animateStage(now) {
+      requestAnimationFrame(animateStage);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      clock += dt;
+
+      if (!glReady) return;
+
+      const box = renderer.domElement.parentElement;
+      const w = box.clientWidth;
+      const h = box.clientHeight;
+      if (renderer.domElement.width !== Math.round(w * renderer.getPixelRatio()) ||
+          renderer.domElement.height !== Math.round(h * renderer.getPixelRatio())) {
+        renderer.setSize(w, h, false);
+        camera.aspect = w / Math.max(1, h);
+        camera.updateProjectionMatrix();
+      }
+
+      if (state.autoRotate) {
+        targetAz += dt * 0.24;
+      }
+
+      const damp = 1 - Math.exp(-dt * 8);
+      curAz += (targetAz - curAz) * damp;
+      curPol += (targetPol - curPol) * damp;
+      curDist += (targetDist - curDist) * damp;
+      curPan.lerp(targetPan, damp);
+      curExplode += (state.explode / 100 - curExplode) * damp;
+
+      camera.position.set(
+        curPan.x + curDist * Math.sin(curPol) * Math.cos(curAz),
+        curPan.y + curDist * Math.cos(curPol),
+        curPan.z + curDist * Math.sin(curPol) * Math.sin(curAz)
+      );
+      camera.lookAt(curPan);
+
+      // 爆炸分解位移與深色暗房高對比部位突顯
+      const pulse = 0.5 + 0.5 * Math.sin(clock * 4.5);
+      const accentColor = new THREE.Color(IND_ACCENT_HEX[state.ind] || 0xff7a29);
+      let hasFocusedPart = false;
+      const focusCenter = new THREE.Vector3();
+      let focusCount = 0;
+
+      for (let i = 0; i < animParts.length; i++) {
+        const obj = animParts[i];
+        const bp = obj.userData.basePos;
+        const ex = obj.userData.exOffset;
+        const isAll = activePartKey === 'all';
+        const isSelected = isAll || obj.userData.groupKey === activePartKey;
+        const liftY = (!isAll && isSelected) ? 0.14 : 0;
+
+        obj.position.set(
+          bp.x + ex.x * curExplode,
+          bp.y + ex.y * curExplode + liftY,
+          bp.z + ex.z * curExplode
+        );
+
+        if (!isAll && isSelected) {
+          hasFocusedPart = true;
+          focusCenter.add(obj.position);
+          focusCount++;
+        }
+
+        obj.traverse(m => {
+          if (m.isMesh && m.material && m.userData.origColor) {
+            if (isAll) {
+              m.material.color.copy(m.userData.origColor);
+              m.material.opacity = m.userData.origOpacity;
+              m.material.transparent = m.userData.origTransparent;
+              m.material.depthWrite = true;
+              if (m.material.emissive && m.userData.origEmissive) {
+                m.material.emissive.copy(m.userData.origEmissive);
+                m.material.emissiveIntensity = m.userData.origEmissiveIntensity;
+              }
+            } else if (isSelected) {
+              // 深色暗房下選中部位：100% 實體不透明＋高亮度金屬提亮＋鮮明主題色自發光邊緣
+              m.material.color.copy(m.userData.origColor).lerp(new THREE.Color(0xffffff), 0.35);
+              m.material.opacity = 1.0;
+              m.material.transparent = false;
+              m.material.depthWrite = true;
+              if (m.material.emissive) {
+                m.material.emissive.copy(accentColor);
+                m.material.emissiveIntensity = Math.max(m.userData.origEmissiveIntensity, 0.45 + pulse * 0.35);
+              }
+            } else {
+              // 非選中部位：融入深色背景的低透明度暗影輪廓，完全不搶眼
+              m.material.color.copy(m.userData.origColor).multiplyScalar(0.28);
+              m.material.transparent = true;
+              m.material.opacity = 0.11;
+              m.material.depthWrite = false;
+              if (m.material.emissive && m.userData.origEmissive) {
+                m.material.emissive.copy(m.userData.origEmissive);
+                m.material.emissiveIntensity = 0;
+              }
+            }
+          }
+        });
+      }
+
+      if (focusSpotLight) {
+        if (hasFocusedPart && focusCount > 0) {
+          focusCenter.divideScalar(focusCount);
+          focusSpotLight.color.copy(accentColor);
+          focusSpotLight.position.set(curPan.x, curPan.y + 1.8, curPan.z);
+          focusSpotLight.intensity = 2.4 + pulse * 0.8;
+        } else {
+          focusSpotLight.intensity = 0;
+        }
+      }
+
+      // 動態粒子與機械運動
+      for (let i = 0; i < fluidParticles.length; i++) {
+        const fp = fluidParticles[i];
+        const t = (clock * 0.38 + fp.offset) % 1;
+        fp.mesh.position.copy(fp.curve.getPointAt(t));
+      }
+      for (let i = 0; i < opticalPulses.length; i++) {
+        const op = opticalPulses[i];
+        const t = (clock * 0.65 + op.offset) % 1;
+        op.mesh.position.copy(op.curve.getPointAt(t));
+      }
+      for (let i = 0; i < motorCoils.length; i++) {
+        const mc = motorCoils[i];
+        mc.mat.emissiveIntensity = 0.15 + Math.max(0, Math.sin(clock * 4 + mc.phase)) * 0.55;
+      }
+      for (let i = 0; i < handJoints.length; i++) {
+        const hj = handJoints[i];
+        const flex = 0.25 + 0.32 * Math.sin(clock * 1.8 - hj.delay);
+        hj.base.rotation.z = -flex;
+        if (hj.mid) hj.mid.rotation.z = -flex * 0.85;
+      }
+
+      // 3D 空間標註點即時投影對位
+      for (let i = 0; i < calloutPins.length; i++) {
+        const pin = calloutPins[i];
+        const targetPart = animParts.find(p => p.userData.groupKey === pin.groupKey);
+        _projVec.copy(pin.baseAnchor);
+        if (targetPart) {
+          _projVec.addScaledVector(targetPart.userData.exOffset, curExplode);
+          if (activePartKey !== 'all' && activePartKey === pin.groupKey) {
+            _projVec.y += 0.14;
+          }
+        }
+        _projVec.project(camera);
+        const visible = _projVec.z < 1 && _projVec.x > -1.05 && _projVec.x < 1.05 && _projVec.y > -1.05 && _projVec.y < 1.05;
+        pin.el.style.opacity = visible ? '1' : '0';
+        pin.el.style.pointerEvents = visible ? 'auto' : 'none';
+        if (visible) {
+          pin.el.style.left = ((_projVec.x * 0.5 + 0.5) * w).toFixed(1) + 'px';
+          pin.el.style.top = ((-_projVec.y * 0.5 + 0.5) * h).toFixed(1) + 'px';
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    /* ================= 頁面資料渲染邏輯 ================= */
+    function renderIndustry(indKey) {
+      const safeKey = (indKey && Object.prototype.hasOwnProperty.call(DATA, indKey)) ? indKey : CURRENT_IND;
+      state.ind = safeKey;
+      state.stationIdx = 0;
+      state.filter = 'all';
+      state.search = '';
+      state.onlyXref = false;
+      const xBtn = $('#btnOnlyXref'); if (xBtn) xBtn.classList.remove('on');
+      activePartKey = 'all';
+      $('#searchInput').value = '';
+      document.body.dataset.ind = safeKey;
+
+      $$('.pill-btn[data-ind]').forEach(btn => btn.classList.toggle('active', btn.dataset.ind === safeKey));
+
+      const d = DATA[safeKey] || DATA[CURRENT_IND];
+      $('#heroEyebrow').textContent = d.eyebrow;
+      $('#heroTitle').textContent = d.title;
+      $('#heroDesc').textContent = d.desc;
+      $('#vpSubtitle').textContent = d.vpSub;
+      $('#vpModelName').textContent = d.vpModel;
+
+      $('#subsysTabs').innerHTML = d.stations.map((s, i) => `
+        <button type="button" class="subsys-btn ${i === 0 ? 'active' : ''}" data-st="${i}">${esc(s.code)} ${esc(s.name.split('（')[0])}</button>
+      `).join('');
+
+      updateExplodeSlider(0);
+      renderStation(0);
+      applyCameraPreset('overview');
+      buildIndustrialModel(safeKey);
+      buildCalloutPins(safeKey);
+
+      $('#kpiStrip').innerHTML = d.kpis.map(k => `
+        <div class="kpi-card">
+          <small>${esc(k.label)}</small>
+          <b>${esc(k.val)}</b>
+          <span>${esc(k.sub)}</span>
+        </div>
+      `).join('');
+
+      $('#archSubtitle').textContent = d.archSubtitle;
+      $('#archGrid').innerHTML = d.arch.map(a => `
+        <article class="card">
+          <h3>${esc(a.title)}</h3>
+          <p class="lead">${esc(a.lead)}</p>
+          <div class="svg-box">${a.svg}</div>
+          <div class="bar-list">
+            ${a.bars.map(b => `
+              <div class="bar-item">
+                <div class="bar-top"><span>${esc(b.name)}</span><b>${esc(b.val)}</b></div>
+                <div class="bar-track"><div class="bar-fill ${b.alt ? 'alt' : ''}" style="width:${b.pct}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        </article>
+      `).join('');
+
+      $('#timelineGrid').innerHTML = d.timeline.map(t => `
+        <div class="tl-card">
+          <time>${esc(t.time)}</time>
+          <h4>${esc(t.title)}</h4>
+          <p>${esc(t.desc)}</p>
+        </div>
+      `).join('');
+
+      $('#filterPills').innerHTML = Object.entries(d.groups).map(([k, v]) => `
+        <button type="button" class="flt-btn ${k === 'all' ? 'on' : ''}" data-grp="${k}">${esc(v)}</button>
+      `).join('');
+
+      renderRanking();
+
+      $('#debateGrid').innerHTML = d.debates.map(([title, bull, bear]) => `
+        <article class="debate-card">
+          <h3>${esc(title)}</h3>
+          <div class="deb-row" style="margin-bottom:10px;">
+            <span class="deb-tag bull">多</span>
+            <span>${esc(bull)}</span>
+          </div>
+          <div class="deb-row">
+            <span class="deb-tag bear">空</span>
+            <span>${esc(bear)}</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderStation(idx) {
+      state.stationIdx = idx;
+      const d = DATA[state.ind];
+      const st = d.stations[idx] || d.stations[0];
+
+      $$('.subsys-btn').forEach(b => b.classList.toggle('active', +b.dataset.st === idx));
+      calloutPins.forEach(p => p.el.classList.toggle('active', p.idx === idx));
+
+      $('#stCode').textContent = st.code;
+      $('#stIndex').textContent = `${String(idx + 1).padStart(2, '0')} / ${String(d.stations.length).padStart(2, '0')}`;
+      $('#stTitle').textContent = st.name;
+      $('#stDetail').textContent = st.detail;
+      $('#stMetric').textContent = st.metric;
+      $('#stMetricSub').textContent = st.metricSub;
+
+      const byCode = Object.fromEntries(d.companies.map(c => [c.c, c]));
+      $('#stChips').innerHTML = st.chips.map(code => {
+        const co = byCode[code];
+        if (!co) return '';
+        return `<button type="button" class="chip" data-go="${co.c}">${esc(co.n)} <b>${co.p}%</b></button>`;
+      }).join('');
+    }
+
+    function renderRanking() {
+      const d = DATA[state.ind];
+      const q = state.search.trim().toLowerCase();
+      const paletteMap = { ai: MIX_PALETTE, cpo: CPO_PALETTE, bot: BOT_PALETTE, fab: FAB_PALETTE, sub: SUB_PALETTE, mem: MEM_PALETTE, leo: LEO_PALETTE, osat: OSAT_PALETTE, opt: OPT_PALETTE, pas: PAS_PALETTE, thm: THM_PALETTE, icd: ICD_PALETTE, mat: MAT_PALETTE, waf: WAF_PALETTE, pwr: PWR_PALETTE, conn: CON_PALETTE, def: DEF_PALETTE, edg: EDG_PALETTE, ev: EV_PALETTE };
+      const palette = paletteMap[state.ind] || MIX_PALETTE;
+
+      const filtered = d.companies
+        .filter(c => state.filter === 'all' || c.grp.includes(state.filter))
+        .filter(c => !state.onlyXref || (Array.isArray(c.xref) && c.xref.length >= 2))
+        .filter(c => !q || c.n.toLowerCase().includes(q) || c.c.includes(q) || (c.d && c.d.toLowerCase().includes(q)) || (c.cu && c.cu.toLowerCase().includes(q)))
+        .sort((a, b) => b.p - a.p);
+
+      const tiers = [
+        { title: '高純度核心指標（占比 50% 以上）', sub: '該業務已是營收絕對主力，產業波動直接反映於財報', list: filtered.filter(c => c.p >= 50) },
+        { title: '主要成長引擎（占比 20% – 49%）', sub: '營收貢獻顯著，帶動整體毛利率與評價提升', list: filtered.filter(c => c.p >= 20 && c.p < 50) },
+        { title: '關鍵切入與放量初期（占比 20% 以下）', sub: '技術卡位關鍵環節，靜待下一世代放量放大比重', list: filtered.filter(c => c.p < 20) }
+      ];
+
+      let idx = 0;
+      const html = tiers.filter(t => t.list.length > 0).map(t => `
+        <div class="tier-block">
+          <h3 class="tier-title">${esc(t.title)}<small>${esc(t.sub)}・共 ${t.list.length} 家</small></h3>
+          ${t.list.map(c => {
+            idx++;
+            const isEst = c.q === 'c';
+            const rangeHtml = (c.hi - c.lo >= 2)
+              ? `<span class="rk-range" style="left:${c.lo}%;width:${c.hi - c.lo}%"></span>`
+              : '';
+            const mixSum = c.mix.reduce((acc, m) => acc + m[1], 0) || 1;
+            const xrefArr = Array.isArray(c.xref) ? c.xref : [];
+            const isXref = xrefArr.length >= 2;
+            const xrefBadge = isXref ? `<span class="tag-xref">跨 ${xrefArr.length} 產業</span>` : '';
+            const xrefBarHtml = isXref ? `
+              <div class="xref-bar">
+                <span class="xref-label">跨產業連動（點擊直達該產業法說卡）：</span>
+                ${xrefArr.map(xr => {
+                  const isCur = xr.k === state.ind;
+                  if (isCur) {
+                    return `<span class="xref-pill cur" style="background:${xr.color}">本頁：${esc(xr.l)} ${xr.p}%</span>`;
+                  }
+                  return `<a class="xref-pill" href="${xr.k}.html#stock=${encodeURIComponent(c.c)}"><i class="xref-dot" style="background:${xr.color}"></i>${esc(xr.l)} <b>${xr.p}%</b> ↗</a>`;
+                }).join('')}
+              </div>
+            ` : '';
+            const riskHtml = (Array.isArray(c.risk) && c.risk.length) ? `
+              <div class="risk-box">
+                <h5>潛在風險與檢驗點</h5>
+                <ul class="risk-ul">
+                  ${c.risk.map(rk => `<li>${esc(rk)}</li>`).join('')}
+                </ul>
+              </div>
+            ` : '';
+            return `
+              <button type="button" class="rk-row" data-code="${c.c}" aria-expanded="false">
+                <span class="rk-no">${idx}</span>
+                <span class="rk-name">
+                  ${esc(c.n)}
+                  <small>${esc(c.c)}・${esc(c.m)}</small>
+                  <span class="tag-detail">深度細節</span>
+                  ${xrefBadge}
+                  ${c.grp.map(g => `<span class="tag-pill">${esc(d.groups[g] || g)}</span>`).join('')}
+                </span>
+                <span class="rk-bar">
+                  <span class="rk-fill ${isEst ? 'est' : ''}" style="width:${Math.min(100, c.p)}%"></span>
+                  ${rangeHtml}
+                </span>
+                <span class="rk-pct">${c.p}%</span>
+              </button>
+              <div class="rk-drawer" hidden>
+                <div class="drawer-head">
+                  <b>${c.p}%</b>
+                  <span class="caliber-badge">${isEst ? '部門比重推算' : '法說揭露口徑'}</span>
+                  <span>${esc(c.per)}</span>
+                </div>
+                ${xrefBarHtml}
+                <div class="vz-grid">
+                  <div class="vz-col">
+                    <h4>產品定位、護城河與全球產能</h4>
+                    <ul class="vz-ul">
+                      <li><strong>關鍵產品與規格：</strong>${esc(c.d)}</li>
+                      <li><strong>核心客戶群：</strong>${esc(c.cu)}</li>
+                      ${c.moat ? `<li><strong>技術護城河：</strong>${esc(c.moat)}</li>` : ''}
+                      ${c.cap ? `<li><strong>產能與製造基地：</strong>${esc(c.cap)}</li>` : ''}
+                    </ul>
+                  </div>
+                  <div class="vz-col">
+                    <h4>2026Q3 法說深度解析與營收結構</h4>
+                    <div class="vz-tiles">
+                      ${c.tiles.map(tl => `
+                        <div class="vz-tile">
+                          <small>${esc(tl.l)}</small>
+                          <b>${esc(tl.v)}</b>
+                          <span>${esc(tl.s)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                    <p class="vz-summary"><strong>法說重點：</strong>${esc(c.w)}</p>
+                    <div>
+                      <div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:5px;">合併營收產品組合（%）</div>
+                      <div class="vz-mixbar">
+                        ${c.mix.map((m, mi) => `<i style="display:block;height:100%;width:${(m[1] / mixSum * 100).toFixed(1)}%;background:${palette[mi % palette.length]}"></i>`).join('')}
+                      </div>
+                      <ul class="vz-mixleg">
+                        ${c.mix.map((m, mi) => `<li><span><i style="background:${palette[mi % palette.length]}"></i>${esc(m[0])}</span><b class="tnum">${m[1]}%</b></li>`).join('')}
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="vz-col">
+                    <h4>2027–2028 催化劑與風險檢驗</h4>
+                    <ul class="vz-ul">
+                      ${c.next.map(nx => `<li>${esc(nx)}</li>`).join('')}
+                    </ul>
+                    ${riskHtml}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+
+      $('#rankContainer').innerHTML = html || '<div class="card"><p class="lead">找不到符合篩選條件的公司，請嘗試清除搜尋關鍵字或取消「僅看跨產業股」篩選。</p></div>';
+    }
+
+    function jumpToCompany(code) {
+      state.filter = 'all';
+      state.onlyXref = false;
+      const xBtn = $('#btnOnlyXref'); if (xBtn) xBtn.classList.remove('on');
+      state.search = '';
+      $('#searchInput').value = '';
+      $$('.flt-btn').forEach(b => b.classList.toggle('on', b.dataset.grp === 'all'));
+      renderRanking();
+
+      const row = $(`.rk-row[data-code="${code}"]`);
+      if (!row) return;
+      const drawer = row.nextElementSibling;
+      drawer.hidden = false;
+      row.setAttribute('aria-expanded', 'true');
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      row.classList.add('hit');
+      setTimeout(() => row.classList.remove('hit'), 2200);
+    }
+
+    /* ================= 全域事件綁定 ================= */
+    document.addEventListener('click', e => {
+      const indBtn = e.target.closest('.pill-btn[data-ind]');
+      if (indBtn) {
+        renderIndustry(indBtn.dataset.ind);
+        return;
+      }
+
+      const subBtn = e.target.closest('.subsys-btn');
+      if (subBtn) {
+        const idx = +subBtn.dataset.st;
+        focusOnStation(idx);
+        return;
+      }
+
+      const camBtn = e.target.closest('.preset-btn[data-cam]');
+      if (camBtn) {
+        applyCameraPreset(camBtn.dataset.cam);
+        return;
+      }
+
+      const fltBtn = e.target.closest('.flt-btn[data-grp]');
+      if (fltBtn) {
+        state.filter = fltBtn.dataset.grp;
+        $$('.flt-btn').forEach(b => b.classList.toggle('on', b === fltBtn));
+        renderRanking();
+        return;
+      }
+
+      const goBtn = e.target.closest('[data-go]');
+      if (goBtn) {
+        jumpToCompany(goBtn.dataset.go);
+        return;
+      }
+
+      const rkRow = e.target.closest('.rk-row');
+      if (rkRow) {
+        const drawer = rkRow.nextElementSibling;
+        const willOpen = drawer.hidden;
+        drawer.hidden = !willOpen;
+        rkRow.setAttribute('aria-expanded', String(willOpen));
+      }
+    });
+
+    $('#explodeRange').addEventListener('input', e => {
+      updateExplodeSlider(+e.target.value);
+    });
+
+    $('#btnAutoRotate').addEventListener('click', e => {
+      state.autoRotate = !state.autoRotate;
+      e.currentTarget.classList.toggle('active', state.autoRotate);
+      e.currentTarget.textContent = `自動旋轉：${state.autoRotate ? '開' : '關'}`;
+    });
+
+    $('#btnResetView').addEventListener('click', () => {
+      activePartKey = 'all';
+      updateExplodeSlider(0);
+      applyCameraPreset('overview');
+    });
+
+    $('#btnOnlyXref').addEventListener('click', e => {
+      state.onlyXref = !state.onlyXref;
+      e.currentTarget.classList.toggle('on', state.onlyXref);
+      renderRanking();
+    });
+
+    $('#searchInput').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderRanking();
+    });
+
+    window.addEventListener('scroll', () => {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+      $('#scrollProgress').style.width = pct.toFixed(1) + '%';
+    }, { passive: true });
+
+    async function loadExternalIndustryData(indKey) {
+      const candidates = [
+        `./data/${indKey}.json?v=${Date.now()}`,
+        `./${indKey}.json?v=${Date.now()}`
+      ];
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const ext = await res.json();
+          if (ext && Array.isArray(ext.companies) && ext.companies.length > 0) {
+            DATA[indKey] = Object.assign({}, DATA[indKey], ext);
+            return true;
+          }
+        } catch (err) {
+          // 離線或檔案尚未上傳時，自動靜默退回內建備援資料，確保畫面永不損壞
+        }
+      }
+      return false;
+    }
+
+    window.addEventListener('load', async () => {
+      await loadExternalIndustryData(CURRENT_IND);
+      initThreeStage();
+      renderIndustry(CURRENT_IND);
+      const m = location.hash.match(/^#stock=([A-Za-z0-9-]+)$/);
+      if (m) {
+        setTimeout(() => jumpToCompany(m[1]), 120);
+      }
+    });
+  </script>
+</body>
+</html>

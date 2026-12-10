@@ -1,0 +1,2247 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>基板材料｜硬體結構與台股供應鏈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-body: #f4f4f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #ebebea;
+      --bg-pill: #e6e6e4;
+      --ink-1: #141518;
+      --ink-2: #4b4f58;
+      --ink-3: #838894;
+      --line: rgba(20, 21, 24, 0.08);
+      --line-strong: rgba(20, 21, 24, 0.16);
+      --accent: #e65100;
+      --accent-2: #b45309;
+      --accent-soft: rgba(230, 81, 0, 0.09);
+      --accent-glow: rgba(230, 81, 0, 0.25);
+      --shadow-card: 0 12px 36px -10px rgba(20, 21, 24, 0.06), 0 2px 6px -1px rgba(20, 21, 24, 0.04);
+      --shadow-float: 0 20px 50px -12px rgba(20, 21, 24, 0.12), 0 4px 12px -2px rgba(20, 21, 24, 0.05);
+      --sans: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --serif: "Noto Serif TC", Georgia, serif;
+    }
+
+    body[data-ind="cpo"] {
+      --accent: #c2185b;
+      --accent-2: #4338ca;
+      --accent-soft: rgba(194, 24, 91, 0.09);
+      --accent-glow: rgba(194, 24, 91, 0.25);
+    }
+
+    body[data-ind="bot"] {
+      --accent: #0052cc;
+      --accent-2: #475569;
+      --accent-soft: rgba(0, 82, 204, 0.09);
+      --accent-glow: rgba(0, 82, 204, 0.24);
+    }
+
+    body[data-ind="fab"] {
+      --accent: #0d9488;
+      --accent-2: #0369a1;
+      --accent-soft: rgba(13, 148, 136, 0.09);
+      --accent-glow: rgba(13, 148, 136, 0.25);
+    }
+
+    body[data-ind="sub"] {
+      --accent: #d97706;
+      --accent-2: #92400e;
+      --accent-soft: rgba(217, 119, 6, 0.10);
+      --accent-glow: rgba(217, 119, 6, 0.26);
+    }
+
+    body[data-ind="mem"] {
+      --accent: #6d28d9;
+      --accent-2: #2563eb;
+      --accent-soft: rgba(109, 40, 217, 0.09);
+      --accent-glow: rgba(109, 40, 217, 0.25);
+    }
+
+    body[data-ind="leo"] {
+      --accent: #0e6e8c;
+      --accent-2: #d97706;
+      --accent-soft: rgba(14, 110, 140, 0.10);
+      --accent-glow: rgba(14, 110, 140, 0.28);
+    }
+
+    body[data-ind="osat"] {
+      --accent: #e11d48;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(225, 29, 72, 0.09);
+      --accent-glow: rgba(225, 29, 72, 0.26);
+    }
+
+    body[data-ind="opt"] {
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --accent-soft: rgba(2, 132, 199, 0.09);
+      --accent-glow: rgba(2, 132, 199, 0.26);
+    }
+
+    body[data-ind="pas"] {
+      --accent: #b45309;
+      --accent-2: #047857;
+      --accent-soft: rgba(180, 83, 9, 0.10);
+      --accent-glow: rgba(180, 83, 9, 0.26);
+    }
+
+    body[data-ind="thm"] {
+      --accent: #dc2626;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(220, 38, 38, 0.09);
+      --accent-glow: rgba(220, 38, 38, 0.26);
+    }
+
+    body[data-ind="icd"] {
+      --accent: #4f46e5;
+      --accent-2: #0d9488;
+      --accent-soft: rgba(79, 70, 229, 0.09);
+      --accent-glow: rgba(79, 70, 229, 0.26);
+    }
+
+    body[data-ind="mat"] {
+      --accent: #059669;
+      --accent-2: #2563eb;
+      --accent-soft: rgba(5, 150, 105, 0.09);
+      --accent-glow: rgba(5, 150, 105, 0.26);
+    }
+
+    body[data-ind="waf"] {
+      --accent: #0369a1;
+      --accent-2: #0d9488;
+      --accent-soft: rgba(3, 105, 161, 0.10);
+      --accent-glow: rgba(3, 105, 161, 0.26);
+    }
+
+    body[data-ind="pwr"] {
+      --accent: #ca8a04;
+      --accent-2: #0f766e;
+      --accent-soft: rgba(202, 138, 4, 0.10);
+      --accent-glow: rgba(202, 138, 4, 0.26);
+    }
+    body[data-ind="conn"] {
+      --accent: #0891b2;
+      --accent-2: #d97706;
+      --accent-soft: rgba(8, 145, 178, 0.10);
+      --accent-glow: rgba(8, 145, 178, 0.26);
+    }
+    body[data-ind="def"] {
+      --accent: #3f6212;
+      --accent-2: #475569;
+      --accent-soft: rgba(63, 98, 18, 0.10);
+      --accent-glow: rgba(63, 98, 18, 0.26);
+    }
+    body[data-ind="edg"] {
+      --accent: #7c3aed;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(124, 58, 237, 0.10);
+      --accent-glow: rgba(124, 58, 237, 0.26);
+    }
+    body[data-ind="ev"] {
+      --accent: #15803d;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(21, 128, 61, 0.10);
+      --accent-glow: rgba(21, 128, 61, 0.26);
+    }
+
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-body);
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.35s ease;
+    }
+
+    .num { font-family: var(--serif); font-weight: 900; font-variant-numeric: tabular-nums; }
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    /* 頂部懸浮膠囊導覽列 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(244, 244, 242, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; letter-spacing: -0.02em; color: var(--ink-1); }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      transition: background-color 0.3s, box-shadow 0.3s;
+    }
+
+    /* 產業切換膠囊控制器 */
+    .ind-switch {
+      display: inline-flex;
+      background: var(--bg-pill);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      gap: 2px;
+    }
+    a.brand { text-decoration: none; }
+    .pill-btn {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+    }
+    .pill-btn:hover { color: var(--ink-1); }
+    .pill-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(20, 21, 24, 0.08);
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.on {
+      color: var(--ink-1);
+      background: rgba(20, 21, 24, 0.05);
+    }
+
+    .progress-bar {
+      height: 2px;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear, background-color 0.3s;
+    }
+
+    /* 主容器 */
+    .container { max-width: 1360px; margin: 0 auto; padding: 28px 24px 96px; }
+
+    /* Hero 標題區 */
+    .hero-head {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: clamp(32px, 4vw, 52px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--ink-1);
+    }
+    .hero-desc {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 15.5px;
+      line-height: 1.75;
+    }
+
+    /* 3D 結構解剖主舞台 */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 44px;
+    }
+    .viewport-card {
+      position: relative;
+      background: radial-gradient(circle at 50% 42%, #192231 0%, #0d131d 68%, #070a10 100%);
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 22px 50px -12px rgba(7, 10, 16, 0.45);
+      min-height: 540px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #stageCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #stageCanvas:active { cursor: grabbing; }
+
+    .vp-top {
+      position: relative;
+      z-index: 10;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .vp-badge {
+      pointer-events: auto;
+      background: rgba(15, 21, 32, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 8px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .vp-badge small { display: block; font-size: 11px; font-weight: 700; color: #ff8a3d; letter-spacing: 0.08em; }
+    body[data-ind="cpo"] .vp-badge small { color: #ff6ec7; }
+    body[data-ind="bot"] .vp-badge small { color: #60a5fa; }
+    body[data-ind="fab"] .vp-badge small { color: #2dd4bf; }
+    body[data-ind="sub"] .vp-badge small { color: #fbbf24; }
+    body[data-ind="mem"] .vp-badge small { color: #a78bfa; }
+    body[data-ind="leo"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="osat"] .vp-badge small { color: #fb7185; }
+    body[data-ind="opt"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="pas"] .vp-badge small { color: #fbbf24; }
+    body[data-ind="thm"] .vp-badge small { color: #f87171; }
+    body[data-ind="icd"] .vp-badge small { color: #818cf8; }
+    body[data-ind="mat"] .vp-badge small { color: #34d399; }
+    body[data-ind="waf"] .vp-badge small { color: #38bdf8; }
+    .vp-badge b { font-size: 14px; font-weight: 700; color: #f8fafc; }
+
+    .vp-actions {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+    .ctrl-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 21, 32, 0.84);
+      backdrop-filter: blur(14px);
+      color: #e2e8f0;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+    .ctrl-btn:hover { background: rgba(30, 41, 59, 0.95); border-color: rgba(255, 255, 255, 0.35); color: #fff; transform: translateY(-1px); }
+    .ctrl-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* 3D 空間懸浮標註點（深色玻璃膠囊） */
+    .callout-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+      overflow: hidden;
+    }
+    .callout-pin {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: auto;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px 5px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(13, 19, 29, 0.84);
+      backdrop-filter: blur(12px);
+      color: #f1f5f9;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s;
+      white-space: nowrap;
+    }
+    .callout-pin:hover {
+      background: rgba(30, 41, 59, 0.96);
+      border-color: #ffffff;
+      color: #ffffff;
+      z-index: 12;
+    }
+    .callout-pin.active {
+      background: var(--accent);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 22px var(--accent-glow), 0 8px 20px rgba(0, 0, 0, 0.5);
+      z-index: 13;
+    }
+    .callout-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff8a3d;
+      box-shadow: 0 0 8px #ff8a3d;
+      flex: none;
+    }
+    body[data-ind="cpo"] .callout-dot { background: #ff6ec7; box-shadow: 0 0 8px #ff6ec7; }
+    body[data-ind="bot"] .callout-dot { background: #60a5fa; box-shadow: 0 0 8px #60a5fa; }
+    body[data-ind="fab"] .callout-dot { background: #2dd4bf; box-shadow: 0 0 8px #2dd4bf; }
+    body[data-ind="sub"] .callout-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+    body[data-ind="mem"] .callout-dot { background: #a78bfa; box-shadow: 0 0 8px #a78bfa; }
+    body[data-ind="leo"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="osat"] .callout-dot { background: #fb7185; box-shadow: 0 0 8px #fb7185; }
+    body[data-ind="opt"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="pas"] .callout-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+    body[data-ind="thm"] .callout-dot { background: #f87171; box-shadow: 0 0 8px #f87171; }
+    body[data-ind="icd"] .callout-dot { background: #818cf8; box-shadow: 0 0 8px #818cf8; }
+    body[data-ind="mat"] .callout-dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
+    body[data-ind="waf"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    .callout-pin.active .callout-dot { background: #ffffff; box-shadow: 0 0 8px #ffffff; }
+    .callout-code { opacity: 0.78; font-weight: 600; font-size: 11px; }
+
+    /* 底部爆炸拆解與鏡位控制條（深色系） */
+    .vp-bottom {
+      position: relative;
+      z-index: 10;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .explode-box {
+      pointer-events: auto;
+      background: rgba(15, 21, 32, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 7px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .explode-box label { font-size: 12.5px; font-weight: 700; color: #e2e8f0; white-space: nowrap; }
+    .explode-box input[type="range"] {
+      width: 130px;
+      accent-color: #ff8a3d;
+      cursor: pointer;
+    }
+    body[data-ind="cpo"] .explode-box input[type="range"] { accent-color: #ff6ec7; }
+    body[data-ind="bot"] .explode-box input[type="range"] { accent-color: #60a5fa; }
+    body[data-ind="fab"] .explode-box input[type="range"] { accent-color: #2dd4bf; }
+    body[data-ind="sub"] .explode-box input[type="range"] { accent-color: #fbbf24; }
+    body[data-ind="mem"] .explode-box input[type="range"] { accent-color: #a78bfa; }
+    body[data-ind="leo"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="osat"] .explode-box input[type="range"] { accent-color: #fb7185; }
+    body[data-ind="opt"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="pas"] .explode-box input[type="range"] { accent-color: #fbbf24; }
+    body[data-ind="thm"] .explode-box input[type="range"] { accent-color: #f87171; }
+    body[data-ind="icd"] .explode-box input[type="range"] { accent-color: #818cf8; }
+    body[data-ind="mat"] .explode-box input[type="range"] { accent-color: #34d399; }
+    body[data-ind="waf"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    .explode-val { font-size: 12.5px; font-weight: 700; color: #ff8a3d; min-width: 38px; text-align: right; }
+    body[data-ind="cpo"] .explode-val { color: #ff6ec7; }
+    body[data-ind="bot"] .explode-val { color: #60a5fa; }
+    body[data-ind="fab"] .explode-val { color: #2dd4bf; }
+    body[data-ind="sub"] .explode-val { color: #fbbf24; }
+    body[data-ind="mem"] .explode-val { color: #a78bfa; }
+    body[data-ind="leo"] .explode-val { color: #38bdf8; }
+    body[data-ind="osat"] .explode-val { color: #fb7185; }
+    body[data-ind="opt"] .explode-val { color: #38bdf8; }
+    body[data-ind="pas"] .explode-val { color: #fbbf24; }
+    body[data-ind="thm"] .explode-val { color: #f87171; }
+    body[data-ind="icd"] .explode-val { color: #818cf8; }
+    body[data-ind="mat"] .explode-val { color: #34d399; }
+    body[data-ind="waf"] .explode-val { color: #38bdf8; }
+    .cam-presets {
+      pointer-events: auto;
+      display: inline-flex;
+      background: rgba(15, 21, 32, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .preset-btn {
+      border: 0;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-btn.active, .preset-btn:hover { background: var(--accent); color: #fff; }
+
+    /* 右側說明卡片 */
+    .inspector-card {
+      background: var(--bg-surface);
+      border-radius: 26px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-card);
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .subsys-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .subsys-btn {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--bg-body);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+      transition: all 0.2s;
+      line-height: 1.35;
+    }
+    .subsys-btn:hover { border-color: var(--line-strong); color: var(--ink-1); background: #fff; }
+    .subsys-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .station-eye {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .station-title {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 900;
+      margin: 0 0 10px;
+      line-height: 1.3;
+      color: var(--ink-1);
+    }
+    .station-desc {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+    .kpi-box {
+      background: var(--bg-body);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--line);
+    }
+    .kpi-box b { font-family: var(--serif); font-size: 22px; font-weight: 900; color: var(--accent); white-space: nowrap; }
+    .kpi-box span { font-size: 13px; color: var(--ink-2); text-align: right; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+    .chip b { color: var(--accent); font-weight: 800; }
+    .chip.dev { color: var(--ink-3); border-style: dashed; }
+    .chip.dev b { color: var(--ink-3); font-weight: 600; }
+
+    /* 關鍵指標列 */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-card small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-3); margin-bottom: 6px; }
+    .kpi-card b { display: block; font-family: var(--serif); font-size: 28px; font-weight: 900; color: var(--ink-1); line-height: 1.15; }
+    .kpi-card span { display: block; font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+
+    /* 章節標題 */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 48px 0 18px;
+    }
+    .sec-head h2 {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 900;
+      margin: 0;
+      color: var(--ink-1);
+    }
+    .sec-head p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+
+    /* 技術圖解與 Bento 卡片 */
+    .bento-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .bento-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: var(--ink-1); }
+    .card p.lead { margin: 0 0 14px; font-size: 14.5px; color: var(--ink-2); line-height: 1.7; }
+
+    .svg-box {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #11151c;
+      margin-bottom: 14px;
+    }
+    .svg-box svg { display: block; width: 100%; height: auto; }
+    @keyframes dashFlow { to { stroke-dashoffset: -28; } }
+    .flow-line { animation: dashFlow 1.4s linear infinite; }
+
+    /* 水平比較長條 */
+    .bar-list { display: grid; gap: 12px; margin-top: 10px; }
+    .bar-item { display: grid; gap: 5px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; color: var(--ink-1); }
+    .bar-top b { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .bar-track { height: 10px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.5s ease; }
+    .bar-fill.alt { background: var(--accent-2); }
+
+    /* 時程時間軸 */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .tl-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      position: relative;
+    }
+    .tl-card time {
+      display: inline-block;
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tl-card h4 { margin: 0 0 6px; font-size: 15.5px; font-weight: 800; }
+    .tl-card p { margin: 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+
+    /* 台股純度排行榜 */
+    .rank-toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .flt-btn {
+      border: 1px solid var(--line);
+      background: var(--bg-body);
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .flt-btn:hover { color: var(--ink-1); border-color: var(--line-strong); }
+    .flt-btn.on { background: var(--ink-1); color: #fff; border-color: var(--ink-1); }
+
+    .search-box {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      color: var(--ink-1);
+      width: 240px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); background: #fff; }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      font-size: 13px;
+      color: var(--ink-2);
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+    .legend-bar i {
+      display: inline-block;
+      width: 22px;
+      height: 10px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .tier-block {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .tier-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 10px;
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .tier-title small { font-weight: 500; color: var(--ink-3); font-size: 13.5px; }
+
+    .rk-row {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      padding: 12px 6px;
+      display: grid;
+      grid-template-columns: 32px 280px 1fr 84px;
+      gap: 12px;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--sans);
+      color: var(--ink-1);
+      transition: background-color 0.15s;
+    }
+    .rk-row:last-of-type { border-bottom: 0; }
+    .rk-row:hover { background: var(--bg-body); border-radius: 10px; }
+    .rk-row.hit { background: var(--accent-soft); transition: background 1.5s; }
+    .rk-no { font-family: var(--serif); font-weight: 700; color: var(--ink-3); text-align: right; font-size: 14px; }
+    .rk-name { font-weight: 800; font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rk-name small { font-weight: 500; color: var(--ink-3); font-size: 13px; }
+    .tag-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    .tag-detail {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .rk-bar {
+      position: relative;
+      height: 14px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .rk-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: var(--accent);
+      border-radius: 999px;
+      min-width: 4px;
+    }
+    .rk-fill.est {
+      background: repeating-linear-gradient(135deg, var(--accent) 0 5px, rgba(255,255,255,0.45) 5px 9px);
+    }
+    .rk-range {
+      position: absolute;
+      top: 50%;
+      height: 2px;
+      background: var(--ink-1);
+      transform: translateY(-50%);
+    }
+    .rk-pct {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 18px;
+      text-align: right;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+    }
+    .rk-pct.sm { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+
+    /* 展開三欄式視覺化細節卡 */
+    .rk-drawer {
+      background: var(--bg-body);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      margin: 6px 0 12px;
+    }
+    .drawer-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px 16px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-head b { font-family: var(--serif); font-size: 22px; color: var(--accent); }
+    .drawer-head span { font-size: 13.5px; color: var(--ink-2); }
+    .caliber-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      color: var(--ink-1);
+    }
+
+    .vz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 16px;
+    }
+    .vz-col {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .vz-col h4 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+    .vz-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .vz-tile { background: var(--bg-body); border-radius: 10px; padding: 9px 11px; }
+    .vz-tile small { display: block; font-size: 12px; color: var(--ink-3); }
+    .vz-tile b { display: block; font-family: var(--serif); font-size: 17px; color: var(--ink-1); margin: 2px 0; }
+    .vz-tile span { display: block; font-size: 12px; color: var(--ink-2); line-height: 1.4; }
+
+    .vz-mixbar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--bg-subtle); }
+    .vz-mixleg { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; }
+    .vz-mixleg li { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--ink-2); }
+    .vz-mixleg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+
+    .vz-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 13.5px; color: var(--ink-2); }
+    .vz-ul li { position: relative; padding-left: 14px; line-height: 1.55; }
+    .vz-ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.58em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* 多空分歧 */
+    .debate-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .debate-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .debate-card h3 { margin: 0 0 12px; font-size: 17px; font-weight: 800; }
+    .deb-row { display: grid; grid-template-columns: 24px 1fr; gap: 8px 10px; align-items: start; font-size: 14px; color: var(--ink-2); }
+    .deb-tag {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 12px; font-weight: 800; color: #fff;
+    }
+    .deb-tag.bull { background: #0e7490; }
+    .deb-tag.bear { background: #be123c; }
+
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line-strong);
+      color: var(--ink-3);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    #webglFallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      z-index: 20;
+    }
+
+
+    /* 跨產業重疊與深度研究卡片增強樣式 */
+    .tag-xref {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #141518;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+    .xref-toggle {
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .xref-toggle:hover { background: var(--accent); color: #fff; }
+    .xref-toggle.on { background: var(--accent); color: #fff; box-shadow: 0 4px 12px var(--accent-glow); }
+
+    .xref-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+    }
+    .xref-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-2);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .xref-pill {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      color: var(--ink-1);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .xref-pill:hover {
+      background: #141518;
+      color: #fff;
+      border-color: #141518;
+      transform: translateY(-1px);
+    }
+    .xref-pill.cur {
+      color: #fff;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+    .xref-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: none;
+    }
+    .vz-summary {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.65;
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg-body);
+      border-radius: 10px;
+      border-left: 3px solid var(--accent);
+    }
+    .risk-box {
+      margin-top: 6px;
+      background: #fff5f5;
+      border: 1px solid rgba(190, 18, 60, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .risk-box h5 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #be123c;
+      letter-spacing: 0.06em;
+    }
+    .risk-ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 5px;
+      font-size: 12.8px;
+      color: #7f1d1d;
+    }
+    .risk-ul li {
+      position: relative;
+      padding-left: 12px;
+      line-height: 1.5;
+    }
+    .risk-ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.56em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #be123c;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-head, .stage-grid, .vz-grid { grid-template-columns: 1fr; }
+      .kpi-strip, .timeline-grid { grid-template-columns: repeat(2, 1fr); }
+      .bento-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .kpi-strip, .bento-2, .timeline-grid, .debate-grid, .subsys-tabs { grid-template-columns: 1fr; }
+      .rk-row { grid-template-columns: 26px 1fr 72px; }
+      .rk-bar { grid-column: 2 / 4; }
+      .viewport-card { min-height: 440px; }
+    }
+  </style>
+</head>
+<body data-ind="sub">
+
+  <!-- 頂部懸浮膠囊導覽列 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+            <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>硬體結構與台股供應鏈</span>
+      </a>
+      <div class="ind-switch" role="navigation" aria-label="切換產業主題" style="overflow-x:auto;max-width:100%;">
+        <a class="pill-btn" href="index.html">總覽</a>
+        <a class="pill-btn" href="ai.html">AI 伺服器</a>
+        <a class="pill-btn" href="cpo.html">矽光子 / 光通訊</a>
+        <a class="pill-btn" href="bot.html">人形機器人</a>
+        <a class="pill-btn" href="fab.html">廠務設備</a>
+        <a class="pill-btn active" href="sub.html">基板材料</a>
+        <a class="pill-btn" href="mem.html">記憶體</a>
+        <a class="pill-btn" href="leo.html">低軌衛星</a>
+        <a class="pill-btn" href="osat.html">封裝測試</a>
+        <a class="pill-btn" href="pas.html">被動元件</a>
+        <a class="pill-btn" href="thm.html">散熱</a>
+        <a class="pill-btn" href="icd.html">IC 設計</a>
+        <a class="pill-btn" href="mat.html">半導體材料</a>
+        <a class="pill-btn" href="waf.html">矽晶圓</a>
+        <a class="pill-btn" href="pwr.html">AI 電力重電</a>
+        <a class="pill-btn" href="conn.html">高速連接線束</a>
+        <a class="pill-btn" href="def.html">無人機軍工</a>
+        <a class="pill-btn" href="edg.html">邊緣AI與資安</a>
+        <a class="pill-btn" href="ev.html">電動車與自駕</a>
+      </div>
+
+      <nav class="nav-links" aria-label="頁面章節">
+        <a href="#sec-stage" class="on">3D 結構</a>
+        <a href="#sec-arch">技術架構</a>
+        <a href="#sec-timeline">量產時程</a>
+        <a href="#sec-rank">台股純度</a>
+        <a href="#sec-debate">多空分歧</a>
+      </nav>
+    </div>
+    <div class="progress-bar" id="scrollProgress"></div>
+  </header>
+
+  <main class="container">
+    <!-- Hero 標題區 -->
+    <section class="hero-head">
+      <div>
+        <div class="eyebrow" id="heroEyebrow">2026–2027 算力基礎設施</div>
+        <h1 class="hero-title" id="heroTitle">AI 伺服器：從機板到整櫃液冷</h1>
+      </div>
+      <p class="hero-desc" id="heroDesc">
+        單顆 GPU 功耗突破千瓦、整櫃功耗邁向 120 kW 以上，散熱從氣冷跨入水冷閉迴路，銅箔基板升級至 M8/M9。拖曳旋轉或點擊下方子系統按鈕，直接透視關鍵零件與台股受惠指標。
+      </p>
+    </section>
+
+    <!-- 3D 結構解剖主舞台 -->
+    <section class="stage-grid" id="sec-stage">
+      <div class="viewport-card">
+        <canvas id="stageCanvas"></canvas>
+        <div id="webglFallback"></div>
+        <div class="callout-layer" id="calloutLayer"></div>
+
+        <div class="vp-top">
+          <div class="vp-badge">
+            <small id="vpSubtitle">3D 結構即時檢視台</small>
+            <b id="vpModelName">NVL72 液冷運算托盤（Compute Tray）</b>
+          </div>
+          <div class="vp-actions">
+            <button type="button" class="ctrl-btn" id="btnAutoRotate">自動旋轉：關</button>
+            <button type="button" class="ctrl-btn" id="btnResetView">重置視角</button>
+          </div>
+        </div>
+
+        <div class="vp-bottom">
+          <div class="explode-box">
+            <label for="explodeRange">爆炸拆解</label>
+            <input type="range" id="explodeRange" min="0" max="100" value="0">
+            <span class="explode-val tnum" id="explodeVal">0%</span>
+          </div>
+          <div class="cam-presets" role="group" aria-label="視角預設">
+            <button type="button" class="preset-btn active" data-cam="overview">總覽</button>
+            <button type="button" class="preset-btn" data-cam="closeup">特寫</button>
+            <button type="button" class="preset-btn" data-cam="macro">微距</button>
+            <button type="button" class="preset-btn" data-cam="explode">全拆</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector-card">
+        <div>
+          <div class="subsys-tabs" id="subsysTabs"></div>
+          <div style="margin-top: 18px;">
+            <div class="station-eye">
+              <span id="stCode">模組 01</span>
+              <span id="stIndex">01 / 04</span>
+            </div>
+            <h2 class="station-title" id="stTitle">雙顆 GPU 封裝與 HBM 記憶體</h2>
+            <p class="station-desc" id="stDetail"></p>
+          </div>
+        </div>
+
+        <div class="kpi-box">
+          <b id="stMetric">高熱流密度封裝</b>
+          <span id="stMetricSub">CoWoS 先進封裝與多晶片互連</span>
+        </div>
+
+        <div>
+          <div style="font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.08em; margin-bottom: 8px;">台股關鍵供應鏈（點擊跳轉詳情）</div>
+          <div class="chip-row" id="stChips"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 四大關鍵數據指標列 -->
+    <section class="kpi-strip" id="kpiStrip"></section>
+
+    <!-- 技術架構與圖解 -->
+    <section id="sec-arch">
+      <div class="sec-head">
+        <h2>技術架構與規格演進</h2>
+        <p id="archSubtitle">從單點零組件升級到系統級整合，看清價值量往哪裡集中</p>
+      </div>
+      <div class="bento-2" id="archGrid"></div>
+    </section>
+
+    <!-- 量產時程 -->
+    <section id="sec-timeline">
+      <div class="sec-head">
+        <h2>2026 – 2028 量產與世代節奏</h2>
+        <p>決定零組件廠營收何時放量的關鍵時間點</p>
+      </div>
+      <div class="timeline-grid" id="timelineGrid"></div>
+    </section>
+
+    <!-- 台股純度排行榜 -->
+    <section id="sec-rank">
+      <div class="sec-head">
+        <h2>台股營收純度排行（核對 2026Q3 最新法說會）</h2>
+        <p>依「該產業相關營收占公司合併營收比重」排序，點擊任一列展開三欄式財務與產品細節卡</p>
+      </div>
+
+      <div class="rank-toolbar">
+        <div class="filter-pills" id="filterPills"></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="xref-toggle" id="btnOnlyXref">僅看跨產業重疊股</button>
+          <input type="search" class="search-box" id="searchInput" placeholder="搜尋公司、代號、產品或客戶">
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <span><i style="background:var(--accent)"></i>法說會或財報明確揭露比重</span>
+        <span><i style="background:repeating-linear-gradient(135deg,var(--accent) 0 5px,rgba(255,255,255,0.45) 5px 9px)"></i>未單獨拆出，依所屬部門比重推算</span>
+        <span>├─┤ 法說給出之區間範圍</span>
+      </div>
+
+      <div id="rankContainer"></div>
+    </section>
+
+    <!-- 市場多空分歧 -->
+    <section id="sec-debate">
+      <div class="sec-head">
+        <h2>市場看法分歧焦點</h2>
+        <p>同一項技術演進，樂觀與保守資金各自定價的關鍵</p>
+      </div>
+      <div class="debate-grid" id="debateGrid"></div>
+    </section>
+
+    <footer>
+      <span>數據口徑說明：核對各公司 2026 年第三季法說會簡報與財報公告；未單獨拆分之業務以所屬產品線比重推算並以斜紋標示。</span>
+      <span>3D 模型為工程結構示意，僅供產業研究參考，非投資建議。</span>
+    </footer>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    /* ================= 產業資料庫（核對 2026Q3 法說會數據） ================= */
+    const CURRENT_IND = 'sub';
+    const DATA = {
+      sub: {"eyebrow": "2026–2028 先進封裝與高速傳輸基石", "title": "基板材料：ABF 載板、HVLP4 銅箔與低介電玻纖布", "desc": "AI 晶片面積倍增、層數突破 20 層，帶動大尺寸高層數 ABF 載板用量翻倍；同時 224G 高速訊號傳輸要求超低損耗，上游 HVLP4 銅箔、Low-Dk 二代玻纖布與石英布出現結構性供不應求。", "vpSub": "3D 多層基板材料解剖台", "vpModel": "22 層高密度 ABF 載板與超低損耗 CCL 疊構", "kpis": [{"label": "單顆 AI 載板面積與層數", "val": "100×100mm / 20L+", "sub": "較傳統伺服器載板面積放大 3 倍以上"}, {"label": "銅箔表面粗糙度演進", "val": "HVLP3 → HVLP4", "sub": "Rz < 1.0 微米抑制集膚效應損耗"}, {"label": "高階玻纖布升級方向", "val": "Low-Dk2 → 石英布", "sub": "介電損耗 Df 降至 0.001 以下"}, {"label": "上游特規材料供需狀況", "val": "全面緊俏漲價", "sub": "高階玻纖布與銅箔交期拉長"}], "stations": [{"id": "abf", "code": "基板 01", "name": "高層數 ABF 增層膜與微盲孔互連", "detail": "味之素增層膜（ABF）搭配雷射鑽孔與半加成法（mSAP）細線路，實現 5/5 微米線寬線距，承載數萬個微凸塊（Micro-bump）高密度扇出。", "metric": "20–24 層增層結構", "metricSub": "大尺寸封裝翹曲控制與高良率工藝", "partKey": "abf", "cam": "closeup", "pin": [0, 0.35, 0], "focus": {"target": [0, 0.25, 0], "az": 0.58, "pol": 0.82, "dist": 3.8, "explode": 50}, "chips": ["3037", "3189", "8046", "4958"]}, {"id": "foil", "code": "基板 02", "name": "HVLP4 超低輪廓反轉銅箔", "detail": "高頻訊號電流集中於導體表面（集膚效應），HVLP4 銅箔將表面粗糙度壓低至 1 微米以下，大幅降低 112G/224G 通道插入損耗。", "metric": "Rz < 1.0 微米超平滑", "metricSub": "M8 / M9 銅箔基板核心導電層", "partKey": "foil", "cam": "macro", "pin": [-1.35, 0.02, 0.45], "focus": {"target": [-1.1, 0.02, 0.3], "az": -0.45, "pol": 0.88, "dist": 3.5, "explode": 55}, "chips": ["8358", "2383", "6213", "4989"]}, {"id": "glass", "code": "基板 03", "name": "Low-Dk 二代低介電玻纖布與石英布", "detail": "精密編織的超薄低介電常數（Low-Dk）玻璃纖維布浸潤改性樹脂，為多層板提供低熱膨脹係數（CTE）的剛性骨架與極低訊號衰減。", "metric": "Df < 0.0015 超低損耗", "metricSub": "次世代 AI 主板與光通訊載板標配", "partKey": "glass", "cam": "explode", "pin": [1.35, -0.18, -0.35], "focus": {"target": [1.05, -0.15, -0.2], "az": 0.88, "pol": 0.86, "dist": 3.6, "explode": 60}, "chips": ["1815", "5340", "6274", "1303"]}, {"id": "core", "code": "基板 04", "name": "BT 載板與高頻低損耗核心層（Core）", "detail": "具備高玻璃轉化溫度（Tg）與低吸濕率的 BT 樹脂與碳氫化合物核心基板，廣泛應用於 HBM 記憶體堆疊封裝與高速光收發模組。", "metric": "高耐熱與尺寸穩定性", "metricSub": "記憶體封裝與光模組載板基石", "partKey": "core", "cam": "overview", "pin": [0, -0.42, 0.9], "focus": {"target": [0, -0.35, 0.4], "az": 0.42, "pol": 0.95, "dist": 4.2, "explode": 45}, "chips": ["3189", "3037", "2383", "8039"]}], "archSubtitle": "材料決定訊號能跑多快，上游特規銅箔與玻纖布成為最大瓶頸", "arch": [{"title": "AI 載板面積、層數與材料消耗倍增效應", "lead": "從單顆 GPU 演進至雙裸晶＋多顆 HBM 封裝，ABF 載板面積放大 3 倍以上，加上層數從 14 層增至 22 層，等效消耗產能高達過去 5 倍。", "svg": "<svg viewBox=\"0 0 420 190\" role=\"img\" aria-label=\"ABF載板規格演進\">\n              <rect width=\"420\" height=\"190\" fill=\"#11151c\"/>\n              <g transform=\"translate(28,36)\">\n                <rect width=\"102\" height=\"118\" rx=\"10\" fill=\"#1e293b\" stroke=\"#64748b\"/>\n                <text x=\"51\" y=\"34\" fill=\"#94a3b8\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">一般 CPU 載板</text>\n                <text x=\"51\" y=\"66\" fill=\"#e2e8f0\" font-size=\"17\" font-weight=\"900\" text-anchor=\"middle\">45×45 mm</text>\n                <text x=\"51\" y=\"92\" fill=\"#64748b\" font-size=\"11\" text-anchor=\"middle\">10–12 層</text>\n              </g>\n              <g transform=\"translate(159,36)\">\n                <rect width=\"102\" height=\"118\" rx=\"10\" fill=\"#291d12\" stroke=\"#f59e0b\" stroke-width=\"1.5\"/>\n                <text x=\"51\" y=\"34\" fill=\"#fcd34d\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">現行 AI 載板</text>\n                <text x=\"51\" y=\"66\" fill=\"#ffffff\" font-size=\"17\" font-weight=\"900\" text-anchor=\"middle\">85×85 mm</text>\n                <text x=\"51\" y=\"92\" fill=\"#fde68a\" font-size=\"11\" text-anchor=\"middle\">16–18 層</text>\n              </g>\n              <g transform=\"translate(290,36)\">\n                <rect width=\"102\" height=\"118\" rx=\"10\" fill=\"#331c0e\" stroke=\"#f97316\" stroke-width=\"2\"/>\n                <text x=\"51\" y=\"34\" fill=\"#fdba74\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">下一代超大載板</text>\n                <text x=\"51\" y=\"66\" fill=\"#ffedd5\" font-size=\"16\" font-weight=\"900\" text-anchor=\"middle\">110×110 mm</text>\n                <text x=\"51\" y=\"92\" fill=\"#fed7aa\" font-size=\"11\" text-anchor=\"middle\">20–24 層</text>\n              </g>\n            </svg>", "bars": [{"name": "AI 晶片占全球高階 ABF 載板產能比重（2027E）", "val": "逾 45%", "pct": 78}, {"name": "大尺寸高層數載板單價相較一般品倍數", "val": "約 4–6 倍", "pct": 92, "alt": true}]}, {"title": "高速板材三大核心原料升級路徑", "lead": "CCL 銅箔基板由「樹脂＋銅箔＋玻纖布」組成，224G 傳輸時代三者必須同步升級才能避免訊號衰減。", "svg": "<svg viewBox=\"0 0 420 190\" role=\"img\" aria-label=\"CCL三大核心原料升級\">\n              <rect width=\"420\" height=\"190\" fill=\"#11151c\"/>\n              <rect x=\"24\" y=\"34\" width=\"372\" height=\"36\" rx=\"8\" fill=\"#291d12\" stroke=\"#f59e0b\"/>\n              <text x=\"40\" y=\"57\" fill=\"#fcd34d\" font-size=\"12.5\" font-weight=\"700\">導電銅箔：RTF → HVLP3 → HVLP4（超低粗糙度抑損耗）</text>\n              <rect x=\"24\" y=\"80\" width=\"372\" height=\"36\" rx=\"8\" fill=\"#17253b\" stroke=\"#38bdf8\"/>\n              <text x=\"40\" y=\"103\" fill=\"#7dd3fc\" font-size=\"12.5\" font-weight=\"700\">增強骨架：E-Glass → Low-Dk1 → Low-Dk2 / 石英布</text>\n              <rect x=\"24\" y=\"126\" width=\"372\" height=\"36\" rx=\"8\" fill=\"#241738\" stroke=\"#a855f7\"/>\n              <text x=\"40\" y=\"149\" fill=\"#d8b4fe\" font-size=\"12.5\" font-weight=\"700\">樹脂體系：改性環氧 → PPO / 碳氫樹脂（M8/M9 配方）</text>\n            </svg>", "bars": [{"name": "Low-Dk2 二代低介電玻纖布供需缺口", "val": "缺口約 20–30%", "pct": 85, "alt": true}, {"name": "HVLP4 高階銅箔加工費漲幅（2026 年）", "val": "調漲 15–25%", "pct": 72}]}], "timeline": [{"time": "2026 Q3", "title": "高階 ABF 載板稼動率回升至八成", "desc": "AI GPU 與 CSP 自研 ASIC 大尺寸載板放量，載板廠單季毛利率明顯反彈。"}, {"time": "2026 Q4", "title": "Low-Dk2 玻纖布與 HVLP4 銅箔漲價", "desc": "日台特規材料大廠產能滿載，M8 級別材料拉貨動能強勁。"}, {"time": "2027 H1", "title": "Rubin 與 1.6T 交換器 M9 板材導入", "desc": "石英布與超低損耗樹脂進入量產，高階基板材料單價再上台階。"}, {"time": "2027 H2–2028", "title": "玻璃基板（Glass Core）小量試產", "desc": "超大尺寸多晶片封裝開始導入玻璃核心載板以克服翹曲限制。"}], "groups": {"all": "全部", "ic": "ABF / BT 載板", "ccl": "高速銅箔基板", "raw": "銅箔與玻纖布"}, "companies": [{"c": "1815", "n": "富喬", "m": "上櫃", "p": 95, "lo": 92, "hi": 98, "q": "a", "per": "2026Q3 法說揭露（電子級玻纖紗與玻纖布占營收 95%，Low-Dk1/Dk2 比重跳升）", "grp": ["raw"], "d": "Low-Dk1 / Low-Dk2 低介電玻纖紗與玻纖布、電子級超薄玻纖布", "cu": "台光電、台燿、聯茂與全球主要銅箔基板廠", "w": "台灣極少數同時掌握上游玻纖紗窯爐與下游織布的垂直整合廠，受惠 AI 伺服器 M8 材料引爆 Low-Dk 玻纖布大缺貨，高階布占比已逾三成並持續擴產。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "玻纖材料純度", "v": "95%", "s": "紗布垂直整合優勢"}, {"l": "缺貨漲價紅利", "v": "Low-Dk 占比逾三成", "s": "2027 年 Low-Dk2 放量"}, {"l": "純度區間／口徑", "v": "92% – 98%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["高階 Low-Dk 低介電玻纖布", 35], ["一般電子級玻纖布與玻纖紗", 60], ["工業級玻纖", 5]], "next": ["Low-Dk2 二代低介電布 2027 年量產放量", "高階特殊布供需缺口支撐毛利率創高", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 95, "d_short": "Low-Dk1 / Low-Dk2 低介電玻纖紗"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 46, "d_short": "AI 伺服器 M8／M9 級 CCL 與 ABF"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「Low-Dk1 / Low-Dk2 低介電玻纖紗與玻纖布」切入 台光電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "2355", "n": "敬鵬", "m": "上市", "p": 92, "lo": 88, "hi": 96, "q": "a", "per": "2026Q3 法說揭露（車用高階多層 PCB 占 80%、網通與低軌衛星板占 12%，合計 92%）", "grp": ["ccl"], "d": "電動車電池管理（BMS）與自駕域控多層 PCB、低軌衛星地面接收板與高階網通板", "cu": "全球前二十大汽車電子 Tier 1 大廠、美系低軌衛星營運商", "w": "全球前三大汽車 PCB 製造商，泰國新廠積極擴產承接歐美車廠與低軌衛星非中訂單，隨著高層數車用板與衛星板比重拉升，毛利率與獲利體質持續優化。此外，公司同時橫跨電動車與自駕(80%)、低軌衛星(8%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "汽車與衛星板純度", "v": "逾 92%", "s": "全球前三大車用 PCB 龍頭"}, {"l": "海外擴產", "v": "泰國廠擴建", "s": "承接歐美非中車用與衛星單"}, {"l": "純度區間／口徑", "v": "88% – 96%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 電動車與自駕、低軌衛星"}], "mix": [["汽車與電動車多層 PCB", 80], ["低軌衛星與高階網通板", 12], ["工控與其他 PCB", 8]], "next": ["泰國廠高階車用與低軌衛星新產線 2027 年放量", "電動車 800V 高壓厚銅板出貨比重提升", "跨產業協同放量：同步追蹤電動車與自駕、低軌衛星等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 92, "d_short": "電動車電池管理（BMS）與自駕域控多層 PCB"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 80, "d_short": "電動車電池管理（BMS）PCB"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 8, "d_short": "低軌衛星地面用戶終端高頻電路板"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「電動車電池管理（BMS）與自駕域控多層 PCB」切入 全球前二十大汽車電子 Tier 1 大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨電動車與自駕、低軌衛星等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 泰國，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "3645", "n": "達邁", "m": "上市", "p": 88, "lo": 84, "hi": 92, "q": "a", "per": "2026Q3 法說揭露（聚醯亞胺 PI 薄膜占營收 88%，高頻高速與散熱材料放量）", "grp": ["raw"], "d": "高頻低介電 PI 薄膜（MPI）、高導熱人工石墨散熱片用 PI、先進封裝緩衝膜", "cu": "蘋果、台郡、臻鼎-KY、全球軟板與散熱材料大廠", "w": "全球前四大 PI 薄膜廠，開發出超低介電損耗的高頻 PI 薄膜與 AI 手機/伺服器散熱石墨片用 PI 基材，3Q26 營收與毛利率大幅回升。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "PI 薄膜材料純度", "v": "88%", "s": "全球前四大 PI 供應商"}, {"l": "AI 散熱與高頻應用", "v": "石墨散熱 PI 放量", "s": "折疊手機與 AI 終端標配"}, {"l": "純度區間／口徑", "v": "84% – 92%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「基板材料」"}], "mix": [["軟板與高頻 PI 薄膜", 62], ["高導熱石墨散熱用 PI", 26], ["絕緣與其他特殊 PI", 12]], "next": ["銅鑼新廠高階 PI 薄膜產能開出支應 AI 終端", "半導體先進封裝用耐高溫 PI 薄膜認證進度", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 88, "d_short": "高頻低介電 PI 薄膜（MPI）"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「高頻低介電 PI 薄膜（MPI）」切入 蘋果 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "8155", "n": "博智", "m": "上櫃", "p": 86, "lo": 73, "hi": 96, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（基板材料相關業務營收占比約 86%）", "grp": ["ic", "ccl"], "d": "AI 伺服器高層數主板（20–40 層）、800G 網通交換器板與高階工控多層 PCB", "cu": "美系伺服器品牌、AI 運算大廠與全球工業電腦龍頭", "w": "金仁寶集團高階多層板專精廠，聚焦高單價伺服器與 AI 加速板，在 20 層以上超高層板製程良率優異。", "tiles": [{"l": "基板材料純度", "v": "86%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 伺服器高層數主板（20", "s": "美系伺服器品牌"}, {"l": "純度區間／口徑", "v": "73% – 96%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["AI 與企業級伺服器多層板", 72], ["工業電腦與高階網通 PCB", 28]], "next": ["AI 伺服器與 800G 交換器超高層板占比持續拉升", "新世代 GPU／ASIC 平台推升板材規格與單價", "產線升級去瓶頸帶動毛利率上揚"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 86, "d_short": "AI 伺服器高層數主板（20–40 層）"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 58, "d_short": "AI 伺服器主板"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「AI 伺服器高層數主板（20–40 層）」切入 美系伺服器品牌 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "高階載板、CCL 與特用材料產線分布台灣與東南亞（泰國／馬來西亞），2026–2027 年持續開出高階 AI 新產能。", "risk": ["高階載板、CCL 與玻纖布擴產資本支出龐大，若終端需求放緩恐面臨稼動率下滑壓力", "上游電子級玻纖紗、銅價與樹脂原料報價波動直接牽動單季毛利率表現"]}, {"c": "4989", "n": "榮科", "m": "上市", "p": 85, "lo": 80, "hi": 90, "q": "a", "per": "2026Q3 法說揭露（電解銅箔占營收比重 85%，積極轉型高頻高速 HVLP 銅箔）", "grp": ["raw"], "d": "HVLP 高頻高速反轉銅箔、HDI 超薄銅箔、鋰電池銅箔", "cu": "台燿、聯茂、騰輝電子等台灣與海外 CCL 大廠", "w": "專注高階電解銅箔製造，隨著 AI 伺服器與 800G 網通帶動高頻高速銅箔需求大增，高毛利 HVLP 系列銅箔出貨比重持續提升。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "電解銅箔純度", "v": "85%", "s": "高頻高速 HVLP 轉型放量"}, {"l": "加工費趨勢", "v": "隨高階需求調漲", "s": "產品組合持續優化"}, {"l": "純度區間／口徑", "v": "80% – 90%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「基板材料」"}], "mix": [["高頻高速與 HDI 電解銅箔", 62], ["標準電路板銅箔", 23], ["其他", 15]], "next": ["HVLP 高階銅箔通過更多 CCL 廠認證放量", "受惠上游高階銅箔供需吃緊報價調升", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 85, "d_short": "HVLP 高頻高速反轉銅箔"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「HVLP 高頻高速反轉銅箔」切入 台燿 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "6672", "n": "騰輝電子-KY", "m": "上市", "p": 85, "lo": 80, "hi": 90, "q": "a", "per": "2026Q3 法說揭露（高毛利特殊銅箔基板、軍工航太聚醯亞胺基板與散熱鋁基板占 85%）", "grp": ["ccl"], "d": "高散熱金屬鋁基板、軍工航太聚醯亞胺（PI）基板、半導體測試載板用特規 CCL", "cu": "歐美車燈與電動車大廠、航太軍工系統商、半導體測試板廠", "w": "專攻利基型高毛利特殊銅箔基板，避開標準品價格戰，毛利率常年維持 30% 以上，並積極開發半導體老化測試板與低軌衛星用特規材料。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "特殊 CCL 純度", "v": "85%", "s": "毛利率維持逾 30%"}, {"l": "利基護城河", "v": "航太＋測試載板", "s": "少數獲歐美軍工認證台廠"}, {"l": "純度區間／口徑", "v": "80% – 90%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「基板材料」"}], "mix": [["高散熱金屬與車用基板", 52], ["軍工航太與特規高速 CCL", 33], ["標準基板與其他", 15]], "next": ["半導體老化測試板用高耐熱 CCL 放量", "低軌衛星與航太特規基板訂單成長", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 85, "d_short": "高散熱金屬鋁基板"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「高散熱金屬鋁基板」切入 歐美車燈與電動車大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "8046", "n": "南電", "m": "上市", "p": 85, "lo": 82, "hi": 88, "q": "a", "per": "2026Q3 法說揭露（IC 載板占營收約 85%）", "grp": ["ic"], "d": "高層數 ABF 載板、800G 網通交換器載板、BT 載板", "cu": "AMD、博通、美系網通與 AI 晶片廠", "w": "3Q26 載板占營收約 85%，隨著 800G 交換器與 AI 專案重啟拉貨，稼動率回升並帶動單季營運轉虧為盈。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "IC 載板純度", "v": "約 85%", "s": "台灣載板純度最高"}, {"l": "主力動能", "v": "800G 網通＋AI", "s": "高層數 ABF 需求回升"}, {"l": "純度區間／口徑", "v": "82% – 88%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["ABF 載板", 58], ["BT 載板", 27], ["傳統電路板", 15]], "next": ["錦興與樹林廠高階產能利用率爬坡", "2027 年 AI ASIC 新專案量產", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 85, "d_short": "高層數 ABF 載板"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 45, "d_short": "AI 伺服器與 800G 網通交換器用高階 AB"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「高層數 ABF 載板」切入 AMD 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "8021", "n": "尖點", "m": "上市", "p": 84, "lo": 71, "hi": 94, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（基板材料相關業務營收占比約 84%）", "grp": ["raw"], "d": "AI 伺服器超高層板與 ABF 載板專用精密鍍膜微鑽針、銑刀與雷射鑽孔代工", "cu": "欣興、金像電、健鼎、臻鼎-KY、全球前二十大 PCB 與載板廠", "w": "全球前二大 PCB 微鑽針龍頭，AI 伺服器主板進入 20–40 層且改用 M8 硬脆材料後，鑽針壽命大幅縮短、換針頻率暴增 2–3 倍。", "tiles": [{"l": "基板材料純度", "v": "84%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 伺服器超高層板與 AB", "s": "欣興"}, {"l": "純度區間／口徑", "v": "71% – 94%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["高階鍍膜微鑽針與切削刀具", 66], ["精密機械與雷射鑽孔代工服務", 34]], "next": ["M8／M9 高階硬脆板材推升高單價鍍膜鑽針消耗量倍增", "泰國新廠投產就近服務東南亞高階 PCB 聚落", "高階鍍膜針占比突破四成大幅拉升毛利率"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 84, "d_short": "AI 伺服器超高層板與 ABF 載板專用精密鍍膜"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 48, "d_short": "AI 伺服器 20–40 層 M8／M9 硬脆主"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「AI 伺服器超高層板與 ABF 載板專用精密鍍膜微鑽針」切入 欣興 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "高階載板、CCL 與特用材料產線分布台灣與東南亞（泰國／馬來西亞），2026–2027 年持續開出高階 AI 新產能。", "risk": ["高階載板、CCL 與玻纖布擴產資本支出龐大，若終端需求放緩恐面臨稼動率下滑壓力", "上游電子級玻纖紗、銅價與樹脂原料報價波動直接牽動單季毛利率表現"]}, {"c": "8039", "n": "台虹", "m": "上市", "p": 82, "lo": 78, "hi": 86, "q": "a", "per": "2026Q3 法說揭露（電子材料 FCCL 軟性銅箔基板與半導體封裝材料占 82%）", "grp": ["ccl", "raw"], "d": "無膠式高頻軟性銅箔基板（FCCL）、半導體先進封裝臨時鍵合膠與感光型介電層", "cu": "蘋果軟板供應鏈、日月光投控、全球封測大廠", "w": "全球無膠式 FCCL 龍頭，積極跨足半導體先進封裝材料，開發的晶圓級封裝介電材料已通過封測大廠認證並開始量產貢獻營收。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "電子與封裝材料", "v": "82%", "s": "FCCL 龍頭跨足先進封裝"}, {"l": "半導體材料突破", "v": "封裝介電層量產", "s": "泰國新廠同步開出產能"}, {"l": "純度區間／口徑", "v": "78% – 86%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「基板材料」"}], "mix": [["軟性銅箔基板（FCCL）", 74], ["半導體先進封裝材料", 8], ["太陽能背板與其他", 18]], "next": ["2027 年半導體封裝材料營收目標倍增", "泰國新廠產能利用率提升帶動毛利改善", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 82, "d_short": "無膠式高頻軟性銅箔基板（FCCL）"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「無膠式高頻軟性銅箔基板（FCCL）」切入 蘋果軟板供應鏈 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "製造與營運基地涵蓋 泰國，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "2383", "n": "台光電", "m": "上市", "p": 78, "lo": 75, "hi": 81, "q": "a", "per": "2026Q3 法說揭露（基礎設施高階銅箔基板占全公司營收 75–80%）", "grp": ["ccl"], "d": "M8 / M9 等級超低損耗銅箔基板（AI 伺服器、800G 交換器、低軌衛星）", "cu": "NVIDIA、美系四大 CSP、全球主要 HDI 與多層板廠", "w": "全球 AI 伺服器與 800G 交換器 CCL 市占率第一，3Q26 單季營收達 608.85 億元（年增 142%），高階 M8 材料產能全線滿載並啟動新一輪擴產。此外，公司同時橫跨AI 伺服器(57.5%)、低軌衛星(6%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "基礎設施 CCL 占比", "v": "75–80%", "s": "AI 伺服器＋交換器＋衛星"}, {"l": "3Q26 營收年增", "v": "+142%", "s": "高階 M8 市占全球第一"}, {"l": "純度區間／口徑", "v": "75% – 81%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 AI 伺服器、低軌衛星"}], "mix": [["AI 伺服器與交換器 CCL", 72], ["低軌衛星 CCL", 6], ["行動裝置與車用", 22]], "next": ["2027 年 Rubin 平台 M9 超低損耗板材放量", "馬來西亞與中山新廠產能陸續開出", "跨產業協同放量：同步追蹤AI 伺服器、低軌衛星等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 78, "d_short": "M8 / M9 等級超低損耗銅箔基板（AI 伺服"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 57.5, "d_short": "M8 / M9 等級超低損耗銅箔基板（CCL）"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 6, "d_short": "衛星電路板與用戶終端天線用超低損耗銅箔基板（M7"}], "moat": "全球 AI 伺服器 M8/M9 超低損耗銅箔基板與低軌衛星 CCL 市占率雙冠王（估逾 60–70%），率先通過 Rubin M9 與 1.6T 交換器材料認證。", "cap": "台灣觀音/大園、馬來西亞檳城新廠、中國中山/黃石/昆山及美國加州據點，2026–2027 連續啟動擴產。", "risk": ["上游 Low-Dk2 玻纖布與 HVLP4 銅箔若持續缺料漲價，須觀察轉嫁幅度與交期", "同業積極搶進 M8 認證，2027 下半年中階料號可能面臨二供分食"]}, {"c": "3189", "n": "景碩", "m": "上市", "p": 78, "lo": 75, "hi": 81, "q": "a", "per": "2026Q3 法說揭露（ABF 與 BT 載板合計占營收 78%）", "grp": ["ic"], "d": "ABF 載板（GPU / 網通晶片）、BT 載板（記憶體與手機）", "cu": "NVIDIA、AMD、美光、聯發科", "w": "3Q26 載板業務占營收達 78%（ABF 約 42%、BT 約 36%），受惠 AI 顯卡/伺服器載板與記憶體需求回溫，營收穩健成長。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "載板合計占比", "v": "78%", "s": "ABF 42% + BT 36%"}, {"l": "隱形眼鏡業務", "v": "晶碩（約 22%）", "s": "提供穩定現金流"}, {"l": "純度區間／口徑", "v": "75% – 81%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["ABF 載板", 42], ["BT 載板", 36], ["晶碩隱形眼鏡", 22]], "next": ["AI 伺服器與高速網通 ABF 比重提升", "記憶體 DDR5/HBM 帶動 BT 載板需求", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 78, "d_short": "ABF 載板（GPU / 網通晶片）"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 42, "d_short": "AI GPU／ASIC 封裝用 ABF 載板"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「ABF 載板（GPU / 網通晶片）」切入 NVIDIA 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "5439", "n": "高技", "m": "上櫃", "p": 78, "lo": 66, "hi": 87, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（基板材料相關業務營收占比約 78%）", "grp": ["ic", "ccl"], "d": "AI 伺服器 UBB／OAM 關聯板、800G 交換器多層板與新能源車厚銅高階 PCB", "cu": "美系網通與 AI 伺服器大廠、歐美車用電子客戶", "w": "專攻厚銅與高層數利基型 PCB，順利打入美系 AI 伺服器與 800G 交換器供應鏈，成為高成長中型 PCB 指標。", "tiles": [{"l": "基板材料純度", "v": "78%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 伺服器 UBB／OAM", "s": "美系網通與 AI 伺服器大廠"}, {"l": "純度區間／口徑", "v": "66% – 87%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["AI 伺服器與網通高階多層板", 52], ["電工與車用厚銅板", 48]], "next": ["美系 AI 伺服器高階多層板出貨放量", "800G 交換器板與厚銅電源板雙線並進", "台灣高階產線稼動率滿載推升獲利"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 78, "d_short": "AI 伺服器 UBB／OAM 關聯板"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 42, "d_short": "AI 伺服器 UB／OAM 相關高厚銅多層板"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「AI 伺服器 UBB／OAM 關聯板」切入 美系網通與 AI 伺服器大廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "高階載板、CCL 與特用材料產線分布台灣與東南亞（泰國／馬來西亞），2026–2027 年持續開出高階 AI 新產能。", "risk": ["高階載板、CCL 與玻纖布擴產資本支出龐大，若終端需求放緩恐面臨稼動率下滑壓力", "上游電子級玻纖紗、銅價與樹脂原料報價波動直接牽動單季毛利率表現"]}, {"c": "2368", "n": "金像電", "m": "上市", "p": 77, "lo": 74, "hi": 80, "q": "a", "per": "2026Q3 法說揭露（伺服器高層數 PCB 占營收 77%，AI 伺服器占總營收逾五成）", "grp": ["ccl"], "d": "AI 伺服器 22+ 層 UBB 基板、OAM 加速卡板、800G 交換器高層數主板", "cu": "美系四大 CSP、AI GPU 與自研 ASIC 伺服器平台", "w": "全球 AI 伺服器高層數主板龍頭，與台光電、台燿緊密合作導入 M8/M9 高速板材，泰國一、二期新廠開出支應 2027 年強勁訂單。此外，公司同時橫跨AI 伺服器(54%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "伺服器板純度", "v": "77%", "s": "AI 伺服器占比逾五成"}, {"l": "海外擴產", "v": "泰國廠放量", "s": "800G 與 ASIC 高層板主力"}, {"l": "純度區間／口徑", "v": "74% – 80%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["AI 伺服器高層數主板", 54], ["一般伺服器板", 23], ["800G 網通與其他", 23]], "next": ["2027 年 M9 板材與 Rubin 世代主板放量", "泰國新廠產能利用率與良率爬坡", "跨產業協同放量：同步追蹤AI 伺服器等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 77, "d_short": "AI 伺服器 22+ 層 UBB 基板"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 54, "d_short": "AI 伺服器 UBB 基板"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「AI 伺服器 22+ 層 UBB 基板」切入 美系四大 CSP 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨AI 伺服器等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 泰國，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "8358", "n": "金居", "m": "上櫃", "p": 75, "lo": 70, "hi": 80, "q": "a", "per": "2026Q3 法說揭露（RG 系列高頻高速銅箔占營收比重達 75% 以上）", "grp": ["raw"], "d": "HVLP3 / HVLP4 超低粗糙度反轉銅箔（RG312 / RG313 系列）", "cu": "台光電、台燿、聯茂、Panasonic", "w": "3Q26 高頻高速 RG 系列銅箔占營收已突破 75%，受惠 AI 伺服器 M8/M9 材料需求大增，HVLP3/4 加工費成功調漲。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "高頻高速銅箔", "v": "逾 75%", "s": "3Q26 法說實績"}, {"l": "技術護城河", "v": "HVLP4 量產", "s": "極少數能量產台廠"}, {"l": "純度區間／口徑", "v": "70% – 80%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["RG 高頻高速銅箔（AI/網通）", 75], ["標準與車用銅箔", 25]], "next": ["HVLP4 銅箔 2027 年出貨比重翻倍", "雲林三廠高階銅箔新產能投產", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 75, "d_short": "HVLP3 / HVLP4 超低粗糙度反轉銅箔（"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 48, "d_short": "AI 伺服器高速 CCL 專用 HVLP3／HV"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「HVLP3 / HVLP4 超低粗糙度反轉銅箔（RG312 / RG313 系列）」切入 台光電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "製造與營運基地涵蓋 台灣雲林，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "5475", "n": "德宏", "m": "上櫃", "p": 74, "lo": 63, "hi": 83, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（基板材料相關業務營收占比約 74%）", "grp": ["raw"], "d": "電子級玻纖布（含薄布與高頻低介電布）、石英纖維布與高階 CCL 補強材料", "cu": "台灣與中國一線銅箔基板（CCL）廠", "w": "台灣純度極高的專業電子級玻纖布廠，受惠 AI 伺服器與高階交換器引發全球電子玻纖布產能排擠與缺貨漲價潮。", "tiles": [{"l": "基板材料純度", "v": "74%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "電子級玻纖布（含薄布與高頻低", "s": "台灣與中國一線銅箔基板（CCL）廠"}, {"l": "純度區間／口徑", "v": "63% – 83%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["高階與薄型電子級玻纖布", 74], ["一般規格電子級玻纖布", 26]], "next": ["AI 需求引發電子級玻纖布全面緊缺推升報價", "高頻高速低介電玻纖布與石英布研發送樣推進", "高階薄布占比拉升帶動獲利翻揚"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 74, "d_short": "電子級玻纖布（含薄布與高頻低介電布）"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 45, "d_short": "AI 伺服器高階 CCL 專用超薄電子級玻纖布"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「電子級玻纖布（含薄布與高頻低介電布）」切入 台灣與中國一線銅箔基板（CCL）廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "高階載板、CCL 與特用材料產線分布台灣與東南亞（泰國／馬來西亞），2026–2027 年持續開出高階 AI 新產能。", "risk": ["高階載板、CCL 與玻纖布擴產資本支出龐大，若終端需求放緩恐面臨稼動率下滑壓力", "上游電子級玻纖紗、銅價與樹脂原料報價波動直接牽動單季毛利率表現"]}, {"c": "6213", "n": "聯茂", "m": "上市", "p": 74, "lo": 70, "hi": 78, "q": "a", "per": "2026Q3 法說揭露（基礎設施網通與伺服器 CCL 占營收 74%）", "grp": ["ccl"], "d": "M6 / M7 / M8 高速銅箔基板（AI 伺服器、PCIe Gen6 平台、低軌衛星）", "cu": "美系雲端大廠、Intel / AMD 伺服器平台、低軌衛星客戶", "w": "3Q26 基礎設施營收占比達 74%，受惠一般伺服器換機與美系 AI 伺服器 M7/M8 材料放量，泰國一期新廠產能開出支應非中訂單。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "基礎設施占比", "v": "74%", "s": "AI 與一般伺服器雙回溫"}, {"l": "泰國新廠進度", "v": "月產 60 萬張", "s": "2027 年低軌與 AI 同步放量"}, {"l": "純度區間／口徑", "v": "70% – 78%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 AI 伺服器、低軌衛星"}], "mix": [["基礎設施（AI/伺服器/網通）", 74], ["車用電子", 15], ["消費性與手機", 11]], "next": ["M8 等級 AI 伺服器與衛星板材出貨放大", "泰國廠二期擴產計畫推進", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 74, "d_short": "M6 / M7 / M8 高速銅箔基板（AI 伺"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 52, "d_short": "AI 伺服器與 800G 高速交換器用 M7／M"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 18, "d_short": "低軌衛星地面接收站與星載通訊專用高頻極低損耗銅箔"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「M6 / M7 / M8 高速銅箔基板（AI 伺服器」切入 美系雲端大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "製造與營運基地涵蓋 泰國，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "4939", "n": "亞電", "m": "上櫃", "p": 72, "lo": 61, "hi": 81, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（基板材料相關業務營收占比約 72%）", "grp": ["raw"], "d": "高頻高速軟性銅箔基板（FCCL）、覆蓋膜（Coverlay）與高頻 EMI 屏蔽材料", "cu": "兩岸與東南亞主要軟板（FPC）製造大廠", "w": "台灣專業軟板核心上游材料廠，開發低介電（Low-DK）高頻覆蓋膜與屏蔽膜，切入高頻高速軟板與車用電池管理系統軟板。", "tiles": [{"l": "基板材料純度", "v": "72%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "高頻高速軟性銅箔基板（FCC", "s": "兩岸與東南亞主要軟板（FPC）製造大"}, {"l": "純度區間／口徑", "v": "61% – 81%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「基板材料」"}], "mix": [["軟性銅箔基板（FCCL）與覆蓋膜", 82], ["高頻屏蔽膜與特用電子膠材", 18]], "next": ["車用 BMS 軟板與高頻通訊用 FCCL 出貨成長", "低介電高頻材料切入 AI 終端與伺服器線材", "東南亞軟板廠客戶擴張帶動外銷"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 72, "d_short": "高頻高速軟性銅箔基板（FCCL）"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「高頻高速軟性銅箔基板（FCCL）」切入 兩岸與東南亞主要軟板（FPC）製造大廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "高階載板、CCL 與特用材料產線分布台灣與東南亞（泰國／馬來西亞），2026–2027 年持續開出高階 AI 新產能。", "risk": ["高階載板、CCL 與玻纖布擴產資本支出龐大，若終端需求放緩恐面臨稼動率下滑壓力", "上游電子級玻纖紗、銅價與樹脂原料報價波動直接牽動單季毛利率表現"]}, {"c": "5469", "n": "瀚宇博", "m": "上市", "p": 64, "lo": 54, "hi": 72, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（基板材料相關業務營收占比約 64%）", "grp": ["ic", "ccl"], "d": "AI 伺服器與高階筆電多層 PCB、透過子公司精成科延伸至高階 AI／車用板與組裝", "cu": "全球前五大筆電與伺服器品牌、美系雲端與車電客戶", "w": "華新麗華集團 PCB 旗艦，透過併購日商 Lincstech（由精成科執行）大幅補強高階 AI 伺服器與半導體探針卡 PCB 實力。", "tiles": [{"l": "基板材料純度", "v": "64%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 伺服器與高階筆電多層 ", "s": "全球前五大筆電與伺服器品牌"}, {"l": "純度區間／口徑", "v": "54% – 72%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["高階伺服器、網通與筆電 PCB", 68], ["EMS 組裝與車用板", 32]], "next": ["併購日系高階 PCB 廠綜效顯現切入 AI 伺服器與探針卡板", "AI PC 與高階伺服器多層板出貨拉升毛利", "東南亞非中產能擴充承接美系轉單"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 64, "d_short": "AI 伺服器與高階筆電多層 PCB"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 36, "d_short": "AI 伺服器高層數多層板"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「AI 伺服器與高階筆電多層 PCB」切入 全球前五大筆電與伺服器品牌 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "高階載板、CCL 與特用材料產線分布台灣與東南亞（泰國／馬來西亞），2026–2027 年持續開出高階 AI 新產能。", "risk": ["高階載板、CCL 與玻纖布擴產資本支出龐大，若終端需求放緩恐面臨稼動率下滑壓力", "上游電子級玻纖紗、銅價與樹脂原料報價波動直接牽動單季毛利率表現"]}, {"c": "3037", "n": "欣興", "m": "上市", "p": 62, "lo": 58, "hi": 65, "q": "a", "per": "2026Q3 法說揭露（IC 載板占營收 62%，AI 載板為主要成長動能）", "grp": ["ic"], "d": "大尺寸高層數 ABF 載板、HDI 加速卡板、BT 載板", "cu": "NVIDIA、AMD、Intel、美系 CSP", "w": "3Q26 IC 載板占營收 62%，光復新廠高階 AI ABF 載板產能開出並順利放量，帶動整體毛利率逐季改善。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "IC 載板占比", "v": "62%", "s": "3Q26 法說揭露"}, {"l": "擴產重心", "v": "光復高階新廠", "s": "專攻大尺寸 AI ABF"}, {"l": "純度區間／口徑", "v": "58% – 65%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["IC 載板（ABF / BT）", 62], ["HDI 高密度板", 26], ["多層板與軟板", 12]], "next": ["AI ASIC 客戶大尺寸載板良率提升", "2027 年高階 ABF 產能滿載", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 62, "d_short": "大尺寸高層數 ABF 載板"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 52, "d_short": "AI GPU／ASIC 專用高層數 ABF 載板"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「大尺寸高層數 ABF 載板」切入 NVIDIA 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "6269", "n": "台郡", "m": "上市", "p": 62, "lo": 53, "hi": 69, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（基板材料相關業務營收占比約 62%）", "grp": ["ic"], "d": "高頻高速軟性印刷電路板（FPC）、Metalink 傳輸線材與 AI 手機／伺服器軟板模組", "cu": "美系消費電子旗艦品牌、AI 伺服器周邊與穿戴式裝置大廠", "w": "台灣高頻軟板龍頭之一，積極從智慧手機跨足高頻高速傳輸軟板（Metalink）與 AI 伺服器／穿戴設備應用，力拚營運轉型。", "tiles": [{"l": "基板材料純度", "v": "62%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "高頻高速軟性印刷電路板（FP", "s": "美系消費電子旗艦品牌"}, {"l": "純度區間／口徑", "v": "53% – 69%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「基板材料」"}], "mix": [["智慧手機與穿戴裝置高階軟板", 74], ["筆電、車用與高速傳輸軟板模組", 26]], "next": ["高頻高速 Metalink 傳輸軟板打入 AI 伺服器與筆電新應用", "AI 手機規格升級帶動天線與高頻軟板價值提升", "產線自動化與產品組合優化改善毛利"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 62, "d_short": "高頻高速軟性印刷電路板（FPC）"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「高頻高速軟性印刷電路板（FPC）」切入 美系消費電子旗艦品牌 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "高階載板、CCL 與特用材料產線分布台灣與東南亞（泰國／馬來西亞），2026–2027 年持續開出高階 AI 新產能。", "risk": ["高階載板、CCL 與玻纖布擴產資本支出龐大，若終端需求放緩恐面臨稼動率下滑壓力", "上游電子級玻纖紗、銅價與樹脂原料報價波動直接牽動單季毛利率表現"]}, {"c": "2367", "n": "燿華", "m": "上市", "p": 58, "lo": 49, "hi": 65, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（基板材料相關業務營收占比約 58%）", "grp": ["ic"], "d": "高階 HDI 板、AI 加速卡與低軌衛星高頻多層板、車用雷達板", "cu": "美系低軌衛星營運商、AI 伺服器與歐美日車用電子大廠", "w": "同時掌握低軌衛星 HDI、高階車用板與 AI 伺服器加速卡板，泰國新廠投產打開非中產能成長空間。", "tiles": [{"l": "基板材料純度", "v": "58%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "高階 HDI 板", "s": "美系低軌衛星營運商"}, {"l": "純度區間／口徑", "v": "49% – 65%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 低軌衛星"}], "mix": [["高階 HDI 與低軌衛星板", 52], ["汽車雷達與傳統多層板", 48]], "next": ["泰國新廠高階 HDI 與衛星／AI 伺服器板放量", "高頻高階多層板占比提升帶動毛利率走揚", "AI 加速卡與低軌衛星雙引擎出貨"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 58, "d_short": "高階 HDI 板"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 20, "d_short": "低軌衛星地面接收設備電路板；衛星本體板送樣認證中"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「高階 HDI 板」切入 美系低軌衛星營運商 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "高階載板、CCL 與特用材料產線分布台灣與東南亞（泰國／馬來西亞），2026–2027 年持續開出高階 AI 新產能。", "risk": ["高階載板、CCL 與玻纖布擴產資本支出龐大，若終端需求放緩恐面臨稼動率下滑壓力", "上游電子級玻纖紗、銅價與樹脂原料報價波動直接牽動單季毛利率表現"]}, {"c": "2316", "n": "楠梓電", "m": "上市", "p": 56, "lo": 48, "hi": 63, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（基板材料相關業務營收占比約 56%）", "grp": ["ic"], "d": "AI 加速卡與高速運算高層數 PCB、持股中國 AI PCB 龍頭滬電股份之核心收益", "cu": "美系雲端資料中心、歐美車電與工控客戶、轉投資滬電股份", "w": "除本業積極轉型 AI 加速卡與高階多層板外，長期持有中國 AI PCB 霸主滬電股份（供應 NVIDIA／美系 CSP），具備母以子貴與高純度 AI 連動性。", "tiles": [{"l": "基板材料純度", "v": "56%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 加速卡與高速運算高層數", "s": "美系雲端資料中心"}, {"l": "純度區間／口徑", "v": "48% – 63%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["高階通訊、AI 加速卡與車用 PCB 本業", 62], ["一般多層板與其他（另具滬電投資收益）", 38]], "next": ["本業 AI 加速卡與高階網通 PCB 比重攀升改善營運", "轉投資滬電股份受惠全球 800G／AI 伺服器大單持續挹注業外", "台灣廠區高階多層板良率與稼動率提升"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 56, "d_short": "AI 加速卡與高速運算高層數 PCB"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 44, "d_short": "AI 加速卡高層數 PCB 本業，加上長期持有中"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「AI 加速卡與高速運算高層數 PCB」切入 美系雲端資料中心 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "高階載板、CCL 與特用材料產線分布台灣與東南亞（泰國／馬來西亞），2026–2027 年持續開出高階 AI 新產能。", "risk": ["高階載板、CCL 與玻纖布擴產資本支出龐大，若終端需求放緩恐面臨稼動率下滑壓力", "上游電子級玻纖紗、銅價與樹脂原料報價波動直接牽動單季毛利率表現"]}, {"c": "6153", "n": "嘉聯益", "m": "上市", "p": 56, "lo": 48, "hi": 63, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（基板材料相關業務營收占比約 56%）", "grp": ["ic"], "d": "高頻 LCP 軟板天線、AI 終端與車用軟板模組", "cu": "美系與亞洲智慧手機品牌、筆電與車用電子廠", "w": "台灣老牌軟板廠，擁有 LCP 高頻軟板材料與製程經驗，隨 AI 終端裝置天線與高速連接升級尋求高附加價值轉型。", "tiles": [{"l": "基板材料純度", "v": "56%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "高頻 LCP 軟板天線", "s": "美系與亞洲智慧手機品牌"}, {"l": "純度區間／口徑", "v": "48% – 63%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「基板材料」"}], "mix": [["消費性與通訊高頻軟板", 78], ["車用與工控軟板", 22]], "next": ["高頻 LCP 軟板導入 AI 穿戴與新一代無線裝置", "車用電池管理（BMS）軟板認證推進", "精簡產能與聚焦高毛利利基軟板改善體質"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 56, "d_short": "高頻 LCP 軟板天線"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「高頻 LCP 軟板天線」切入 美系與亞洲智慧手機品牌 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "高階載板、CCL 與特用材料產線分布台灣與東南亞（泰國／馬來西亞），2026–2027 年持續開出高階 AI 新產能。", "risk": ["高階載板、CCL 與玻纖布擴產資本支出龐大，若終端需求放緩恐面臨稼動率下滑壓力", "上游電子級玻纖紗、銅價與樹脂原料報價波動直接牽動單季毛利率表現"]}, {"c": "3044", "n": "健鼎", "m": "上市", "p": 54, "lo": 50, "hi": 58, "q": "a", "per": "2026Q3 法說揭露（伺服器網通板 32% 加 DDR5 記憶體模組板 22% 合計逾五成）", "grp": ["ccl"], "d": "AI 伺服器主板、高速記憶體 DDR5 模組板、800G 網通交換器板與車用 HDI 板", "cu": "美系 CSP、全球三大記憶體原廠與歐美車用 Tier 1", "w": "全球記憶體模組板市占第一，並大舉擴張伺服器高層數板份額，3Q26 營收與獲利同創歷史新高，越南廠新產能持續開出。此外，公司同時橫跨AI 伺服器(28%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "伺服器＋記憶體板", "v": "54%", "s": "3Q26 獲利創歷史新高"}, {"l": "雙引擎優勢", "v": "DDR5＋AI 伺服器", "s": "營運穩健度居 PCB 前段班"}, {"l": "純度區間／口徑", "v": "50% – 58%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["伺服器與網通板（含 AI）", 32], ["記憶體模組板（DDR5）", 22], ["車用與其他 HDI 板", 46]], "next": ["越南新廠高階伺服器板 2027 年放量", "DDR5 與企業級 SSD 帶動記憶體板續強", "跨產業協同放量：同步追蹤AI 伺服器等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 54, "d_short": "AI 伺服器主板"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 28, "d_short": "AI 伺服器主板"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「AI 伺服器主板」切入 美系 CSP 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨AI 伺服器等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 越南，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "4927", "n": "泰鼎-KY", "m": "上市", "p": 52, "lo": 44, "hi": 58, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（基板材料相關業務營收占比約 52%）", "grp": ["ic"], "d": "東南亞（泰國）大型多層 PCB 製造基地，佈局車用、網通、記憶體與伺服器多層板", "cu": "歐美日車電廠、全球網通與消費電子品牌、記憶體模組廠", "w": "泰國最大台資 PCB 廠之一，擁有完整泰國在地多層板量產規模，在北美去中化供應鏈重組下具備高度戰略價值。", "tiles": [{"l": "基板材料純度", "v": "52%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "東南亞（泰國）大型多層 PC", "s": "歐美日車電廠"}, {"l": "純度區間／口徑", "v": "44% – 58%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「基板材料」"}], "mix": [["網通、伺服器與車用多層板", 52], ["居家電子與光電多層板", 48]], "next": ["泰國廠承接歐美大廠去中化網通與伺服器轉單", "車用與記憶體高階多層板認證放量", "產能利用率回升帶動營運轉虧為盈"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 52, "d_short": "東南亞（泰國）大型多層 PCB 製造基地，佈局車"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「東南亞（泰國）大型多層 PCB 製造基地，佈局車用」切入 歐美日車電廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "高階載板、CCL 與特用材料產線分布台灣與東南亞（泰國／馬來西亞），2026–2027 年持續開出高階 AI 新產能。", "risk": ["高階載板、CCL 與玻纖布擴產資本支出龐大，若終端需求放緩恐面臨稼動率下滑壓力", "上游電子級玻纖紗、銅價與樹脂原料報價波動直接牽動單季毛利率表現"]}, {"c": "5340", "n": "建榮", "m": "上櫃", "p": 50, "lo": 45, "hi": 55, "q": "c", "per": "2026Q3 法說（日商日東紡集團旗下，高階低介電玻纖布比重推算約五成）", "grp": ["raw"], "d": "Low-Dk 低介電玻纖布、T-Glass 低膨脹係數載板用玻纖布", "cu": "全球主要 CCL 廠與 ABF 載板廠", "w": "母公司日東紡（Nittobo）為全球高階低介電與 T-Glass 玻纖布龍頭，建榮積極擴充台灣廠高階布產能以緩解全球缺貨。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "高階特殊布推算", "v": "約 50%", "s": "Low-Dk + T-Glass"}, {"l": "集團奧援", "v": "日東紡技術", "s": "高階玻纖布全球龍頭"}, {"l": "純度區間／口徑", "v": "45% – 55%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["高階低介電與載板布（推算）", 50], ["一般電子級玻纖布", 50]], "next": ["2027 年高階低介電布產能持續開出", "受惠載板用 T-Glass 玻纖布缺貨漲價", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 50, "d_short": "Low-Dk 低介電玻纖布"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 48, "d_short": "AI 伺服器 M8／M9 CCL 專用超薄 Lo"}], "moat": "在基板材料屬於高純度核心指標（營收占比逾五成），憑藉「Low-Dk 低介電玻纖布」切入 全球主要 CCL 廠與 ABF 載板廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "6274", "n": "台燿", "m": "上櫃", "p": 48, "lo": 44, "hi": 52, "q": "c", "per": "2026Q3 法說（HSD 高速材料占 65%，AI 與 800G 推算近五成）", "grp": ["ccl"], "d": "M7 / M8 / M9 等級超低損耗銅箔基板（HSD 系列）", "cu": "美系 CSP 大廠、800G 交換器與 AI 伺服器板廠", "w": "3Q26 毛利率達 36.9% 表現驚豔，高階 HSD 材料占營收逾六成五，成功打入美系 AI ASIC 伺服器與 800G 交換器供應鏈。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "高速材料占比", "v": "約 65%", "s": "M7/M8 放量推升毛利"}, {"l": "3Q26 毛利率", "v": "36.9%", "s": "產品組合大幅升級"}, {"l": "純度區間／口徑", "v": "44% – 52%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["AI 與 800G 高速 CCL（推算）", 48], ["一般網通與伺服器 CCL", 32], ["車用與其他", 20]], "next": ["泰國廠高階 M8 產線 2027 年放量", "切入下一代 M9 材料客戶認證", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 54, "d_short": "AI 伺服器與 800G 交換器用 M7／M8／"}, {"k": "sub", "l": "基板材料", "color": "#d97706", "p": 48, "d_short": "M7 / M8 / M9 等級超低損耗銅箔基板（"}], "moat": "在基板材料屬於主要成長引擎（營收占比 20–49%），憑藉「M7 / M8 / M9 等級超低損耗銅箔基板（HSD 系列）」切入 美系 CSP 大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "製造與營運基地涵蓋 泰國，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "6278", "n": "台表科", "m": "上市", "p": 48, "lo": 41, "hi": 54, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（基板材料相關業務營收占比約 48%）", "grp": ["ccl"], "d": "AI 伺服器與記憶體模組 SMT 打件、高階顯示器控制板與低軌衛星／車用基板組裝", "cu": "美系記憶體大廠、低軌衛星終端廠、全球面板與車電大廠", "w": "全球 SMT 精密表面黏著龍頭，除顯示器與車用控制板外，近年切入 DDR5 記憶體模組、AI 伺服器周邊板與低軌衛星 SMT 代工。", "tiles": [{"l": "基板材料純度", "v": "48%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 伺服器與記憶體模組 S", "s": "美系記憶體大廠"}, {"l": "純度區間／口徑", "v": "41% – 54%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 低軌衛星"}], "mix": [["顯示器與車用／Mini LED 控制板 SMT", 64], ["DDR5 記憶體、AI 伺服器與衛星板 SMT", 36]], "next": ["高階 DDR5 與 AI 伺服器相關模組 SMT 打件需求擴大", "印度與墨西哥／越南廠承接非中車用與衛星訂單", "高毛利利基型 SMT 占比拉升"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 48, "d_short": "AI 伺服器與記憶體模組 SMT 打件"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 18, "d_short": "低軌衛星地面用戶終端主板 SMT 打件與射頻模組"}], "moat": "在基板材料屬於重要成長引擎（營收占比 20–49%），憑藉「AI 伺服器與記憶體模組 SMT 打件」切入 美系記憶體大廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "高階載板、CCL 與特用材料產線分布台灣與東南亞（泰國／馬來西亞），2026–2027 年持續開出高階 AI 新產能。", "risk": ["高階載板、CCL 與玻纖布擴產資本支出龐大，若終端需求放緩恐面臨稼動率下滑壓力", "上游電子級玻纖紗、銅價與樹脂原料報價波動直接牽動單季毛利率表現"]}, {"c": "8213", "n": "志超", "m": "上市", "p": 48, "lo": 41, "hi": 54, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（基板材料相關業務營收占比約 48%）", "grp": ["ic"], "d": "車用電子多層板、光電顯示控制板與伺服器／工控資訊板", "cu": "全球面板大廠、歐美日汽車 Tier 1、筆電與伺服器供應鏈", "w": "台灣高獲利光電與資訊多層板大廠，近年大舉擴展車用顯示與車電多層板，營運與現金股息穩健。", "tiles": [{"l": "基板材料純度", "v": "48%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "車用電子多層板", "s": "全球面板大廠"}, {"l": "純度區間／口徑", "v": "41% – 54%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「基板材料」"}], "mix": [["光電與顯示器多層 PCB", 54], ["車用電子與資訊／伺服器板", 46]], "next": ["車載大尺寸顯示與 ADAS 多層板出貨占比持續提升", "東南亞（越南）產能開出強化非中交貨能力", "高層數資訊板與車用板支撐穩定毛利率"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 48, "d_short": "車用電子多層板"}], "moat": "在基板材料屬於重要成長引擎（營收占比 20–49%），憑藉「車用電子多層板」切入 全球面板大廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "高階載板、CCL 與特用材料產線分布台灣與東南亞（泰國／馬來西亞），2026–2027 年持續開出高階 AI 新產能。", "risk": ["高階載板、CCL 與玻纖布擴產資本支出龐大，若終端需求放緩恐面臨稼動率下滑壓力", "上游電子級玻纖紗、銅價與樹脂原料報價波動直接牽動單季毛利率表現"]}, {"c": "1802", "n": "台玻", "m": "上市", "p": 42, "lo": 36, "hi": 47, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（基板材料相關業務營收占比約 42%）", "grp": ["raw"], "d": "AI 伺服器 M8／M9 CCL 專用 Low-DK 一代／二代與 Low-CTE 低膨脹係數電子級玻纖布", "cu": "台光電、台燿、聯茂及兩岸日韓高階銅箔基板與載板廠", "w": "台灣玻璃工業龍頭，旗下電子級玻纖布技術突破日東紡壟斷，成為全球少數通過美系 AI 伺服器 Low-DK 二代與 Low-CTE 認證之關鍵材料廠。", "tiles": [{"l": "基板材料純度", "v": "42%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 伺服器 M8／M9 C", "s": "台光電"}, {"l": "純度區間／口徑", "v": "36% – 47%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["電子級玻纖布／紗（含 Low-DK 高階布）", 34], ["平板與建築／車用玻璃", 66]], "next": ["Low-DK 一代／二代與 Low-CTE 載板布大舉擴產放量", "AI 伺服器高階玻纖布供不應求帶動報價與毛利跳升", "電子級玻纖事業獲利貢獻大幅超越傳統玻璃"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 42, "d_short": "AI 伺服器 M8／M9 CCL 專用 Low-"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 36, "d_short": "AI 伺服器 M8／M9 級 CCL 與 ABF"}], "moat": "在基板材料屬於重要成長引擎（營收占比 20–49%），憑藉「AI 伺服器 M8／M9 CCL 專用 Low-DK 一代／二代與 Low-CTE 低膨脹係數電子級玻纖布」切入 台光電 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "高階載板、CCL 與特用材料產線分布台灣與東南亞（泰國／馬來西亞），2026–2027 年持續開出高階 AI 新產能。", "risk": ["高階載板、CCL 與玻纖布擴產資本支出龐大，若終端需求放緩恐面臨稼動率下滑壓力", "上游電子級玻纖紗、銅價與樹脂原料報價波動直接牽動單季毛利率表現"]}, {"c": "6727", "n": "亞泰金屬", "m": "上櫃", "p": 42, "lo": 36, "hi": 47, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（基板材料相關業務營收占比約 42%）", "grp": ["ccl"], "d": "高階高速銅箔基板（M8／M9 CCL）專用含浸塗佈設備", "cu": "台光電、台燿、聯茂、南亞及日韓 CCL 巨頭", "w": "掌握全球七成以上高階 CCL 含浸機市占，幾乎所有 AI 伺服器銅箔基板廠擴產皆須向其下單採購設備。", "tiles": [{"l": "基板材料純度", "v": "42%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "高階高速銅箔基板（M8／M9", "s": "台光電"}, {"l": "純度區間／口徑", "v": "36% – 47%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 廠務設備"}], "mix": [["高階 CCL 含浸塗佈設備", 76], ["軟板與複材塗佈設備", 24]], "next": ["M8／M9 高階 CCL 全球擴產潮帶動設備交機創高", "東南亞新廠含浸產線訂單能見度達 2027 年底", "高毛利高階塗佈機台貢獻獲利成長"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 76, "d_short": "AI 伺服器高速銅箔基板（CCL）專用立式／臥式"}, {"k": "sub", "l": "基板材料", "color": "#d97706", "p": 42, "d_short": "高階高速銅箔基板（M8／M9 CCL）專用含浸塗"}], "moat": "在基板材料屬於重要成長引擎（營收占比 20–49%），憑藉「高階高速銅箔基板（M8／M9 CCL）專用含浸塗佈設備」切入 台光電 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "高階載板、CCL 與特用材料產線分布台灣與東南亞（泰國／馬來西亞），2026–2027 年持續開出高階 AI 新產能。", "risk": ["高階載板、CCL 與玻纖布擴產資本支出龐大，若終端需求放緩恐面臨稼動率下滑壓力", "上游電子級玻纖紗、銅價與樹脂原料報價波動直接牽動單季毛利率表現"]}, {"c": "3167", "n": "大量", "m": "上市", "p": 38, "lo": 32, "hi": 43, "q": "b", "per": "2026Q3 公開財報與產業口徑推估（基板材料相關業務營收占比約 38%）", "grp": ["raw"], "d": "AI 伺服器超高層板專用高精度背鑽機、PCB 成型機與鑽孔設備", "cu": "金像電、欣興、健鼎、博智、全球高階伺服器 PCB 廠", "w": "AI 伺服器進入 20–40 層與 224G 傳輸世代，背鑽（Back-drill）工序大增，成為全球高階伺服器板廠擴產必搶設備。", "tiles": [{"l": "基板材料純度", "v": "38%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 伺服器超高層板專用高精", "s": "金像電"}, {"l": "純度區間／口徑", "v": "32% – 43%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 廠務設備、矽光子 / 光通訊"}], "mix": [["高階 PCB 背鑽機與成型機", 68], ["半導體先進封裝量測設備", 32]], "next": ["AI 伺服器高層數主板帶動背鑽機產能供不應求", "泰國與台灣 PCB 擴廠潮推升設備訂單滿載", "高單價背鑽機比重提高拉升毛利率"], "xref": [{"k": "fab", "l": "廠務設備", "color": "#0d9488", "p": 64, "d_short": "先進封裝高精度背鑽機"}, {"k": "sub", "l": "基板材料", "color": "#d97706", "p": 38, "d_short": "AI 伺服器超高層板專用高精度背鑽機"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 28, "d_short": "半導體晶圓與封裝級自動光學檢測（AOI）設備"}], "moat": "在基板材料屬於重要成長引擎（營收占比 20–49%），憑藉「AI 伺服器超高層板專用高精度背鑽機」切入 金像電 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "高階載板、CCL 與特用材料產線分布台灣與東南亞（泰國／馬來西亞），2026–2027 年持續開出高階 AI 新產能。", "risk": ["高階載板、CCL 與玻纖布擴產資本支出龐大，若終端需求放緩恐面臨稼動率下滑壓力", "上游電子級玻纖紗、銅價與樹脂原料報價波動直接牽動單季毛利率表現"]}, {"c": "2313", "n": "華通", "m": "上市", "p": 36, "lo": 32, "hi": 40, "q": "c", "per": "2026Q3 法說（低軌衛星板 22% 加 AI 伺服器與 800G 交換器高階 HDI 板推算）", "grp": ["ccl"], "d": "AI 伺服器高階 HDI 板、800G 交換器板、低軌衛星電路板", "cu": "美系 CSP 大廠、衛星營運商與全球高階網通廠", "w": "高階 HDI 板打入 AI 伺服器與光通訊交換器供應鏈，泰國廠擴產支應非中製造需求，高毛利板材比重穩步上升。此外，公司同時橫跨AI 伺服器(24%)、低軌衛星(22%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "AI/網通與衛星板", "v": "約 36%", "s": "高階 HDI＋低軌衛星雙引擎"}, {"l": "泰國廠產能", "v": "持續開出放量", "s": "滿足美系客戶海外供應要求"}, {"l": "純度區間／口徑", "v": "32% – 40%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 AI 伺服器、低軌衛星"}], "mix": [["手機與消費電子高階板", 54], ["AI 伺服器與網通板（推算）", 24], ["低軌衛星電路板", 22]], "next": ["2027 年 AI 伺服器與衛星高階板同步放量", "泰國廠良率與產能利用率提升", "跨產業協同放量：同步追蹤AI 伺服器、低軌衛星等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 36, "d_short": "AI 伺服器高階 HDI 板"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 24, "d_short": "AI 伺服器 OAM 加速卡高階 HDI 板"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 22, "d_short": "衛星本體高階電路板（天上板）與用戶終端天線板（地"}], "moat": "在基板材料屬於主要成長引擎（營收占比 20–49%），憑藉「AI 伺服器高階 HDI 板」切入 美系 CSP 大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨AI 伺服器、低軌衛星等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 泰國，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "1303", "n": "南亞", "m": "上市", "p": 32, "lo": 28, "hi": 36, "q": "a", "per": "2026Q3 法說揭露（電子材料含銅箔、玻纖布、環氧樹脂與 CCL 占營收約 32%）", "grp": ["raw", "ccl"], "d": "高頻高速電解銅箔、電子級玻纖布、環氧樹脂、銅箔基板（CCL）與轉投資南電 ABF", "cu": "全球一線 PCB 與載板廠、AI 伺服器與網通供應鏈", "w": "全球極少數具備「樹脂＋玻纖布＋銅箔＋CCL＋ABF 載板（南電）」全產業鏈垂直整合的巨頭，隨 2026–2027 電子材料漲價復甦獲利彈性大。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "電子材料占比", "v": "約 32%", "s": "全產業鏈垂直整合巨頭"}, {"l": "轉投資加持", "v": "持股南電逾 66%", "s": "同步受惠 ABF 載板復甦"}, {"l": "純度區間／口徑", "v": "28% – 36%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 半導體材料、AI 伺服器"}], "mix": [["電子材料（銅箔/玻纖/CCL）", 32], ["化工與聚酯產品", 42], ["塑膠加工產品", 26]], "next": ["高階 M7/M8 CCL 與低介電玻纖布出貨放大", "子公司南電 2027 年 ABF 獲利反彈貢獻", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "mat", "l": "半導體材料", "color": "#059669", "p": 48, "d_short": "電子級環氧樹脂"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 42, "d_short": "AI 伺服器 M8／M9 高速 CCL"}, {"k": "sub", "l": "基板材料", "color": "#d97706", "p": 32, "d_short": "高頻高速電解銅箔"}], "moat": "在基板材料屬於主要成長引擎（營收占比 20–49%），憑藉「高頻高速電解銅箔」切入 全球一線 PCB 與載板廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "1717", "n": "長興", "m": "上市", "p": 32, "lo": 27, "hi": 36, "q": "b", "per": "2026 公開財報與事業部結構", "grp": ["raw"], "d": "全球市占第一之 PCB 乾膜光阻（DFR）、高階高速銅箔基板（CCL）用特用樹脂與半導體封裝材料", "cu": "欣興、臻鼎-KY、台光電、台燿及全球一線 PCB 與載板廠", "w": "台灣特化材料巨頭，除半導體先進封裝液態封裝材（MUF）外，更是全球第一大 PCB 乾膜光阻與高階 CCL 樹脂供應商。", "tiles": [{"l": "基板材料純度", "v": "32%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "全球市占第一之 PCB 乾膜", "s": "欣興"}, {"l": "純度區間／口徑", "v": "27% – 36%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 半導體材料"}], "mix": [["合成樹脂與特用化學品", 68], ["電子材料（全球第一大 PCB 乾膜光阻／高階樹脂）", 32]], "next": ["AI 伺服器高層數 PCB 與 ABF 載板帶動高解析度乾膜光阻放量", "先進封裝液態封裝材切入 CoWoS 與台積電生態系", "馬來西亞與台灣電子材料產線擴張承接東南亞 PCB 聚落"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 32, "d_short": "全球市占第一之 PCB 乾膜光阻（DFR）"}, {"k": "mat", "l": "半導體材料", "color": "#059669", "p": 24, "d_short": "先進封裝液態封裝材料（MUF / Underfi"}], "moat": "在基板材料屬於重要成長引擎（營收占比 20–49%），憑藉「全球市占第一之 PCB 乾膜光阻（DFR）」切入 欣興 等一線供應鏈，具備認證門檻與客戶黏著度。", "cap": "高階載板、CCL 與特用材料產線分布台灣與東南亞（泰國／馬來西亞），2026–2027 年持續開出高階 AI 新產能。", "risk": ["高階載板、CCL 與玻纖布擴產資本支出龐大，若終端需求放緩恐面臨稼動率下滑壓力", "上游電子級玻纖紗、銅價與樹脂原料報價波動直接牽動單季毛利率表現"]}, {"c": "4958", "n": "臻鼎-KY", "m": "上市", "p": 26, "lo": 22, "hi": 30, "q": "c", "per": "2026Q3 法說（IC 載板、伺服器與車載高階板比重快速拉升）", "grp": ["ic", "ccl"], "d": "大尺寸高層數 ABF 載板、BT 載板、AI 伺服器與光通訊高階 HDI 板", "cu": "蘋果、NVIDIA 生態系、美系網通與記憶體大廠", "w": "高雄路竹與秦皇島高階 ABF 載板廠已通過多家國際 AI 與網通客戶認證放量，載板營收呈現高雙位數成長。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "載板與高階運算板", "v": "約 26%", "s": "高階 ABF 載板持續放量"}, {"l": "全產品線龍頭", "v": "全球第一大 PCB", "s": "ABF/BT 載板成新成長引擎"}, {"l": "純度區間／口徑", "v": "22% – 30%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["行動通訊高階軟板", 62], ["IC 載板與 AI 伺服器板（推算）", 26], ["車用與消費電子板", 12]], "next": ["高雄 AI 園區高階 ABF 載板廠 2027 年放量", "AI 手機規格升級帶動軟板層數與單價提升", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "sub", "l": "基板材料", "color": "#d97706", "p": 26, "d_short": "大尺寸高層數 ABF 載板"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 24, "d_short": "AI 伺服器高階 ABF 載板"}], "moat": "在基板材料屬於主要成長引擎（營收占比 20–49%），憑藉「大尺寸高層數 ABF 載板」切入 蘋果 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "製造與營運基地涵蓋 台灣高雄，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "3715", "n": "定穎投控", "m": "上市", "p": 24, "lo": 20, "hi": 28, "q": "c", "per": "2026Q3 法說（AI 伺服器加速卡板、800G 網通板與高階車用板推算）", "grp": ["ccl"], "d": "AI 伺服器加速卡高階 HDI 板、800G 網通交換器板、車用電子多層板", "cu": "美系 AI 伺服器供應鏈、歐美車用 Tier 1 大廠", "w": "泰國廠高階 HDI 產線順利開出並通過 AI 伺服器客戶認證，產品結構由車用延伸至 AI 伺服器與網通高層數板。此外，公司同時橫跨電動車與自駕(64%)、AI 伺服器(22%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "AI 與高階網通板", "v": "約 24%", "s": "泰國廠高階 HDI 放量"}, {"l": "產品升級", "v": "高層數與高階 HDI", "s": "帶動毛利率與獲利能力改善"}, {"l": "純度區間／口徑", "v": "20% – 28%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 電動車與自駕、AI 伺服器"}], "mix": [["車用電子 PCB 主力", 64], ["AI 伺服器與網通板（推算）", 24], ["顯示器與其他", 12]], "next": ["泰國廠高階 AI 與網通板產能爬坡", "2027 年高階板材營收比重再提升", "跨產業協同放量：同步追蹤電動車與自駕、AI 伺服器等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 64, "d_short": "L3 自駕域控制器高階 HDI 車用板"}, {"k": "sub", "l": "基板材料", "color": "#d97706", "p": 24, "d_short": "AI 伺服器加速卡高階 HDI 板"}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 22, "d_short": "AI 伺服器 GPU 加速卡高階 HDI 板"}], "moat": "在基板材料屬於主要成長引擎（營收占比 20–49%），憑藉「AI 伺服器加速卡高階 HDI 板」切入 美系 AI 伺服器供應鏈 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨電動車與自駕、AI 伺服器等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 泰國，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}, {"c": "6191", "n": "精成科", "m": "上市", "p": 20, "lo": 16, "hi": 24, "q": "c", "per": "2026Q3 法說（AI 伺服器電源板、DDR5 模組板與車用高階板推算）", "grp": ["ccl"], "d": "AI 伺服器電源板、高速記憶體板、PC 與車用多層電路板", "cu": "台達電、光寶科、全球伺服器 ODM 與日系車廠", "w": "馬來西亞與重慶廠高階伺服器電源板與網通板出貨增溫，持續提升高毛利板材比重。此外，公司同時橫跨AI 伺服器(20%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "AI 與伺服器板推算", "v": "約 20%", "s": "伺服器電源板＋DDR5 板"}, {"l": "海外製造", "v": "馬來西亞廠擴產", "s": "就近供應伺服器與車用客戶"}, {"l": "純度區間／口徑", "v": "16% – 24%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 AI 伺服器"}], "mix": [["PC / 筆電電路板", 48], ["車用電子板", 32], ["AI 伺服器與網通板（推算）", 20]], "next": ["AI 伺服器高瓦數電源板訂單成長", "馬來西亞新產線高層數板認證", "跨產業協同放量：同步追蹤AI 伺服器等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 20, "d_short": "AI 伺服器電源管理板"}, {"k": "sub", "l": "基板材料", "color": "#d97706", "p": 20, "d_short": "AI 伺服器電源板"}], "moat": "在基板材料屬於主要成長引擎（營收占比 20–49%），憑藉「AI 伺服器電源板」切入 台達電 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨AI 伺服器等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 馬來西亞，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["上游特規玻纖布（Low-Dk2/T-Glass）與 HVLP4 銅箔供給吃緊若無法順利轉嫁恐壓抑毛利", "消費性電子與中低階載板復甦偏緩，2027 下半年同業新產能開出後須留意報價競爭"]}], "debates": [["Low-Dk2 二代低介電玻纖布、石英布與 HVLP4 銅箔的缺貨漲價週期", "224G 高速傳輸與 Rubin M9 板材推動特規材料用量倍增，因特規玻纖爐與高階銅箔生箔機交期長達 1.5–2 年，2027 年上半年供需缺口仍難解，金居、建榮、台光電享有強勁議價權。", "各家材料大廠已於 2026 年啟動擴產，一旦 2027 下半年至 2028 年新爐體與新產線集中開出，特規材料的超額加工費與毛利率可能面臨高檔回落。"], ["2027 年高階 ABF 載板全面滿載與報價翻揚斜率", "AI 晶片封裝面積放大至 100×100mm 以上、層數突破 20–24 層，單顆載板消耗產能為過去 5 倍，欣興、南電、景碩與臻鼎-KY 高階 ABF 稼動率於 2027 年將全面滿載並重啟漲價。", "PC、手機與傳統網通復甦溫和，中低階 ABF 與 BT 載板仍面臨大陸與日韓廠競爭，若高層數大尺寸載板良率爬坡不及預期，將限制獲利爆發力。"], ["M8 邁向 M9 銅箔基板（CCL）世代的市占洗牌", "台光電在 AI 伺服器 M8 材料市占全球第一，台燿與聯茂亦在 800G 交換器與 ASIC 平台取得突破，2027 年 Rubin 導入 M9 搭配石英布，單價較 M8 再跳升 40–60%。", "日系大廠（Panasonic、三菱瓦斯）與陸系龍頭正全力搶攻 M8/M9 認證，隨著第二、第三供應商份額放大，台廠需靠良率與海外（泰國／馬來西亞）產能穩固市占。"], ["玻璃核心基板（Glass Core）對有機 ABF 載板的長線顛覆時程", "超大尺寸多裸晶封裝在 2028 年後面臨有機基板翹曲物理極限，玻璃基板具備極佳平坦度與熱穩定性，提前布局 TGV 與玻璃封裝生態的廠商將搶佔下一代先機。", "玻璃易碎、鑽孔微裂紋與金屬化填孔（TGV）良率及成本目前仍居高不下，2027–2028 年絕大多數高階 AI 晶片仍以有機 ABF 載板為絕對主流。"], ["泰國與馬來西亞「非中產能」建置的規模經濟拐點", "美系 CSP 明確要求高階 CCL、HDI 與載板具備非中產能，華通、定穎、聯茂、台光電、台燿東南亞新廠於 2026–2027 年陸續放量，有助爭取高毛利長約。", "東南亞初期面臨熟練工程師不足、良率低於成熟廠區與折舊攤提壓力，若新廠爬坡速度慢於預期，短線可能稀釋合併毛利率。"], ["先進封裝介電材料與高頻 PI 薄膜的跨界成長空間", "台虹切入晶圓級封裝臨時鍵合膠與感光型介電層、達邁拓展 AI 終端高導熱石墨散熱用 PI 與高頻 MPI，成功為傳統軟板材料廠打開高毛利半導體第二曲線。", "半導體封裝材料認證週期長且初期營收基期低（多低於 10%），2027 年實際獲利貢獻度仍須視大客戶放量進度而定。"]]}
+    };
+
+    const MIX_PALETTE = ['#e65100', '#0284c7', '#475569', '#94a3b8', '#cbd5e1'];
+    const CPO_PALETTE = ['#c2185b', '#4338ca', '#0d9488', '#94a3b8', '#cbd5e1'];
+    const BOT_PALETTE = ['#0052cc', '#059669', '#d97706', '#64748b', '#cbd5e1'];
+    const FAB_PALETTE = ['#0d9488', '#0284c7', '#d97706', '#64748b', '#cbd5e1'];
+    const SUB_PALETTE = ['#d97706', '#0284c7', '#7c3aed', '#64748b', '#cbd5e1'];
+    const MEM_PALETTE = ['#6d28d9', '#2563eb', '#0d9488', '#64748b', '#cbd5e1'];
+    const LEO_PALETTE = ['#0e6e8c', '#d97706', '#2563eb', '#64748b', '#cbd5e1'];
+    const OSAT_PALETTE = ['#e11d48', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const OPT_PALETTE = ['#0284c7', '#4f46e5', '#0d9488', '#64748b', '#cbd5e1'];
+    const PAS_PALETTE = ['#b45309', '#047857', '#0284c7', '#64748b', '#cbd5e1'];
+    const THM_PALETTE = ['#dc2626', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const ICD_PALETTE = ['#4f46e5', '#0d9488', '#d97706', '#64748b', '#cbd5e1'];
+    const MAT_PALETTE = ['#059669', '#2563eb', '#d97706', '#64748b', '#cbd5e1'];
+    const WAF_PALETTE = ['#0369a1', '#0d9488', '#6366f1', '#64748b', '#cbd5e1'];
+    const PWR_PALETTE = ['#ca8a04', '#0f766e', '#0284c7', '#64748b', '#cbd5e1'];
+    const CON_PALETTE = ['#0891b2', '#d97706', '#4f46e5', '#64748b', '#cbd5e1'];
+    const DEF_PALETTE = ['#3f6212', '#475569', '#d97706', '#94a3b8', '#cbd5e1'];
+    const EDG_PALETTE = ['#7c3aed', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const EV_PALETTE  = ['#15803d', '#0284c7', '#d97706', '#64748b', '#cbd5e1'];
+
+    let state = {
+      ind: CURRENT_IND,
+      stationIdx: 0,
+      explode: 0,
+      autoRotate: false,
+      filter: 'all',
+      search: '',
+      onlyXref: false
+    };
+
+    /* ================= Three.js 3D 結構解剖引擎 ================= */
+    let glReady = false;
+    let scene, camera, renderer, rootGroup;
+    let animParts = [];
+    let fluidParticles = [];
+    let opticalPulses = [];
+    let motorCoils = [];
+    let handJoints = [];
+    let calloutPins = [];
+    let activePartKey = 'all';
+    const IND_ACCENT_HEX = { ai: 0xff7a29, cpo: 0xff4db8, bot: 0x3b82f6, fab: 0x14b8a6, sub: 0xf59e0b, mem: 0x8b5cf6, leo: 0x38bdf8, osat: 0xfb7185, opt: 0x38bdf8, pas: 0xf59e0b, thm: 0xf87171, icd: 0x818cf8, mat: 0x34d399, waf: 0x38bdf8 };
+    let keyLight, rimLight, focusSpotLight;
+    let curAz = 0.72, targetAz = 0.72;
+    let curPol = 1.02, targetPol = 1.02;
+    let curDist = 8.4, targetDist = 8.4;
+    let curPan = new THREE.Vector3(0, 0, 0), targetPan = new THREE.Vector3(0, 0, 0);
+    let curExplode = 0;
+
+    function makeTexture(w, h, drawFn) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      drawFn(c.getContext('2d'), w, h);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function showWebGLFallback(msg) {
+      const fb = $('#webglFallback');
+      fb.style.display = 'flex';
+      fb.innerHTML = `<div><strong style="font-size:16px;color:var(--ink-1);display:block;margin-bottom:6px;">3D 檢視台目前處於相容模式</strong><span>${esc(msg || '請確認瀏覽器已開啟硬體加速，或直接瀏覽下方完整技術架構與台股純度排行。')}</span></div>`;
+    }
+
+    function initThreeStage() {
+      const cvs = $('#stageCanvas');
+      if (!window.THREE || !cvs) {
+        showWebGLFallback('3D 引擎載入中或受網路限制。');
+        return;
+      }
+
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true, powerPreference: 'high-performance' });
+        if (!renderer.getContext()) throw new Error('無法取得 WebGL Context');
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(36, 1.4, 0.1, 100);
+
+        // 深色暗房 Studio 反射貼圖（高對比邊緣高光帶）
+        const envTex = makeTexture(1024, 512, (g, w, h) => {
+          const grad = g.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, '#334155');
+          grad.addColorStop(0.45, '#1e293b');
+          grad.addColorStop(0.55, '#0f172a');
+          grad.addColorStop(1, '#070b12');
+          g.fillStyle = grad;
+          g.fillRect(0, 0, w, h);
+
+          // 棚拍條形柔光箱反射，勾勒金屬稜角
+          g.fillStyle = 'rgba(255, 252, 245, 0.95)';
+          g.fillRect(w * 0.10, h * 0.08, w * 0.30, h * 0.10);
+          g.fillStyle = 'rgba(147, 197, 253, 0.85)';
+          g.fillRect(w * 0.60, h * 0.12, w * 0.28, h * 0.12);
+          g.fillStyle = 'rgba(255, 255, 255, 0.75)';
+          g.fillRect(0, h * 0.48, w, h * 0.025);
+        });
+        envTex.mapping = THREE.EquirectangularReflectionMapping;
+        scene.environment = envTex;
+
+        // 深色暗房三點布光＋動態聚光燈
+        const hemi = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.95);
+        scene.add(hemi);
+
+        keyLight = new THREE.DirectionalLight(0xfffaf0, 1.55);
+        keyLight.position.set(6, 10, 7);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(2048, 2048);
+        keyLight.shadow.camera.near = 1;
+        keyLight.shadow.camera.far = 30;
+        const d = 5.5;
+        keyLight.shadow.camera.left = -d;
+        keyLight.shadow.camera.right = d;
+        keyLight.shadow.camera.top = d;
+        keyLight.shadow.camera.bottom = -d;
+        keyLight.shadow.bias = -0.0005;
+        scene.add(keyLight);
+
+        rimLight = new THREE.DirectionalLight(0x60a5fa, 1.15);
+        rimLight.position.set(-7, 5, -6);
+        scene.add(rimLight);
+
+        focusSpotLight = new THREE.PointLight(0xff7a29, 0, 9);
+        focusSpotLight.position.set(0, 2.2, 0);
+        scene.add(focusSpotLight);
+
+        // 深色舞台地面軟陰影與發光精密工程網格
+        const shadowPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(24, 24),
+          new THREE.ShadowMaterial({ opacity: 0.45 })
+        );
+        shadowPlane.rotation.x = -Math.PI / 2;
+        shadowPlane.position.y = -1.18;
+        shadowPlane.receiveShadow = true;
+        scene.add(shadowPlane);
+
+        const gridHelper = new THREE.GridHelper(14, 28, 0x3b82f6, 0x1e293b);
+        gridHelper.position.y = -1.185;
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.55;
+        scene.add(gridHelper);
+
+        rootGroup = new THREE.Group();
+        scene.add(rootGroup);
+
+        glReady = true;
+        buildIndustrialModel(state.ind);
+        buildCalloutPins(state.ind);
+        bindStageInteractions(cvs);
+        requestAnimationFrame(animateStage);
+      } catch (err) {
+        console.error('3D Stage Error:', err);
+        showWebGLFallback('3D 渲染初始化異常：' + (err && err.message ? err.message : ''));
+      }
+    }
+
+    function registerPart(obj, explodeOffset, groupKey) {
+      obj.userData.basePos = obj.position.clone();
+      obj.userData.exOffset = explodeOffset.clone();
+      obj.userData.groupKey = groupKey;
+      obj.traverse(child => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          if (child.material && !child.userData.clonedMat) {
+            child.material = child.material.clone();
+            child.userData.clonedMat = true;
+          }
+          if (child.material) {
+            if (child.material.color && !child.userData.origColor) {
+              child.material.color = child.material.color.clone();
+              child.userData.origColor = child.material.color.clone();
+            }
+            child.userData.origOpacity = child.material.opacity !== undefined ? child.material.opacity : 1;
+            child.userData.origTransparent = Boolean(child.material.transparent);
+            child.userData.origEmissive = child.material.emissive ? child.material.emissive.clone() : null;
+            child.userData.origEmissiveIntensity = child.material.emissiveIntensity || 0;
+          }
+        }
+      });
+      rootGroup.add(obj);
+      animParts.push(obj);
+      return obj;
+    }
+
+    function buildCalloutPins(indKey) {
+      const layer = $('#calloutLayer');
+      const d = DATA[indKey];
+      layer.innerHTML = '';
+      calloutPins = d.stations.map((st, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'callout-pin' + (idx === state.stationIdx ? ' active' : '');
+        btn.innerHTML = `<i class="callout-dot" aria-hidden="true"></i><span class="callout-code">${esc(st.code)}</span><span>${esc(st.name.split('（')[0])}</span>`;
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          focusOnStation(idx);
+        });
+        layer.appendChild(btn);
+        return {
+          el: btn,
+          idx,
+          groupKey: st.partKey,
+          baseAnchor: new THREE.Vector3(...(st.pin || [0, 0.3, 0]))
+        };
+      });
+    }
+
+    function clearStageModels() {
+      while (rootGroup.children.length > 0) {
+        rootGroup.remove(rootGroup.children[0]);
+      }
+      animParts = [];
+      fluidParticles = [];
+      opticalPulses = [];
+      motorCoils = [];
+      handJoints = [];
+    }
+
+    function buildIndustrialModel(indKey) {
+      if (!glReady) return;
+      clearStageModels();
+
+      const aluMat = new THREE.MeshStandardMaterial({ color: 0xd9dde4, metalness: 0.85, roughness: 0.24 });
+      const darkAnodized = new THREE.MeshStandardMaterial({ color: 0x22262e, metalness: 0.72, roughness: 0.35 });
+      const copperMat = new THREE.MeshStandardMaterial({ color: 0xd4743b, metalness: 0.9, roughness: 0.22 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xf4c44e, metalness: 0.94, roughness: 0.18 });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xf2f4f8, metalness: 0.96, roughness: 0.1 });
+
+        /* 5. 基板材料：多層 ABF 增層膜＋HVLP4 超低輪廓銅箔＋Low-Dk2 玻纖布＋BT 核心層 */
+        const weaveTex = makeTexture(512, 512, (g, w, h) => {
+          g.fillStyle = '#0f293a';
+          g.fillRect(0, 0, w, h);
+          g.strokeStyle = '#38bdf8';
+          g.lineWidth = 3;
+          for (let i = 0; i < w; i += 16) {
+            g.beginPath();
+            g.moveTo(i, 0);
+            g.lineTo(i, h);
+            g.stroke();
+            g.beginPath();
+            g.moveTo(0, i);
+            g.lineTo(w, i);
+            g.stroke();
+          }
+        });
+
+        // 頂層高密度 ABF 增層膜與微盲孔陣列 (abf)
+        const abfGroup = new THREE.Group();
+        const abfLayer = new THREE.Mesh(
+          new THREE.BoxGeometry(3.6, 0.12, 3.6),
+          new THREE.MeshStandardMaterial({ color: 0x065f46, metalness: 0.35, roughness: 0.35 })
+        );
+        abfLayer.position.y = 0.42;
+        abfGroup.add(abfLayer);
+
+        for (let bx = -5; bx <= 5; bx++) {
+          for (let bz = -5; bz <= 5; bz++) {
+            const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 12), goldMat);
+            pad.position.set(bx * 0.28, 0.49, bz * 0.28);
+            abfGroup.add(pad);
+          }
+        }
+        registerPart(abfGroup, new THREE.Vector3(0, 0.95, 0), 'abf');
+
+        // HVLP4 超低輪廓反轉銅箔層 (foil)
+        const foilGroup = new THREE.Group();
+        const foilSheet = new THREE.Mesh(new THREE.BoxGeometry(3.68, 0.08, 3.68), copperMat);
+        foilSheet.position.y = 0.14;
+        foilGroup.add(foilSheet);
+
+        for (let t = -6; t <= 6; t++) {
+          const trace = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.025, 0.05), goldMat);
+          trace.position.set(0, 0.19, t * 0.24);
+          foilGroup.add(trace);
+        }
+        registerPart(foilGroup, new THREE.Vector3(-0.55, 0.38, 0), 'foil');
+
+        // Low-Dk 二代低介電玻纖布與石英布編織層 (glass)
+        const glassGroup = new THREE.Group();
+        const glassSheet = new THREE.Mesh(
+          new THREE.BoxGeometry(3.64, 0.14, 3.64),
+          new THREE.MeshStandardMaterial({ map: weaveTex, metalness: 0.3, roughness: 0.35 })
+        );
+        glassSheet.position.y = -0.15;
+        glassGroup.add(glassSheet);
+        registerPart(glassGroup, new THREE.Vector3(0.55, -0.18, 0), 'glass');
+
+        // BT 載板與高頻低損耗核心層 (core)
+        const coreGroup = new THREE.Group();
+        const corePlate = new THREE.Mesh(
+          new THREE.BoxGeometry(3.7, 0.24, 3.7),
+          new THREE.MeshStandardMaterial({ color: 0x3b1f0e, metalness: 0.45, roughness: 0.38 })
+        );
+        corePlate.position.y = -0.52;
+        coreGroup.add(corePlate);
+
+        for (let v = -4; v <= 4; v += 2) {
+          const via = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.28, 10), copperMat);
+          via.position.set(v * 0.35, -0.52, v * 0.35);
+          coreGroup.add(via);
+        }
+        registerPart(coreGroup, new THREE.Vector3(0, -0.75, 0), 'core');
+    }
+    function bindStageInteractions(cvs) {
+      let dragging = false, prevX = 0, prevY = 0;
+
+      cvs.addEventListener('pointerdown', e => {
+        dragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        cvs.setPointerCapture(e.pointerId);
+      });
+
+      cvs.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        targetAz -= dx * 0.008;
+        targetPol = Math.max(0.25, Math.min(1.48, targetPol - dy * 0.007));
+      });
+
+      const stopDrag = e => {
+        dragging = false;
+        if (e.pointerId !== undefined && cvs.hasPointerCapture(e.pointerId)) {
+          cvs.releasePointerCapture(e.pointerId);
+        }
+      };
+      cvs.addEventListener('pointerup', stopDrag);
+      cvs.addEventListener('pointercancel', stopDrag);
+
+      cvs.addEventListener('wheel', e => {
+        e.preventDefault();
+        targetDist = Math.max(3.6, Math.min(14.5, targetDist + e.deltaY * 0.005));
+      }, { passive: false });
+    }
+
+    function applyCameraPreset(presetName) {
+      $$('.preset-btn[data-cam]').forEach(b => b.classList.toggle('active', b.dataset.cam === presetName));
+      const presets = {
+        overview: { az: 0.72, pol: 1.02, dist: 8.4, pan: [0, 0, 0] },
+        closeup: { az: 0.35, pol: 0.85, dist: 5.5, pan: [-0.3, -0.1, 0] },
+        macro: { az: -0.45, pol: 0.75, dist: 4.3, pan: [0.4, -0.1, 0.2] },
+        explode: { az: 0.88, pol: 0.96, dist: 9.6, pan: [0, 0.1, 0] }
+      };
+      const pr = presets[presetName] || presets.overview;
+      targetAz = pr.az;
+      targetPol = pr.pol;
+      targetDist = pr.dist;
+      targetPan.set(pr.pan[0], pr.pan[1], pr.pan[2]);
+
+      if (presetName === 'explode' && state.explode < 65) {
+        updateExplodeSlider(80);
+      } else if (presetName === 'overview') {
+        activePartKey = 'all';
+        if (state.explode > 0) updateExplodeSlider(0);
+      }
+    }
+
+    function focusOnStation(idx) {
+      const d = DATA[state.ind];
+      const st = d.stations[idx] || d.stations[0];
+      renderStation(idx);
+      activePartKey = st.partKey || 'all';
+      state.autoRotate = false;
+      const rotBtn = $('#btnAutoRotate');
+      if (rotBtn) {
+        rotBtn.classList.remove('active');
+        rotBtn.textContent = '自動旋轉：關';
+      }
+      if (st.focus) {
+        targetAz = st.focus.az;
+        targetPol = st.focus.pol;
+        targetDist = st.focus.dist;
+        targetPan.set(st.focus.target[0], st.focus.target[1], st.focus.target[2]);
+        if (typeof st.focus.explode === 'number') {
+          updateExplodeSlider(st.focus.explode);
+        }
+        $$('.preset-btn[data-cam]').forEach(b => b.classList.remove('active'));
+      } else if (st.cam) {
+        applyCameraPreset(st.cam);
+      }
+    }
+
+    function updateExplodeSlider(pct) {
+      state.explode = pct;
+      $('#explodeRange').value = pct;
+      $('#explodeVal').textContent = pct + '%';
+    }
+
+    let lastTime = performance.now();
+    let clock = 0;
+    const _projVec = new THREE.Vector3();
+
+    function animateStage(now) {
+      requestAnimationFrame(animateStage);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      clock += dt;
+
+      if (!glReady) return;
+
+      const box = renderer.domElement.parentElement;
+      const w = box.clientWidth;
+      const h = box.clientHeight;
+      if (renderer.domElement.width !== Math.round(w * renderer.getPixelRatio()) ||
+          renderer.domElement.height !== Math.round(h * renderer.getPixelRatio())) {
+        renderer.setSize(w, h, false);
+        camera.aspect = w / Math.max(1, h);
+        camera.updateProjectionMatrix();
+      }
+
+      if (state.autoRotate) {
+        targetAz += dt * 0.24;
+      }
+
+      const damp = 1 - Math.exp(-dt * 8);
+      curAz += (targetAz - curAz) * damp;
+      curPol += (targetPol - curPol) * damp;
+      curDist += (targetDist - curDist) * damp;
+      curPan.lerp(targetPan, damp);
+      curExplode += (state.explode / 100 - curExplode) * damp;
+
+      camera.position.set(
+        curPan.x + curDist * Math.sin(curPol) * Math.cos(curAz),
+        curPan.y + curDist * Math.cos(curPol),
+        curPan.z + curDist * Math.sin(curPol) * Math.sin(curAz)
+      );
+      camera.lookAt(curPan);
+
+      // 爆炸分解位移與深色暗房高對比部位突顯
+      const pulse = 0.5 + 0.5 * Math.sin(clock * 4.5);
+      const accentColor = new THREE.Color(IND_ACCENT_HEX[state.ind] || 0xff7a29);
+      let hasFocusedPart = false;
+      const focusCenter = new THREE.Vector3();
+      let focusCount = 0;
+
+      for (let i = 0; i < animParts.length; i++) {
+        const obj = animParts[i];
+        const bp = obj.userData.basePos;
+        const ex = obj.userData.exOffset;
+        const isAll = activePartKey === 'all';
+        const isSelected = isAll || obj.userData.groupKey === activePartKey;
+        const liftY = (!isAll && isSelected) ? 0.14 : 0;
+
+        obj.position.set(
+          bp.x + ex.x * curExplode,
+          bp.y + ex.y * curExplode + liftY,
+          bp.z + ex.z * curExplode
+        );
+
+        if (!isAll && isSelected) {
+          hasFocusedPart = true;
+          focusCenter.add(obj.position);
+          focusCount++;
+        }
+
+        obj.traverse(m => {
+          if (m.isMesh && m.material && m.userData.origColor) {
+            if (isAll) {
+              m.material.color.copy(m.userData.origColor);
+              m.material.opacity = m.userData.origOpacity;
+              m.material.transparent = m.userData.origTransparent;
+              m.material.depthWrite = true;
+              if (m.material.emissive && m.userData.origEmissive) {
+                m.material.emissive.copy(m.userData.origEmissive);
+                m.material.emissiveIntensity = m.userData.origEmissiveIntensity;
+              }
+            } else if (isSelected) {
+              // 深色暗房下選中部位：100% 實體不透明＋高亮度金屬提亮＋鮮明主題色自發光邊緣
+              m.material.color.copy(m.userData.origColor).lerp(new THREE.Color(0xffffff), 0.35);
+              m.material.opacity = 1.0;
+              m.material.transparent = false;
+              m.material.depthWrite = true;
+              if (m.material.emissive) {
+                m.material.emissive.copy(accentColor);
+                m.material.emissiveIntensity = Math.max(m.userData.origEmissiveIntensity, 0.45 + pulse * 0.35);
+              }
+            } else {
+              // 非選中部位：融入深色背景的低透明度暗影輪廓，完全不搶眼
+              m.material.color.copy(m.userData.origColor).multiplyScalar(0.28);
+              m.material.transparent = true;
+              m.material.opacity = 0.11;
+              m.material.depthWrite = false;
+              if (m.material.emissive && m.userData.origEmissive) {
+                m.material.emissive.copy(m.userData.origEmissive);
+                m.material.emissiveIntensity = 0;
+              }
+            }
+          }
+        });
+      }
+
+      if (focusSpotLight) {
+        if (hasFocusedPart && focusCount > 0) {
+          focusCenter.divideScalar(focusCount);
+          focusSpotLight.color.copy(accentColor);
+          focusSpotLight.position.set(curPan.x, curPan.y + 1.8, curPan.z);
+          focusSpotLight.intensity = 2.4 + pulse * 0.8;
+        } else {
+          focusSpotLight.intensity = 0;
+        }
+      }
+
+      // 動態粒子與機械運動
+      for (let i = 0; i < fluidParticles.length; i++) {
+        const fp = fluidParticles[i];
+        const t = (clock * 0.38 + fp.offset) % 1;
+        fp.mesh.position.copy(fp.curve.getPointAt(t));
+      }
+      for (let i = 0; i < opticalPulses.length; i++) {
+        const op = opticalPulses[i];
+        const t = (clock * 0.65 + op.offset) % 1;
+        op.mesh.position.copy(op.curve.getPointAt(t));
+      }
+      for (let i = 0; i < motorCoils.length; i++) {
+        const mc = motorCoils[i];
+        mc.mat.emissiveIntensity = 0.15 + Math.max(0, Math.sin(clock * 4 + mc.phase)) * 0.55;
+      }
+      for (let i = 0; i < handJoints.length; i++) {
+        const hj = handJoints[i];
+        const flex = 0.25 + 0.32 * Math.sin(clock * 1.8 - hj.delay);
+        hj.base.rotation.z = -flex;
+        if (hj.mid) hj.mid.rotation.z = -flex * 0.85;
+      }
+
+      // 3D 空間標註點即時投影對位
+      for (let i = 0; i < calloutPins.length; i++) {
+        const pin = calloutPins[i];
+        const targetPart = animParts.find(p => p.userData.groupKey === pin.groupKey);
+        _projVec.copy(pin.baseAnchor);
+        if (targetPart) {
+          _projVec.addScaledVector(targetPart.userData.exOffset, curExplode);
+          if (activePartKey !== 'all' && activePartKey === pin.groupKey) {
+            _projVec.y += 0.14;
+          }
+        }
+        _projVec.project(camera);
+        const visible = _projVec.z < 1 && _projVec.x > -1.05 && _projVec.x < 1.05 && _projVec.y > -1.05 && _projVec.y < 1.05;
+        pin.el.style.opacity = visible ? '1' : '0';
+        pin.el.style.pointerEvents = visible ? 'auto' : 'none';
+        if (visible) {
+          pin.el.style.left = ((_projVec.x * 0.5 + 0.5) * w).toFixed(1) + 'px';
+          pin.el.style.top = ((-_projVec.y * 0.5 + 0.5) * h).toFixed(1) + 'px';
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    /* ================= 頁面資料渲染邏輯 ================= */
+    function renderIndustry(indKey) {
+      const safeKey = (indKey && Object.prototype.hasOwnProperty.call(DATA, indKey)) ? indKey : CURRENT_IND;
+      state.ind = safeKey;
+      state.stationIdx = 0;
+      state.filter = 'all';
+      state.search = '';
+      state.onlyXref = false;
+      const xBtn = $('#btnOnlyXref'); if (xBtn) xBtn.classList.remove('on');
+      activePartKey = 'all';
+      $('#searchInput').value = '';
+      document.body.dataset.ind = safeKey;
+
+      $$('.pill-btn[data-ind]').forEach(btn => btn.classList.toggle('active', btn.dataset.ind === safeKey));
+
+      const d = DATA[safeKey] || DATA[CURRENT_IND];
+      $('#heroEyebrow').textContent = d.eyebrow;
+      $('#heroTitle').textContent = d.title;
+      $('#heroDesc').textContent = d.desc;
+      $('#vpSubtitle').textContent = d.vpSub;
+      $('#vpModelName').textContent = d.vpModel;
+
+      $('#subsysTabs').innerHTML = d.stations.map((s, i) => `
+        <button type="button" class="subsys-btn ${i === 0 ? 'active' : ''}" data-st="${i}">${esc(s.code)} ${esc(s.name.split('（')[0])}</button>
+      `).join('');
+
+      updateExplodeSlider(0);
+      renderStation(0);
+      applyCameraPreset('overview');
+      buildIndustrialModel(safeKey);
+      buildCalloutPins(safeKey);
+
+      $('#kpiStrip').innerHTML = d.kpis.map(k => `
+        <div class="kpi-card">
+          <small>${esc(k.label)}</small>
+          <b>${esc(k.val)}</b>
+          <span>${esc(k.sub)}</span>
+        </div>
+      `).join('');
+
+      $('#archSubtitle').textContent = d.archSubtitle;
+      $('#archGrid').innerHTML = d.arch.map(a => `
+        <article class="card">
+          <h3>${esc(a.title)}</h3>
+          <p class="lead">${esc(a.lead)}</p>
+          <div class="svg-box">${a.svg}</div>
+          <div class="bar-list">
+            ${a.bars.map(b => `
+              <div class="bar-item">
+                <div class="bar-top"><span>${esc(b.name)}</span><b>${esc(b.val)}</b></div>
+                <div class="bar-track"><div class="bar-fill ${b.alt ? 'alt' : ''}" style="width:${b.pct}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        </article>
+      `).join('');
+
+      $('#timelineGrid').innerHTML = d.timeline.map(t => `
+        <div class="tl-card">
+          <time>${esc(t.time)}</time>
+          <h4>${esc(t.title)}</h4>
+          <p>${esc(t.desc)}</p>
+        </div>
+      `).join('');
+
+      $('#filterPills').innerHTML = Object.entries(d.groups).map(([k, v]) => `
+        <button type="button" class="flt-btn ${k === 'all' ? 'on' : ''}" data-grp="${k}">${esc(v)}</button>
+      `).join('');
+
+      renderRanking();
+
+      $('#debateGrid').innerHTML = d.debates.map(([title, bull, bear]) => `
+        <article class="debate-card">
+          <h3>${esc(title)}</h3>
+          <div class="deb-row" style="margin-bottom:10px;">
+            <span class="deb-tag bull">多</span>
+            <span>${esc(bull)}</span>
+          </div>
+          <div class="deb-row">
+            <span class="deb-tag bear">空</span>
+            <span>${esc(bear)}</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderStation(idx) {
+      state.stationIdx = idx;
+      const d = DATA[state.ind];
+      const st = d.stations[idx] || d.stations[0];
+
+      $$('.subsys-btn').forEach(b => b.classList.toggle('active', +b.dataset.st === idx));
+      calloutPins.forEach(p => p.el.classList.toggle('active', p.idx === idx));
+
+      $('#stCode').textContent = st.code;
+      $('#stIndex').textContent = `${String(idx + 1).padStart(2, '0')} / ${String(d.stations.length).padStart(2, '0')}`;
+      $('#stTitle').textContent = st.name;
+      $('#stDetail').textContent = st.detail;
+      $('#stMetric').textContent = st.metric;
+      $('#stMetricSub').textContent = st.metricSub;
+
+      const byCode = Object.fromEntries(d.companies.map(c => [c.c, c]));
+      $('#stChips').innerHTML = st.chips.map(code => {
+        const co = byCode[code];
+        if (!co) return '';
+        return `<button type="button" class="chip" data-go="${co.c}">${esc(co.n)} <b>${co.p}%</b></button>`;
+      }).join('');
+    }
+
+    function renderRanking() {
+      const d = DATA[state.ind];
+      const q = state.search.trim().toLowerCase();
+      const paletteMap = { ai: MIX_PALETTE, cpo: CPO_PALETTE, bot: BOT_PALETTE, fab: FAB_PALETTE, sub: SUB_PALETTE, mem: MEM_PALETTE, leo: LEO_PALETTE, osat: OSAT_PALETTE, opt: OPT_PALETTE, pas: PAS_PALETTE, thm: THM_PALETTE, icd: ICD_PALETTE, mat: MAT_PALETTE, waf: WAF_PALETTE, pwr: PWR_PALETTE, conn: CON_PALETTE, def: DEF_PALETTE, edg: EDG_PALETTE, ev: EV_PALETTE };
+      const palette = paletteMap[state.ind] || MIX_PALETTE;
+
+      const filtered = d.companies
+        .filter(c => state.filter === 'all' || c.grp.includes(state.filter))
+        .filter(c => !state.onlyXref || (Array.isArray(c.xref) && c.xref.length >= 2))
+        .filter(c => !q || c.n.toLowerCase().includes(q) || c.c.includes(q) || (c.d && c.d.toLowerCase().includes(q)) || (c.cu && c.cu.toLowerCase().includes(q)))
+        .sort((a, b) => b.p - a.p);
+
+      const tiers = [
+        { title: '高純度核心指標（占比 50% 以上）', sub: '該業務已是營收絕對主力，產業波動直接反映於財報', list: filtered.filter(c => c.p >= 50) },
+        { title: '主要成長引擎（占比 20% – 49%）', sub: '營收貢獻顯著，帶動整體毛利率與評價提升', list: filtered.filter(c => c.p >= 20 && c.p < 50) },
+        { title: '關鍵切入與放量初期（占比 20% 以下）', sub: '技術卡位關鍵環節，靜待下一世代放量放大比重', list: filtered.filter(c => c.p < 20) }
+      ];
+
+      let idx = 0;
+      const html = tiers.filter(t => t.list.length > 0).map(t => `
+        <div class="tier-block">
+          <h3 class="tier-title">${esc(t.title)}<small>${esc(t.sub)}・共 ${t.list.length} 家</small></h3>
+          ${t.list.map(c => {
+            idx++;
+            const isEst = c.q === 'c';
+            const rangeHtml = (c.hi - c.lo >= 2)
+              ? `<span class="rk-range" style="left:${c.lo}%;width:${c.hi - c.lo}%"></span>`
+              : '';
+            const mixSum = c.mix.reduce((acc, m) => acc + m[1], 0) || 1;
+            const xrefArr = Array.isArray(c.xref) ? c.xref : [];
+            const isXref = xrefArr.length >= 2;
+            const xrefBadge = isXref ? `<span class="tag-xref">跨 ${xrefArr.length} 產業</span>` : '';
+            const xrefBarHtml = isXref ? `
+              <div class="xref-bar">
+                <span class="xref-label">跨產業連動（點擊直達該產業法說卡）：</span>
+                ${xrefArr.map(xr => {
+                  const isCur = xr.k === state.ind;
+                  if (isCur) {
+                    return `<span class="xref-pill cur" style="background:${xr.color}">本頁：${esc(xr.l)} ${xr.p}%</span>`;
+                  }
+                  return `<a class="xref-pill" href="${xr.k}.html#stock=${encodeURIComponent(c.c)}"><i class="xref-dot" style="background:${xr.color}"></i>${esc(xr.l)} <b>${xr.p}%</b> ↗</a>`;
+                }).join('')}
+              </div>
+            ` : '';
+            const riskHtml = (Array.isArray(c.risk) && c.risk.length) ? `
+              <div class="risk-box">
+                <h5>潛在風險與檢驗點</h5>
+                <ul class="risk-ul">
+                  ${c.risk.map(rk => `<li>${esc(rk)}</li>`).join('')}
+                </ul>
+              </div>
+            ` : '';
+            return `
+              <button type="button" class="rk-row" data-code="${c.c}" aria-expanded="false">
+                <span class="rk-no">${idx}</span>
+                <span class="rk-name">
+                  ${esc(c.n)}
+                  <small>${esc(c.c)}・${esc(c.m)}</small>
+                  <span class="tag-detail">深度細節</span>
+                  ${xrefBadge}
+                  ${c.grp.map(g => `<span class="tag-pill">${esc(d.groups[g] || g)}</span>`).join('')}
+                </span>
+                <span class="rk-bar">
+                  <span class="rk-fill ${isEst ? 'est' : ''}" style="width:${Math.min(100, c.p)}%"></span>
+                  ${rangeHtml}
+                </span>
+                <span class="rk-pct">${c.p}%</span>
+              </button>
+              <div class="rk-drawer" hidden>
+                <div class="drawer-head">
+                  <b>${c.p}%</b>
+                  <span class="caliber-badge">${isEst ? '部門比重推算' : '法說揭露口徑'}</span>
+                  <span>${esc(c.per)}</span>
+                </div>
+                ${xrefBarHtml}
+                <div class="vz-grid">
+                  <div class="vz-col">
+                    <h4>產品定位、護城河與全球產能</h4>
+                    <ul class="vz-ul">
+                      <li><strong>關鍵產品與規格：</strong>${esc(c.d)}</li>
+                      <li><strong>核心客戶群：</strong>${esc(c.cu)}</li>
+                      ${c.moat ? `<li><strong>技術護城河：</strong>${esc(c.moat)}</li>` : ''}
+                      ${c.cap ? `<li><strong>產能與製造基地：</strong>${esc(c.cap)}</li>` : ''}
+                    </ul>
+                  </div>
+                  <div class="vz-col">
+                    <h4>2026Q3 法說深度解析與營收結構</h4>
+                    <div class="vz-tiles">
+                      ${c.tiles.map(tl => `
+                        <div class="vz-tile">
+                          <small>${esc(tl.l)}</small>
+                          <b>${esc(tl.v)}</b>
+                          <span>${esc(tl.s)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                    <p class="vz-summary"><strong>法說重點：</strong>${esc(c.w)}</p>
+                    <div>
+                      <div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:5px;">合併營收產品組合（%）</div>
+                      <div class="vz-mixbar">
+                        ${c.mix.map((m, mi) => `<i style="display:block;height:100%;width:${(m[1] / mixSum * 100).toFixed(1)}%;background:${palette[mi % palette.length]}"></i>`).join('')}
+                      </div>
+                      <ul class="vz-mixleg">
+                        ${c.mix.map((m, mi) => `<li><span><i style="background:${palette[mi % palette.length]}"></i>${esc(m[0])}</span><b class="tnum">${m[1]}%</b></li>`).join('')}
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="vz-col">
+                    <h4>2027–2028 催化劑與風險檢驗</h4>
+                    <ul class="vz-ul">
+                      ${c.next.map(nx => `<li>${esc(nx)}</li>`).join('')}
+                    </ul>
+                    ${riskHtml}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+
+      $('#rankContainer').innerHTML = html || '<div class="card"><p class="lead">找不到符合篩選條件的公司，請嘗試清除搜尋關鍵字或取消「僅看跨產業股」篩選。</p></div>';
+    }
+
+    function jumpToCompany(code) {
+      state.filter = 'all';
+      state.onlyXref = false;
+      const xBtn = $('#btnOnlyXref'); if (xBtn) xBtn.classList.remove('on');
+      state.search = '';
+      $('#searchInput').value = '';
+      $$('.flt-btn').forEach(b => b.classList.toggle('on', b.dataset.grp === 'all'));
+      renderRanking();
+
+      const row = $(`.rk-row[data-code="${code}"]`);
+      if (!row) return;
+      const drawer = row.nextElementSibling;
+      drawer.hidden = false;
+      row.setAttribute('aria-expanded', 'true');
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      row.classList.add('hit');
+      setTimeout(() => row.classList.remove('hit'), 2200);
+    }
+
+    /* ================= 全域事件綁定 ================= */
+    document.addEventListener('click', e => {
+      const indBtn = e.target.closest('.pill-btn[data-ind]');
+      if (indBtn) {
+        renderIndustry(indBtn.dataset.ind);
+        return;
+      }
+
+      const subBtn = e.target.closest('.subsys-btn');
+      if (subBtn) {
+        const idx = +subBtn.dataset.st;
+        focusOnStation(idx);
+        return;
+      }
+
+      const camBtn = e.target.closest('.preset-btn[data-cam]');
+      if (camBtn) {
+        applyCameraPreset(camBtn.dataset.cam);
+        return;
+      }
+
+      const fltBtn = e.target.closest('.flt-btn[data-grp]');
+      if (fltBtn) {
+        state.filter = fltBtn.dataset.grp;
+        $$('.flt-btn').forEach(b => b.classList.toggle('on', b === fltBtn));
+        renderRanking();
+        return;
+      }
+
+      const goBtn = e.target.closest('[data-go]');
+      if (goBtn) {
+        jumpToCompany(goBtn.dataset.go);
+        return;
+      }
+
+      const rkRow = e.target.closest('.rk-row');
+      if (rkRow) {
+        const drawer = rkRow.nextElementSibling;
+        const willOpen = drawer.hidden;
+        drawer.hidden = !willOpen;
+        rkRow.setAttribute('aria-expanded', String(willOpen));
+      }
+    });
+
+    $('#explodeRange').addEventListener('input', e => {
+      updateExplodeSlider(+e.target.value);
+    });
+
+    $('#btnAutoRotate').addEventListener('click', e => {
+      state.autoRotate = !state.autoRotate;
+      e.currentTarget.classList.toggle('active', state.autoRotate);
+      e.currentTarget.textContent = `自動旋轉：${state.autoRotate ? '開' : '關'}`;
+    });
+
+    $('#btnResetView').addEventListener('click', () => {
+      activePartKey = 'all';
+      updateExplodeSlider(0);
+      applyCameraPreset('overview');
+    });
+
+    $('#btnOnlyXref').addEventListener('click', e => {
+      state.onlyXref = !state.onlyXref;
+      e.currentTarget.classList.toggle('on', state.onlyXref);
+      renderRanking();
+    });
+
+    $('#searchInput').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderRanking();
+    });
+
+    window.addEventListener('scroll', () => {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+      $('#scrollProgress').style.width = pct.toFixed(1) + '%';
+    }, { passive: true });
+
+    async function loadExternalIndustryData(indKey) {
+      const candidates = [
+        `./data/${indKey}.json?v=${Date.now()}`,
+        `./${indKey}.json?v=${Date.now()}`
+      ];
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const ext = await res.json();
+          if (ext && Array.isArray(ext.companies) && ext.companies.length > 0) {
+            DATA[indKey] = Object.assign({}, DATA[indKey], ext);
+            return true;
+          }
+        } catch (err) {
+          // 離線或檔案尚未上傳時，自動靜默退回內建備援資料，確保畫面永不損壞
+        }
+      }
+      return false;
+    }
+
+    window.addEventListener('load', async () => {
+      await loadExternalIndustryData(CURRENT_IND);
+      initThreeStage();
+      renderIndustry(CURRENT_IND);
+      const m = location.hash.match(/^#stock=([A-Za-z0-9-]+)$/);
+      if (m) {
+        setTimeout(() => jumpToCompany(m[1]), 120);
+      }
+    });
+  </script>
+</body>
+</html>

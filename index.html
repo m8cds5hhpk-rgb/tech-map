@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>硬體結構與台股供應鏈｜18 大科技產業總覽與跨產業重疊矩陣</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-body: #f4f4f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #ebebea;
+      --ink-1: #141518;
+      --ink-2: #4b4f58;
+      --ink-3: #838894;
+      --line: rgba(20, 21, 24, 0.08);
+      --line-strong: rgba(20, 21, 24, 0.16);
+      --shadow-card: 0 12px 36px -10px rgba(20, 21, 24, 0.06), 0 2px 6px -1px rgba(20, 21, 24, 0.04);
+      --shadow-hover: 0 20px 44px -12px rgba(20, 21, 24, 0.13), 0 4px 12px -2px rgba(20, 21, 24, 0.06);
+      --sans: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --serif: "Noto Serif TC", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--bg-body);
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(244, 244, 242, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--ink-1);
+      text-decoration: none;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #e65100;
+      box-shadow: 0 0 0 4px rgba(230, 81, 0, 0.12);
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 460px;
+      min-width: 240px;
+    }
+    .search-input {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-family: var(--sans);
+      font-size: 14px;
+      color: var(--ink-1);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-input:focus {
+      border-color: #141518;
+      box-shadow: 0 0 0 4px rgba(20, 21, 24, 0.06);
+    }
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 36px 24px 88px;
+    }
+    .hero {
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #e65100;
+      background: rgba(230, 81, 0, 0.09);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.15;
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--ink-2);
+      max-width: 680px;
+      font-size: 15.5px;
+    }
+    .stats-pill {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-box {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .stat-box small { display: block; font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
+    .stat-box b { font-family: var(--serif); font-size: 21px; font-weight: 900; color: var(--ink-1); }
+
+    /* 跨產業重疊核心股矩陣面板 */
+    .xref-section {
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-radius: 24px;
+      padding: 22px 24px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-card);
+    }
+    .xref-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .xref-head h2 {
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 900;
+      margin: 0;
+    }
+    .xref-head p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .xref-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .xref-tab {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .xref-tab:hover { color: var(--ink-1); background: #fff; }
+    .xref-tab.on { background: #141518; color: #fff; border-color: #141518; }
+
+    .xref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 10px;
+    }
+    .xref-card {
+      background: var(--bg-body);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .xref-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .xref-card-top strong { font-size: 15px; font-weight: 800; }
+    .xref-card-top small { color: var(--ink-3); font-size: 12.5px; margin-left: 5px; font-weight: 600; }
+    .xref-cnt {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #141518;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .xref-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .xp {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      color: var(--ink-1);
+      transition: all 0.18s;
+    }
+    .xp:hover {
+      background: #141518;
+      color: #fff;
+      border-color: #141518;
+      transform: translateY(-1px);
+    }
+    .xp i {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .search-results {
+      margin-bottom: 28px;
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-radius: 22px;
+      padding: 20px 24px;
+      box-shadow: var(--shadow-card);
+    }
+    .search-results h2 {
+      margin: 0 0 14px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-1);
+    }
+    .hit-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 20px;
+    }
+    .ind-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s, border-color 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .ind-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--line-strong);
+    }
+    .ind-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      right: 0;
+      height: 4px;
+      background: var(--card-accent);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .ind-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--card-accent);
+      background: color-mix(in srgb, var(--card-accent) 10%, transparent);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .count-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-3);
+      background: var(--bg-body);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .card-title {
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 900;
+      line-height: 1.3;
+      margin: 10px 0 8px;
+      color: var(--ink-1);
+    }
+    .card-title a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .card-title a:hover {
+      color: var(--card-accent);
+    }
+    .card-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.65;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .kpi-mini {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .kpi-mini div {
+      background: var(--bg-body);
+      border-radius: 12px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+    }
+    .kpi-mini small { display: block; font-size: 11.5px; color: var(--ink-3); }
+    .kpi-mini b { display: block; font-family: var(--serif); font-size: 15px; color: var(--ink-1); margin-top: 2px; }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-1);
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+    .chip b { color: var(--card-accent); font-weight: 800; }
+    .chip:hover {
+      border-color: var(--card-accent);
+      background: color-mix(in srgb, var(--card-accent) 8%, #fff);
+    }
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .open-btn {
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--card-accent);
+      padding: 8px 16px;
+      border-radius: 999px;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .open-btn:hover { opacity: 0.9; transform: translateX(2px); }
+    footer {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line-strong);
+      color: var(--ink-3);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .grid, .xref-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>硬體結構與台股供應鏈｜18 大產業獨立站</span>
+      </a>
+      <div class="search-wrap">
+        <input type="search" id="globalSearch" class="search-input" placeholder="跨產業搜尋股票代號、公司、產品或客戶（如 2308、水冷、NVIDIA）">
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">2026Q3 法說會深度核對・跨產業重疊矩陣版</div>
+        <h1>18 大科技產業 3D 結構與台股純度</h1>
+        <p>全面串聯 490 檔台股在 18 大科技產業的交叉佈局（含 264 檔跨多產業重疊核心股），點選任一產業卡片開啟互動 3D 結構與深度法說研究卡（護城河、產能基地、4 格量化指標、風險檢驗與跨產業跳轉）。</p>
+      </div>
+      <div class="stats-pill">
+        <div class="stat-box"><small>涵蓋產業</small><b id="statInd">18 大產業</b></div>
+        <div class="stat-box"><small>不重複台股／總檔次</small><b id="statStocks">--</b></div>
+        <div class="stat-box"><small>跨產業重疊概念股</small><b id="statXref">--</b></div>
+      </div>
+    </section>
+
+    <section id="searchResults" class="search-results" hidden></section>
+
+    <!-- 跨產業重疊核心股矩陣 -->
+    <section class="xref-section" id="xrefSection">
+      <div class="xref-head">
+        <div>
+          <h2>跨產業重疊核心股矩陣（橫跨 2–5 大趨勢）</h2>
+          <p>同一家公司橫跨多個科技供應鏈時，點擊下方任一產業標籤即可直達該頁並自動展開深度法說卡</p>
+        </div>
+        <div class="xref-tabs" id="xrefTabs">
+          <button type="button" class="xref-tab on" data-tier="4">跨 4–5 產業</button>
+          <button type="button" class="xref-tab" data-tier="3">跨 3 產業</button>
+          <button type="button" class="xref-tab" data-tier="2">跨 2 產業</button>
+          <button type="button" class="xref-tab" data-tier="0">收合矩陣</button>
+        </div>
+      </div>
+      <div class="xref-grid" id="xrefGrid"></div>
+    </section>
+
+    <section id="indGrid" class="grid"></section>
+
+    <footer>
+      <span>使用方式：將整個資料夾上傳至 GitHub Pages 或拖曳至 Netlify Drop 即可瀏覽全部 18 個產業與跨產業跳轉。</span>
+      <span>數據核對 2026Q3 法說會與財報，僅供產業研究參考，非投資建議。</span>
+    </footer>
+  </main>
+
+  <script>
+    const INDUSTRIES = [{"key": "ai", "label": "AI 伺服器", "color": "#e65100", "eyebrow": "2026–2027 算力基礎設施", "title": "AI 伺服器：從機板到整櫃液冷", "desc": "單顆 GPU 功耗突破千瓦、整櫃功耗邁向 120 kW 以上，散熱從氣冷跨入水冷閉迴路，銅箔基板升級至 M8/M9。拖曳旋轉或點擊下方子系統按鈕，直接透視關鍵零件與台股受惠指標。", "kpis": [{"label": "單櫃熱設計功耗", "val": "120–140 kW"}, {"label": "水冷零組件產值", "val": "3.5–4.5 倍"}], "count": 131, "top": [{"c": "3661", "n": "世芯-KY", "p": 88}, {"c": "7711", "n": "永擎", "p": 85}, {"c": "3324", "n": "雙鴻", "p": 81}, {"c": "3653", "n": "健策", "p": 79.4}], "all_stocks": [{"c": "3661", "n": "世芯-KY", "p": 88, "d": "3nm / 2nm 雲端自研 AI 訓練與推論 ASIC 晶片設計（NRE）及晶圓量產管理（Turnkey）", "cu": "Amazon AWS、美系超大規模雲端服務商、美系 AI 新創"}, {"c": "7711", "n": "永擎", "p": 85, "d": "高密度 GPU AI 伺服器主機板、整機系統（NVIDIA HGX／B200／B300）與液冷機櫃解決方案", "cu": "歐美二線雲端服務商（Tier-2 CSP）、主權 AI 資料中心、企業級 AI 客戶"}, {"c": "3324", "n": "雙鴻", "p": 81, "d": "伺服器水冷板、分歧管（Manifold）、CDU 冷卻分配單元", "cu": "NVIDIA 供應鏈、美系 CSP 大廠"}, {"c": "3653", "n": "健策", "p": 79.4, "d": "伺服器均熱片（ILM / Heat Spreader）、微水道水冷模組", "cu": "AMD、Intel、NVIDIA 與雲端晶片廠"}, {"c": "3443", "n": "創意", "p": 78, "d": "雲端自研 AI ASIC 晶片設計與量產、HBM3e/HBM4 高頻寬介面 IP、CoWoS 2.5D/3D 整合", "cu": "Microsoft、美系超大規模雲端服務商、台積電生態系"}, {"c": "7769", "n": "鴻勁", "p": 78, "d": "AI GPU／ASIC 專用高階測試分類機（Handler）、系統級測試（SLT）與主動式溫控系統（ATC）", "cu": "NVIDIA、AMD、美系四大 CSP 自研 ASIC、台積電與全球頂級封測廠"}, {"c": "8996", "n": "高力", "p": 78, "d": "AI 資料中心機櫃級/機房級液冷 CDU、不鏽鋼分歧管（Manifold）、現場發電 SOFC 反應盒", "cu": "Bloom Energy、美系液冷龍頭（Vertiv 等）、超微（Supermicro）"}, {"c": "6669", "n": "緯穎", "p": 72, "d": "雲端資料中心整櫃伺服器（GPU 與 ASIC 雙軌並進）", "cu": "Meta、Microsoft、Amazon AWS"}, {"c": "3147", "n": "大綜", "p": 64, "d": "企業級地端 AI GPU 算力叢集建置、水冷資料中心機房系統整合與海外半導體廠 IT 建置", "cu": "台積電、國內大型半導體／金融業與跨國製造集團"}, {"c": "2382", "n": "廣達", "p": 62, "d": "NVL72 整櫃系統組裝（L10/L11）、雲端 AI 伺服器主機板", "cu": "Microsoft、Google、Meta、Amazon"}, {"c": "2376", "n": "技嘉", "p": 58, "d": "企業級與雲端 AI 伺服器整機、液冷解決方案、主機板與顯示卡", "cu": "歐美 AI 新創雲（Neo-Cloud）、中東主權 AI 專案、企業客戶"}, {"c": "8155", "n": "博智", "p": 58, "d": "AI 伺服器主板、高速交換器板與工業電腦專用高層數硬板（20–40 層以上）", "cu": "美系伺服器品牌、AI 運算大廠與全球工業電腦龍頭"}, {"c": "2383", "n": "台光電", "p": 57.5, "d": "M8 / M9 等級超低損耗銅箔基板（CCL）", "cu": "全球主要 AI GPU 與 ASIC 載板/主板廠"}, {"c": "6197", "n": "佳必琪", "p": 56, "d": "AI 伺服器 MCIO 高速線、800G DAC/AEC 銅纜、大電流電源線束（NVIDIA RVL 名單）", "cu": "NVIDIA 推薦供應商（RVL）、美系四大 CSP 與伺服器 ODM"}, {"c": "2317", "n": "鴻海", "p": 54, "d": "NVL72 整櫃機櫃組裝、液冷分歧管與高速連接線模組垂直整合", "cu": "NVIDIA、美系四大雲端服務商"}, {"c": "2368", "n": "金像電", "p": 54, "d": "AI 伺服器 UBB 基板、OAM 加速卡板、800G 交換器板", "cu": "美系 CSP 大廠、AI GPU/ASIC 平台"}, {"c": "3526", "n": "凡甲", "p": 54, "d": "AI 伺服器高功率大電流連接器、可折彎 F-Cable 電源線與 PCIe 高速內部線", "cu": "美系四大 CSP 伺服器 ODM（鴻海、廣達、緯穎、英業達）"}, {"c": "6274", "n": "台燿", "p": 54, "d": "AI 伺服器與 800G 交換器用 M7／M8／M9 極低損耗銅箔基板（CCL）", "cu": "美系 CSP 自研 ASIC、AI 伺服器 PCB 大廠、美系網通交換器巨頭"}, {"c": "3533", "n": "嘉澤", "p": 53.1, "d": "CPU/GPU 插槽（Socket）、PCIe Gen6 高速連接器、UQD 快接頭", "cu": "Intel、AMD、NVIDIA 與 ODM 大廠"}, {"c": "3017", "n": "奇鋐", "p": 52, "d": "水冷冷板、機櫃分歧管、CDU、高風壓散熱風扇與機箱", "cu": "美系 CSP 大廠、NVIDIA 生態系"}, {"c": "3037", "n": "欣興", "p": 52, "d": "AI GPU／ASIC 專用高層數 ABF 載板、HDI 加速器板與光通訊載板", "cu": "NVIDIA、AMD、Intel、美系四大 CSP 自研晶片大廠"}, {"c": "3693", "n": "營邦", "p": 52, "d": "高密度儲存伺服器、JBOD 擴充櫃、AI 伺服器機箱與散熱機構", "cu": "歐美大型資料中心、雲端儲存與伺服器品牌廠"}, {"c": "6213", "n": "聯茂", "p": 52, "d": "AI 伺服器與 800G 高速交換器用 M7／M8／M9 極低損耗銅箔基板（CCL）與膠片", "cu": "美系 GPU／ASIC AI 伺服器主板廠、全球伺服器與網通 PCB 大廠"}, {"c": "6683", "n": "雍智科技", "p": 52, "d": "AI GPU／ASIC 與高速網通晶片專用老化測試板（Burn-in Board）與 IC 測試載板", "cu": "聯發科、美系 AI ASIC／GPU 晶片大廠與一線測試代工廠"}, {"c": "2330", "n": "台積電", "p": 51, "d": "3nm / 2nm AI GPU 與雲端自研 ASIC 晶圓代工、CoWoS-L 先進封裝與 SoIC 3D 堆疊", "cu": "NVIDIA、AMD、Broadcom、Apple、Amazon AWS、Google、Microsoft"}, {"c": "2360", "n": "致茂", "p": 48, "d": "AI GPU／ASIC 系統級測試（SLT）設備、AI 伺服器高功率電源測試系統與量測儀器", "cu": "NVIDIA、AMD、台積電、美系四大 CSP 與一線伺服器電源大廠"}, {"c": "3030", "n": "德律", "p": 48, "d": "AI 伺服器高密度主板專用 3D AOI、3D 錫膏檢測（SPI）與 3D X-Ray（AXI）檢測設備", "cu": "鴻海、廣達、緯創、美系伺服器 ODM 與全球車電廠"}, {"c": "3217", "n": "優群", "p": 48, "d": "AI 與一般伺服器 DDR5 Long-DIMM 記憶體插槽、高速 M.2 與 CAMM2 連接器", "cu": "全球伺服器 ODM、美系雲端大廠與一線筆電/手機品牌"}, {"c": "3706", "n": "神達", "p": 48, "d": "雲端資料中心伺服器、液冷機櫃系統、邊緣 AI 運算平台", "cu": "Oracle、Amazon、美系雲端資料中心大廠"}, {"c": "5340", "n": "建榮", "p": 48, "d": "AI 伺服器 M8／M9 CCL 專用超薄 Low-DK 電子級玻纖布（日東紡 Nittobo 旗下台灣核心子公司）", "cu": "日東紡（Nittobo）、台光電、台燿、聯茂及國際高階載板廠"}, {"c": "6913", "n": "鴻呈", "p": 48, "d": "AI 伺服器內部高速線組（MCIO／PCIe Gen6）、高速銅纜與高階伺服器機櫃線束", "cu": "美系一線 AI 伺服器 ODM、全球雲端運算與工控客戶"}, {"c": "8021", "n": "尖點", "p": 48, "d": "AI 伺服器 20–40 層 M8／M9 硬脆主板專用高階鍍膜微鑽針、銑刀與雷射鑽孔代工", "cu": "金像電、欣興、健鼎、臻鼎-KY、全球前二十大 AI PCB 與載板廠"}, {"c": "8147", "n": "正淩", "p": 48, "d": "AI 伺服器 112G/224G 高速背板連接器、800G/1.6T 光通訊籠子與液冷系統連接件", "cu": "美系 AI 伺服器水冷與網通設備大廠、信邦集團客戶群"}, {"c": "8358", "n": "金居", "p": 48, "d": "AI 伺服器高速 CCL 專用 HVLP3／HVLP4 超低粗糙度反轉電解銅箔", "cu": "台光電、台燿、聯茂及日韓高階 CCL 大廠"}, {"c": "1815", "n": "富喬", "p": 46, "d": "AI 伺服器 M8／M9 級 CCL 與 ABF 載板專用 Low-DK（低介電）電子級玻纖布／紗", "cu": "台光電、台燿、聯茂、日系高階基板廠"}, {"c": "2421", "n": "建準", "p": 46, "d": "AI 伺服器高壓 800V EC 風扇（全球首家量產）、液冷冷板模組（Cold Plate）與高風壓對轉風扇", "cu": "美系四大 CSP、廣達、鴻海、緯穎及全球一線伺服器 ODM"}, {"c": "3665", "n": "貿聯-KY", "p": 46, "d": "機櫃大電流 Busbar 電源線束、AEC 主動式乙太網路纜線", "cu": "NVIDIA、Credo、美系雲端大廠"}, {"c": "4931", "n": "新盛力", "p": 46, "d": "AI 伺服器機櫃備援電池系統（BBU）、不斷電系統（UPS）鋰電池模組", "cu": "台達電、光寶科、美系雲端資料中心大廠"}, {"c": "2059", "n": "川湖", "p": 45, "d": "高承重伺服器滑軌（Rail Kit，承重達 100–150 公斤以上）", "cu": "全球所有主要伺服器品牌與 CSP"}, {"c": "2345", "n": "智邦", "p": 45, "d": "AI 運算加速器模組（SmartNIC / AI Card）、800G/1.6T 叢集交換器", "cu": "Amazon AWS、Meta、Google、Microsoft"}, {"c": "5475", "n": "德宏", "p": 45, "d": "AI 伺服器高階 CCL 專用超薄電子級玻纖布、低介電布與石英纖維布研發", "cu": "台灣與兩岸一線高階銅箔基板（CCL）廠"}, {"c": "8046", "n": "南電", "p": 45, "d": "AI 伺服器與 800G 網通交換器用高階 ABF 載板、高速 BT 載板", "cu": "美系 GPU／網通晶片龍頭（Broadcom、AMD 等）、美系 CSP"}, {"c": "2316", "n": "楠梓電", "p": 44, "d": "AI 加速卡高層數 PCB 本業，加上長期持有中國 AI PCB 龍頭滬電股份（供應 NVIDIA／美系 CSP）", "cu": "美系 AI 資料中心與網通設備商、轉投資滬電股份生態系"}, {"c": "2486", "n": "一詮", "p": 44, "d": "AI GPU／ASIC 專用高階均熱片（Metal TIM／VC 均熱片）、導線架與液冷散熱組件", "cu": "NVIDIA、美系 ASIC 大廠、台積電與全球封測廠"}, {"c": "3013", "n": "晟銘電", "p": 44, "d": "AI 伺服器機殼、水冷機櫃機構件、分歧管（Manifold）與精密沖壓", "cu": "廣達、美系雲端服務商與伺服器大廠"}, {"c": "5284", "n": "jpp-KY", "p": 44, "d": "AI 伺服器機櫃（Rack）、水冷分歧管機箱、電源機構件與精密航太鈑金", "cu": "美系四大 CSP 伺服器供應鏈、Airbus、Boeing、泰國資料中心"}, {"c": "6291", "n": "沛亨", "p": 44, "d": "AI 資料中心高密度光纖跳接線、主動光纜（AOC）組裝與網通電源管理元件", "cu": "美系超大規模雲端資料中心（CSP）、國際網通大廠"}, {"c": "1303", "n": "南亞", "p": 42, "d": "AI 伺服器 M8／M9 高速 CCL、HVLP3／HVLP4 超低粗糙度銅箔、高階薄型／超薄電子級玻纖布與環氧樹脂一條龍", "cu": "美系大型 CSP、NVIDIA 供應鏈 PCB 大廠、全球高階載板廠（含南電）"}, {"c": "2420", "n": "新巨", "p": 42, "d": "高瓦數 AI 伺服器備援電源供應器（CRPS／ORv3）、工控微動開關", "cu": "美系雲端資料中心、伺服器品牌與白牌 ODM、全球家電與車廠"}, {"c": "2449", "n": "京元電子", "p": 42, "d": "AI GPU 與雲端自研 ASIC 晶圓針測（CP）、成品測試（FT）與預燒老化測試（Burn-in）", "cu": "NVIDIA、AMD、Broadcom、聯發科與美系四大 CSP"}, {"c": "3189", "n": "景碩", "p": 42, "d": "AI GPU／ASIC 封裝用 ABF 載板、高階顯卡與記憶體 BT 載板", "cu": "NVIDIA、AMD、美系雲端與記憶體晶片大廠"}, {"c": "5274", "n": "信驊", "p": 42, "d": "伺服器遠端管理晶片（BMC AST2600/AST2700）、安全晶片（PFR）", "cu": "NVIDIA、AWS、Google、Meta、廣達、緯穎"}, {"c": "5439", "n": "高技", "p": 42, "d": "AI 伺服器 UB／OAM 相關高厚銅多層板、800G 網通交換器板與車用厚銅板", "cu": "美系網通交換器大廠、美系 CSP 伺服器供應鏈、歐美車電廠"}, {"c": "8210", "n": "勤誠", "p": 42, "d": "客製化 AI 伺服器機殼、整櫃機架（Rack）機構件", "cu": "美系 CSP 大廠、NVIDIA 生態鏈"}, {"c": "1519", "n": "華城", "p": 38, "d": "北美 AI 資料中心專用超大型電力變壓器、變電站統包與台電強韌電網核心設備", "cu": "北美大型電力公司、星際之門（Stargate）等 AI 資料中心電力專案、台電"}, {"c": "3231", "n": "緯創", "p": 38, "d": "AI GPU 運算基板（Baseboard）、整櫃伺服器組裝、網通交換器", "cu": "NVIDIA、AMD、Dell、美系 CSP 大廠"}, {"c": "3305", "n": "昇貿", "p": 38, "d": "AI 伺服器主板與液冷散熱模組專用高可靠度低溫錫膏、先進封裝 BGA 錫球與銀漿", "cu": "NVIDIA 供應鏈 ODM、台灣一線散熱廠與半導體封測廠"}, {"c": "3483", "n": "力致", "p": 38, "d": "AI 伺服器液冷散熱模組、浸沒式液冷系統、高階筆電散熱模組與散熱風扇", "cu": "美系伺服器與筆電大廠、台灣一線 ODM 代工廠"}, {"c": "3515", "n": "華擎", "p": 38, "d": "透過子公司永擎佈局 AI／通用伺服器，本業涵蓋高階主機板、顯示卡與工業電腦", "cu": "歐美 DIY 品牌通路、二線 CSP、全球工業自動化與電競客戶"}, {"c": "6231", "n": "系微", "p": 38, "d": "AI 伺服器遠端管理韌體（OpenBMC）、AI 伺服器與 ARM／x86 AI PC UEFI BIOS 韌體核心", "cu": "NVIDIA、美系四大 CSP 伺服器、信驊生態系與全球一線 ODM"}, {"c": "6719", "n": "力智", "p": 38, "d": "AI 伺服器／GPU 專用大電流智慧功率級晶片（SPS）、多相 Vcore 電源控制晶片", "cu": "NVIDIA／AMD 生態系板卡與伺服器 ODM、全球筆電品牌"}, {"c": "6781", "n": "AES-KY", "p": 38, "d": "高功率資料中心備援電池模組（BBU）、大型儲能電池系統", "cu": "美系 CSP 大廠、全球電源供應器龍頭"}, {"c": "8043", "n": "蜜望實", "p": 38, "d": "代理太陽誘電（Taiyo Yuden）AI 伺服器與加速卡用高容高耐壓 MLCC 及高頻電感", "cu": "台灣一線 AI 伺服器 ODM、網通交換器與車電大廠"}, {"c": "8299", "n": "群聯", "p": 38, "d": "AI 伺服器大容量 PCIe Gen5 / Gen6 企業級 SSD 主控晶片與模組、aiDAPTIV+ 邊緣微調方案", "cu": "美系雲端資料中心大廠、全球企業級伺服器品牌與系統整合商"}, {"c": "1802", "n": "台玻", "p": 36, "d": "AI 伺服器 M8／M9 級 CCL 與 ABF 載板專用 Low-DK（一代／二代）及 Low-CTE 電子級玻纖布", "cu": "台光電、台燿、聯茂、日韓高階銅箔基板與載板巨頭"}, {"c": "5269", "n": "祥碩", "p": 36, "d": "AI 伺服器與資料中心高速 PCIe Gen4／Gen5 Packet Switch 交換器晶片與 USB4 主控晶片", "cu": "AMD（核心策略夥伴）、美系伺服器 ODM 與全球主機板大廠"}, {"c": "5469", "n": "瀚宇博", "p": 36, "d": "AI 伺服器高層數多層板、透過子公司精成科併購日商 Lincstech 切入 AI 伺服器與探針卡板", "cu": "全球伺服器與筆電大廠、美系 AI 晶片與雲端客戶"}, {"c": "6117", "n": "迎廣", "p": 36, "d": "高瓦數 AI 伺服器機殼、液冷機櫃系統組裝、品牌機殼與電源", "cu": "全球伺服器品牌廠、AI 算力中心與系統整合商"}, {"c": "6230", "n": "尼得科超眾", "p": 36, "d": "AI 伺服器液冷分配單元（CDU）、水冷板模組與伺服器高階散熱模組（日商 Nidec 旗下）", "cu": "美系 AI 伺服器大廠（Supermicro 等）、日系與美系雲端資料中心"}, {"c": "6290", "n": "良維", "p": 36, "d": "AI 伺服器 100A–300A 大電流電源線、機櫃配電線束、高功率電源連接線", "cu": "Amazon AWS（主力供應商）、美系 CSP 大廠、蘋果"}, {"c": "6449", "n": "鈺邦", "p": 36, "d": "AI 伺服器與加速卡超薄晶片型導電高分子固態電容（CAP）、V-Chip 捲繞型固態電容", "cu": "NVIDIA 生態系、廣達、緯創、鴻海、華碩、技嘉"}, {"c": "6862", "n": "三集瑞-KY", "p": 36, "d": "AI 伺服器 GPU／ASIC 主板專用高電流 TLVR 一體成型電感與車用電感", "cu": "NVIDIA 供應鏈、廣達、鴻海、緯穎及全球車用 Tier 1 廠"}, {"c": "3032", "n": "偉訓", "p": 34, "d": "AI 伺服器機櫃（Rack）機殼、液冷機櫃機構件、高瓦數白金牌電源供應器", "cu": "美系雲端資料中心、歐美伺服器系統整合商"}, {"c": "3501", "n": "維熹", "p": 34, "d": "AI 資料中心與雲端機櫃大電流電源線束、伺服器電源分配線組", "cu": "美系四大 CSP 資料中心、美系科技品牌與充電樁大廠"}, {"c": "3605", "n": "宏致", "p": 34, "d": "PCIe Gen6 MCIO 高速連接器、800G 高速內部線束、AI 伺服器背板連接器", "cu": "美系四大 CSP、全球伺服器 ODM 與網通品牌大廠"}, {"c": "2329", "n": "華泰", "p": 32, "d": "AI 伺服器主機板 SMT 代工組裝、企業級 SSD 與 NAND 封測代工", "cu": "美系伺服器大廠（Supermicro）、美系記憶體與儲存模組大廠"}, {"c": "2356", "n": "英業達", "p": 32, "d": "雲端 AI 伺服器主機板（L6）、整櫃組裝（L10/L11）", "cu": "Google、Microsoft、Amazon、美系品牌大廠"}, {"c": "2462", "n": "良得電", "p": 32, "d": "AI 伺服器機櫃大電流電源線、雲端資料中心高瓦數電源線組", "cu": "美系雲端巨頭（AWS 生態系）、一線伺服器 ODM 與電動車廠"}, {"c": "3036", "n": "文曄", "p": 32, "d": "全球第一大半導體通路商，代理 AI 伺服器 GPU、資料中心網通與電源管理晶片", "cu": "美系四大 CSP 供應鏈、全球 ODM 伺服器大廠、歐美車廠與工控廠"}, {"c": "3338", "n": "泰碩", "p": 32, "d": "AI 伺服器水冷板模組、3D VC 散熱器、車載算力散熱模組與基地台散熱件", "cu": "中系與歐美伺服器品牌、比亞迪等車廠與網通設備商"}, {"c": "6138", "n": "茂達", "p": 32, "d": "AI 伺服器 DDR5 電源管理晶片（PMIC）、伺服器高轉速散熱風扇馬達驅動 IC", "cu": "全球記憶體模組大廠、AI 伺服器風扇廠與 PC 品牌大廠"}, {"c": "6409", "n": "旭隼", "p": 32, "d": "AI 資料中心與企業級高瓦數不斷電系統（UPS）、電源逆變器與微電網電源設備", "cu": "全球前五大 UPS 品牌客戶、美歐資料中心與新能源儲能商"}, {"c": "6412", "n": "群電", "p": 32, "d": "3kW–5.5kW 高瓦數 AI 伺服器電源供應器、機櫃電源架與資料中心能源管理系統", "cu": "美系伺服器品牌廠、一線 CSP 與大型資料中心客戶"}, {"c": "6715", "n": "嘉基", "p": 32, "d": "AI 伺服器高速銅纜（PCIe Gen5／6、SlimSAS）、高速光電線材與 Thunderbolt 5 線束", "cu": "Intel 生態系、美系前三大伺服器與筆電品牌"}, {"c": "6805", "n": "富世達", "p": 32, "d": "NVL72 / GB300 無滴漏水冷快速接頭（UQD）、高承重伺服器滑軌與浮動盲插接頭", "cu": "奇鋐集團、NVIDIA 生態鏈、美系四大 CSP 與伺服器 ODM"}, {"c": "8042", "n": "金山電", "p": 32, "d": "AI 伺服器高瓦數電源與加速卡用固態電容、固液混合鋁質電解電容", "cu": "台達電、光寶科、群電及全球伺服器電源大廠"}, {"c": "1513", "n": "中興電", "p": 28, "d": "AI 資料中心與科技園區專用氣體絕緣開關設備（GIS）、氫能發電與微電網系統", "cu": "台電、台灣大型半導體廠、AI 資料中心開發商與北美電力商"}, {"c": "3044", "n": "健鼎", "p": 28, "d": "AI 伺服器主板、高速記憶體 DDR5 模組板、800G 網通交換器板", "cu": "美系 CSP 大廠、全球主要記憶體與伺服器品牌廠"}, {"c": "3211", "n": "順達", "p": 28, "d": "AI 伺服器機櫃備援電池模組（BBU）、儲能電池系統", "cu": "台達電、光寶科、美系雲端服務商"}, {"c": "3322", "n": "建舜電", "p": 28, "d": "AI 伺服器內部高速線材（MCIO／SlimSAS）、USB4 高速線束組裝", "cu": "全球伺服器與筆電 ODM、北美雲端周邊品牌"}, {"c": "3564", "n": "其陽", "p": 28, "d": "雙相浸沒式液冷 AI 伺服器解決方案、邊緣 AI 運算與高階網路資安伺服器", "cu": "友通／佳世達大艦隊、歐美資安大廠與邊緣資料中心客戶"}, {"c": "3711", "n": "日月光投控", "p": 28, "d": "AI GPU／ASIC 先進封裝（CoWoS-oS／FOCoS）與高階系統級封測（SiP）", "cu": "NVIDIA、AMD、Broadcom、台積電委外合作與美系 CSP"}, {"c": "6121", "n": "新普", "p": 28, "d": "透過金雞母 AES-KY（6781）掌握全球 AI 伺服器 BBU 備援電池龍頭地位，本業為全球第一大筆電電池模組廠", "cu": "美系四大 CSP（經由 AES-KY）、全球前五大筆電與 AI PC 品牌"}, {"c": "6146", "n": "耕興", "p": 28, "d": "AI 伺服器／高速網通 EMC 與安規檢測、Wi-Fi 7／5G／低軌衛星射頻強制性認證", "cu": "美系四大 CSP、高通、聯發科、全球網通與筆電伺服器品牌廠"}, {"c": "6282", "n": "康舒", "p": 28, "d": "AI 伺服器 33kW / 66kW 電源架（Power Shelf）、800V 高壓電源與燃料電池電力轉換器", "cu": "Bloom Energy、美系伺服器大廠、北美電信與資料中心客戶（OmniOn）"}, {"c": "3323", "n": "加百裕", "p": 26, "d": "AI 伺服器備援電池模組（BBU）、網通備援電源與大型儲能系統電池模組", "cu": "美系與台灣網通大廠、系統整合商與儲能專案客戶"}, {"c": "3357", "n": "臺慶科", "p": 26, "d": "AI 伺服器大電流 TLVR 電感、車用網路變壓器與共模濾波器", "cu": "美系 AI 伺服器 ODM、全球網通與歐美車用 Tier 1 大廠"}, {"c": "6245", "n": "立端", "p": 26, "d": "AI 網路安全運算伺服器、邊緣 AI 推論伺服器與電信資料中心白牌網通平台", "cu": "全球前十大資安品牌、北美電信與資料中心客戶、台達電策略聯盟"}, {"c": "6414", "n": "樺漢", "p": 26, "d": "邊緣 AI 推論伺服器、資料中心系統整合服務、工業網通安全設備", "cu": "歐美大型零售、博弈、製造業與雲端資料中心"}, {"c": "8261", "n": "富鼎", "p": 26, "d": "AI 伺服器電源與加速卡用高壓 MOSFET、DrMOS 與碳化矽（SiC）功率半導體", "cu": "鴻海集團 AI 伺服器供應鏈、全球伺服器電源與主板大廠"}, {"c": "2308", "n": "台達電", "p": 24, "d": "33kW / 66kW 機櫃電源供應器、BBU 備援電池、800V HVDC 電力架構、CDU 液冷", "cu": "NVIDIA、美系四大 CSP、全球伺服器 ODM"}, {"c": "2313", "n": "華通", "p": 24, "d": "AI 伺服器 OAM 加速卡高階 HDI 板、UBB 基板、800G 資料中心交換器板", "cu": "美系 CSP 大廠、NVIDIA 生態系、低軌衛星大廠"}, {"c": "2428", "n": "興勤", "p": 24, "d": "AI 伺服器電源與 BBU 電池組高精度 NTC 溫度感測器、液冷 CDU 水溫感測器、過壓保護元件", "cu": "台達電、光寶科、美系 CSP 液冷與 BBU 模組供應商"}, {"c": "3380", "n": "明泰", "p": 24, "d": "AI 資料中心 400G／800G 高速乙太網路交換器與雲端骨幹網通設備", "cu": "北美大型網通品牌與雲端資料中心、佳世達集團生態系"}, {"c": "4958", "n": "臻鼎-KY", "p": 24, "d": "AI 伺服器高階 ABF 載板、AI 手機高階 SLP／HDI 板與伺服器高層硬板（HLC）", "cu": "美系手機與雲端大廠、NVIDIA／AMD 生態系與全球伺服器品牌"}, {"c": "4966", "n": "譜瑞-KY", "p": 24, "d": "AI 伺服器 PCIe Gen5 / Gen6 高速訊號重定時晶片（Retimer）、USB4 高速傳輸晶片", "cu": "美系 AI 伺服器品牌與 CSP 大廠、蘋果與全球筆電大廠"}, {"c": "6190", "n": "萬泰科", "p": 24, "d": "AI 伺服器高速雙軸裸線（DAC / AEC 主動銅纜核心裸線）、PCIe Gen6 高速內部線", "cu": "美系 AI 伺服器線束大廠、一線連接器與銅纜組裝商"}, {"c": "6284", "n": "佳邦", "p": 24, "d": "AI 伺服器高電流功率電感、Wi-Fi 7／高速網通天線與靜電保護元件", "cu": "華新科集團生態系、全球 AI 伺服器與網通品牌、車廠"}, {"c": "6411", "n": "晶焱", "p": 24, "d": "AI 伺服器高速傳輸介面（PCIe Gen5／6、400G／800G 網通）專用超低電容 ESD 靜電保護晶片", "cu": "美系伺服器與網通品牌、全球前五大筆電與車電大廠"}, {"c": "2492", "n": "華新科", "p": 22, "d": "AI 伺服器與 800G 網通專用高容高耐壓 MLCC、車規電容與晶片電阻", "cu": "全球伺服器 ODM、網通大廠與歐美車用電子廠"}, {"c": "3015", "n": "全漢", "p": 22, "d": "AI 伺服器與邊緣運算電源供應器、電競高瓦數 ATX 3.1 電源、醫療與工業電源", "cu": "全球 PC／電競品牌、歐洲網通與醫療設備廠、伺服器通路商"}, {"c": "3042", "n": "晶技", "p": 22, "d": "AI 伺服器與 800G/1.6T 交換器高頻超低抖動差分石英振盪器（Differential XO）", "cu": "NVIDIA 生態鏈、美系四大 CSP、智邦與全球網通大廠"}, {"c": "3715", "n": "定穎投控", "p": 22, "d": "AI 伺服器 GPU 加速卡高階 HDI 板、DDR5 記憶體板、車用電子多層板", "cu": "美系 GPU 大廠供應鏈、歐美車用 Tier 1 大廠"}, {"c": "6415", "n": "矽力*-KY", "p": 22, "d": "AI 資料中心大電流電源管理 IC（PMIC）、高效率降壓轉換器與車規高壓類比晶片", "cu": "美系與亞洲伺服器 ODM、全球車廠與工業電源大廠"}, {"c": "6558", "n": "興能高", "p": 22, "d": "網通與 AI 邊緣伺服器備援電池（BBU）模組、客製化高放電鋰高分子電池", "cu": "全球一線品牌、網通設備與儲能客戶"}, {"c": "6191", "n": "精成科", "p": 20, "d": "AI 伺服器電源管理板、高速記憶體板、PC 與車用多層電路板", "cu": "台達電、光寶科、全球伺服器 ODM 與日系車廠"}, {"c": "2301", "n": "光寶科", "p": 18, "d": "高瓦數 AI 伺服器電源、BBU 鋰電池備援模組、液冷 CDU 系統", "cu": "美系 CSP 大廠、全球伺服器品牌廠"}, {"c": "2327", "n": "國巨*", "p": 18, "d": "AI 伺服器高容值 X6S/X7R MLCC、導電高分子鉭質電容（市占全球第一）、TLVR 功率電感", "cu": "NVIDIA、美系四大 CSP、全球伺服器 ODM 與電源大廠"}, {"c": "2344", "n": "華邦電", "p": 18, "d": "AI 邊緣運算與穿戴裝置用客製化超高頻寬記憶體（CUBE 3D 堆疊架構）與高階 NOR Flash", "cu": "美系與亞洲邊緣 AI 晶片設計商、AI 伺服器 BIOS 儲存客戶"}, {"c": "2354", "n": "鴻準", "p": 18, "d": "AI 伺服器水冷冷板、高 U 數機櫃機構件、遊戲機與筆電金屬機殼", "cu": "鴻海集團、NVIDIA 供應鏈、日系遊戲機大廠"}, {"c": "2454", "n": "聯發科", "p": 18, "d": "雲端資料中心客製化 AI ASIC（搭配 224G SerDes）、NVIDIA GB10 AI 個人超算晶片、端側 AI SoC", "cu": "Google 等美系 CSP 巨頭、NVIDIA（GB10 與車用合作）、全球手機品牌"}, {"c": "4566", "n": "時碩工業", "p": 18, "d": "AI TPU／GPU 伺服器液冷散熱精密快接頭、彎頭與液冷板金屬加工件", "cu": "美系雲端大廠 TPU 散熱供應鏈、台系散熱模組廠"}, {"c": "6125", "n": "廣運", "p": 18, "d": "AI 資料中心液冷 CDU（冷卻分配單元）、兩相浸沒式冷卻系統（Two-Phase Immersion）與整櫃方案", "cu": "NVIDIA 生態系合作夥伴、企業級 AI 算力中心與系統整合商"}, {"c": "2357", "n": "華碩", "p": 16, "d": "自有品牌 AI 伺服器（ESC 系列）、企業與國家級算力中心建置", "cu": "歐美日大型雲端營運商、主權 AI 算力中心"}, {"c": "2377", "n": "微星", "p": 16, "d": "AI 伺服器主機板與機櫃、高階電競筆電與獨立顯示卡、車載資訊系統", "cu": "北美與歐洲企業級資料中心、全球電競通路、歐美商用客戶"}, {"c": "5215", "n": "科嘉-KY", "p": 16, "d": "伺服器精密沖壓與機構件、高階鍵盤模組與車用零件", "cu": "全球筆電與伺服器大廠、車用供應鏈"}, {"c": "5388", "n": "中磊", "p": 16, "d": "AI 資料中心 400G／800G 白牌乙太網路交換器與企業級雲端網通設備", "cu": "北美一線電信商與雲端資料中心客戶"}, {"c": "2324", "n": "仁寶", "p": 14, "d": "AI 伺服器機櫃、液冷散熱解決方案、企業級伺服器與 AI PC", "cu": "歐美雲端資料中心、企業級客戶與全球 PC 品牌"}, {"c": "2352", "n": "佳世達", "p": 14, "d": "透過艦隊子公司佈局工業邊緣 AI、網路資安、AI 伺服器周邊與智慧醫療系統", "cu": "歐美企業網通與工控客戶、全球商用顯示與醫療院所"}, {"c": "4938", "n": "和碩", "p": 12, "d": "NVL72 整櫃液冷 AI 伺服器、企業級 AI 運算主機", "cu": "美系 CSP 大廠、歐美企業級 AI 客戶"}, {"c": "2353", "n": "宏碁", "p": 11, "d": "Altos 企業級 AI 伺服器、AI 算力工作站、網通與資安解決方案", "cu": "政府與研究機構 AI 算力中心、企業客戶、教育與醫療"}]}, {"key": "cpo", "label": "矽光子 / 光通訊", "color": "#c2185b", "eyebrow": "2026–2028 高速光互連與光電共封裝", "title": "矽光子 / 光通訊：800G・1.6T 收發模組與 CPO 光電共封裝", "desc": "整合 800G / 1.6T 可插拔光收發模組與次世代 CPO 光電共封裝供應鏈，涵蓋雷射磊晶、光引擎封裝、FAU 光纖陣列、濾光片光被動及先進測試設備。", "kpis": [{"label": "單通道傳輸演進", "val": "100G → 200G / 400G"}, {"label": "系統級功耗降幅", "val": "節省 30–50%"}], "count": 65, "top": [{"c": "3363", "n": "上詮", "p": 92}, {"c": "6426", "n": "統新", "p": 90}, {"c": "4979", "n": "華星光", "p": 85}, {"c": "3081", "n": "聯亞", "p": 82.5}], "all_stocks": [{"c": "3363", "n": "上詮", "p": 92, "d": "資料中心高密度光纖跳接線、光纖陣列單元（FAU）、CPO 耦合組件", "cu": "台積電、美系大型資料中心營運商與設備廠"}, {"c": "6426", "n": "統新", "p": 90, "d": "800G / 1.6T 波分多工器（WDM）窄帶薄膜濾光片、DWDM 濾光片", "cu": "全球主要光收發模組廠與光被動元件廠"}, {"c": "4979", "n": "華星光", "p": 85, "d": "800G / 1.6T 光收發模組代工、CW 雷射封裝、光引擎組裝", "cu": "Marvell、美系雲端資料中心客戶"}, {"c": "3081", "n": "聯亞", "p": 82.5, "d": "磷化銦（InP）CW 連續波雷射磊晶片、矽光子光源磊晶", "cu": "美系大型 CSP、光收發模組大廠"}, {"c": "6442", "n": "光聖", "p": 80, "d": "高芯數光纖跳接線、光學連接器與資料中心光被動模組", "cu": "美系第一大搜尋與雲端巨頭"}, {"c": "4908", "n": "前鼎", "p": 78, "d": "400G / 800G 資料中心光收發模組、企業級高速光纖收發器", "cu": "歐美資料中心系統商、電信設備與工業網通大廠"}, {"c": "6588", "n": "東典光電", "p": 78, "d": "800G／1.6T 光通訊專用窄帶濾光片、薄膜波分多工器（TFF WDM）與低軌衛星光學鍍膜", "cu": "全球一線光收發模組大廠、美系資料中心光學元件商"}, {"c": "4903", "n": "聯光通", "p": 75, "d": "高芯數室內/室外光纖光纜、資料中心光纖布線與電信光通訊工程", "cu": "中華電信、台灣大哥大、遠傳及國內外資料中心建置商"}, {"c": "6515", "n": "穎崴", "p": 73, "d": "高頻高速測試座（Coaxial Socket）、CPO 晶圓級光電共測介面", "cu": "NVIDIA、AMD、博通、台積電生態系"}, {"c": "3025", "n": "星通", "p": 65, "d": "關鍵任務（MCC）光纖傳輸網路設備、電力／鐵道／航空專用高可靠度光通訊系統", "cu": "北美與全球電力公司、鐵路系統、政府與國防基礎建設單位"}, {"c": "4977", "n": "眾達-KY", "p": 65, "d": "800G / 1.6T 高速光收發模組、企業儲存光纖通道模組", "cu": "博通（Broadcom）、思科（Cisco）"}, {"c": "4991", "n": "環宇-KY", "p": 62, "d": "800G／1.6T 光通訊用高速 PD 光偵測器、CW 雷射磊晶與化合物半導體代工", "cu": "美系一線光收發模組大廠（Coherent、Lumentum 等）、美系 CSP"}, {"c": "3163", "n": "波若威", "p": 58, "d": "800G / 1.6T 波分多工器（WDM）、光纖連接器與跳線套件", "cu": "美系 AI 伺服器與網通設備大廠"}, {"c": "2345", "n": "智邦", "p": 55, "d": "800G / 1.6T 高速資料中心白牌交換器、102.4T CPO 共封裝交換器系統", "cu": "Amazon AWS、Meta、Google、Microsoft"}, {"c": "3234", "n": "光環", "p": 52, "d": "800G 短距多模 VCSEL 雷射晶粒、高速光偵測器（PD）與 TO-Can 封裝", "cu": "全球光收發模組廠、資料中心主動光纜（AOC）大廠"}, {"c": "4971", "n": "IET-KY", "p": 48, "d": "分子束磊晶（MBE）磷化銦（InP）高速光偵測器（PIN/APD）與雷射磊晶片", "cu": "美系國防航太與光收發模組大廠、AI 資料中心供應鏈"}, {"c": "6291", "n": "沛亨", "p": 46, "d": "AI 資料中心 800G／1.6T 高密度光纖跳接線、MPO 光纖連接器線組與主動光纜（AOC）", "cu": "美系雲端巨頭資料中心、全球光通訊設備大廠"}, {"c": "3450", "n": "聯鈞", "p": 45.5, "d": "800G AOC 主動式光纜、雷射二極體封裝測試（EML / CW）", "cu": "Oracle 等美系雲端大廠、光通訊大廠"}, {"c": "6163", "n": "華電網", "p": 45, "d": "超高速光纖骨幹傳輸系統、AI 資料中心光網路整合建置", "cu": "中華電信、政府與企業 AI 算力中心"}, {"c": "6451", "n": "訊芯-KY", "p": 45, "d": "CPO 光電共封裝模組、1.6T / 800G 光學引擎（Optical Engine）SiP 封裝", "cu": "博通（Broadcom）、美系大型網通晶片廠"}, {"c": "7728", "n": "光焱科技", "p": 45, "d": "矽光子（PIC）晶圓級高通量光電檢測平台（NightJar-H）、高光譜光損定位定量檢測設備", "cu": "台灣晶圓代工龍頭、美歐矽光子晶片廠與一線光電先進封裝廠"}, {"c": "6223", "n": "旺矽", "p": 44, "d": "VPC 垂直探針卡、MEMS 探針卡、矽光子晶圓級光電測試機台", "cu": "全球主要 GPU、ASIC 與矽光子晶片廠"}, {"c": "6706", "n": "惠特", "p": 42, "d": "矽光子／CPO 晶圓級點測與光學耦合對準設備、雷射二極體測試與代工分選", "cu": "台積電／矽光子聯盟夥伴、光通訊雷射晶片廠、Micro LED 廠"}, {"c": "3380", "n": "明泰", "p": 38, "d": "資料中心 400G／800G 乙太網路交換器、光纖接取設備（PON）與無線寬頻", "cu": "北美資料中心網通品牌、全球電信營運商、佳世達艦隊生態系"}, {"c": "6830", "n": "汎銓", "p": 38, "d": "矽光子 CPO 專用光電測試分析設備（MSS HG）、PIC／EIC 微結構材料分析（MA）", "cu": "台積電、美系 AI 與光通訊晶片大廠、旺矽／安立知／FormFactor 合作生態系"}, {"c": "2449", "n": "京元電子", "p": 36, "d": "AI 加速器、高速交換器 ASIC 與矽光子晶片成品測試（FT）與老化測試", "cu": "NVIDIA、AMD、Broadcom、聯發科"}, {"c": "2426", "n": "鼎元", "p": 35, "d": "800G／1.6T 光通訊高速光電偵測器（PD）、Micro PD 陣列（Micro LED CPO 接收端）與感測元件", "cu": "美系光通訊模組大廠、友達／富采 Micro LED CPO 聯盟、全球感測器客戶"}, {"c": "5388", "n": "中磊", "p": 35, "d": "企業級高速光纖寬頻設備（10G PON）、5G FWA、Wi-Fi 7 與資料中心交換器", "cu": "北美與歐洲一線電信營運商、北美寬頻網路巨頭"}, {"c": "4906", "n": "正文", "p": 34, "d": "10G／25G 光纖接取設備（GPON／XGS-PON）、Wi-Fi 7 企業網通與矽光子周邊轉投資", "cu": "北美與歐洲一線電信商（直供模式）、全球網通品牌"}, {"c": "3596", "n": "智易", "p": 32, "d": "10G PON 光纖寬頻閘道器、Wi-Fi 7 路由器、5G FWA 與低軌衛星／車用網通", "cu": "歐洲與北美一線電信營運商（Deutsche Telekom、T-Mobile 等）"}, {"c": "2455", "n": "全新", "p": 30, "d": "800G / 1.6T 高速光偵測器（PD）磊晶片、VCSEL 與發射端磊晶片", "cu": "全球主要光收發模組廠、美系資料中心供應鏈"}, {"c": "6285", "n": "啟碁", "p": 30, "d": "400G／800G 資料中心企業級交換器、Wi-Fi 7 與光纖寬頻高速網通設備", "cu": "美系一線網通品牌、北美雲端資料中心與電信營運商"}, {"c": "3167", "n": "大量", "p": 28, "d": "半導體晶圓與封裝級自動光學檢測（AOI）設備、高階 PCB 成型機", "cu": "台積電、日月光投控、全球一線 PCB 與載板廠"}, {"c": "3704", "n": "合勤控", "p": 28, "d": "10G 光纖寬頻局端與用戶端設備、企業級資安防火牆、5G FWA 與軍工通資系統", "cu": "歐洲與北美電信營運商、全球中小企業與台灣國防單位"}, {"c": "7717", "n": "萊德光電-KY", "p": 28, "d": "高功率保偏光纖隔離器、泵浦合束器、矽光子耦合用微型光學元件", "cu": "美系光通訊與雷射大廠、低軌衛星營運商"}, {"c": "2419", "n": "仲琦", "p": 26, "d": "DOCSIS 4.0 有線寬頻與光纖混合網路（HFC／PON）閘道器、Wi-Fi 7 路由器", "cu": "北美與拉美大型有線電視暨寬頻營運商（MSO）"}, {"c": "3587", "n": "閎康", "p": 26, "d": "矽光子 PIC／EIC 晶片材料分析（MA）、故障分析（FA）與光電介面可靠度驗證（RA）", "cu": "台積電、美系 AI 與光通訊晶片大廠、日本與台灣封測廠"}, {"c": "6789", "n": "采鈺", "p": 26, "d": "矽光子微光學元件、超穎透鏡（MetaLens）、CIS 彩色濾光膜與微透鏡晶圓級加工", "cu": "台積電生態系、美系旗艦手機大廠、車用感測器與矽光子客戶"}, {"c": "4576", "n": "大銀微系統", "p": 24, "d": "矽光子 CPO 晶圓級檢測與光纖耦合用奈米級精密定位平台、線性馬達與驅動器", "cu": "晶圓代工龍頭設備夥伴、全球半導體檢測設備大廠、CPO 耦合設備商"}, {"c": "6510", "n": "精測", "p": 24, "d": "高速光通訊晶片、AI 交換器 SerDes 與矽光子 EIC 專用高頻探針卡與測試板", "cu": "美系網通晶片龍頭、NVIDIA、聯發科與台灣先進封測廠"}, {"c": "8147", "n": "正淩", "p": 24, "d": "800G / 1.6T OSFP 與 QSFP-DD 光收發模組散熱籠子（Cage）、高速光電背板連接器", "cu": "美系 AI 交換器與光收發模組設備大廠"}, {"c": "2360", "n": "致茂", "p": 22, "d": "矽光子光引擎／光收發模組自動化測試設備與光電整合量測系統", "cu": "美系光通訊晶片大廠、台灣矽光子聯盟封測與模組廠"}, {"c": "3131", "n": "弘塑", "p": 22, "d": "先進封裝單晶圓清洗機、去光阻與蝕刻濕製程設備、特用化學品", "cu": "台積電、日月光投控、美光"}, {"c": "3289", "n": "宜特", "p": 22, "d": "矽光子光電模組可靠度驗證（RA）、高速訊號完整性測試（SI）與故障分析", "cu": "美系 CSP、AI 伺服器大廠、台灣光通訊與封測供應鏈"}, {"c": "6187", "n": "萬潤", "p": 22, "d": "矽光子 CPO 光纖陣列（FAU）自動耦合貼合設備、先進封裝點膠與植球機", "cu": "台積電、日月光投控、台灣矽光子封裝廠"}, {"c": "6526", "n": "達發", "p": 22, "d": "資料中心 800G 光收發模組用 100G/lane PAM4 DSP 晶片、10G PON 光纖寬頻主晶片", "cu": "全球電信光纖寬頻設備商、美系與亞洲光收發模組大廠"}, {"c": "7769", "n": "鴻勁", "p": 20, "d": "矽光子／CPO 光電共封裝專用溫控測試分選機台與 Mega Tray 測試解決方案", "cu": "美系 AI 晶片大廠、台積電與一線光電先進封測大廠"}, {"c": "3714", "n": "富采", "p": 18, "d": "Micro LED 短距離 CPO 光源晶片、AI 光通訊 VCSEL／CW 雷射磊晶與轉投資環宇-KY 生態系", "cu": "母公司友達、鼎元（Micro LED CPO 聯盟）、美系光通訊元件廠"}, {"c": "6197", "n": "佳必琪", "p": 18, "d": "400G / 800G AOC 主動式光纜、資料中心高速光收發模組與光電混合線纜", "cu": "美系雲端資料中心、AI 運算新創雲與伺服器品牌大廠"}, {"c": "6640", "n": "均華", "p": 18, "d": "光學引擎微米級高精度黏晶機（Die Bonder）、晶片挑揀機（Chip Sorter）", "cu": "台積電、日月光投控、光收發模組封裝廠"}, {"c": "3035", "n": "智原", "p": 16, "d": "先進封裝 2.5D／3D 異質整合設計服務與矽光子 CPO 控制／介面 ASIC 設計", "cu": "全球網通設備商、美系與亞洲 AI／光通訊晶片設計商"}, {"c": "3583", "n": "辛耘", "p": 16, "d": "矽光子晶圓級異質整合暫時性鍵合/解鍵合機（TBDB）、濕製程清洗設備", "cu": "台積電、日月光投控、美系光通訊與封測大廠"}, {"c": "3008", "n": "大立光", "p": 15, "d": "CPO 矽光子專用高精度光纖陣列（FA／FAU＋Carrier，光柵耦合 GC 路線，精度低於 0.3 微米）", "cu": "美系與全球一線光通訊模組大廠（供應 NVIDIA GC 路線生態系）"}, {"c": "2303", "n": "聯電", "p": 14, "d": "12 吋矽光子晶圓製程代工（imec iSiPP300 技術授權）、CPO 光電共封裝矽中介層", "cu": "美歐光通訊晶片設計商、AI 資料中心高速互連與網通大廠"}, {"c": "2454", "n": "聯發科", "p": 14, "d": "224G 高速 SerDes IP、資料中心高速交換器與光學 DSP／CPO 電晶片客製化設計", "cu": "美系超大規模雲端服務商（CSP）、全球網通設備龍頭"}, {"c": "3019", "n": "亞光", "p": 14, "d": "CPO 光電共封裝專用光學準直鏡（Collimator）、微稜鏡、光學耦合元件與矽基 Metalens", "cu": "美系光通訊模組與 CPO 系統大廠、全球光學感測品牌"}, {"c": "3105", "n": "穩懋", "p": 14, "d": "AI 資料中心高速光偵測器（PD）、VCSEL 與磷化銦雷射晶圓代工", "cu": "美系光通訊晶片設計大廠、全球光收發模組龍頭"}, {"c": "3443", "n": "創意", "p": 14, "d": "矽光子光學引擎介面設計、2.5D/3D 晶片互連與 HBM3e/HBM4 控制器設計服務", "cu": "美系雲端服務商、晶圓代工龍頭、AI 晶片設計廠"}, {"c": "3711", "n": "日月光投控", "p": 12, "d": "VIPack 異質整合平台、CPO 光電共封裝與 2.5D/3D 先進封測", "cu": "全球主要 AI 晶片與網通大廠"}, {"c": "8086", "n": "宏捷科", "p": 12, "d": "資料中心短距光通訊 VCSEL 陣列代工、Wi-Fi 7 與手機功率放大器晶圓代工", "cu": "美系與台系射頻晶片設計廠、光通訊元件廠"}, {"c": "2402", "n": "毅嘉", "p": 10, "d": "800G / 1.6T 光收發模組內部高頻軟硬結合板（Rigid-Flex PCB）、微型散熱機構件", "cu": "美系一線光收發模組大廠、AI 資料中心網通供應鏈"}, {"c": "2409", "n": "友達", "p": 10, "d": "Micro LED 短距離 CPO 光學共封裝模組（結合富采光源＋鼎元 Micro PD 接收端）與玻璃基板封裝", "cu": "AI 資料中心短距光互連客戶、富采集團內部垂直生態系"}, {"c": "6209", "n": "今國光", "p": 10, "d": "光通訊與 CPO 光學透鏡元件研發、特殊玻璃模造與光學鍍膜加工", "cu": "光通訊光學元件商、美系科技與光電系統客戶"}, {"c": "6271", "n": "同欣電", "p": 10, "d": "800G / 1.6T 高速光收發模組封裝測試、高導熱陶瓷電路板（DBC/DPC）", "cu": "美系光收發模組大廠、車用 CIS 龍頭"}, {"c": "2330", "n": "台積電", "p": 6, "d": "COUPE（緊湊型通用光子引擎）3D 異質整合平台、65nm 矽光子晶圓代工", "cu": "NVIDIA、Broadcom、AMD、美系雲端大廠"}]}, {"key": "bot", "label": "人形機器人", "color": "#0052cc", "eyebrow": "2026–2028 具身智慧量產元年", "title": "人形機器人：關節致動器與靈巧手革命", "desc": "AI 多模態大模型賦予機器人環境理解與泛化操作能力，硬體成本約六成集中在「全身 28–40 個關節致動器」與「22 自由度靈巧手」，精密傳動與感測迎來新藍海。", "kpis": [{"label": "致動器占整機 BOM 成本", "val": "約 55–65%"}, {"label": "雙手靈巧手自由度", "val": "16 → 22 DoF"}], "count": 46, "top": [{"c": "4585", "n": "達明", "p": 92}, {"c": "7750", "n": "新代", "p": 82}, {"c": "4583", "n": "台灣精銳", "p": 77.8}, {"c": "4540", "n": "全球傳動", "p": 68}], "all_stocks": [{"c": "4585", "n": "達明", "p": 92, "d": "內建 AI 視覺之協作型機器人（TM AI Cobot）、人形雙臂輪式機器人與智慧工廠軟體", "cu": "全球汽車製造商、電子組裝大廠（鴻海／廣達生態系）、歐美半導體與物流廠"}, {"c": "7750", "n": "新代", "p": 82, "d": "高階工具機 CNC 控制器、工業機器人控制器、伺服驅動系統與雲端智慧製造平台", "cu": "全球工具機大廠、工業機器人製造商、東南亞與中國自動化產線"}, {"c": "4583", "n": "台灣精銳", "p": 77.8, "d": "高精度行星減速機、協作與人形機器人關節減速機", "cu": "歐美日機器人大廠、Amazon 倉儲機器人"}, {"c": "4540", "n": "全球傳動", "p": 68, "d": "精密滾珠螺桿、線性滑軌、行星滾柱螺桿研發與自動化傳動模組", "cu": "全球自動化設備商、機器人關節模組廠、醫療與半導體設備廠"}, {"c": "8374", "n": "羅昇", "p": 56, "d": "工業自動化傳動與控制代理整合、機器人手臂系統整合與 AI 智慧包裝／搬運產線", "cu": "台灣與東南亞半導體封測廠、食品醫療與電子製造大廠"}, {"c": "6188", "n": "廣明", "p": 48, "d": "持有達明機器人核心股權，本業為固態硬碟（SSD）代工與自動化光電儲存裝置", "cu": "全球儲存大廠、歐美工控客戶、旗下達明全球自動化客戶"}, {"c": "4562", "n": "穎漢", "p": 32, "d": "金屬彎管自動化整廠設備、搭配多軸機器人手臂之智慧無人化產線", "cu": "歐美汽車排氣管與底盤大廠、航太管件廠、家具與工業製造商"}, {"c": "4569", "n": "六方科-KY", "p": 26, "d": "微米級精密金屬加工件、機器人減速機零件、AI 液冷快接頭（UQD）與航太車用零件", "cu": "歐美車用 Tier 1、半導體設備大廠、美系液冷散熱與機器人廠"}, {"c": "1590", "n": "亞德客-KY", "p": 24, "d": "精密線性滑軌、微型氣動執行元件、自動化抓夾", "cu": "工業機器人廠、電子組裝自動化大廠"}, {"c": "3059", "n": "華晶科", "p": 24, "d": "AI 機器人立體視覺感測模組（3D ToF／雙目相機）、視覺邊緣運算晶片與工業視覺", "cu": "美系電商物流機器人巨頭、美系晶片平台生態系、歐美工控廠"}, {"c": "4566", "n": "時碩工業", "p": 24, "d": "精密金屬加工零組件、機器人關節減速機外殼與齒輪件、航太發動機件與液冷快接頭", "cu": "歐美汽車 Tier 1、航太發動機大廠（LEAP）、AI 液冷與機器人客戶"}, {"c": "4576", "n": "大銀微系統", "p": 22, "d": "無框力矩馬達、高階伺服驅動器、半導體與 CPO 奈米定位平台", "cu": "上銀集團、半導體設備與機器人大廠"}, {"c": "3406", "n": "玉晶光", "p": 18, "d": "高精度光學鏡頭、機器人 3D 視覺感測與空間運算（XR／VR）專用光學模組", "cu": "美系消費電子與空間運算巨頭（Apple／Meta）、機器人視覺系統廠"}, {"c": "4536", "n": "拓凱", "p": 18, "d": "高強度輕量化熱塑碳纖維複合材料、機器人輕量化外殼／臂管與航太機體結構件", "cu": "Boeing／Airbus 航太供應鏈、全球頂級自行車與機器人／無人機廠"}, {"c": "6533", "n": "晶心科", "p": 18, "d": "RISC-V 高效能處理器矽智財（IP）、向量 AI 擴充指令集、機器人即時控制核心", "cu": "全球半導體與邊緣 AI 晶片設計廠、車用與工業客戶"}, {"c": "6579", "n": "研揚", "p": 18, "d": "NVIDIA Jetson Orin／Thor 認證之人形／自主移動機器人（AMR）邊緣 AI 運算平台", "cu": "NVIDIA 菁英合作夥伴（Elite Partner）、歐美日機器人新創與自動化廠"}, {"c": "2374", "n": "佳能", "p": 16, "d": "人形機器人雙目立體視覺相機模組（Stereo Camera）、AMR 避障光學模組", "cu": "歐美人形機器人新創（Agility Robotics 等）、物流機器人大廠"}, {"c": "2397", "n": "友通", "p": 16, "d": "工業與自主移動機器人（AMR）邊緣 AI 運算主機板、智慧工廠自動化控制系統", "cu": "佳世達大艦隊、歐美日自動化設備商與機器人系統廠"}, {"c": "3504", "n": "揚明光", "p": 16, "d": "工業與人形機器人 3D 結構光／ToF 光學感測模組、智慧製造 AOI 視覺光機", "cu": "全球工業自動化大廠、3D 感測與機器人視覺系統商"}, {"c": "8234", "n": "新漢", "p": 15, "d": "人形機器人功能安全控制器（Safety Controller）、EtherCAT 運動控制模組", "cu": "歐美協作機器人大廠、人形機器人開發商"}, {"c": "6166", "n": "凌華", "p": 14, "d": "ROS 2 機器人主控電腦、自主移動機器人（AMR）控制器、邊緣 AI 視覺系統", "cu": "歐美日半導體廠、汽車大廠、鴻海集團（策略股東）"}, {"c": "2049", "n": "上銀", "p": 12, "d": "行星式滾柱螺桿、諧波減速機、晶圓與工業機器人", "cu": "美系物流機器人、半導體設備商、人形機器人廠"}, {"c": "2233", "n": "宇隆", "p": 12, "d": "自有品牌 TUF ONE 高精密行星減速機、諧波減速機零組件與機器人關節精密金屬件", "cu": "全球工業機器人廠、人形機器人新創、e-Bike 與自動化設備商"}, {"c": "2382", "n": "廣達", "p": 12, "d": "透過轉投資達明機器人與自有智慧製造系統，跨足人形機器人整機代工與 AI 訓練算力", "cu": "美系四大 CSP、全球汽車與自動化機器人領導品牌"}, {"c": "3023", "n": "信邦", "p": 12, "d": "人形機器人全身耐彎折關節線束總成、倉儲 AMR 物流機器人動力與感測控制線束", "cu": "歐美 3–4 家領先人形機器人新創、Amazon 物流自動化生態系"}, {"c": "3227", "n": "原相", "p": 12, "d": "機器人光學雷達（LiDAR）感測晶片、ToF 飛時測距感測器、光流定位晶片", "cu": "全球主要掃地機器人、商用服務機器人與無人機品牌"}, {"c": "3260", "n": "威剛", "p": 12, "d": "自主移動機器人（AMR，威剛機器人）、智慧工廠與醫院消毒物流機器人及工控儲存", "cu": "台灣與歐美醫療院所、半導體工廠、智慧倉儲與全球記憶體通路"}, {"c": "2395", "n": "研華", "p": 11, "d": "人形機器人與 AMR 邊緣 AI 運算主控模組（NVIDIA Jetson Thor 生態夥伴）", "cu": "全球工業機器人廠、物流自動化大廠、醫療機器人"}, {"c": "4571", "n": "鈞興-KY", "p": 10.33, "d": "機器人精密齒輪、諧波減速機、靈巧手微型齒輪箱", "cu": "歐美電動工具大廠、工業與協作機器人廠"}, {"c": "3231", "n": "緯創", "p": 10, "d": "透過緯創醫學佈局醫療照護與動力外骨骼機器人，並結合 AI 工廠自動化與美系機器人代工潛力", "cu": "醫療復健與長照機構、全球科技與自動化大廠"}, {"c": "6215", "n": "和椿", "p": 10, "d": "自主移動機器人（AMR）、協作機器人與智慧工廠整線整合", "cu": "台灣半導體封測廠、電子組裝與物流中心"}, {"c": "2359", "n": "所羅門", "p": 9.5, "d": "AccuPick 3D 機器視覺、AI 瑕疵檢測、人形機器人視覺感知軟體", "cu": "NVIDIA 生態合作夥伴、歐美日製造業大廠"}, {"c": "2365", "n": "昆盈", "p": 9, "d": "AI 邊緣影像辨識模組、智慧監控與機器人周邊控制裝置", "cu": "全球通路品牌、智慧家庭與邊緣 AI 應用客戶"}, {"c": "1504", "n": "東元", "p": 8.5, "d": "高扭力密度機器人關節伺服馬達、一體化關節模組、AMR 動力系統", "cu": "歐美日工業自動化大廠、台灣智慧製造與物流系統商"}, {"c": "1536", "n": "和大", "p": 8, "d": "人形機器人關節用高精度行星與諧波減速機齒輪、精密傳動軸組件", "cu": "美系電動車與人形機器人大廠（Tesla 體系）、歐美機器人開發商"}, {"c": "1597", "n": "直得", "p": 8, "d": "微型線性滑軌（適用於機器人靈巧手關節）、微型六軸機器人", "cu": "半導體設備、醫療機器人與靈巧手開發商"}, {"c": "2317", "n": "鴻海", "p": 8, "d": "人形機器人整機組裝代工、關節致動器模組、工業協作機器人（Foxbot）", "cu": "NVIDIA（Project GR00T 生態系）、美系人形機器人新創、集團全球工廠"}, {"c": "3019", "n": "亞光", "p": 8, "d": "人形機器人雙目立體視覺鏡頭、LiDAR 光學模組、CIS 影像感測", "cu": "美系電動車與人形機器人大廠"}, {"c": "3665", "n": "貿聯-KY", "p": 8, "d": "人形機器人耐數百萬次高頻彎折關節線束、協作機械手臂動力與訊號複合線纜", "cu": "歐美工業機器人龍頭、美系人形機器人新創與半導體設備商"}, {"c": "2312", "n": "金寶", "p": 7, "d": "協作型機械手臂、服務型與物流配送機器人整機代工製造（EMS）", "cu": "歐美日機器人品牌廠、大型連鎖零售與物流集團"}, {"c": "2464", "n": "盟立", "p": 7, "d": "人形機器人諧波減速機與關節模組（合資盟英）、半導體無人搬運系統", "cu": "晶圓代工與封測大廠、機器人開發商"}, {"c": "1563", "n": "巧新", "p": 6, "d": "高強度輕量化鋁合金鍛造關節與結構件、電動車鍛造鋁圈與底盤件", "cu": "全球豪華車廠、電動車廠與精密機械客戶"}, {"c": "2308", "n": "台達電", "p": 6, "d": "無框力矩馬達、高階伺服驅動器、協作型機器人（D-Bot）與智慧工廠系統", "cu": "全球電子組裝、汽車製造、半導體與物流自動化大廠"}, {"c": "3376", "n": "新日興", "p": 6, "d": "MIM 金屬射出成形微型齒輪、機器人靈巧手精密關節連桿與結構件", "cu": "美系消費電子巨頭、人形機器人與穿戴式裝置大廠"}, {"c": "6235", "n": "華孚", "p": 6, "d": "人形機器人輕量化鋁鎂合金關節外殼與軀幹骨架、無人機高剛性輕量機體結構件", "cu": "歐美日電動車與人形機器人大廠、工業無人機系統商"}, {"c": "3008", "n": "大立光", "p": 5, "d": "人形機器人眼部 5P 視覺／防撞 ToF 鏡頭模組、全球高階手機光學鏡頭與 CPO 光纖陣列", "cu": "美系消費電子與人形機器人大廠、全球旗艦手機品牌"}]}, {"key": "fab", "label": "廠務設備", "color": "#0d9488", "eyebrow": "2026–2028 先進製程擴產潮", "title": "廠務設備：潔淨室、特氣供應與二次配工程", "desc": "晶圓代工 2 奈米與 CoWoS 先進封裝全球同步建廠，在機器設備進駐之前，無塵室空調（FFU）、特殊氣體與化學品供應系統（Hook-up）以及廢水/AMC 減排工程率先認列營收。", "kpis": [{"label": "晶圓代工 2026–2027 資本支出", "val": "逾 350–400 億美元"}, {"label": "廠務在手訂單能見度", "val": "直達 2027 年底"}], "count": 55, "top": [{"c": "7734", "n": "印能科技", "p": 94}, {"c": "7556", "n": "意德士", "p": 92}, {"c": "6788", "n": "華景電", "p": 90}, {"c": "6937", "n": "天虹", "p": 90}], "all_stocks": [{"c": "7734", "n": "印能科技", "p": 94, "d": "先進封裝專用高壓除泡烤箱（VPA）、翹曲抑制系統（WSAS）與次世代面板級封裝熱製程機台", "cu": "台積電、日月光投控、Amkor、美光與全球一線先進封裝大廠"}, {"c": "7556", "n": "意德士", "p": 92, "d": "半導體前段蝕刻／薄膜製程專用全氟橡膠密封環（O-Ring）、真空吸盤與維修翻新", "cu": "台積電（主要大客戶）、聯電、美光與海外晶圓代工廠"}, {"c": "6788", "n": "華景電", "p": 90, "d": "晶圓微環境氣態分子污染物（AMC）防治設備、RFID 智慧傳載系統", "cu": "台積電（2nm 與先進製程廠區主力供應商）"}, {"c": "6937", "n": "天虹", "p": 90, "d": "半導體前段原子層沉積（ALD）、物理氣相沉積（PVD）設備與關鍵零組件耗材", "cu": "台灣與全球晶圓代工廠、第三代半導體（SiC）與先進封裝廠"}, {"c": "3131-T", "n": "添鴻（弘塑子公司）", "p": 88, "d": "半導體晶圓與先進封裝蝕刻液、清洗液、特用化學品調配與供應", "cu": "台積電、日月光投控、全球晶圓代工與封測廠"}, {"c": "3402", "n": "漢科", "p": 88, "d": "半導體晶圓廠特殊氣體管路系統工程（Hook-up）、二次配工程與特氣供應設備", "cu": "台積電、美光、聯電、世界先進與海外晶圓廠"}, {"c": "3413", "n": "京鼎", "p": 88, "d": "蝕刻與薄膜沉積設備次系統模組、ALD 原子層沉積備品", "cu": "應用材料（Applied Materials）、晶圓代工大廠"}, {"c": "6613", "n": "朋億*", "p": 88, "d": "超高純度化學品供應系統（CDS）、特殊氣體供應設備、廢溶劑再生系統", "cu": "台積電、聯電、美光、中芯、新加坡 VSMC"}, {"c": "6532", "n": "瑞耘", "p": 86, "d": "靜電吸盤（E-Chuck）、晶圓夾持環（Clamp Ring）、氣體擴散盤（Showerhead）", "cu": "應用材料（Applied Materials）、晶圓代工大廠"}, {"c": "6877", "n": "鏵友益", "p": 86, "d": "先進封裝晶圓級／面板級自動光學檢測（AOI）、雷射微加工與智慧搬運自動化設備", "cu": "台積電先進封裝供應鏈、日月光投控、兩岸與東南亞封測大廠"}, {"c": "3680", "n": "家登", "p": 85, "d": "全自動光罩清洗與檢測設備、EUV 光罩傳載盒、12 吋 FOUP 晶圓載具", "cu": "台積電、ASML、Intel、美光"}, {"c": "6667", "n": "信紘科", "p": 84, "d": "化學品供應系統（CDS）、特殊氣體二次配、製程廢液減量設備", "cu": "台積電、美光、聯電"}, {"c": "2404", "n": "漢唐", "p": 82, "d": "晶圓廠無塵室整合工程、機電空調系統、二次配工程", "cu": "台積電、美光、華邦電"}, {"c": "3551", "n": "世禾", "p": 82, "d": "2nm 與 3nm 蝕刻/薄膜沉積機台腔體零件精密清洗、貴金屬回收與表面處理", "cu": "台積電（先進製程設備清洗主力）、聯電、美光"}, {"c": "4770", "n": "上品", "p": 82, "d": "半導體廠務 PTFE/PFA 內襯槽車、超高純度化學品儲槽、廠務耐腐蝕管件與化學品供應配件", "cu": "台積電、美光、聯電、國際電子級特用化學品大廠"}, {"c": "6187", "n": "萬潤", "p": 80, "d": "CoWoS 點膠機、散熱片貼合機、晶圓級 AOI 自動光學檢測設備", "cu": "台積電（CoWoS 核心設備商）、日月光投控"}, {"c": "3131", "n": "弘塑", "p": 78, "d": "CoWoS / SoIC 單晶圓清洗機、去光阻與蝕刻濕製程機台、特用化學品", "cu": "台積電、日月光投控、美光、Amkor"}, {"c": "3583", "n": "辛耘", "p": 78, "d": "CoWoS 暫時性鍵合/解鍵合機、批次濕製程清洗機、12 吋再生晶圓", "cu": "台積電、日月光投控、美光"}, {"c": "6139", "n": "亞翔", "p": 78, "d": "半導體無塵室統包、Sub-Fab 二次配、新加坡與台灣晶圓廠工程", "cu": "聯電、台積電、美光、世界先進新加坡廠"}, {"c": "7769", "n": "鴻勁", "p": 78, "d": "半導體後段高階測試分類機（Handler）、主動式溫控（ATC）與 Mega Tray 大封裝自動化機台", "cu": "台積電、日月光投控、京元電子、Amkor 與美系 AI 晶片巨頭"}, {"c": "8027", "n": "鈦昇", "p": 78, "d": "先進封裝雷射標記／開槽／切割機、電漿清洗機（Plasma）與玻璃基板（TGV）雷射改質設備", "cu": "台積電、日月光投控、Intel 與全球一線封測及載板大廠"}, {"c": "3580", "n": "友威科", "p": 76, "d": "先進封裝電漿蝕刻機（Plasma Etching）、真空濺鍍機（PVD）與 EMI 濺鍍代工", "cu": "台積電、日月光投控、全球封測與車用／消費電子模組廠"}, {"c": "6196", "n": "帆宣", "p": 76, "d": "特氣與化學品供應系統、廠務工程、EUV 次系統模組代工", "cu": "台積電、ASML、應用材料"}, {"c": "6691", "n": "洋基工程", "p": 76, "d": "高科技無塵室恆溫恆濕空調（HVAC）、大型冰水主機與機電統包", "cu": "台積電、ASML、美系雲端資料中心與一線 PCB/載板廠"}, {"c": "6727", "n": "亞泰金屬", "p": 76, "d": "AI 伺服器高速銅箔基板（CCL）專用立式／臥式含浸塗佈設備、複合材料含浸機", "cu": "台光電、台燿、聯茂、南亞及日韓泰系高階 CCL 大廠"}, {"c": "6640", "n": "均華", "p": 75, "d": "晶片挑揀機（Chip Sorter）、高精度黏晶機（Die Bonder）", "cu": "台積電、日月光投控、京元電"}, {"c": "3455", "n": "由田", "p": 74, "d": "先進封裝（CoWoS／FOPLP）RDL 與黃光製程自動光學檢測（AOI）及載板檢測機", "cu": "台積電、日月光投控、欣興、南電與兩岸高階載板封測廠"}, {"c": "6895", "n": "宏碩系統", "p": 74, "d": "半導體離子植入機關鍵高壓耗材、微波真空管與異質金屬焊接精密零組件", "cu": "台積電、美系半導體設備龍頭（Applied Materials 等）、國防研究機構"}, {"c": "5536", "n": "聖暉*", "p": 72, "d": "無塵室機電統包工程、綠能節能空調與製程水氣化整合", "cu": "台積電供應鏈、美光、日月光、東南亞電子與半導體廠"}, {"c": "6664", "n": "群翊", "p": 72, "d": "先進封裝（FOPLP／CoWoS）與高階 ABF 載板專用自動塗佈、曝光乾燥與烘烤設備", "cu": "台積電、日月光投控、欣興、景碩、全球高階載板與 PCB 廠"}, {"c": "5443", "n": "均豪", "p": 68, "d": "CMP 研磨拋光機、晶圓與面板級封裝設備、自動化智慧製造系統", "cu": "台積電、均華、志聖、半導體封測與面板廠"}, {"c": "3581", "n": "博磊", "p": 66, "d": "先進封裝晶圓植球機、雷射切割／測試介面治具與封裝精密耗材", "cu": "日月光投控、力成、京元電子及全球封測大廠"}, {"c": "2464", "n": "盟立", "p": 65, "d": "晶圓廠與 CoWoS 廠務 OHT 空中天車系統、Stocker 智慧晶圓倉儲系統", "cu": "台積電、日月光投控、美光、聯電"}, {"c": "7728", "n": "光焱科技", "p": 65, "d": "半導體晶圓級光電檢測設備（矽光子 PIC／車用 CIS 影像感測器／SPAD 檢測機台）", "cu": "台灣晶圓代工大廠、車用 CIS 晶片大廠與光電半導體廠"}, {"c": "2467", "n": "志聖", "p": 64, "d": "CoWoS 與 3D IC 熱固化烘烤設備、真空壓膜機、高階 PCB 製程設備", "cu": "台積電、日月光投控、全球一線 PCB 與載板廠"}, {"c": "3167", "n": "大量", "p": 64, "d": "先進封裝高精度背鑽機、PCB 成型機與半導體晶圓級量測／檢測設備", "cu": "台積電封裝供應鏈、欣興、金像電與全球高階伺服器板廠"}, {"c": "6192", "n": "巨路", "p": 64, "d": "半導體廠務製程程控系統（DCS）、控制閥、氣體分析儀與電子級特氣系統整合", "cu": "台積電、中油、台塑、半導體晶圓廠與大型電廠"}, {"c": "3030", "n": "德律", "p": 62, "d": "AI 伺服器主板與先進封裝 3D AOI／3D SPI／3D X-Ray 自動檢測設備", "cu": "美系 AI 伺服器組裝廠、NVIDIA 生態系 ODM、全球汽車電子與封測廠"}, {"c": "6517", "n": "保勝光學", "p": 62, "d": "半導體光學檢測（AOI）高精密鏡頭、晶圓微影與航太／國防光學鏡頭元件", "cu": "全球半導體 AOI 檢測設備大廠、美國航太與國防光學客戶"}, {"c": "3535", "n": "晶彩科", "p": 58, "d": "先進封裝（FOPLP／Micro LED）自動光學檢測（AOI）與量測修補設備", "cu": "面板級封裝大廠（群創等）、晶圓代工與封測廠、台灣面板廠"}, {"c": "6894", "n": "衛司特", "p": 58, "d": "半導體與 PCB 晶圓廠含銅廢液電解再生設備（BOO 駐廠模式）與金屬資源回收", "cu": "台積電、聯電、欣興、臻鼎-KY、日月光投控"}, {"c": "3498", "n": "陽程", "p": 54, "d": "先進封裝（FOPLP／CoWoS）與高階 PCB 自動化搬運（OHT／AMHS）及製程自動化系統", "cu": "鴻海集團、全球高階 PCB／載板廠、面板級封裝與自動化工廠"}, {"c": "6829", "n": "千附精密", "p": 52, "d": "半導體前段蝕刻/薄膜沉積機台大型真空腔體（Chamber）、精密底座與光電設備關鍵件", "cu": "美系全球前兩大半導體設備龍頭、歐系微影設備供應鏈"}, {"c": "6438", "n": "迅得", "p": 45, "d": "晶圓廠 AMHS 自動物料搬運系統、Stocker 智慧倉儲、CoWoS 廠務自動化設備", "cu": "台積電、日月光投控、欣興、景碩"}, {"c": "6125", "n": "廣運", "p": 42, "d": "晶圓廠與封測廠 AMHS 自動物料搬運系統、空中天車（OHT）、智慧倉儲與液冷系統", "cu": "台灣晶圓代工與封測大廠、國際物流自動化與 AI 資料中心客戶"}, {"c": "6207", "n": "雷科", "p": 42, "d": "代理德商高階 CoWoS／FOPLP 先進封裝雷射切割與量測設備、自製被動元件雷射設備", "cu": "台積電先進封裝供應鏈、日月光投控、國巨*與華新科"}, {"c": "8064", "n": "東捷", "p": 38, "d": "FOPLP 面板級封裝雷射修補機、玻璃基板 TGV 雷射鑽孔與自動化搬運設備", "cu": "群創、力成、國際先進封裝與面板大廠"}, {"c": "2360", "n": "致茂", "p": 36, "d": "半導體先進封裝光學量測（Metrology）設備與晶圓／系統級測試（SLT）主機台", "cu": "台積電、NVIDIA、AMD、日月光投控"}, {"c": "4541", "n": "晟田", "p": 36, "d": "半導體前段製程設備精密金屬加工件、真空腔體結構與自動化設備零組件", "cu": "歐美與日系半導體前段設備大廠、漢翔與航太原廠"}, {"c": "4576", "n": "大銀微系統", "p": 36, "d": "半導體前段量測與先進封裝機台用高精度奈米定位平台、線性馬達、高階伺服驅動器", "cu": "全球前三大半導體量測設備商、台灣先進封裝設備大廠"}, {"c": "3563", "n": "牧德", "p": 35, "d": "先進封裝晶圓 AOI 自動光學檢測設備、六面檢設備、高階載板檢測機", "cu": "日月光投控、台積電供應鏈、一線 ABF 載板廠"}, {"c": "1514", "n": "亞力", "p": 32, "d": "半導體晶圓廠專用高低壓配電盤、非晶質與模鑄式變壓器、不斷電系統配電盤", "cu": "台積電（海內外建廠電力核心夥伴）、聯電、美光"}, {"c": "6706", "n": "惠特", "p": 32, "d": "先進封裝雷射微加工（雷射鑽孔／切割／剝離）與矽光子晶圓點測分選設備", "cu": "台灣晶圓代工、封測與載板大廠、光電晶片廠"}, {"c": "6830", "n": "汎銓", "p": 25, "d": "自研矽光子光電測試平台設備（MSS HG）、客製化微結構檢測載台與分析解決方案", "cu": "台積電生態系、國際光電半導體與封測大廠"}, {"c": "2049", "n": "上銀", "p": 16, "d": "半導體無塵室晶圓移載機器人（Wafer Robot）、EFEM 前端模組、先進封裝精密定位螺桿", "cu": "台灣晶圓代工與封測大廠、國際半導體前段與先進封裝設備商"}]}, {"key": "sub", "label": "基板材料", "color": "#d97706", "eyebrow": "2026–2028 先進封裝與高速傳輸基石", "title": "基板材料：ABF 載板、HVLP4 銅箔與低介電玻纖布", "desc": "AI 晶片面積倍增、層數突破 20 層，帶動大尺寸高層數 ABF 載板用量翻倍；同時 224G 高速訊號傳輸要求超低損耗，上游 HVLP4 銅箔、Low-Dk 二代玻纖布與石英布出現結構性供不應求。", "kpis": [{"label": "單顆 AI 載板面積與層數", "val": "100×100mm / 20L+"}, {"label": "銅箔表面粗糙度演進", "val": "HVLP3 → HVLP4"}], "count": 38, "top": [{"c": "1815", "n": "富喬", "p": 95}, {"c": "2355", "n": "敬鵬", "p": 92}, {"c": "3645", "n": "達邁", "p": 88}, {"c": "8155", "n": "博智", "p": 86}], "all_stocks": [{"c": "1815", "n": "富喬", "p": 95, "d": "Low-Dk1 / Low-Dk2 低介電玻纖紗與玻纖布、電子級超薄玻纖布", "cu": "台光電、台燿、聯茂與全球主要銅箔基板廠"}, {"c": "2355", "n": "敬鵬", "p": 92, "d": "電動車電池管理（BMS）與自駕域控多層 PCB、低軌衛星地面接收板與高階網通板", "cu": "全球前二十大汽車電子 Tier 1 大廠、美系低軌衛星營運商"}, {"c": "3645", "n": "達邁", "p": 88, "d": "高頻低介電 PI 薄膜（MPI）、高導熱人工石墨散熱片用 PI、先進封裝緩衝膜", "cu": "蘋果、台郡、臻鼎-KY、全球軟板與散熱材料大廠"}, {"c": "8155", "n": "博智", "p": 86, "d": "AI 伺服器高層數主板（20–40 層）、800G 網通交換器板與高階工控多層 PCB", "cu": "美系伺服器品牌、AI 運算大廠與全球工業電腦龍頭"}, {"c": "4989", "n": "榮科", "p": 85, "d": "HVLP 高頻高速反轉銅箔、HDI 超薄銅箔、鋰電池銅箔", "cu": "台燿、聯茂、騰輝電子等台灣與海外 CCL 大廠"}, {"c": "6672", "n": "騰輝電子-KY", "p": 85, "d": "高散熱金屬鋁基板、軍工航太聚醯亞胺（PI）基板、半導體測試載板用特規 CCL", "cu": "歐美車燈與電動車大廠、航太軍工系統商、半導體測試板廠"}, {"c": "8046", "n": "南電", "p": 85, "d": "高層數 ABF 載板、800G 網通交換器載板、BT 載板", "cu": "AMD、博通、美系網通與 AI 晶片廠"}, {"c": "8021", "n": "尖點", "p": 84, "d": "AI 伺服器超高層板與 ABF 載板專用精密鍍膜微鑽針、銑刀與雷射鑽孔代工", "cu": "欣興、金像電、健鼎、臻鼎-KY、全球前二十大 PCB 與載板廠"}, {"c": "8039", "n": "台虹", "p": 82, "d": "無膠式高頻軟性銅箔基板（FCCL）、半導體先進封裝臨時鍵合膠與感光型介電層", "cu": "蘋果軟板供應鏈、日月光投控、全球封測大廠"}, {"c": "2383", "n": "台光電", "p": 78, "d": "M8 / M9 等級超低損耗銅箔基板（AI 伺服器、800G 交換器、低軌衛星）", "cu": "NVIDIA、美系四大 CSP、全球主要 HDI 與多層板廠"}, {"c": "3189", "n": "景碩", "p": 78, "d": "ABF 載板（GPU / 網通晶片）、BT 載板（記憶體與手機）", "cu": "NVIDIA、AMD、美光、聯發科"}, {"c": "5439", "n": "高技", "p": 78, "d": "AI 伺服器 UBB／OAM 關聯板、800G 交換器多層板與新能源車厚銅高階 PCB", "cu": "美系網通與 AI 伺服器大廠、歐美車用電子客戶"}, {"c": "2368", "n": "金像電", "p": 77, "d": "AI 伺服器 22+ 層 UBB 基板、OAM 加速卡板、800G 交換器高層數主板", "cu": "美系四大 CSP、AI GPU 與自研 ASIC 伺服器平台"}, {"c": "8358", "n": "金居", "p": 75, "d": "HVLP3 / HVLP4 超低粗糙度反轉銅箔（RG312 / RG313 系列）", "cu": "台光電、台燿、聯茂、Panasonic"}, {"c": "5475", "n": "德宏", "p": 74, "d": "電子級玻纖布（含薄布與高頻低介電布）、石英纖維布與高階 CCL 補強材料", "cu": "台灣與中國一線銅箔基板（CCL）廠"}, {"c": "6213", "n": "聯茂", "p": 74, "d": "M6 / M7 / M8 高速銅箔基板（AI 伺服器、PCIe Gen6 平台、低軌衛星）", "cu": "美系雲端大廠、Intel / AMD 伺服器平台、低軌衛星客戶"}, {"c": "4939", "n": "亞電", "p": 72, "d": "高頻高速軟性銅箔基板（FCCL）、覆蓋膜（Coverlay）與高頻 EMI 屏蔽材料", "cu": "兩岸與東南亞主要軟板（FPC）製造大廠"}, {"c": "5469", "n": "瀚宇博", "p": 64, "d": "AI 伺服器與高階筆電多層 PCB、透過子公司精成科延伸至高階 AI／車用板與組裝", "cu": "全球前五大筆電與伺服器品牌、美系雲端與車電客戶"}, {"c": "3037", "n": "欣興", "p": 62, "d": "大尺寸高層數 ABF 載板、HDI 加速卡板、BT 載板", "cu": "NVIDIA、AMD、Intel、美系 CSP"}, {"c": "6269", "n": "台郡", "p": 62, "d": "高頻高速軟性印刷電路板（FPC）、Metalink 傳輸線材與 AI 手機／伺服器軟板模組", "cu": "美系消費電子旗艦品牌、AI 伺服器周邊與穿戴式裝置大廠"}, {"c": "2367", "n": "燿華", "p": 58, "d": "高階 HDI 板、AI 加速卡與低軌衛星高頻多層板、車用雷達板", "cu": "美系低軌衛星營運商、AI 伺服器與歐美日車用電子大廠"}, {"c": "2316", "n": "楠梓電", "p": 56, "d": "AI 加速卡與高速運算高層數 PCB、持股中國 AI PCB 龍頭滬電股份之核心收益", "cu": "美系雲端資料中心、歐美車電與工控客戶、轉投資滬電股份"}, {"c": "6153", "n": "嘉聯益", "p": 56, "d": "高頻 LCP 軟板天線、AI 終端與車用軟板模組", "cu": "美系與亞洲智慧手機品牌、筆電與車用電子廠"}, {"c": "3044", "n": "健鼎", "p": 54, "d": "AI 伺服器主板、高速記憶體 DDR5 模組板、800G 網通交換器板與車用 HDI 板", "cu": "美系 CSP、全球三大記憶體原廠與歐美車用 Tier 1"}, {"c": "4927", "n": "泰鼎-KY", "p": 52, "d": "東南亞（泰國）大型多層 PCB 製造基地，佈局車用、網通、記憶體與伺服器多層板", "cu": "歐美日車電廠、全球網通與消費電子品牌、記憶體模組廠"}, {"c": "5340", "n": "建榮", "p": 50, "d": "Low-Dk 低介電玻纖布、T-Glass 低膨脹係數載板用玻纖布", "cu": "全球主要 CCL 廠與 ABF 載板廠"}, {"c": "6274", "n": "台燿", "p": 48, "d": "M7 / M8 / M9 等級超低損耗銅箔基板（HSD 系列）", "cu": "美系 CSP 大廠、800G 交換器與 AI 伺服器板廠"}, {"c": "6278", "n": "台表科", "p": 48, "d": "AI 伺服器與記憶體模組 SMT 打件、高階顯示器控制板與低軌衛星／車用基板組裝", "cu": "美系記憶體大廠、低軌衛星終端廠、全球面板與車電大廠"}, {"c": "8213", "n": "志超", "p": 48, "d": "車用電子多層板、光電顯示控制板與伺服器／工控資訊板", "cu": "全球面板大廠、歐美日汽車 Tier 1、筆電與伺服器供應鏈"}, {"c": "1802", "n": "台玻", "p": 42, "d": "AI 伺服器 M8／M9 CCL 專用 Low-DK 一代／二代與 Low-CTE 低膨脹係數電子級玻纖布", "cu": "台光電、台燿、聯茂及兩岸日韓高階銅箔基板與載板廠"}, {"c": "6727", "n": "亞泰金屬", "p": 42, "d": "高階高速銅箔基板（M8／M9 CCL）專用含浸塗佈設備", "cu": "台光電、台燿、聯茂、南亞及日韓 CCL 巨頭"}, {"c": "3167", "n": "大量", "p": 38, "d": "AI 伺服器超高層板專用高精度背鑽機、PCB 成型機與鑽孔設備", "cu": "金像電、欣興、健鼎、博智、全球高階伺服器 PCB 廠"}, {"c": "2313", "n": "華通", "p": 36, "d": "AI 伺服器高階 HDI 板、800G 交換器板、低軌衛星電路板", "cu": "美系 CSP 大廠、衛星營運商與全球高階網通廠"}, {"c": "1303", "n": "南亞", "p": 32, "d": "高頻高速電解銅箔、電子級玻纖布、環氧樹脂、銅箔基板（CCL）與轉投資南電 ABF", "cu": "全球一線 PCB 與載板廠、AI 伺服器與網通供應鏈"}, {"c": "1717", "n": "長興", "p": 32, "d": "全球市占第一之 PCB 乾膜光阻（DFR）、高階高速銅箔基板（CCL）用特用樹脂與半導體封裝材料", "cu": "欣興、臻鼎-KY、台光電、台燿及全球一線 PCB 與載板廠"}, {"c": "4958", "n": "臻鼎-KY", "p": 26, "d": "大尺寸高層數 ABF 載板、BT 載板、AI 伺服器與光通訊高階 HDI 板", "cu": "蘋果、NVIDIA 生態系、美系網通與記憶體大廠"}, {"c": "3715", "n": "定穎投控", "p": 24, "d": "AI 伺服器加速卡高階 HDI 板、800G 網通交換器板、車用電子多層板", "cu": "美系 AI 伺服器供應鏈、歐美車用 Tier 1 大廠"}, {"c": "6191", "n": "精成科", "p": 20, "d": "AI 伺服器電源板、高速記憶體板、PC 與車用多層電路板", "cu": "台達電、光寶科、全球伺服器 ODM 與日系車廠"}]}, {"key": "mem", "label": "記憶體", "color": "#6d28d9", "eyebrow": "2026–2028 算力記憶體牆突破", "title": "記憶體：HBM4 垂直堆疊與企業級 SSD 儲存潮", "desc": "大模型推論與長上下文窗口讓「記憶體頻寬與容量」取代算力成為新瓶頸。HBM3e 12Hi 全面放量、HBM4 邁向 2048-bit 超寬介面，同時 AI 資料中心推升大容量企業級 QLC SSD 與 CXL 記憶體池化需求。", "kpis": [{"label": "HBM4 單顆堆疊層數", "val": "12Hi → 16Hi"}, {"label": "HBM4 單顆傳輸頻寬", "val": "逾 2.0 TB/s"}], "count": 29, "top": [{"c": "2451", "n": "創見", "p": 98}, {"c": "2408", "n": "南亞科", "p": 96}, {"c": "4967", "n": "十銓", "p": 96}, {"c": "4973", "n": "廣穎", "p": 96}], "all_stocks": [{"c": "2451", "n": "創見", "p": 98, "d": "工業級 SSD 固態硬碟、伺服器與工控 DRAM 記憶體模組", "cu": "全球工業自動化、醫療儀器、軍工與伺服器客戶"}, {"c": "2408", "n": "南亞科", "p": 96, "d": "DDR5 / DDR4 DRAM 晶片、客製化高頻寬邊緣 AI 記憶體", "cu": "全球伺服器 OEM、PC 品牌廠、網通與消費電子"}, {"c": "4967", "n": "十銓", "p": 96, "d": "DDR5 伺服器/電競記憶體模組、CXL 記憶體擴充模組、工控級 SSD", "cu": "歐美通路市場、資料中心系統整合商、工控設備廠"}, {"c": "4973", "n": "廣穎", "p": 96, "d": "工業級 SSD、高可靠度工控 DRAM 模組、記憶卡與隨身碟", "cu": "歐美日工控與智慧製造客戶、全球通路商"}, {"c": "8271", "n": "宇瞻", "p": 96, "d": "工業級高可靠度 SSD、伺服器與工控 DDR5 記憶體模組、抗硫化記憶體", "cu": "歐美日工控設備商、醫療儀器、網通與伺服器客戶"}, {"c": "5289", "n": "宜鼎", "p": 95, "d": "工業級 DDR5 / CXL 記憶體模組、高耐用企業/工控 SSD、邊緣 AI 運算擴充卡", "cu": "全球工業自動化、醫療、網通、機器人與邊緣 AI 系統大廠"}, {"c": "8299", "n": "群聯", "p": 95, "d": "PCIe Gen5 / Gen6 企業級 SSD 主控晶片、aiDAPTIV+ 邊緣訓練方案", "cu": "美系雲端大廠、企業級儲存品牌、PC OEM"}, {"c": "3260", "n": "威剛", "p": 94, "d": "DDR5 伺服器與電競記憶體模組、企業級與消費級 SSD", "cu": "全球通路市場、資料中心與系統整合商"}, {"c": "8110", "n": "華東", "p": 94, "d": "利基型 DRAM、低功耗行動 DRAM 與客製化記憶體封裝測試服務", "cu": "華邦電（母集團大客戶）、南亞科與國內外記憶體設計廠"}, {"c": "3006", "n": "晶豪科", "p": 92, "d": "利基型 DDR3/DDR4 DRAM、低功耗 LPDDR、MCP 多晶片封裝記憶體", "cu": "全球網通設備、物聯網、穿戴式裝置與電視/機上盒大廠"}, {"c": "3135", "n": "凌航", "p": 92, "d": "AI 伺服器與電競用高速 DDR5 記憶體模組、工控寬溫 SSD 與企業級儲存解決方案", "cu": "歐美電競與系統整合品牌、工控與邊緣 AI 伺服器客戶"}, {"c": "6485", "n": "點序", "p": 92, "d": "高速 SD/UFS/NVMe 快閃記憶體控制晶片、工控與車載儲存主控", "cu": "全球記憶卡與 SSD 模組廠、車載與工控客戶"}, {"c": "8088", "n": "品安", "p": 92, "d": "DDR5 / DDR4 記憶體模組代工、固態硬碟（SSD）與工控儲存產品製造", "cu": "金士頓（Kingston，大股東與主力客戶）、歐美系統廠"}, {"c": "8131", "n": "福懋科", "p": 90, "d": "DRAM 模組組裝、DDR5 / 利基型 DRAM 封裝與晶圓測試、3D 堆疊封裝合作", "cu": "南亞科、美光、全球記憶體模組大廠"}, {"c": "2337", "n": "旺宏", "p": 88, "d": "高容量 NOR Flash、3D NAND、車用與資料中心啟動記憶體", "cu": "任天堂、美系資料中心、車用 Tier 1 大廠"}, {"c": "6531", "n": "愛普*", "p": 85, "d": "VHM（超高頻寬 3D 堆疊記憶體架構）、矽電容（IPC）、IoT RAM", "cu": "AI 加速器新創、晶圓代工先進封裝生態系"}, {"c": "6239", "n": "力成", "p": 82, "d": "高階 DRAM / NAND 封裝測試、面板級扇出型封裝（FOPLP）、HBM 測試", "cu": "美光、鎧俠（Kioxia）、金士頓、美系 AI 晶片廠"}, {"c": "5351", "n": "鈺創", "p": 78, "d": "利基型 DRAM（RPC DRAM／KGDM）、AI 邊緣運算記憶體與 USB4／3D 視覺感測晶片", "cu": "全球網通、工控、消費電子大廠與邊緣 AI 裝置廠"}, {"c": "2344", "n": "華邦電", "p": 76, "d": "CUBE 客製化超高頻寬邊緣 AI 記憶體、NOR Flash、利基型 DRAM", "cu": "邊緣 AI 晶片廠、車用電子、網通與穿戴大廠"}, {"c": "8112", "n": "至上", "p": 68, "d": "三星（Samsung）大中華區核心代理商，代理 HBM、企業級 SSD、伺服器 DRAM 與 NAND", "cu": "台灣 AI 伺服器 ODM、手機品牌、工控與資料中心客戶"}, {"c": "8150", "n": "南茂", "p": 42, "d": "高密度 DRAM 封測、企業與消費級 NAND Flash 封測、高階混合訊號與驅動 IC 封測", "cu": "美光、南亞科、華邦電、群聯與聯詠"}, {"c": "2329", "n": "華泰", "p": 38, "d": "企業級與消費性 NAND Flash／SSD 封裝測試、記憶體模組代工", "cu": "美系 NAND 與 SSD 儲存大廠、全球記憶體模組品牌"}, {"c": "6770", "n": "力積電", "p": 38, "d": "利基型 DRAM／Flash 晶圓代工、AI 邊緣運算 3D WoW（晶圓堆疊）高頻寬記憶體整合", "cu": "愛普*（VHM 3D 堆疊深度夥伴）、全球記憶體 IC 設計商與 AI 新創"}, {"c": "3265", "n": "台星科", "p": 35, "d": "先進晶圓凸塊（Bumping）、覆晶封裝、高速運算與記憶體相關晶圓測試", "cu": "矽格集團、美系區塊鏈/AI 晶片廠與記憶體控制晶片廠"}, {"c": "3443", "n": "創意", "p": 26, "d": "HBM4／HBM3E 客製化基礎裸晶（Base Die）ASIC 設計服務與先進封裝整合", "cu": "美系 CSP、國際三大 HBM 記憶體原廠、美系 AI 晶片商"}, {"c": "3036", "n": "文曄", "p": 24, "d": "全球第一大半導體通路商，代理美光／海力士生態系與資料中心高速記憶體及控制器", "cu": "全球 AI 伺服器 ODM、歐美車廠與工控自動化客戶"}, {"c": "4919", "n": "新唐", "p": 24, "d": "32 位元微控制器（MCU）、伺服器與邊緣 AI 電源管理與 BMS 晶片", "cu": "伺服器 ODM、車用電子、工業與智慧家電大廠"}, {"c": "3711", "n": "日月光投控", "p": 22, "d": "HBM 與高階記憶體 2.5D／3D 封裝整合、系統級封裝（SiP）與高階測試", "cu": "美系 GPU 大廠、三大記憶體原廠、全球 AI 晶片巨頭"}, {"c": "2330", "n": "台積電", "p": 5, "d": "HBM4 先進邏輯基底裸晶（12nm / 5nm / 3nm Base Die）晶圓代工與 3D 整合封裝", "cu": "SK Hynix、美光（Micron）、NVIDIA、美系 CSP 大廠"}]}, {"key": "leo", "label": "低軌衛星", "color": "#0e6e8c", "eyebrow": "2026–2029 太空寬頻與星間光網", "title": "低軌衛星：把網路搬到離地 350 公里的軌道上", "desc": "Starlink 在軌衛星突破 11,200 顆、訂戶達 1,360 萬戶，新一代 V3 單顆容量跳升 10 倍並導入 6 個 400Gbps 星間雷射終端。點擊下方模組透視衛星酬載、雷射終端、太陽能翼與地面用戶端。", "kpis": [{"label": "Starlink 在軌衛星數", "val": "11,200 顆"}, {"label": "新一代 V3 單顆容量", "val": "1 Tbps（10 倍）"}], "count": 45, "top": [{"c": "7915", "n": "廌家", "p": 95}, {"c": "3491", "n": "昇達科", "p": 77}, {"c": "4909", "n": "新復興", "p": 72}, {"c": "7965", "n": "昆桐", "p": 67}], "all_stocks": [{"c": "7915", "n": "廌家", "p": 95, "d": "手機直連衛星用電池模組、電池電路板、高速傳輸線與連接器", "cu": "AST SpaceMobile（獨家直接供應）"}, {"c": "3491", "n": "昇達科", "p": 77, "d": "衛星酬載與地面站波導、濾波器、多工器、正交模態轉換器；星間鏈路元件", "cu": "SpaceX、Amazon Leo、AST SpaceMobile、Intellian"}, {"c": "4909", "n": "新復興", "p": 72, "d": "低軌衛星天線專用高頻鐵氟龍（PTFE）微波通訊板、基地台高頻 PCB", "cu": "美系低軌衛星營運商供應鏈、全球電信基地台與射頻模組大廠"}, {"c": "7965", "n": "昆桐", "p": 67, "d": "衛星本體精密金屬結構件（通訊酬載、電力、推進與熱控系統用）", "cu": "美系低軌衛星營運商（2017 年切入直接供應）"}, {"c": "7717", "n": "萊德光電-KY", "p": 57, "d": "星間雷射終端光放大器用光纖被動元件（光隔離器、泵浦合束器、濾波器）", "cu": "兩家美系低軌衛星營運商（直接出貨）"}, {"c": "3419", "n": "譁裕", "p": 48, "d": "低軌衛星地面相位陣列天線、基地台高增益天線與車用 V2X／5G 天線", "cu": "美系與台灣網通大廠、低軌衛星地面設備商、電信營運商"}, {"c": "2485", "n": "兆赫", "p": 44, "d": "低軌衛星地面接收站低雜訊降頻器（LNB）、數位機上盒與高頻微波通訊元件", "cu": "歐美衛星通訊與寬頻營運商、全球有線電視系統商"}, {"c": "6443", "n": "元晶", "p": 32, "d": "低軌衛星太空級抗輻射太陽能電池片、高效太陽能模組與綠能系統", "cu": "美系低軌衛星巨頭（SpaceX 生態系驗證）、台灣太陽能電站與企業"}, {"c": "3694", "n": "海華", "p": 28, "d": "低軌衛星地面終端無線通訊模組（Wi-Fi 7／BT）、AI 筆電與無人機無線圖傳模組", "cu": "和碩集團、全球筆電大廠、低軌衛星與無人機網通客戶"}, {"c": "6263", "n": "普萊德", "p": 24, "d": "工業級衛星／寬頻回程乙太網路交換器、AIoT 網管設備與光纖 PoE 交換器", "cu": "歐美政府基礎建設、電信與工控系統整合商（自有品牌 PLANET）"}, {"c": "6928", "n": "攸泰科技", "p": 24, "d": "海事與偏鄉多軌低軌衛星強固通訊終端、軍規移動衛星閘道器與地面控制設備", "cu": "歐美低軌衛星通訊整合商、國際遠洋海事與政府應急通訊單位"}, {"c": "2313", "n": "華通", "p": 22, "d": "衛星本體高階電路板（天上板）與用戶終端天線板（地面接收板）", "cu": "SpaceX（主力）、Amazon Leo（天上板主要供應商）"}, {"c": "2455", "n": "全新", "p": 22, "d": "低軌衛星太空級太陽能電池磊晶片（三五族砷化鎵／磷化銦）與高速雷射磊晶", "cu": "美系衛星太陽能電池廠、全球射頻與光通訊元件龍頭"}, {"c": "6517", "n": "保勝光學", "p": 22, "d": "低軌衛星光學通訊與太空遙測大口徑抗輻射玻璃鏡頭元件", "cu": "歐美太空與衛星光學酬載廠、台灣太空中心（TASA）生態系"}, {"c": "2367", "n": "燿華", "p": 20, "d": "低軌衛星地面接收設備電路板；衛星本體板送樣認證中", "cu": "兩家美系低軌衛星客戶（SpaceX 與 Amazon）"}, {"c": "4916", "n": "事欣科", "p": 18, "d": "衛星本體高可靠度線束、AST 次世代衛星通訊模組、地面站工業電腦", "cu": "AST SpaceMobile、SpaceX"}, {"c": "5222", "n": "全訊", "p": 18, "d": "低軌衛星太空級氮化鎵（GaN）高功率微波放大器（SSPA）與毫米波射頻次系統", "cu": "台灣太空中心（TASA）、歐美衛星通訊系統商與國防單位"}, {"c": "5483", "n": "中美晶", "p": 18, "d": "低軌衛星太陽能電源系統與轉投資環球晶／宏捷科之航太化合物半導體生態系", "cu": "歐美衛星能源合作夥伴、台灣與國際綠能及半導體客戶"}, {"c": "6213", "n": "聯茂", "p": 18, "d": "低軌衛星地面接收站與星載通訊專用高頻極低損耗銅箔基板（CCL）", "cu": "美系低軌衛星供應鏈 PCB 大廠、台灣與東南亞高頻板廠"}, {"c": "6278", "n": "台表科", "p": 18, "d": "低軌衛星地面用戶終端主板 SMT 打件與射頻模組精密組裝", "cu": "美系低軌衛星終端製造商、國際網通大廠"}, {"c": "6285", "n": "啟碁", "p": 17, "d": "Starlink 用戶終端（碟型天線、電源、路由器）整機組裝與地面站設備", "cu": "SpaceX（主力獨家代工）、另一家美系低軌客戶"}, {"c": "3481", "n": "群創", "p": 16, "d": "低軌衛星面板級液晶超穎表面平板天線（LC Meta-Surface Antenna）與 FOPLP 封裝", "cu": "美系與歐系低軌衛星營運商、全球面板與封測客戶"}, {"c": "5243", "n": "乙盛-KY", "p": 15, "d": "地面接收設備上蓋、下蓋、支架、散熱片；衛星本體少量內部機構件", "cu": "SpaceX（直接供應）、美系與歐系低軌新客戶"}, {"c": "3665", "n": "貿聯-KY", "p": 14, "d": "低軌衛星地面接收站高耐候戶外電源線束、高速訊號線與閘道站連接組件", "cu": "美系低軌衛星龍頭（SpaceX Starlink）、美系雲端與車廠"}, {"c": "5457", "n": "宣德", "p": 14, "d": "低軌衛星地面接收終端防水連接器、耐候電源與資料傳輸線束", "cu": "美系低軌衛星營運商（Starlink 等）、北美系統組裝廠"}, {"c": "3105", "n": "穩懋", "p": 12, "d": "相位陣列天線用砷化鎵／氮化鎵功率放大器（PA）與低雜訊放大器（LNA）代工", "cu": "經美系射頻晶片設計廠供貨 SpaceX 等多星系"}, {"c": "6526", "n": "達發", "p": 12, "d": "衛星地面寬頻乙太網路晶片、高精度多星系衛星定位晶片（GNSS）、低軌通訊晶片", "cu": "美系低軌衛星生態系、全球穿戴式與車載衛星定位品牌廠"}, {"c": "6209", "n": "今國光", "p": 10, "d": "低軌衛星光學感測與光學鏡片元件、遠紅外線高耐候光學鍍膜", "cu": "歐美太空與衛星光學次系統廠、無人機系統商"}, {"c": "6412", "n": "群電", "p": 10, "d": "Starlink 用戶終端電源供應器（PoE / 室外防水電源）", "cu": "SpaceX（Starlink 終端主力電源供應商）"}, {"c": "2355", "n": "敬鵬", "p": 8, "d": "低軌衛星地面用戶終端高頻電路板、網通與衛星通訊多層 PCB", "cu": "美系低軌衛星營運商與國際網通設備大廠"}, {"c": "3221", "n": "台嘉碩", "p": 7.5, "d": "客製化三工器、高功率陶瓷濾波器、地面站石英振盪器", "cu": "低軌客戶約 5–6 家，其中 3 家已量產"}, {"c": "1582", "n": "信錦", "p": 7, "d": "地面終端 EMI 遮蔽降噪蓋、天線件、支架；衛星本體強固機構件開發中", "cu": "SpaceX（經子公司陸合直接供應）"}, {"c": "4912", "n": "聯德控股-KY", "p": 7, "d": "用戶終端碟型天線機構件、散熱器、精密沖壓件", "cu": "SpaceX（Starlink 終端沖壓件）"}, {"c": "2383", "n": "台光電", "p": 6, "d": "衛星電路板與用戶終端天線用超低損耗銅箔基板（M7 升 M8 級、低釋氣樹脂）", "cu": "經華通等板廠供應 SpaceX（低軌 CCL 全球市占估約七成）"}, {"c": "6190", "n": "萬泰科", "p": 6, "d": "Starlink 用戶終端電源線、連接線、戶外耐候高速網路線", "cu": "SpaceX（已升格為一階直接供應商）"}, {"c": "2301", "n": "光寶科", "p": 5, "d": "低軌衛星用戶終端室外耐候防水電源供應器、高效率 PoE 供電模組", "cu": "SpaceX（Starlink 地面終端主要電源供應商）"}, {"c": "6271", "n": "同欣電", "p": 5, "d": "衛星本體高頻射頻模組封裝測試、高導熱陶瓷電路板", "cu": "美系射頻晶片廠與低軌衛星大廠"}, {"c": "3152", "n": "璟德", "p": 4, "d": "Ka / Ku 頻段射頻元件、LTCC 低溫共燒陶瓷濾波器與天線陣列", "cu": "三大低軌衛星營運商、地面站與手機直連生態鏈"}, {"c": "6426", "n": "統新", "p": 3.5, "d": "星間雷射終端用窄帶濾光片、衛星太陽能電池抗輻射鍍膜代工", "cu": "萊德光電-KY（星間雷射元件廠）"}, {"c": "2317", "n": "鴻海", "p": 3, "d": "低軌衛星地面接收終端零組件、衛星通訊系統組裝與 B5G 實驗衛星研發", "cu": "美系低軌衛星營運商與國際電信衛星系統整合商"}, {"c": "3289", "n": "宜特", "p": 3, "d": "太空環境可靠性驗證（輻射測試、熱真空循環、發射振動測試）", "cu": "台美晶片設計廠、記憶體控制晶片與石英元件業者"}, {"c": "8289", "n": "泰藝", "p": 3, "d": "低軌衛星終端設備用高階石英振盪器（OCXO / TCXO / XO）", "cu": "美系低軌衛星客戶（要求非台灣製造產地）"}, {"c": "3504", "n": "揚明光", "p": 2.2, "d": "低軌衛星光學鏡頭（已量產出貨）、取像與微投影光機", "cu": "美系低軌衛星客戶"}, {"c": "3023", "n": "信邦", "p": 1.2, "d": "星間雷射通訊模組太空端線束、國防與航太高階線束與機櫃", "cu": "歐洲衛星航太與雷射通訊模組次系統廠"}, {"c": "2412", "n": "中華電", "p": 0.5, "d": "OneWeb 低軌衛星台灣代理、SES 中軌衛星服務、地面閘道站營運", "cu": "Eutelsat OneWeb、SES、台灣政府與企業客戶"}]}, {"key": "osat", "label": "封裝測試", "color": "#e11d48", "eyebrow": "2026–2028 後摩爾時代系統級整合", "title": "封裝測試：CoWoS、FOPLP 與高功耗測試介面", "desc": "先進製程微縮逼近物理極限，2.5D/3D 異質整合（CoWoS-L、SoIC、FOPLP 面板級封裝）成為延續算力倍增的核心。同時單顆 AI 晶片功耗突破千瓦，推升老化測試（Burn-in）時間與高頻探針卡用量暴增。", "kpis": [{"label": "晶圓代工 CoWoS 月產能", "val": "逾 10 萬片"}, {"label": "封裝載板尺寸演進", "val": "3.3× → 5.5× 光罩"}], "count": 48, "top": [{"c": "2441", "n": "超豐", "p": 100}, {"c": "8150", "n": "南茂", "p": 100}, {"c": "3265", "n": "台星科", "p": 95}, {"c": "6830", "n": "汎銓", "p": 95}], "all_stocks": [{"c": "2441", "n": "超豐", "p": 100, "d": "覆晶封裝（Flip Chip）、晶圓級封裝（WLP）、高功率電源管理與車用邏輯封測", "cu": "瑞昱、聯發科、矽力*-KY、國內外 IC 設計大廠"}, {"c": "8150", "n": "南茂", "p": 100, "d": "DDR5/NAND 記憶體封測、高階 OLED 面板驅動 IC 封測（COF/COG）、混合訊號測試", "cu": "美光、南亞科、華邦電、聯詠與群聯"}, {"c": "3265", "n": "台星科", "p": 95, "d": "先進晶圓凸塊（Bumping）、覆晶封裝（Flip Chip）、3nm/5nm HPC 晶圓測試", "cu": "美系 HPC/AI 晶片設計廠、矽格集團與網通大廠"}, {"c": "6830", "n": "汎銓", "p": 95, "d": "半導體先進製程（2nm／1.4nm）與 CoWoS／矽光子材料分析（MA）、故障分析（FA）", "cu": "台積電、Intel、Samsung、美系 AI 晶片大廠與日本半導體廠"}, {"c": "6525", "n": "捷敏-KY", "p": 94, "d": "功率半導體（MOSFET／IGBT／SiC／GaN）專業封裝測試代工", "cu": "全球前十大功率半導體 IDM（Infineon、Vishay、Onsemi 等）與台系 MOSFET 廠"}, {"c": "7734", "n": "印能科技", "p": 94, "d": "CoWoS／SoIC／FOPLP 先進封裝專用高壓除泡烤箱（VPA）與翹曲抑制系統（全球市占逾八成）", "cu": "台積電、日月光投控、Amkor、美光等全球一線先進封裝廠"}, {"c": "8131", "n": "福懋科", "p": 92, "d": "DRAM 記憶體封裝測試與模組組裝（台塑集團南亞科核心封測夥伴）", "cu": "南亞科與國際記憶體大廠"}, {"c": "8110", "n": "華東", "p": 90, "d": "DRAM 記憶體封裝測試代工（華新麗華集團旗下專業記憶體封測廠）", "cu": "華邦電、南亞科與國際利基型記憶體大廠"}, {"c": "3372", "n": "典範", "p": 88, "d": "邏輯 IC、微控制器（MCU）、車用與工控功率元件專業封裝代工", "cu": "台灣與國際 MCU、類比 IC 與記憶體控制晶片設計商"}, {"c": "3374", "n": "精材", "p": 88, "d": "3D 感測晶圓級尺寸封裝（WLCSP）、12 吋晶圓測試（CP）與車用影像感測封裝", "cu": "台積電（大股東與核心測試外包夥伴）、蘋果供應鏈"}, {"c": "6548", "n": "長科*", "p": 88, "d": "高密度 QFN 蝕刻導線架、車用功率導線架、先進封裝用金屬載板", "cu": "日月光投控、安靠（Amkor）、英飛凌、恩智浦"}, {"c": "2351", "n": "順德", "p": 86, "d": "電動車 IGBT / SiC 功率模組導線架、AI 伺服器穩壓器與電源導線架、高密度蝕刻導線架", "cu": "英飛凌（Infineon）、意法半導體（STM）、安森美（Onsemi）、恩智浦、威世"}, {"c": "6877", "n": "鏵友益", "p": 86, "d": "先進封裝（CoWoS／FOPLP）晶圓級／面板級自動光學檢測（AOI）與智慧自動化搬運設備", "cu": "台積電、日月光投控與台灣面板級封裝大廠"}, {"c": "5285", "n": "界霖", "p": 84, "d": "車用與工控功率半導體（IGBT／SiC／GaN）高散熱異型導線架", "cu": "Infineon、Onsemi、STMicroelectronics、Mitsubishi 等國際功率半導體 IDM"}, {"c": "6271", "n": "同欣電", "p": 82, "d": "車用 CMOS 影像感測器（CIS）封測、低軌衛星與 800G 光通訊高頻模組封裝", "cu": "安森美（Onsemi）、豪威（OmniVision）、美系低軌衛星與光通訊大廠"}, {"c": "6552", "n": "易華電", "p": 82, "d": "驅動 IC 專用薄膜覆晶封裝基板（COF Tape）與 Micro LED／先進封裝軟性載板", "cu": "聯詠、瑞鼎、天鈺、奇景及全球面板驅動 IC 封測廠"}, {"c": "6187", "n": "萬潤", "p": 80, "d": "CoWoS 先進封裝底部填充點膠機（Underfill）、散熱片貼合機、晶圓級 AOI 光學檢測設備", "cu": "台積電（CoWoS 核心設備主力）、日月光投控、國際封測大廠"}, {"c": "7769", "n": "鴻勁", "p": 78, "d": "AI GPU／ASIC 先進封裝系統級測試（SLT）分選機、高精度主動式溫控（ATC）系統", "cu": "京元電子、日月光投控、Amkor、美系 GPU／ASIC 設計龍頭"}, {"c": "8027", "n": "鈦昇", "p": 78, "d": "先進封裝雷射標記／開槽／切割機、電漿清洗機與玻璃基板（TGV）雷射改質設備", "cu": "台積電、日月光投控、Intel 與全球高階封測廠"}, {"c": "8070", "n": "長華*", "p": 78, "d": "半導體封裝材料（環氧樹脂 EMC、導線架、載板）通路龍頭，並控股長科*與易華電", "cu": "日月光投控、台積電、力成、長電與全球一線封測廠"}, {"c": "3580", "n": "友威科", "p": 76, "d": "先進封裝（CoWoS／FOPLP）水平電漿蝕刻機（除膠渣／表面改質）與 EMI 濺鍍代工", "cu": "台積電、日月光投控、全球先進封裝與載板廠"}, {"c": "6261", "n": "久元", "p": 76, "d": "半導體 IC 測試代工、光電與感測元件挑揀切割設備及自製測試機台", "cu": "台灣與國際 IC 設計廠、CIS／光學感測與功率半導體廠"}, {"c": "3455", "n": "由田", "p": 74, "d": "先進封裝（CoWoS／FOPLP）RDL 黃光製程 AOI 自動光學檢測設備與高階載板檢測機", "cu": "台積電、日月光投控、欣興與南電"}, {"c": "6515", "n": "穎崴", "p": 73, "d": "高頻高速同軸測試座（Coaxial Socket）、主動式溫控系統（HEATCon）、垂直探針卡", "cu": "NVIDIA、AMD、博通、Marvell、台積電"}, {"c": "6223", "n": "旺矽", "p": 72.7, "d": "VPC 垂直探針卡、MEMS 微機電探針卡、光電與高低溫工程測試機台", "cu": "NVIDIA、AMD、聯發科、全球主要晶圓代工廠"}, {"c": "6664", "n": "群翊", "p": 72, "d": "先進封裝（FOPLP／CoWoS）與玻璃基板專用自動乾燥、塗佈與高精密烘烤設備", "cu": "台積電、日月光投控、欣興、景碩與全球封測載板廠"}, {"c": "6510", "n": "精測", "p": 68, "d": "高層數晶圓測試板（Load Board）、AI 晶片混針探針卡、老化測試板", "cu": "美系 GPU 大廠、聯發科、高通、美系雲端大廠"}, {"c": "3581", "n": "博磊", "p": 66, "d": "先進封裝晶圓植球機、雷射切割設備與高階 IC 測試介面治具", "cu": "日月光投控、力成、京元電子及全球封測廠"}, {"c": "6789", "n": "采鈺", "p": 58, "d": "晶圓級彩色濾光膜、微透鏡光學封裝加工（CIS）與矽光子微光學封裝", "cu": "台積電、Sony／OmniVision 生態系、美系旗艦手機與車用大廠"}, {"c": "2329", "n": "華泰", "p": 55, "d": "NAND Flash／企業級 SSD 記憶體封裝測試與 AI 伺服器主板代工", "cu": "美系儲存大廠、全球 NAND 與伺服器品牌"}, {"c": "8114", "n": "振樺電", "p": 48, "d": "AI GPU 高功耗老化測試機台（Burn-in）核心運算控制模組、半導體測試自動化系統", "cu": "美系 AI GPU 絕對龍頭（測試設備核心供應鏈）、國際封測設備商"}, {"c": "6683", "n": "雍智科技", "p": 45, "d": "高速 IC 測試載板（Load Board）、高溫老化測試板（Burn-in Board）、探針卡", "cu": "聯發科、瑞昱、世芯-KY、美系 AI 晶片廠"}, {"c": "6451", "n": "訊芯-KY", "p": 42, "d": "CPO 光電共封裝模組、800G 高速光收發器 SiP 系統級封裝", "cu": "博通（Broadcom）、美系網通與光通訊晶片大廠"}, {"c": "3587", "n": "閎康", "p": 38, "d": "超微米材料分析（MA）、故障分析（FA）、可靠度測試（RA）", "cu": "台積電、日本 Rapidus、三星、NVIDIA"}, {"c": "2449", "n": "京元電子", "p": 36, "d": "AI GPU 與 ASIC 晶圓測試（CP）、成品測試（FT）與高功耗預燒老化測試", "cu": "NVIDIA、AMD、博通、聯發科、Google"}, {"c": "2360", "n": "致茂", "p": 34, "d": "AI GPU／ASIC 系統級測試（SLT）設備與先進封裝量測機台", "cu": "NVIDIA、AMD、台積電、日月光投控、京元電子"}, {"c": "3289", "n": "宜特", "p": 32, "d": "材料分析（MA）、故障分析（FA）、可靠度驗證（RA）、CoWoS 結構檢測", "cu": "台積電、NVIDIA、AMD、全球 IC 設計與材料廠"}, {"c": "6257", "n": "矽格", "p": 28, "d": "AI 邊緣運算晶片、高速網通交換晶片、車用與低軌衛星測試", "cu": "聯發科、瑞昱、美系網通與低軌衛星晶片廠"}, {"c": "3264", "n": "欣銓", "p": 24, "d": "晶圓測試（CP）、車用微控制器測試、AI 邊緣運算與網通晶片測試", "cu": "TI、NXP、STMicro、聯發科、美系網通大廠"}, {"c": "6217", "n": "中探針", "p": 24, "d": "AI 晶片高頻老化測試座探針（Test Socket Pin）、高電流微間距測試探針", "cu": "台灣封測與測試介面大廠（穎崴、精測生態鏈）、國際封測廠"}, {"c": "3030", "n": "德律", "p": 22, "d": "半導體先進封裝晶圓級／封裝級自動光學檢測（AOI）與 3D X-Ray 檢測設備", "cu": "台灣與東南亞先進封測大廠、高階車電與伺服器廠"}, {"c": "6239", "n": "力成", "p": 18, "d": "面板級扇出型封裝（FOPLP）、2.5D/3D 堆疊封裝、HBM 與企業級 SSD 封測", "cu": "美系 AI 晶片廠、AMD、美光、鎧俠"}, {"c": "6770", "n": "力積電", "p": 18, "d": "2.5D 矽中介層（Silicon Interposer）代工、3D WoW（Wafer-on-Wafer）晶圓級異質堆疊", "cu": "國際 AI 晶片廠、愛普*及台灣先進封裝生態系夥伴"}, {"c": "6147", "n": "頎邦", "p": 16, "d": "晶圓級晶片尺寸封裝（WLCSP）、RDL 重分布層、金凸塊（Gold Bumping）", "cu": "Qorvo、Skyworks、聯詠、奇景"}, {"c": "3711", "n": "日月光投控", "p": 15, "d": "VIPack 先進封裝平台（FOCoS、2.5D/3D IC）、CoWoS 後段封裝與高階測試", "cu": "NVIDIA、AMD、博通、高通、蘋果"}, {"c": "2330", "n": "台積電", "p": 11, "d": "CoWoS-S / CoWoS-L 2.5D 封裝、SoIC 3D 無凸塊混合鍵合、COUPE 矽光子異質封裝", "cu": "NVIDIA、AMD、Broadcom、Apple、Marvell"}, {"c": "2409", "n": "友達", "p": 8, "d": "面板級先進封裝（FOPLP）與玻璃基板薄膜重佈線（RDL）製程代工合作", "cu": "美歐與台灣半導體封測與 AI 晶片生態系夥伴"}, {"c": "3481", "n": "群創", "p": 4, "d": "Chip-First 與 RDL-First 面板級扇出型封裝（FOPLP，玻璃基板大面積封裝）", "cu": "美系低軌衛星大廠、歐美 IDM 功率半導體廠"}]}, {"key": "pas", "label": "被動元件", "color": "#b45309", "eyebrow": "2026–2028 AI 伺服器高容值與大電流基石", "title": "被動元件：高容值 MLCC、鉭質電容與一體成形電感", "desc": "AI 伺服器單機功耗突破千瓦，GPU 核心供電（Vcore）需要極低雜訊與瞬時大電流響應，帶動單台 AI 伺服器高容值 MLCC 用量暴增至 1.5–2 萬顆（為一般伺服器 5 倍），晶片電感與導電高分子鉭質電容全面升級。", "kpis": [{"label": "單台 AI 伺服器 MLCC 用量", "val": "15,000–20,000 顆"}, {"label": "AI 伺服器被動元件產值", "val": "倍增至 3 倍以上"}], "count": 29, "top": [{"c": "3042", "n": "晶技", "p": 98}, {"c": "3090", "n": "日電貿", "p": 98}, {"c": "6175", "n": "立敦", "p": 98}, {"c": "2472", "n": "立隆電", "p": 96}], "all_stocks": [{"c": "3042", "n": "晶技", "p": 98, "d": "AI 伺服器高頻差分石英振盪器（Differential XO）、車用石英元件、Wi-Fi 7 時脈元件", "cu": "NVIDIA 生態系、蘋果、美系 CSP 伺服器廠與歐美車廠"}, {"c": "3090", "n": "日電貿", "p": 98, "d": "日韓一線大廠高容值 MLCC、導電高分子鉭質電容、伺服器電源電容通路", "cu": "廣達、緯穎、鴻海、台達電等台灣所有 AI 伺服器 ODM 與電源廠"}, {"c": "6175", "n": "立敦", "p": 98, "d": "高壓/中高壓化成鋁箔、固液混合電容用高階鋁箔（鋁電解電容最關鍵上游材料）", "cu": "立隆電（母公司）、日系與台系一線鋁質電解電容大廠"}, {"c": "2472", "n": "立隆電", "p": 96, "d": "固液混合鋁電解電容、伺服器電源高壓大容值鋁電解電容", "cu": "台達電、光寶科、全球車用電控與電源大廠"}, {"c": "3152", "n": "璟德", "p": 96, "d": "Wi-Fi 7 高頻 LTCC 濾波器/雙工器、低軌衛星 Ka/Ku 頻段天線陣列、5G 射頻模組", "cu": "高通、聯發科、博通與全球網通及低軌衛星大廠"}, {"c": "6449", "n": "鈺邦", "p": 96, "d": "晶片型導電高分子固態電容（CAP / V-Chip）、AI 伺服器與加速卡穩壓電容", "cu": "NVIDIA 供應鏈、華碩、技嘉、廣達、緯創"}, {"c": "3221", "n": "台嘉碩", "p": 95, "d": "表面聲波濾波器（SAW）、低軌衛星高功率陶瓷濾波器、車用與網通時脈元件", "cu": "美系低軌衛星客戶、歐美車用電子與全球網通設備廠"}, {"c": "2428", "n": "興勤", "p": 94, "d": "溫度感測器（NTC 熱敏電阻）、過電壓保護（Varistor）、AI 電源保護元件", "cu": "台達電、光寶科、歐美車用與工業大廠"}, {"c": "2484", "n": "希華", "p": 94, "d": "石英晶體、車用與 5G／低軌衛星高穩度石英振盪器（TCXO／VCXO）", "cu": "全球網通設備大廠、歐美日車廠、Wi-Fi 7 與衛星終端廠"}, {"c": "3624", "n": "光頡", "p": 94, "d": "高精度薄膜電阻（Thin Film）、車規電流感測電阻、AI 伺服器高精密電阻", "cu": "歐美汽車電子大廠、AI 伺服器電源廠、高階量測儀器商"}, {"c": "5328", "n": "華容", "p": 94, "d": "高壓金屬化塑膠薄膜電容器（Film Capacitor）、儲能與資料中心電源濾波電容", "cu": "國內外電源供應器大廠、儲能逆變器與工業變頻器廠"}, {"c": "6862", "n": "三集瑞-KY", "p": 94, "d": "AI 伺服器 GPU 主板用 TLVR 電感、車用高耐溫一體成型電感與高頻電感", "cu": "NVIDIA 供應鏈、廣達、鴻海、緯穎、歐美新能源車廠"}, {"c": "8289", "n": "泰藝", "p": 94, "d": "高階恆溫石英振盪器（OCXO）、低軌衛星與 5G／AI 資料中心高速時脈元件", "cu": "美系低軌衛星商、全球電信基地台與 AI 伺服器網通廠"}, {"c": "3236", "n": "千如", "p": 92, "d": "車用與工業級功率電感、晶片電感、濾波器與高壓磁性元件", "cu": "歐美汽車 Tier 1、工業自動化、電源與 AI 網通設備商"}, {"c": "6155", "n": "鈞寶", "p": 92, "d": "多層晶片磁珠、繞線式功率電感、EMI 電磁干擾濾波器與車用電感", "cu": "全球網通設備、伺服器主板、車用電子與消費電子廠"}, {"c": "6173", "n": "信昌電", "p": 92, "d": "高電壓/高容值大尺寸 MLCC（1206 以上）、大功率晶片電阻、介電陶瓷粉末", "cu": "AI 伺服器電源大廠、電動車充電樁、低軌衛星地面設備"}, {"c": "8042", "n": "金山電", "p": 92, "d": "AI 伺服器與電源用固態電容、固液混合鋁質電解電容與車用高耐溫電容", "cu": "台達電、光寶科、群電、全球電源供應器與伺服器大廠"}, {"c": "3357", "n": "臺慶科", "p": 90, "d": "AI 伺服器大電流 TLVR 電感、車用共模濾波器、網路變壓器與一體成型電感", "cu": "美系 AI 伺服器 ODM、全球網通設備廠、歐美車用 Tier 1 大廠"}, {"c": "2375", "n": "凱美", "p": 88, "d": "高壓鋁質電解電容、晶片電阻、伺服器與工業散熱風扇", "cu": "國巨集團全球通路、伺服器電源廠與歐美工控客戶"}, {"c": "2478", "n": "大毅", "p": 88, "d": "合金低阻值電流感測電阻、高功率抗突波晶片電阻、TVS 保護元件", "cu": "台達電、全球電源供應器大廠、伺服器 ODM 與車用客戶"}, {"c": "2492", "n": "華新科", "p": 88, "d": "高容值 MLCC、低阻值電流感測電阻、低軌衛星與 5G 射頻濾波器", "cu": "全球伺服器 ODM、網通設備與車用電子廠"}, {"c": "8043", "n": "蜜望實", "p": 88, "d": "太陽誘電（Taiyo Yuden）台灣核心代理商，代理 AI 伺服器與車用高階 MLCC 及電感", "cu": "台灣 AI 伺服器 ODM、車電廠、網通與工業電腦大廠"}, {"c": "8121", "n": "越峰", "p": 88, "d": "高頻低損耗軟性鐵氧磁鐵芯（電感核心材料）、N 型高純度碳化矽（SiC）粉體", "cu": "全球一線電感大廠、AI 伺服器電源與車用磁性元件供應鏈"}, {"c": "6127", "n": "九豪", "p": 86, "d": "晶片電阻用氧化鋁陶瓷基板、車用高功率氮化鋁散熱陶瓷基板與光通訊基板", "cu": "國巨、華新科、大毅等全球主要晶片電阻廠與光通訊大廠"}, {"c": "6284", "n": "佳邦", "p": 86, "d": "一體成形大電流功率電感（Molding Choke）、高頻電感、車用與 AI 伺服器保護元件", "cu": "全球伺服器 ODM、網通設備廠、電動車 Tier 1 大廠"}, {"c": "6207", "n": "雷科", "p": 74, "d": "被動元件雷射修阻／切割設備、SMD 捲裝材料與先進封裝 CoWoS 雷射設備代理", "cu": "國巨*、華新科、台積電先進封裝供應鏈、全球被動元件廠"}, {"c": "2327", "n": "國巨*", "p": 72, "d": "高容值 MLCC、導電高分子鉭質電容（全球市占第一）、TLVR 電感、晶片電阻", "cu": "NVIDIA、美系四大 CSP、歐美車用 Tier 1"}, {"c": "3026", "n": "禾伸堂", "p": 62, "d": "高電壓/大尺寸 MLCC、車規與 AI 伺服器電源用利基型 MLCC、被動元件代理", "cu": "全球電源供應器大廠、電動車 Tier 1、網通與工業客戶"}, {"c": "8163", "n": "達方", "p": 28, "d": "MLCC 積層陶瓷電容、功率電感、AI 筆電鍵盤與綠能 E-Bike 電控整合", "cu": "全球前五大筆電品牌、歐美 E-Bike 品牌、伺服器與網通廠"}]}, {"key": "thm", "label": "散熱", "color": "#dc2626", "eyebrow": "2026–2028 千瓦級熱管理革命", "title": "散熱：從 3D VC 氣冷跨入兩相液冷與浸沒式時代", "desc": "單顆 AI 晶片熱設計功耗（TDP）從 700W 飆升至 1,400W 以上，傳統氣冷風扇已達物理散熱極限。水冷冷板（Cold Plate）、機櫃分歧管（Manifold）、CDU 冷卻分配單元與無滴漏快接頭（UQD）成為資料中心剛需。", "kpis": [{"label": "單顆 AI 晶片熱功耗", "val": "1,000–1,400 W"}, {"label": "單櫃液冷散熱產值", "val": "約 8–10 萬美元"}], "count": 31, "top": [{"c": "6591", "n": "動力-KY", "p": 92}, {"c": "3071", "n": "協禧", "p": 88}, {"c": "3324", "n": "雙鴻", "p": 81}, {"c": "3653", "n": "健策", "p": 79.4}], "all_stocks": [{"c": "6591", "n": "動力-KY", "p": 92, "d": "高階 GPU 顯示卡散熱風扇、AI 伺服器與邊緣運算高靜壓風扇、車用風扇", "cu": "微星、技嘉、華碩、艾維克等全球一線顯示卡與伺服器品牌"}, {"c": "3071", "n": "協禧", "p": 88, "d": "高轉速對轉伺服器散熱風扇、工業設備與車用無刷直流（BLDC）風扇、散熱模組", "cu": "全球網通設備大廠、工業電腦、車用與伺服器客戶"}, {"c": "3324", "n": "雙鴻", "p": 81, "d": "GPU/CPU 水冷板、機櫃分歧管（Manifold）、CDU 冷卻分配單元、快接頭", "cu": "NVIDIA 生態系、美系 CSP 大廠、超微（Supermicro）"}, {"c": "3653", "n": "健策", "p": 79.4, "d": "伺服器高階均熱片（Heat Spreader）、微水道水冷蓋板、ILM 扣件", "cu": "AMD、Intel、NVIDIA 與雲端自研晶片大廠"}, {"c": "3017", "n": "奇鋐", "p": 68, "d": "水冷冷板、機櫃分歧管、CDU、3D VC 均熱板、高靜壓伺服器風扇", "cu": "美系四大 CSP、NVIDIA 生態系與全球伺服器 ODM"}, {"c": "6698", "n": "旭暉應材", "p": 58, "d": "AI 伺服器／高階手機超薄均熱片（VC）、散熱片蝕刻加工與 OLED 精密金屬遮罩", "cu": "台灣一線散熱模組大廠、全球智慧手機與伺服器品牌"}, {"c": "6275", "n": "元山", "p": 52, "d": "高靜壓伺服器散熱風扇、液冷散熱模組、歐美車用電子散熱風扇", "cu": "歐美汽車 Tier 1 大廠、網通設備與伺服器系統商"}, {"c": "3305", "n": "昇貿", "p": 46, "d": "AI 伺服器與先進封裝專用低溫錫膏、均熱片／水冷模組高導熱焊錫材料與銀漿", "cu": "NVIDIA 供應鏈 ODM、台灣散熱模組廠（奇鋐／雙鴻等）、封測與載板廠"}, {"c": "6230", "n": "尼得科超眾", "p": 45, "d": "AI 伺服器水冷板模組、3D VC 均熱板、CDU 冷卻分配單元零組件", "cu": "Supermicro、日系與美系雲端資料中心客戶"}, {"c": "7769", "n": "鴻勁", "p": 45, "d": "高功耗 AI 晶片測試用主動式液冷／冷媒溫控系統（ATC 4／ATC 5 系列，支援達 10kW 散熱）", "cu": "NVIDIA、美系四大 CSP 與一線封測廠測試產線"}, {"c": "3013", "n": "晟銘電", "p": 44, "d": "水冷 AI 伺服器機櫃（Rack）、水對氣 Sidecar 散熱機箱、分歧管機構件", "cu": "廣達、美系四大 CSP 與大型伺服器 ODM 廠"}, {"c": "2421", "n": "建準", "p": 42, "d": "AI 伺服器高靜壓對轉散熱風扇、CDU 散熱模組與馬達泵浦", "cu": "NVIDIA 供應鏈、美系 CSP 大廠、全球伺服器與網通品牌"}, {"c": "8996", "n": "高力", "p": 42, "d": "CDU 冷卻分配單元整機、機櫃不鏽鋼分歧管（Manifold）、板式熱交換器", "cu": "美系液冷系統大廠（Vertiv 等）、超微（Supermicro）、Bloom Energy"}, {"c": "6117", "n": "迎廣", "p": 36, "d": "液冷 AI 伺服器機櫃系統組裝、高氣流散熱機殼、水冷排整合機構", "cu": "美系伺服器品牌廠、AI 算力中心與系統整合商"}, {"c": "8210", "n": "勤誠", "p": 34, "d": "AI 伺服器液冷機櫃系統（Rack）、浸沒式水冷機箱與高密度伺服器機殼", "cu": "美系四大 CSP、NVIDIA 生態系 ODM、美系雲端資料中心"}, {"c": "2436", "n": "偉詮電", "p": 32, "d": "AI 伺服器高轉速散熱風扇三相無刷馬達驅動 IC（市占全球領先）與 USB PD 晶片", "cu": "奇鋐、建準、台達電、雙鴻及全球散熱風扇大廠"}, {"c": "3693", "n": "營邦", "p": 32, "d": "AI 儲存伺服器機箱、浸沒式液冷（Immersion Cooling）機櫃與高階伺服器準系統", "cu": "美系雲端大廠、AI 算力中心、儲存伺服器品牌"}, {"c": "6805", "n": "富世達", "p": 32, "d": "UQD 無滴漏水冷快速接頭、伺服器導軌、折疊手機精密轉軸", "cu": "奇鋐集團、美系 CSP 大廠、非蘋折疊手機品牌"}, {"c": "3338", "n": "泰碩", "p": 30, "d": "AI 伺服器水冷冷板、3D VC 均熱板、車用電子散熱模組", "cu": "中系與美系伺服器大廠、比亞迪等車用客戶"}, {"c": "2233", "n": "宇隆", "p": 28, "d": "AI 伺服器液冷系統高精密快接頭（UQD／NVQD）加工製造與車用／氫能精密金屬件", "cu": "美系液冷散熱龍頭、台系散熱模組廠、Bosch 等車用 Tier 1"}, {"c": "3483", "n": "力致", "p": 28, "d": "AI 伺服器水冷板模組、浸沒式冷卻系統（Immersion）、超薄均溫板與風扇", "cu": "美系與台系伺服器品牌廠、一線筆電大廠"}, {"c": "3032", "n": "偉訓", "p": 26, "d": "AI 伺服器水冷機櫃（Rack）、高瓦數電源機構與電競水冷機殼", "cu": "美系雲端大廠、國際伺服器 ODM 與全球電競品牌"}, {"c": "2486", "n": "一詮", "p": 24, "d": "高導熱金屬複合材料均熱片（Metal TIM / Heat Spreader）、半導體導線架", "cu": "晶圓代工龍頭、美系 AI 晶片廠、封測大廠"}, {"c": "4569", "n": "六方科-KY", "p": 24, "d": "AI 伺服器液冷系統精密快接頭（UQD）與不鏽鋼流體接頭精密加工件", "cu": "美系液冷散熱大廠、台灣散熱模組廠與歐美車電客戶"}, {"c": "4566", "n": "時碩工業", "p": 20, "d": "AI TPU／GPU 伺服器液冷散熱快接頭（UQD）、L 型彎頭、液冷板精密金屬零件（2026Q3 全量產）", "cu": "美系 CSP TPU 伺服器散熱供應鏈、全球一線液冷模組大廠"}, {"c": "2354", "n": "鴻準", "p": 18, "d": "AI 伺服器紫銅微水道冷板、鏟齒（Skiving）散熱片、水冷機櫃金屬機殼", "cu": "鴻海集團、NVIDIA 生態鏈、日系遊戲機大廠"}, {"c": "6125", "n": "廣運", "p": 18, "d": "兩相浸沒式冷卻系統（Two-Phase Immersion）、水對水/水對氣 CDU、液冷整機櫃", "cu": "台灣與東南亞資料中心、半導體廠與伺服器系統整合商"}, {"c": "4551", "n": "智伸科", "p": 14, "d": "AI 伺服器水冷系統無滴漏快接頭（UQD）精密金屬零組件、液冷系統閥件", "cu": "美系 AI 伺服器液冷大廠與全球散熱模組領導廠商"}, {"c": "2301", "n": "光寶科", "p": 12, "d": "機櫃級液冷 CDU（冷卻分配單元）、水對氣 Sidecar 散熱系統、AI 機櫃電源與 BBU", "cu": "美系四大 CSP、NVIDIA 推薦供應商名單（RVL）"}, {"c": "2308", "n": "台達電", "p": 12, "d": "機櫃級/機房級液冷 CDU、冷板模組、高效率無刷散熱風扇", "cu": "NVIDIA、美系四大 CSP、全球資料中心系統商"}, {"c": "3533", "n": "嘉澤", "p": 10, "d": "UQD 無滴漏液冷快速接頭、伺服器 CPU/GPU 插槽與高速連接器", "cu": "NVIDIA 供應鏈、Intel、AMD 與全球伺服器 ODM"}]}, {"key": "icd", "label": "IC 設計", "color": "#4f46e5", "eyebrow": "2026–2028 算力晶片與高速傳輸大腦", "title": "IC 設計：客製化 AI ASIC、高速傳輸與電源管理", "desc": "四大雲端服務商（CSP）為降低對單一 GPU 的依賴並優化推論成本，全力投入自研 AI ASIC 晶片，帶動客製化矽智財（IP）與設計服務暴增；同時 PCIe Gen6、USB4 與多相電源管理 IC 迎來規格大升級。", "kpis": [{"label": "雲端 ASIC 市場年複合成長", "val": "逾 40%"}, {"label": "先進製程開案節點", "val": "3nm → 2nm"}], "count": 42, "top": [{"c": "3529", "n": "力旺", "p": 100}, {"c": "6643", "n": "M31", "p": 100}, {"c": "6411", "n": "晶焱", "p": 96}, {"c": "6756", "n": "威鋒電子", "p": 96}], "all_stocks": [{"c": "3529", "n": "力旺", "p": 100, "d": "NeoFuse OTP 矽智財、PUFcc 硬體資安信任根（Root of Trust）IP", "cu": "全球主要晶圓代工廠、AI GPU 與雲端伺服器晶片廠"}, {"c": "6643", "n": "M31", "p": 100, "d": "2nm / 3nm 基礎元件庫（Foundation IP）、PCIe / USB4 / MIPI 高速介面 IP", "cu": "台積電、Intel Foundry、全球車用與 AI 晶片設計廠"}, {"c": "6411", "n": "晶焱", "p": 96, "d": "AI 伺服器、車用與高速傳輸（USB4／PCIe／HDMI）專用靜電放電保護元件（TVS／ESD）", "cu": "全球前五大筆電與手機品牌、美系網通與車用電子大廠"}, {"c": "6756", "n": "威鋒電子", "p": 96, "d": "USB4 主控端／裝置端高速傳輸控制晶片、Type-C PD 晶片與高速視訊轉換 IC", "cu": "威盛集團生態系、全球筆電與主機板品牌、擴充基座大廠"}, {"c": "6799", "n": "來頡", "p": 96, "d": "Wi-Fi 7 網通、AI 伺服器 SSD 與高階主機板專用高效能電源管理 IC（PMIC）", "cu": "博通、高通、聯發科參考設計平台、全球網通與 SSD 模組廠"}, {"c": "3592", "n": "瑞鼎", "p": 95, "d": "高階 AMOLED 手機／筆電與車載 OLED 顯示驅動 IC（DDI）與時序控制 IC", "cu": "友達集團、京東方、華星光電、美韓品牌手機與歐美車廠"}, {"c": "4968", "n": "立積", "p": 95, "d": "Wi-Fi 7／Wi-Fi 6E 高頻射頻前端晶片（FEM）、功率放大器（PA）與低雜訊放大器", "cu": "高通、聯發科、博通平台生態系、全球網通路由器與手機廠"}, {"c": "5299", "n": "杰力", "p": 95, "d": "AI PC、伺服器與筆電專用低導通電阻 MOSFET、電源管理整合晶片（Combo IC）", "cu": "華碩、技嘉、廣達、仁寶等全球一線筆電與主機板大廠"}, {"c": "6435", "n": "大中", "p": 95, "d": "伺服器、AI PC 與工業用高壓 MOSFET、SiC 功率元件與絕緣柵雙極電晶體（IGBT）", "cu": "全球 PC 主機板、伺服器電源、網通與工業馬達控制廠"}, {"c": "6732", "n": "昇佳電子", "p": 95, "d": "高階智慧手機與 AI 穿戴裝置專用光學感測晶片（環境光／屏下距離／色溫感測）與 MEMS", "cu": "三星、小米、OPPO、vivo 等全球一線安卓手機與穿戴品牌"}, {"c": "8261", "n": "富鼎", "p": 95, "d": "AI 伺服器電源、車用與工控用高壓 MOSFET／SiC／IGBT 功率半導體設計", "cu": "鴻海集團生態系、全球伺服器電源、PC 主板與新能源車廠"}, {"c": "3141", "n": "晶宏", "p": 94, "d": "電子貨架標籤（ESL）驅動 IC（全球市占逾七成）、車用與工控 STN／電子紙驅動 IC", "cu": "元太生態系、全球零售龍頭（Walmart 等）電子標籤大廠"}, {"c": "3438", "n": "類比科", "p": 94, "d": "面板與車載顯示電源管理 IC（PMIC）、馬達驅動 IC 與磁性編碼器感測晶片", "cu": "台灣與中國面板大廠、車載顯示模組與工控馬達廠"}, {"c": "3545", "n": "敦泰", "p": 94, "d": "智慧手機與車載顯示觸控整合晶片（IDC／TDDI）、AMOLED 觸控 IC 與指紋辨識晶片", "cu": "全球安卓智慧手機大廠、車載面板模組廠與平板品牌"}, {"c": "6104", "n": "創惟", "p": 94, "d": "USB4／USB 3.2 高速集線器控制 IC（Hub）、高速讀卡機與 AI PC 傳輸介面晶片", "cu": "美系與全球前五大筆電品牌、電競螢幕與擴充基座（Docking）大廠"}, {"c": "6679", "n": "鈺太", "p": 94, "d": "AI PC 與智慧手機專用高信噪比 MEMS 數位微機電麥克風晶片、車用與耳機感測晶片", "cu": "聯發科生態系、全球前五大筆電品牌、智慧手機與車廠"}, {"c": "6719", "n": "力智", "p": 94, "d": "AI 伺服器／GPU 專用大電流智慧功率級晶片（SPS）、多相電源管理 IC（PMIC）與 MOSFET", "cu": "NVIDIA／AMD 顯卡與主板供應鏈、全球筆電與伺服器 ODM"}, {"c": "8016", "n": "矽創", "p": 94, "d": "車載顯示驅動 IC、工控與物聯網零電容顯示 IC（透過昇佳電子跨足感測器 IC）", "cu": "全球歐美日車廠供應鏈、工業儀表、國際智慧手機品牌"}, {"c": "2458", "n": "義隆", "p": 92, "d": "AI PC 觸控板模組、指紋辨識晶片、觸控螢幕 IC 與無人機／AI 影像邊緣晶片", "cu": "全球前五大筆電品牌（HP、Dell、Lenovo 等）、無人機與車電廠"}, {"c": "3228", "n": "金麗科", "p": 92, "d": "自主架構 x86／RISC-V 處理器、網通與工業自動化微處理器與客製化 ASIC 設計服務", "cu": "亞洲與全球工控設備商、網通安全與客製化處理器客戶"}, {"c": "5274", "n": "信驊", "p": 90, "d": "伺服器遠端管理晶片（BMC AST2600/AST2700）、安全晶片（PFR）", "cu": "NVIDIA、AWS、Google、Meta、廣達、緯穎"}, {"c": "3661", "n": "世芯-KY", "p": 88, "d": "3nm / 2nm 客製化 AI ASIC 設計服務（NRE）與量產晶圓管理（Turnkey）", "cu": "Amazon AWS、美系超大規模雲端服務商、車用自駕晶片廠"}, {"c": "8299", "n": "群聯", "p": 88, "d": "AI 伺服器 PCIe Gen5 SSD 控制晶片（全球龍頭）、aiDAPTIV+ 地端 AI 運算方案", "cu": "美系 NAND 原廠、全球伺服器與 PC 品牌、企業地端 AI 客戶"}, {"c": "2436", "n": "偉詮電", "p": 86, "d": "AI 伺服器散熱風扇馬達驅動 IC（全球市占領先）、USB PD 3.1 快充電源管理 IC", "cu": "台達電、奇鋐、建準、全球筆電與遊戲機大廠（Sony／Nintendo）"}, {"c": "6533", "n": "晶心科", "p": 85, "d": "RISC-V 高效能運算處理器 IP、向量 AI 加速指令集核心、車用安全 IP", "cu": "全球 AI 加速器新創、美系雲端大廠、車用與儲存晶片廠"}, {"c": "4919", "n": "新唐", "p": 82, "d": "AI 伺服器基板管理控制器（BMC）周邊晶片、車用電池監控 IC（BMIC）與微控制器（MCU）", "cu": "美系四大 CSP 伺服器、日系電動車廠、全球筆電與工控客戶"}, {"c": "3443", "n": "創意", "p": 78, "d": "3nm / 2nm 客製化 ASIC、HBM3e/HBM4 控制器 IP、CoWoS 2.5D/3D 整合設計", "cu": "Microsoft、美系 CSP 大廠、台積電生態系"}, {"c": "5269", "n": "祥碩", "p": 65, "d": "USB4 主控晶片、PCIe Gen4/Gen5 Packet Switch 交換晶片、AMD 晶片組", "cu": "AMD、全球主機板與 AI 邊緣運算大廠"}, {"c": "6462", "n": "神盾", "p": 55, "d": "UCIe 小晶片互連 IP、3nm/2nm 高速 SerDes IP、AI ASIC 設計服務與感測晶片", "cu": "全球晶圓代工廠、美系 AI 晶片設計廠、手機品牌廠"}, {"c": "4966", "n": "譜瑞-KY", "p": 52, "d": "PCIe Gen5 / Gen6 高速訊號重定時晶片（Retimer）、USB4 Retimer、eDP 時序控制器", "cu": "蘋果、美系 AI 伺服器與雲端大廠、全球筆電品牌"}, {"c": "2388", "n": "威盛", "p": 48, "d": "5nm / 3nm AI ASIC 委託設計服務（威宏科技）、邊緣 AI 智慧安全系統", "cu": "歐美 AI 運算晶片設計廠、工控與車載安全客戶"}, {"c": "6138", "n": "茂達", "p": 46, "d": "AI 伺服器散熱風扇三相馬達驅動 IC、DDR5 電源管理 IC、筆電電源控制晶片", "cu": "全球散熱風扇大廠、AI 伺服器與記憶體模組廠"}, {"c": "6531", "n": "愛普*", "p": 42, "d": "VHM（超高頻寬 3D 堆疊記憶體介面 IP）、S-SiCap 矽電容、IoT 客製化記憶體", "cu": "AI 加速器設計廠、晶圓代工先進封裝生態系"}, {"c": "8081", "n": "致新", "p": 42, "d": "DDR5 記憶體模組電源管理 IC（PMIC）、伺服器與 AI PC 多相電源控制晶片", "cu": "全球記憶體模組大廠、筆電與伺服器 ODM"}, {"c": "3035", "n": "智原", "p": 40, "d": "Arm 架構先進製程 ASIC 設計服務、2.5D/3D 先進封裝整合、矽智財 IP", "cu": "國際網通、工控、AI 邊緣運算與晶圓代工夥伴"}, {"c": "6415", "n": "矽力*-KY", "p": 38, "d": "多相數位電源控制器、大電流智慧功率級（DrMOS / SPS）、車用 PMIC", "cu": "全球伺服器 ODM、網通設備廠、電動車與工業大廠"}, {"c": "6526", "n": "達發", "p": 35, "d": "10G PON 光纖寬頻晶片、800G PAM4 光通訊 DSP/SerDes、藍牙與衛星定位晶片", "cu": "全球電信營運商、光收發模組大廠、美系低軌衛星生態系"}, {"c": "2379", "n": "瑞昱", "p": 30, "d": "Wi-Fi 7 無線晶片、多吉位元乙太網路 PHY/Switch、AI PC 音訊與網通晶片", "cu": "全球 PC 品牌、網通設備大廠、歐美車廠"}, {"c": "3227", "n": "原相", "p": 30, "d": "全局快門影像感測器、ToF 飛時測距晶片、高階電競滑鼠與無人載具感測 IC", "cu": "全球電競周邊龍頭、機器人與無人機品牌、遊戲機大廠"}, {"c": "2454", "n": "聯發科", "p": 25, "d": "旗艦邊緣 AI 手機 SoC（天璣 9400/9500）、雲端資料中心 AI ASIC、車用座艙晶片", "cu": "Google、全球一線手機品牌、NVIDIA（車用與 GB10 合作）"}, {"c": "4961", "n": "天鈺", "p": 25, "d": "伺服器與消費電子電源管理 IC（PMIC）、電子紙驅動 IC、邊緣 AI 視覺晶片", "cu": "鴻海集團、全球面板與電子紙大廠、網通與電源客戶"}, {"c": "3034", "n": "聯詠", "p": 22, "d": "邊緣 AI 影像處理 SoC、客製化 ASIC 晶片、高階 OLED 面板驅動暨觸控整合 IC", "cu": "蘋果、三星、全球一線手機與筆電品牌"}]}, {"key": "mat", "label": "半導體材料", "color": "#059669", "eyebrow": "2026–2028 2nm 與先進封裝關鍵耗材", "title": "半導體材料：EUV 光阻、特用化學品、鑽石碟與載具", "desc": "晶圓製程推進至 2nm GAA 與 CoWoS 先進封裝，光罩層數增加、CMP 平坦化次數倍增，帶動 EUV 光阻與表面改質劑、超高純度特用氣體與化學品、CMP 鑽石碟及 EUV 光罩盒進入剛性消耗成長期。", "kpis": [{"label": "2nm 晶圓 CMP 平坦化道次", "val": "增至 40+ 道"}, {"label": "EUV 光罩傳載盒（POD）", "val": "全球市占逾八成"}], "count": 31, "top": [{"c": "3532", "n": "台勝科", "p": 100}, {"c": "4772", "n": "台特化", "p": 98}, {"c": "6488", "n": "環球晶", "p": 98}, {"c": "6182", "n": "合晶", "p": 96}], "all_stocks": [{"c": "3532", "n": "台勝科", "p": 100, "d": "12 吋先進製程與 HBM 記憶體拋光矽晶圓、8 吋矽晶圓", "cu": "台積電、美光、聯電與全球主要記憶體廠"}, {"c": "4772", "n": "台特化", "p": 98, "d": "超高純度矽乙烷（Disilane）、無水氟化氫（AHF）蝕刻氣體、先進製程特氣", "cu": "台積電（2nm/3nm 特氣核心供應商）、國際晶圓代工大廠"}, {"c": "6488", "n": "環球晶", "p": 98, "d": "12 吋與 8 吋先進半導體矽晶圓、SOI 晶圓、碳化矽基板", "cu": "台積電、三星、Intel、聯電、美光"}, {"c": "6182", "n": "合晶", "p": 96, "d": "12 吋與 8 吋低阻重摻矽晶圓、功率半導體磊晶圓", "cu": "英飛凌、意法半導體、安森美與電源管理 IC 廠"}, {"c": "4768", "n": "晶呈科技", "p": 92, "d": "半導體製程用特殊氣體（如 C4F6 等蝕刻氣體）、去切割殘留物（Residue Removal）", "cu": "台積電、聯電、力積電與半導體晶圓廠"}, {"c": "4749", "n": "新應材", "p": 88, "d": "先進製程微影表面改質劑（Rinse）、底部抗反射層（BARC）、洗邊劑（EBR）", "cu": "台積電（3nm 與 2nm 先進微影材料核心供應商）"}, {"c": "3680", "n": "家登", "p": 85, "d": "EUV 極紫外光罩傳載盒（POD）、12 吋前開式晶圓傳送盒（FOUP）、CoWoS 大型載具", "cu": "台積電、ASML、Intel、美光"}, {"c": "7556", "n": "意德士", "p": 84, "d": "半導體先進製程耐電漿全氟橡膠密封材（O-Ring）與真空吸附耗材", "cu": "台積電、聯電、美光與海外晶圓廠"}, {"c": "4770", "n": "上品", "p": 82, "d": "半導體超高純度特用化學品氟素樹脂（PTFE/PFA）槽車、儲槽與廠務耐腐蝕管件", "cu": "台積電、長春石化、信越、東京應化等全球半導體與特化大廠"}, {"c": "5434", "n": "崇越", "p": 82, "d": "EUV 光阻液、矽晶圓、石英元件、晶圓載具（代理日系信越化學等大廠）", "cu": "台積電、聯電、美光、華邦電"}, {"c": "8028", "n": "昇陽半導體", "p": 82, "d": "12 吋高階再生晶圓（Reclaim Wafer）、晶圓薄化代工", "cu": "台積電、美光、聯電與國際晶圓代工大廠"}, {"c": "2338", "n": "光罩", "p": 78, "d": "半導體光罩（成熟至 28nm／40nm 關鍵光罩）、旗下美祿與數可跨足封裝與散熱材料", "cu": "台積電（委外成熟製程光罩）、聯電、力積電與全球晶圓代工廠"}, {"c": "1560", "n": "中砂", "p": 76, "d": "2nm 先進製程 CMP 鑽石碟（DBU）、12 吋高階再生晶圓（SBU）", "cu": "台積電（2nm 鑽石碟主力供應商）、美光、聯電"}, {"c": "5234", "n": "達興材料", "p": 76, "d": "半導體先進封裝臨時鍵合膠、去光阻液、蝕刻液與顯示器光學精密化學材料", "cu": "台積電、日月光投控、友達及兩岸一線晶圓與面板大廠"}, {"c": "6894", "n": "衛司特", "p": 72, "d": "半導體與高階載板晶圓廠銅製程廢液電解再生系統、高純度再生銅與電子級金屬資源", "cu": "台積電、聯電、欣興、臻鼎-KY、日月光投控"}, {"c": "3010", "n": "華立", "p": 68, "d": "EUV / ArF 光阻液、CMP 研磨液、特用氣體與先進封裝材料通路整合", "cu": "台積電、日月光投控、聯發科、全球記憶體與封測廠"}, {"c": "3663", "n": "鑫科", "p": 68, "d": "半導體薄膜沉積用貴金屬與合金濺鍍靶材、FOPLP 面板級封裝金屬載板", "cu": "台積電、聯電、群創（FOPLP 載板）、全球晶圓與面板大廠"}, {"c": "4755", "n": "三福化", "p": 65, "d": "CoWoS 先進封裝剝離液與蝕刻液、TMAH 顯影液純化回收、電子級基礎化學品", "cu": "台積電、日月光投控、群創與面板大廠"}, {"c": "4760", "n": "勤凱", "p": 64, "d": "AI 伺服器與被動元件用導電銀漿／銅漿、半導體先進封裝用合金膏與散熱界面材料（TIM）", "cu": "國巨*、華新科、臺慶科及台灣半導體封裝與散熱廠"}, {"c": "8070", "n": "長華*", "p": 62, "d": "半導體先進封裝用環氧樹脂封裝膠（EMC）、導線架與封裝載板材料通路龍頭", "cu": "日月光投控、台積電、力成與全球封測廠"}, {"c": "1303", "n": "南亞", "p": 48, "d": "電子級環氧樹脂、特殊電子級玻纖紗／超薄玻纖布與 HVLP3／HVLP4 高速電解銅箔", "cu": "南電、全球一線 CCL 與 PCB 廠、半導體封裝樹脂客戶"}, {"c": "1723", "n": "中碳", "p": 44, "d": "半導體與第三代半導體（SiC）長晶用等方性石墨坩堝、鋰電池負極材料介相瀝青碳微球", "cu": "全球 SiC 碳化矽長晶廠、電動車與儲能電池大廠"}, {"c": "1785", "n": "光洋科", "p": 38, "d": "半導體前段先進製程高純度貴金屬/銅/鋁靶材、硬碟磁記錄靶材與貴金屬精煉", "cu": "台積電（前段先進製程靶材認證供應商）、Seagate、WD"}, {"c": "1773", "n": "勝一", "p": 36, "d": "半導體級高純度溶劑（清洗/顯影用電子級溶劑）、特用化學品", "cu": "台積電、聯電、南亞科、封測與面板大廠"}, {"c": "1727", "n": "中華化", "p": 32, "d": "半導體先進製程用超高純度電子級硫酸、蝕刻液與清洗用電子級特化", "cu": "台積電、聯電與台灣主要 12 吋晶圓廠"}, {"c": "3131", "n": "弘塑", "p": 28, "d": "（旗下添鴻科技）CoWoS 與晶圓級封裝蝕刻液、清洗液、去光阻剝離液等特用化學品", "cu": "台積電、日月光投控、美光、封測大廠"}, {"c": "1711", "n": "永光", "p": 26, "d": "半導體前段光阻液、FOPLP 面板級封裝用光阻與感光型聚醯亞胺（PSPI）、碳化矽研磨液", "cu": "群創、國內外晶圓代工與封測廠、SiC 基板廠"}, {"c": "1717", "n": "長興", "p": 24, "d": "先進封裝液態封裝材料（MUF / Underfill）、IC 載板用高階乾膜光阻、特用樹脂", "cu": "台積電、日月光投控、全球一線 ABF 載板與 PCB 廠"}, {"c": "4766", "n": "南寶", "p": 24, "d": "半導體晶圓切割／封裝用 UV 解黏膠帶、特用接著劑與全球鞋用／衛材環保膠霸主", "cu": "台灣半導體封測廠、Nike／Adidas 供應鏈、全球電子組裝廠"}, {"c": "3583", "n": "辛耘", "p": 22, "d": "12 吋高階半導體再生晶圓（Reclaim Wafer）、先進製程控片再生處理服務", "cu": "台積電、美光與台灣及海外先進製程晶圓廠"}, {"c": "4722", "n": "國精化", "p": 22, "d": "5G/AI 伺服器 M8/M9 高頻高速碳氫樹脂（HC Resin）、PSMA 樹脂與光固化材料", "cu": "台光電、台燿、聯茂與日系高階 CCL 大廠"}]}, {"key": "waf", "label": "矽晶圓", "color": "#0369a1", "eyebrow": "2026–2028 晶圓製造源頭核心材料", "title": "矽晶圓：12 吋先進磊晶、SOI 絕緣層上覆矽與再生晶圓", "desc": "矽晶圓是所有邏輯晶片、HBM 記憶體與高壓功率元件的物理起點。隨 2026 年下半年全球前三大廠 12 吋產能全面滿載並睽違三年重啟漲價通知，加上 2nm 製程、HBM3E/HBM4 與 Hybrid Bonding 堆疊推升晶圓消耗，12 吋高階片、磊晶圓、SiC 基板與再生晶圓成為關鍵觀察指標。", "kpis": [{"label": "12 吋高階晶圓產能與報價", "val": "全面滿載・啟動調價"}, {"label": "HBM3E 晶圓消耗倍數", "val": "標準 DDR5 約 3 倍"}], "count": 29, "top": [{"c": "3016", "n": "嘉晶", "p": 100}, {"c": "3532", "n": "台勝科", "p": 100}, {"c": "2455", "n": "全新", "p": 98}, {"c": "3081", "n": "聯亞", "p": 98}], "all_stocks": [{"c": "3016", "n": "嘉晶", "p": 100, "d": "矽磊晶圓（Silicon Epi）、碳化矽（SiC）與氮化鎵（GaN）磊晶圓、AI 矽光子特殊磊晶", "cu": "國際 IDM 功率大廠、晶圓代工廠與 AI 伺服器電源管理供應鏈"}, {"c": "3532", "n": "台勝科", "p": 100, "d": "12 吋先進製程與記憶體拋光矽晶圓、8 吋矽晶圓（日商 SUMCO 與台塑集團合資）", "cu": "台積電、美光、聯電、華邦電與主要 DRAM／HBM 製造商"}, {"c": "2455", "n": "全新", "p": 98, "d": "磷化銦（InP）高速光偵測器與 CW 雷射磊晶圓、砷化鎵（GaAs）射頻磊晶圓", "cu": "穩懋、宏捷科、美系光通訊與矽光子晶片大廠"}, {"c": "3081", "n": "聯亞", "p": 98, "d": "磷化銦（InP）CW 連續波雷射磊晶圓、矽光子光源磊晶圓、高速光偵測器磊晶圓", "cu": "美系大型 CSP、全球光收發模組與矽光子領導廠"}, {"c": "4971", "n": "IET-KY", "p": 98, "d": "磷化銦（InP）高速光通訊磊晶圓、砷化鎵（GaAs）車用與射頻磊晶圓、國防銻化鎵磊晶圓", "cu": "美系光收發模組大廠、美國國防航太與射頻晶片巨頭"}, {"c": "6488", "n": "環球晶", "p": 98, "d": "3 至 12 吋半導體矽晶圓、磊晶圓、SOI 晶圓與碳化矽（SiC）晶圓", "cu": "台積電、美光、三星、Intel、聯電與全球一線晶圓廠"}, {"c": "6182", "n": "合晶", "p": 96, "d": "12 吋低阻重摻矽晶圓、8 吋與 4–6 吋車用／工控功率半導體矽晶圓與磊晶圓", "cu": "英飛凌、意法半導體、安森美、台積電與電源管理 IC 廠"}, {"c": "6930", "n": "盛新", "p": 95, "d": "N 型導電型碳化矽（SiC）基板、半絕緣型 SiC 晶圓基板與 SiC 晶錠", "cu": "海內外化合物半導體磊晶廠、功率元件 IDM、AI 散熱與射頻客戶"}, {"c": "5347", "n": "世界", "p": 94, "d": "8 吋特殊製程晶圓代工（PMIC 電源管理、車用高壓 BCD、氮化鎵 GaN）與新加坡 12 吋新廠", "cu": "台積電生態系、歐美功率與車用 IDM 大廠（NXP 等）、台灣 PMIC 廠"}, {"c": "6788", "n": "華景電", "p": 90, "d": "12 吋晶圓微環境 AMC 氣態分子污染防治設備、晶圓盒 RFID 智慧追蹤系統", "cu": "台積電（2nm 與先進製程晶圓廠主力供應商）"}, {"c": "2303", "n": "聯電", "p": 88, "d": "12 吋／8 吋特殊製程晶圓代工（22nm／28nm OLED DDI、高壓、RF-SOI 與矽光子中介層）", "cu": "高通、聯發科、Intel、聯詠、英飛凌及全球 IC 設計大廠"}, {"c": "2342", "n": "茂矽", "p": 88, "d": "6 吋功率半導體晶圓代工（IGBT、FS-IGBT、SiC 碳化矽元件與車用二極體代工）", "cu": "朋程、強茂、台半及亞洲功率半導體設計大廠"}, {"c": "5483", "n": "中美晶", "p": 86, "d": "透過持股逾 5 成之環球晶主導全球矽晶圓業務，並整合太陽能電池／綠電與車用元件", "cu": "全球一線半導體晶圓廠（環球晶）、國內外綠電購電與車用客戶"}, {"c": "6770", "n": "力積電", "p": 84, "d": "12 吋邏輯／記憶體晶圓代工、3D AI 先進封裝（WoW 晶圓堆疊中介層）與銅鑼新廠", "cu": "全球顯示驅動／感測器 IC 廠、記憶體設計商與 AI 3D 堆疊新創"}, {"c": "8086", "n": "宏捷科", "p": 84, "d": "砷化鎵（GaAs）化合物半導體晶圓代工（PA 功率放大器、Wi-Fi 7 與光通訊感測）", "cu": "立積、唯捷創芯、美系與亞洲射頻 IC 設計大廠"}, {"c": "3551", "n": "世禾", "p": 82, "d": "2nm / 3nm 晶圓製程機台腔體零件精密再生清洗、貴金屬回收與表面處理", "cu": "台積電（2nm 清洗主力）、聯電、美光與海內外晶圓廠"}, {"c": "8028", "n": "昇陽半導體", "p": 82, "d": "12 吋高階再生晶圓（Reclaim Wafer）、晶圓薄化代工、先進材料解決方案（AMS）", "cu": "台積電、美光、聯電與國際先進製程晶圓代工大廠"}, {"c": "4991", "n": "環宇-KY", "p": 78, "d": "北美在地三五族化合物半導體（InP／GaAs）晶圓代工與高速光通訊 PD 磊晶元件", "cu": "美系光通訊大廠、國防航太與射頻晶片設計商"}, {"c": "3105", "n": "穩懋", "p": 76, "d": "全球最大砷化鎵（GaAs）與磷化銦（InP）化合物半導體晶圓代工廠", "cu": "美系射頻大廠（Skyworks／Qorvo）、美系 3D 感測與光通訊雷射大廠"}, {"c": "3707", "n": "漢磊", "p": 60, "d": "矽與 SiC／GaN 磊晶圓（併表嘉晶）、碳化矽與氮化鎵功率半導體晶圓代工", "cu": "AI 伺服器電源、工業控制、新能源車與消費性快充功率元件廠"}, {"c": "6789", "n": "采鈺", "p": 54, "d": "12 吋晶圓級微光學元件代工（CIS 濾光膜／微透鏡）與矽光子超穎透鏡加工", "cu": "台積電生態系、全球高階影像感測器與車用感測大廠"}, {"c": "1560", "n": "中砂", "p": 46, "d": "12 吋高階再生晶圓（SBU）、先進製程 CMP 鑽石碟（DBU）與傳統砂輪（ABU）", "cu": "台積電（3nm 以下鑽石碟市占 70–80%）、美光與海內外晶圓廠"}, {"c": "3714", "n": "富采", "p": 42, "d": "三五族化合物半導體磊晶（光通訊 VCSEL／CW 雷射、Micro LED、車用感測與 Mini LED）", "cu": "美系與歐美車廠、光通訊元件廠、全球高階顯示器品牌"}, {"c": "3680", "n": "家登", "p": 35, "d": "12 吋前開式晶圓傳送盒（FOUP）、12 吋矽晶圓出貨盒（FOSB）、EUV 光罩傳送盒", "cu": "台積電、全球主要 12 吋矽晶圓廠、美系與日韓先進晶圓廠"}, {"c": "5434", "n": "崇越", "p": 26, "d": "日本信越化學 12 吋／8 吋矽晶圓、先進製程光阻液、石英、晶圓載具與研磨液整合供應", "cu": "台積電、聯電、美光與台美日海內外晶圓廠"}, {"c": "3583", "n": "辛耘", "p": 22, "d": "12 吋再生晶圓、自製先進封裝（CoWoS）濕製程設備、半導體設備代理與服務", "cu": "台積電、美光與海內外先進製程及封裝大廠"}, {"c": "3010", "n": "華立", "p": 18, "d": "12 吋／8 吋半導體矽晶圓代理、先進製程光阻液、電子級特氣、研磨液與 IC 載板材料", "cu": "台積電、日月光、聯電與台灣及東南亞半導體大廠"}, {"c": "8121", "n": "越峰", "p": 12, "d": "N 型高純度碳化矽（SiC）粉體、碳化矽單晶長晶材料、軟性鐵氧磁鐵芯", "cu": "台灣與國際 SiC 基板長晶廠、AI 伺服器電源電感與功率元件供應鏈"}, {"c": "4768", "n": "晶呈科技", "p": 9, "d": "半導體特殊氣體、乾式去光阻／晶圓重生（Stripper）服務與玻璃載板 TGV 製程", "cu": "國內外記憶體廠、晶圓代工廠與先進封裝大廠"}]}, {"key": "pwr", "label": "AI 電力重電", "color": "#ca8a04", "eyebrow": "2026–2029 AI 算力電力基礎設施", "title": "AI 電力、重電電網與 BBU／儲能", "desc": "單座大型 AI 算力園區耗電量突破 GW 等級，北美老舊電網併網排隊達 2–4 年，推升大型變壓器、GIS 氣體絕緣開關、高壓電纜與現場燃料電池發電長約滿載；機櫃端則全面跨入 800V HVDC 高壓直流供電與 BBU 備援電池新世代。", "kpis": [{"label": "北美大型變壓器交期", "val": "2.5–3.5 年"}, {"label": "單櫃 AI 電源架構演進", "val": "54V → 800V HVDC"}], "count": 50, "top": [{"c": "1618", "n": "合機", "p": 92}, {"c": "6873", "n": "泓德能源", "p": 92}, {"c": "6869", "n": "雲豹能源", "p": 90}, {"c": "1519", "n": "華城", "p": 88}], "all_stocks": [{"c": "1618", "n": "合機", "p": 92, "d": "345kV / 161kV / 69kV 超高壓電力電纜、電纜接頭附件與統包施工", "cu": "台灣電力公司（主力核心客戶）"}, {"c": "6873", "n": "泓德能源", "p": 92, "d": "大型太陽能與表前／表後儲能案場開發、AI 資料中心綠電售電（星星電力）與充電樁", "cu": "台灣半導體與科技大廠（RE100 購電）、台電儲能標案、日本／澳洲電力市場"}, {"c": "6869", "n": "雲豹能源", "p": 90, "d": "再生能源電廠開發、大型儲能系統、企業綠電交易（天能綠電）與水處理環保工程", "cu": "台積電供應鏈、美系科技巨頭台灣資料中心、台電與國內企業"}, {"c": "1519", "n": "華城", "p": 88, "d": "500kV/345kV 超高壓電力變壓器、AI 資料中心專用變壓器與配電工程", "cu": "美國各大電力公司、美系 AI 資料中心園區、台灣電力公司"}, {"c": "6409", "n": "旭隼", "p": 88, "d": "中大型資料中心不斷電系統（On-line UPS）、太陽能儲能混合式逆變器（Inverter）", "cu": "施耐德（Schneider）、伊頓（Eaton）、Vertiv 等全球一線電力品牌"}, {"c": "9958", "n": "世紀鋼", "p": 88, "d": "離岸風電水下基礎鋼構（套管式 Jacket／單樁）、大型鋼結構工程", "cu": "CIP、北陸能源、台電等國際與本土離岸風電開發商"}, {"c": "1615", "n": "大山", "p": 86, "d": "台電 161kV／345kV 超高壓交連 PE 電力電纜、低煙無毒耐燃電纜與建築線纜", "cu": "台灣電力公司（強韌電網核心供應商）、大型科技廠房建置"}, {"c": "3617", "n": "碩天", "p": 86, "d": "資料中心機櫃級不斷電系統（UPS）、智慧遠端電源分配器（PDU）與突波保護器", "cu": "北美企業與中小型資料中心、電信機房、系統整合商"}, {"c": "1616", "n": "億泰", "p": 84, "d": "台電高壓電力電纜、防鼠蟻特種電纜、網路通訊線纜與越南東南亞電纜產能", "cu": "台灣電力公司、東南亞電力基礎建設與高科技廠房"}, {"c": "3712", "n": "永崴投控", "p": 84, "d": "再生能源電廠開發與統包工程、光學保護膜與綠電儲能投資控股平台", "cu": "正崴集團生態系、台電與國內大型企業綠能專案"}, {"c": "1603", "n": "華電", "p": 82, "d": "台電高壓電力電纜（69kV／161kV）、鋁門窗與科技廠房配電線纜", "cu": "台灣電力公司、國內半導體與資料中心建廠承包商"}, {"c": "1608", "n": "華榮", "p": 82, "d": "345kV / 161kV 超高壓交連 PE 電力電纜、地下輸電統包工程、無氧銅線", "cu": "台灣電力公司、高科技園區與交通基礎建設"}, {"c": "6558", "n": "興能高", "p": 82, "d": "商用客製化鋰高分子電池、AI 伺服器／網通儲能備援電池（BBU）模組與儲能電池", "cu": "全球一線耳機與筆電品牌、網通／工業備援電源與儲能客戶"}, {"c": "1609", "n": "大亞", "p": 78, "d": "345kV / 161kV 超高壓交連 PE 電纜、光儲合一案場、無人機與馬達漆包線", "cu": "台灣電力公司、高科技晶圓廠、大型再生能源案場"}, {"c": "1513", "n": "中興電", "p": 76, "d": "345kV / 161kV GIS 氣體絕緣開關設備、高壓變電站統包、氫能燃料電池與微電網", "cu": "台電強韌電網、台積電晶圓廠、日本與東南亞電力市場"}, {"c": "1612", "n": "宏泰", "p": 76, "d": "161kV / 69kV 高壓電力電纜、耐火耐熱建築與科技廠用電纜", "cu": "台灣電力公司、科技大廠建廠與大型營建專案"}, {"c": "2371", "n": "大同", "p": 76, "d": "台電與北美高壓電力變壓器、重電配電盤、高壓電力電纜與再生能源儲能系統", "cu": "台灣電力公司、北美電力公司與 AI 資料中心變電站專案"}, {"c": "1514", "n": "亞力", "p": 74, "d": "半導體晶圓廠專用配電盤、模鑄式變壓器、軌道電力與 STATCOM 靜止同步補償器", "cu": "台積電海內外晶圓廠、台電、台灣高鐵與鐵道局"}, {"c": "3015", "n": "全漢", "p": 74, "d": "AI 伺服器／邊緣運算電源供應器、高瓦數電競電源、醫療電源與儲能逆變器", "cu": "全球伺服器通路、電競品牌、歐洲網通與醫療設備大廠"}, {"c": "1503", "n": "士電", "p": 68, "d": "大型電力變壓器、配電變壓器、太陽能與儲能升壓站統包、電動車充電樁", "cu": "北美電力公用事業、台電、大型綠能儲能案場"}, {"c": "3708", "n": "上緯投控", "p": 68, "d": "離岸風電葉片環保樹脂、可回收熱固樹脂（EzCiclo）、航太／無人機碳纖複材", "cu": "Vestas、Siemens Gamesa、國際風電葉片大廠與航太複材客戶"}, {"c": "2420", "n": "新巨", "p": 62, "d": "AI 伺服器高瓦數備援電源供應器（CRPS／ORv3）與高可靠度工業電源", "cu": "美系雲端資料中心、一線伺服器與儲存大廠"}, {"c": "3003", "n": "健和興", "p": 62, "d": "大型電網儲能櫃大電流端子、AI 資料中心配電銅排連接器與高耐壓電工連接件", "cu": "全球大型儲能系統商、北美電工與資料中心配電設備大廠"}, {"c": "6282", "n": "康舒", "p": 62, "d": "AI 伺服器高功率電源架、資料中心燃料電池電力轉換器、電信電源（立卬 OmniOn）", "cu": "Bloom Energy、美系電信商（AT&T/Verizon）、全球伺服器大廠"}, {"c": "2308", "n": "台達電", "p": 58, "d": "AI 伺服器 33kW–110kW 電源架、800V HVDC 固態變壓器（SST）、資料中心微電網與儲能", "cu": "NVIDIA、美系四大 CSP、全球伺服器 ODM 與能源公司"}, {"c": "2301", "n": "光寶科", "p": 56, "d": "AI 伺服器高瓦數電源供應器、機櫃電源架（Power Shelf）、BBU 鋰電備援模組", "cu": "美系四大 CSP、NVIDIA 推薦名單與全球伺服器品牌廠"}, {"c": "6412", "n": "群電", "p": 52, "d": "AI 伺服器 3kW–5.5kW 電源供應器、智慧建築能源管理系統、低軌衛星終端電源", "cu": "美系伺服器品牌廠、SpaceX、全球電競筆電大廠"}, {"c": "4931", "n": "新盛力", "p": 46, "d": "AI 伺服器機櫃 BBU 鋰電池模組、資料中心 UPS 鋰電系統、電動手工具電池", "cu": "台達電、光寶科、美系雲端資料中心客戶"}, {"c": "3032", "n": "偉訓", "p": 42, "d": "AI 伺服器高瓦數電源供應器、機櫃電力整合機構與高階 ATX 3.1 電源", "cu": "美系雲端與伺服器品牌、全球電競與電腦品牌大廠"}, {"c": "1605", "n": "華新", "p": 38, "d": "超高壓與中低壓電力電纜、離岸風電海底電纜（高雄港新廠）、不鏽鋼與資源事業", "cu": "台電、離岸風電開發商、台灣半導體與資料中心建廠"}, {"c": "3707", "n": "漢磊", "p": 38, "d": "AI 資料中心 800V HVDC 電源用氮化鎵（GaN）／碳化矽（SiC）功率晶圓代工", "cu": "國際與台灣高階電源管理 IC 廠、伺服器電源與太陽能逆變器廠"}, {"c": "6525", "n": "捷敏-KY", "p": 38, "d": "AI 伺服器高瓦數電源、快充與儲能逆變器用高壓 MOSFET／SiC／GaN 封裝測試", "cu": "Infineon、Onsemi、Vishay 與台系電源功率晶片廠"}, {"c": "6781", "n": "AES-KY", "p": 38, "d": "高功率 AI 資料中心備援電池模組（BBU）、高壓 BMS 電池管理系統、LEV 電池", "cu": "美系四大 CSP（AWS、Microsoft 等）、全球一線電源龍頭"}, {"c": "1504", "n": "東元", "p": 36, "d": "AI 資料中心電力與機電統包工程、大型工業馬達、美國德州西屋馬達與變壓器", "cu": "東南亞與北美 AI 資料中心、台電儲能案場、石油天然氣大廠"}, {"c": "3016", "n": "嘉晶", "p": 36, "d": "AI 伺服器高壓電源與儲能逆變器用 GaN／SiC 化合物磊晶片與高壓矽磊晶片", "cu": "國際功率半導體 IDM、漢磊與台系電源功率晶片廠"}, {"c": "6290", "n": "良維", "p": 36, "d": "資料中心機櫃 100A–300A 大電流配電線束、電源架輸入輸出線纜、電動車充電線", "cu": "Amazon AWS、美系雲端資料中心與充電樁營運商"}, {"c": "8996", "n": "高力", "p": 36, "d": "固態氧化物燃料電池反應盒（SOFC Hot Box）、AI 資料中心現場發電零組件與液冷 CDU", "cu": "Bloom Energy（全球資料中心現場發電龍頭）、美系液冷大廠"}, {"c": "2457", "n": "飛宏", "p": 34, "d": "高功率直流快充電源櫃（480kW/MCS）、高瓦數網通與 AI 邊緣電源、低軌衛星電源", "cu": "歐美能源油企、電信網通大廠與美系低軌衛星客戶"}, {"c": "5347", "n": "世界", "p": 34, "d": "AI 資料中心與伺服器電源管理 IC（PMIC）、高壓氮化鎵（GaN）功率半導體代工", "cu": "美系 AI 伺服器電源 IC 大廠、台達電與光寶科上游晶片商"}, {"c": "2472", "n": "立隆電", "p": 32, "d": "AI 伺服器 33kW/66kW 電源架用高壓鋁電解電容、800V HVDC 儲能濾波電容", "cu": "台達電、光寶科、群電與全球一線工業電源大廠"}, {"c": "2481", "n": "強茂", "p": 32, "d": "AI 伺服器高瓦數電源用 SiC 肖特基二極體、高壓 MOSFET、IGBT 與突波保護元件", "cu": "台達電、光寶科、群電等伺服器電源大廠與歐美工控客戶"}, {"c": "3665", "n": "貿聯-KY", "p": 32, "d": "ORv3 機櫃大電流 Busbar 電源線束、800V 高壓直流機櫃配電線束、儲能與高壓線纜", "cu": "NVIDIA、美系四大 CSP、全球伺服器電源龍頭與電動車廠"}, {"c": "3211", "n": "順達", "p": 28, "d": "AI 伺服器機櫃備援電池模組（BBU）、高功率儲能系統與輕型電動車電池", "cu": "台達電、光寶科、美系超大規模雲端服務商（CSP）"}, {"c": "5285", "n": "界霖", "p": 28, "d": "AI 資料中心高功率電源模組（SiC／GaN）與工業變頻器用大電流異型銅導線架", "cu": "全球頂級功率半導體 IDM 大廠與伺服器電源上游"}, {"c": "2392", "n": "正崴", "p": 26, "d": "透過集團綠能、儲能與 AI 算力中心佈局，並供應高壓儲能線束與電力連接模組", "cu": "台灣科技大廠、美系資料中心與能源儲能客戶"}, {"c": "3023", "n": "信邦", "p": 26, "d": "風力發電機艙高壓線束、太陽能微逆變器連接線、大型電網儲能櫃高壓配電線束", "cu": "歐美風電龍頭（Vestas 等）、太陽能微逆變器大廠（Enphase）與儲能系統商"}, {"c": "3323", "n": "加百裕", "p": 24, "d": "伺服器與網通設備 BBU 備援電池模組、工控儲能電池系統、筆電電池", "cu": "台灣伺服器與網通品牌廠、系統整合商與儲能客戶"}, {"c": "2351", "n": "順德", "p": 22, "d": "AI 伺服器電源管理穩壓器（VRM）導線架、800V 高壓功率模組導線架與儲能功率件", "cu": "英飛凌、安森美、意法半導體等全球電源功率元件龍頭"}, {"c": "5309", "n": "系統電", "p": 18, "d": "美國在地製造 AI 資料中心 BBU 備援電池模組、工控儲能系統與電源管理", "cu": "美系雲端資料中心客戶、與加百裕策略合作拓展北美能源市場"}, {"c": "6121", "n": "新普", "p": 16, "d": "筆電/手機鋰電池模組（全球龍頭）、透過子公司 AES-KY 深耕資料中心 BBU 與 LEV", "cu": "蘋果、美系筆電大廠、美系四大雲端資料中心（經 AES-KY）"}]}, {"key": "conn", "label": "高速連接線束", "color": "#0891b2", "eyebrow": "2026–2028 機櫃互連與大電流命脈", "title": "高速連接器、線束與銅纜互連（AEC／PCIe Gen6）", "desc": "在 CPO 全面接管機櫃內互連之前，224G 高速銅纜（DAC/AEC）、背板高速連接器、CPU/GPU 插槽與 800V 鍍銀 Busbar 銅排仍是性價比最高、功耗最低的互連方案，單座 AI 機櫃的線束與連接器 BOM 產值翻倍跳升。", "kpis": [{"label": "機櫃內短距互連主流", "val": "224G DAC / AEC"}, {"label": "單櫃連接器與線束產值", "val": "躍升 3–4 倍"}], "count": 30, "top": [{"c": "6279", "n": "胡連", "p": 94}, {"c": "6715", "n": "嘉基", "p": 86}, {"c": "3023", "n": "信邦", "p": 85}, {"c": "6126", "n": "信音", "p": 84}], "all_stocks": [{"c": "6279", "n": "胡連", "p": 94, "d": "電動車高壓防水連接器、車用高頻高速乙太網路連接器、智慧配電保險絲盒", "cu": "比亞迪、吉利、長安、歐美 Tier 1（Lear、Magna）與美系電動車廠"}, {"c": "6715", "n": "嘉基", "p": 86, "d": "AI 伺服器高速光電傳輸線（Thunderbolt 4／5）、PCIe Gen5／6 高速外部銅纜與薄型光纖線", "cu": "Intel 生態系、美系前三大伺服器與筆電品牌（Dell／HP 等）"}, {"c": "3023", "n": "信邦", "p": 85, "d": "半導體設備高階機櫃線束、人形機器人耐彎折關節線束、太空雷射線束與車用充電槍", "cu": "ASML、應用材料、歐美人形機器人新創、醫療與電動車大廠"}, {"c": "6126", "n": "信音", "p": 84, "d": "新能源車防水大電流連接器、儲能／充電樁連接器、AI 伺服器與筆電高頻連接器", "cu": "全球筆電大廠、中國與歐美新能源車廠、大型儲能系統廠"}, {"c": "3322", "n": "建舜電", "p": 82, "d": "AI 伺服器內部高速線材（MCIO／SlimSAS）、USB4 高速線與高頻線束組裝", "cu": "全球伺服器與筆電 ODM、美系雲端周邊與網通品牌"}, {"c": "6913", "n": "鴻呈", "p": 82, "d": "AI 伺服器高速傳輸線組（MCIO／PCIe Gen6）、高速銅纜與醫療／工控精密線束", "cu": "美系一線 AI 伺服器 ODM、全球工控與醫療設備大廠"}, {"c": "2462", "n": "良得電", "p": 78, "d": "AI 伺服器機櫃大電流電源線、電動車充電線束與低軌衛星戶外電源線", "cu": "美系雲端大廠（AWS 等）、美系電動車廠、全球筆電與低軌衛星商"}, {"c": "3003", "n": "健和興", "p": 76, "d": "AI 資料中心儲能大電流端子、電動車 NACS/CCS 液冷快充槍與高壓連接器", "cu": "美系電動車與充電樁營運商、全球大型儲能系統與電工大廠"}, {"c": "3511", "n": "矽瑪", "p": 76, "d": "穿戴式裝置與 AI 伺服器磁吸／高速連接線束、醫療與車用精密連接器", "cu": "佳世達集團生態系、美系科技與穿戴品牌、歐美醫療大廠"}, {"c": "3501", "n": "維熹", "p": 74, "d": "AI 資料中心與雲端機櫃大電流電源線束、低軌衛星與電動車充電電源線", "cu": "美系四大 CSP 資料中心、美系電動車與充電樁廠、美系消費品牌"}, {"c": "6217", "n": "中探針", "p": 62, "d": "AI 晶片高頻老化測試座探針（Test Socket Pin）、高電流 Pogo Pin、電動車充電槍探針", "cu": "台灣封測與測試介面大廠、美系消費電子與電動車充電樁廠"}, {"c": "6197", "n": "佳必琪", "p": 56, "d": "AI 伺服器 MCIO 高速線、800G DAC/AEC 銅纜、大電流電源線束與光通訊模組", "cu": "NVIDIA 推薦供應商（RVL）、美系四大 CSP 與伺服器 ODM"}, {"c": "3526", "n": "凡甲", "p": 54, "d": "AI 伺服器高功率可折彎 F-Cable 電源線、大電流連接器、電動車 BMS 連接器", "cu": "美系 CSP 伺服器 ODM、比亞迪與寧德時代等新能源車廠"}, {"c": "3533", "n": "嘉澤", "p": 53.1, "d": "CPU/GPU 插槽（Socket）、PCIe Gen5/Gen6 高速連接器、UQD 水冷快接頭", "cu": "Intel、AMD、NVIDIA 與全球主要伺服器 ODM 廠"}, {"c": "5457", "n": "宣德", "p": 52, "d": "高速傳輸 Type-C 連接器、AI 伺服器高速線束、低軌衛星地面終端連接器與工控線材", "cu": "蘋果、美系低軌衛星大廠、全球雲端伺服器與工控客戶"}, {"c": "3217", "n": "優群", "p": 48, "d": "伺服器 DDR5 Long-DIMM 記憶體插槽、SO-DIMM、CAMM2 連接器與手機微型沖壓件", "cu": "全球伺服器 ODM、筆電品牌廠與美系旗艦手機大廠"}, {"c": "8147", "n": "正淩", "p": 48, "d": "112G/224G 高速光通訊籠子與連接器、AI 伺服器背板連接器、拋棄式微創醫療導管連接器", "cu": "美系 AI 伺服器水冷與網通大廠、全球醫療器械龍頭（嬌生等）"}, {"c": "3665", "n": "貿聯-KY", "p": 46, "d": "800G / 1.6T AEC 主動式乙太網路銅纜、ORv3 大電流 Busbar 電源線束、車用線束", "cu": "NVIDIA、Credo、美系四大 CSP、Tesla"}, {"c": "6205", "n": "詮欣", "p": 46, "d": "車用高頻 FAKRA/乙太網路連接器、AI 伺服器與 800G 網通高速連接器、工控連接器", "cu": "歐美汽車 Tier 1 大廠、美系電動車廠、網通與工業客戶"}, {"c": "3689", "n": "湧德", "p": 44, "d": "高速整合型網路連接器（SFP/QSFP/RJ45）、10G 網通與 AI 交換器高速連接器、浸沒式防水接頭", "cu": "思科（Cisco）、美系網通設備大廠、資料中心交換器廠"}, {"c": "3092", "n": "鴻碩", "p": 42, "d": "顯示器與高速訊號傳輸線、電動車高壓充電線束、儲能與太陽能專用線材", "cu": "全球一線顯示器品牌、美歐電動車充電樁與儲能大廠"}, {"c": "6291", "n": "沛亨", "p": 42, "d": "AI 資料中心光纖跳接線、高速主動光纜（AOC）組裝、網通電聲與電源管理 IC", "cu": "美系雲端資料中心、國際網通與筆電大廠"}, {"c": "2402", "n": "毅嘉", "p": 38, "d": "車用電子軟板與整合連接模組、800G 光通訊內部軟硬結合板、智慧座艙機構整合", "cu": "歐美日車用 Tier 1 大廠、美系光通訊與伺服器供應鏈"}, {"c": "6290", "n": "良維", "p": 36, "d": "AI 伺服器大電流電源線（100A–300A）、機櫃配電線束、電動車充電線", "cu": "Amazon AWS（大電流線主力供應商）、蘋果、美系 CSP"}, {"c": "2392", "n": "正崴", "p": 35, "d": "AI 伺服器高速內部線纜、大電流電源連接器、消費電子連接器與算力中心運營", "cu": "蘋果、美系雲端大廠、遊戲機與電動車品牌"}, {"c": "2457", "n": "飛宏", "p": 34, "d": "360kW–480kW 液冷直流超級充電樁（馳諾瓦）、高功率網通與低軌衛星電源", "cu": "歐美大型充電營運商、國際油企（Shell 等）、車廠與低軌衛星客戶"}, {"c": "3605", "n": "宏致", "p": 34, "d": "PCIe Gen6 MCIO 高速連接器、800G 高速內部線、工業與車用連接器", "cu": "美系四大 CSP、全球伺服器 ODM、筆電與車用客戶"}, {"c": "6190", "n": "萬泰科", "p": 30, "d": "AI 伺服器高速雙軸裸線（DAC/AEC 內部線）、低軌衛星電源線、高階網路線", "cu": "美系 AI 伺服器大廠、SpaceX（Starlink 一階供應商）"}, {"c": "6805", "n": "富世達", "p": 26, "d": "AI 伺服器 UQD / UQDB 盲插式無滴漏液冷快速接頭、精密金屬連接與導引機構件", "cu": "奇鋐、美系四大雲端服務商、NVIDIA 液冷生態系"}, {"c": "2317", "n": "鴻海", "p": 14, "d": "AI 伺服器背板高速連接器（224G）、800V 鍍銀 Busbar 銅排、MCIO 高速線與車用線束", "cu": "NVIDIA、美系四大 CSP、歐美車廠與消費電子巨頭"}]}, {"key": "def", "label": "無人機軍工", "color": "#3f6212", "eyebrow": "2026–2029 地緣韌性與非紅供應鏈", "title": "無人機、軍工航太與國防自主", "desc": "全球地緣風險常態化與歐美「非紅無人機供應鏈（NDAA）」採購潮進入實質交貨期，搭配台灣國防特別預算、民航客機發動機積壓逾十年訂單的維修汰換潮，航太精密零件、軍用商規無人機、相控陣雷達與國艦國造形成低景氣相關性的長線成長板塊。", "kpis": [{"label": "全球民航客機積壓訂單", "val": "逾 14,000 架"}, {"label": "歐美非紅無人機採購潮", "val": "2027 放量交貨"}], "count": 38, "top": [{"c": "2645", "n": "長榮航太", "p": 98}, {"c": "4572", "n": "駐龍", "p": 98}, {"c": "8222", "n": "寶一", "p": 98}, {"c": "2630", "n": "亞航", "p": 96}], "all_stocks": [{"c": "2645", "n": "長榮航太", "p": 98, "d": "大型民航客機機體維修與客改貨（MRO）、GE 發動機零件製造、艦載型監偵無人機", "cu": "長榮航空、全球國際航空公司、GE Aerospace、台灣國防部"}, {"c": "4572", "n": "駐龍", "p": 98, "d": "民航機大型鋁合金／鈦合金機身結構件、發動機吊架零件與特種表面處理", "cu": "波音（Boeing）、Spirit AeroSystems、漢翔、Safran"}, {"c": "8222", "n": "寶一", "p": 98, "d": "航空發動機高溫段薄壁件、冷卻孔雷射鑽孔零件、燃燒室與渦輪密封環", "cu": "法商 Safran（Snecma）、普惠（Pratt & Whitney）、日本三菱重工"}, {"c": "2630", "n": "亞航", "p": 96, "d": "軍用直升機與運輸機維修、光纖陀螺儀（FOG）與中大型軍用無人機整機整合", "cu": "台灣陸海空三軍、內政部空勤總隊、亞洲航空公司"}, {"c": "2634", "n": "漢翔", "p": 95, "d": "高教機與戰機維修升級、GE/RR 噴射發動機機匣製造、反無人機系統與無人機代工", "cu": "台灣空軍、GE Aerospace、Rolls-Royce、波音與空巴"}, {"c": "3004", "n": "豐達科", "p": 88, "d": "渦輪扇噴射發動機專用螺絲、螺帽、螺栓與精密車削件（航太級超合金扣件）", "cu": "GE Aerospace、Safran、Pratt & Whitney、Rolls-Royce（全球四大發動機廠）"}, {"c": "6753", "n": "龍德造船", "p": 88, "d": "海軍沱江級高效能巡邏艦、佈雷艇、軍用無人水面艇（USV）與海外巡邏快艇", "cu": "台灣海軍、海巡署、亞太與歐洲海事公務單位"}, {"c": "1584", "n": "精剛", "p": 86, "d": "航太發動機用鎳基超合金（Inconel 等）、國防與醫療用鈦合金鍛棒與精整材料", "cu": "歐洲與北美航太發動機廠、國防工業與台灣航太精密加工廠"}, {"c": "5222", "n": "全訊", "p": 82, "d": "飛彈尋標器與防空雷達用氮化鎵（GaN）固態功率放大器（SSPA）、太空通訊射頻模組", "cu": "台灣中科院、歐洲與以色列等國際軍工系統大廠"}, {"c": "2208", "n": "台船", "p": 75, "d": "國造潛艦（海鯤號與後續艦）、海巡署大型巡防艦、海軍後勤維修與無人水面艇", "cu": "台灣海軍、海巡署、陽明海運與國內外航商"}, {"c": "4541", "n": "晟田", "p": 64, "d": "LEAP 噴射發動機機匣與懸吊零件、客機起落架致動器零件、半導體關鍵精密件", "cu": "漢翔、Safran（法商賽峰）、日商住友精密、半導體設備商"}, {"c": "5009", "n": "榮剛", "p": 55, "d": "航太起落架與發動機用真空熔煉特殊合金鋼（VAR/ESR）、軍工砲管與裝甲特鋼", "cu": "波音、空巴一線鍛造廠、歐美軍工大廠與油氣能源商"}, {"c": "3005", "n": "神基", "p": 52, "d": "美軍與北約軍規強固型筆電/平板（Getac）、無人機地面控制站（GCS）、車載警用系統", "cu": "美國國防部、北約歐洲各國軍隊、公用事業與警消單位"}, {"c": "5284", "n": "jpp-KY", "p": 52, "d": "歐美民航與軍用航太精密鈑金結構件、機艙電子機構盒（Avionics）與無人機結構件", "cu": "Airbus、Boeing 供應鏈、Thales、Safran 與法國航太軍工大廠"}, {"c": "6829", "n": "千附精密", "p": 48, "d": "美系愛國者飛彈控制箱與軍工結構件、航空發動機機匣、半導體設備真空腔體", "cu": "洛克希德馬丁（Lockheed Martin）、漢翔、美系半導體設備龍頭"}, {"c": "4563", "n": "百德", "p": 46, "d": "歐美航太發動機與飛機結構件專用五軸高精密加工機、燃料電池與軍工工具機", "cu": "Airbus、Boeing、Rolls-Royce、GE 航太供應鏈與美系氫能大廠"}, {"c": "6928", "n": "攸泰科技", "p": 46, "d": "無人機強固地面控制站（GCS）、海事船舶強固電腦、多軌衛星通訊強固終端", "cu": "歐美海事電子龍頭、軍用無人機系統商與衛星營運商"}, {"c": "8383", "n": "千附", "p": 44, "d": "航太發動機機匣與精密結構件（透過子公司千附精密）、國防飛彈零件與無塵室廠務工程", "cu": "Lockheed Martin、GE Aviation、台積電廠務與台灣國防單位"}, {"c": "4916", "n": "事欣科", "p": 40, "d": "美軍規格強固型國防電腦、波音無人加油機與軍用無人機線束、航太通訊模組", "cu": "美國國防部一線承包商（波音、L3Harris 等）、AST SpaceMobile"}, {"c": "6209", "n": "今國光", "p": 38, "d": "無人機紅外線熱成像（IR）光學鏡頭、軍規監視與車載／IoT 精密光學鏡頭", "cu": "歐美軍警熱成像儀大廠、無人機系統商、美系智慧安控與車廠"}, {"c": "6895", "n": "宏碩系統", "p": 38, "d": "國防雷達與飛彈導引系統專用高功率微波真空管（行波管）、軍規特種異質焊接件", "cu": "中科院、國際國防雷達與航太研究機構、美系半導體設備商"}, {"c": "8033", "n": "雷虎", "p": 35, "d": "中長程軍用商規無人機、FPV 沉浸式無人機、海鯊號無人水面艇（USV）與飛控系統", "cu": "台灣國防部、美國國防部 Blue UAS 認證生態系與歐洲軍工代理"}, {"c": "3416", "n": "融程電", "p": 32, "d": "軍用與商規無人機強固型地面控制站（GCS）、北約軍規強固平板電腦與顯示器", "cu": "歐洲與北美軍工無人機系統大廠、北約國防與倉儲大客戶"}, {"c": "7402", "n": "邑錡", "p": 32, "d": "非紅無人機雙光（可見光＋熱成像）雲台相機、軍規數位微光夜視鏡、邊緣 AI 縮時相機", "cu": "雷虎、美系軍工微光影像大廠（SIONYX）、台灣國防與海巡單位"}, {"c": "2374", "n": "佳能", "p": 28, "d": "非紅無人機光學影像酬載鏡頭模組、無人機配件（2026Q2 量產）與整機代工（2027 下半年）", "cu": "歐美與亞洲無人機領導廠、美系 AI 視覺與機器人巨頭"}, {"c": "6517", "n": "保勝光學", "p": 26, "d": "無人機長距離偵蒐大口徑玻璃鏡頭、軍工光學追蹤與航太遙測光學鏡頭", "cu": "歐美與台灣國防無人機系統商、航太光學研究機構"}, {"c": "4536", "n": "拓凱", "p": 24, "d": "航太飛機次結構件、軍用與商用無人機輕量化碳纖維機體複材與 eVTOL 結構件", "cu": "Boeing、Airbus、歐美無人機與 eVTOL 先導廠"}, {"c": "3059", "n": "華晶科", "p": 22, "d": "無人機 AI 邊緣視覺避障與目標追蹤系統模組、軍規強固影像系統", "cu": "台灣與美歐非紅無人機整機廠、全球 AI 視覺客戶"}, {"c": "4566", "n": "時碩工業", "p": 20, "d": "民航與軍用航太發動機（LEAP 系列）精密金屬加工件與起落架零組件", "cu": "GE Aviation、Safran、Honeywell 等國際航太發動機大廠"}, {"c": "3491", "n": "昇達科", "p": 18, "d": "無人機抗干擾微波通訊元件、軍用相位陣列雷達波導與衛星通訊關鍵件", "cu": "美系衛星營運商、國際軍工與航太通訊系統商"}, {"c": "5309", "n": "系統電", "p": 18, "d": "美國在地化非紅無人機整機代工、強固型工業平板、車用胎壓偵測（TPMS）與 BBU", "cu": "美系無人機新創、歐美車廠與北美資料中心客戶"}, {"c": "3019", "n": "亞光", "p": 16, "d": "無人機高倍率光學變焦鏡頭、雷射測距模組與軍警偵蒐光學系統", "cu": "歐美無人機系統廠、車用自駕與全球光學品牌"}, {"c": "4931", "n": "新盛力", "p": 16, "d": "非紅無人機高倍率動力鋰電池模組、AI 伺服器 BBU 與大型儲能電池系統", "cu": "台灣與歐美非紅無人機廠、美系資料中心與網通廠"}, {"c": "3704", "n": "合勤控", "p": 14, "d": "台灣國防自主軍用通訊系統、抗干擾加密無線電與軍工網路資安設備", "cu": "台灣國防部、海巡署、政府關鍵基礎設施與歐美電信商"}, {"c": "3718", "n": "中光電投控", "p": 14, "d": "軍用商規微型與監偵型無人機、自主飛行 AI 視覺導航系統、光學影像產品", "cu": "台灣國防部（3,000+ 架大單）、美日警察與消防救災單位"}, {"c": "6781", "n": "AES-KY", "p": 14, "d": "高能量密度無人機動力鋰電池模組、AI 伺服器 BBU 與輕型載具電池系統", "cu": "美系雲端大廠、歐美輕型載具與非紅無人機系統商"}, {"c": "1504", "n": "東元", "p": 12, "d": "軍用與商規無人機高效率無刷動力馬達、電動載具動力系統與國防艦艇重電設備", "cu": "台灣無人機國家隊、台灣國防部與全球工業客戶"}, {"c": "2458", "n": "義隆", "p": 12, "d": "非紅無人機 AI 邊緣視覺避障系統晶片、飛控影像辨識與目標追蹤解決方案", "cu": "台灣無人機國家隊（中光電等合作生態系）、歐美商規無人機廠"}]}, {"key": "edg", "label": "邊緣AI與資安", "color": "#7c3aed", "eyebrow": "2026–2029 端側推論與企業資安防線", "title": "邊緣 AI 工業電腦（IPC）與 AI 軟體／資安", "desc": "雲端大模型訓練邁入成熟後，2027–2028 年主戰場轉向工廠、醫療、零售與企業地端的「邊緣 AI 推論（Edge AI）」。強固型無風扇工業電腦搭載端側算力卡落地產線，搭配零信任資安與企業 AI 代理（Agentic AI）軟體成為長線高毛利雙引擎。", "kpis": [{"label": "邊緣 AI 工業電腦毛利率", "val": "32% – 42%"}, {"label": "端側推論算力升級", "val": "100 → 1,000+ TOPS"}], "count": 47, "top": [{"c": "4953", "n": "緯致", "p": 98}, {"c": "6690", "n": "安碁資訊", "p": 98}, {"c": "6590", "n": "普鴻", "p": 96}, {"c": "6752", "n": "叡揚", "p": 96}], "all_stocks": [{"c": "4953", "n": "緯致", "p": 98, "d": "AI 模型微調與數據工程、新能源車智慧座艙軟體開發、雲端與金融 IT 技術服務", "cu": "中國與台灣互聯網巨頭、全球新能源車廠、半導體與金融大廠"}, {"c": "6690", "n": "安碁資訊", "p": 98, "d": "7×24 SOC 資安威脅監控中心、紅隊演練、OT 工控資安、雲端與 AI 資安防護服務", "cu": "台灣政府機關、金控銀行、半導體製造業與東南亞企業"}, {"c": "6590", "n": "普鴻", "p": 96, "d": "金融核心支付系統、資安硬體加密模組（HSM）與 AI 金融防詐監控軟體", "cu": "台灣各大公股與民營銀行、財金公司、電子支付機構"}, {"c": "6752", "n": "叡揚", "p": 96, "d": "企業生成式 AI 知識管理（Vitals ESP）、對話式 AI 代理、碳盤查雲端軟體與源碼資安檢測", "cu": "台灣政府機關、大型金控銀行、醫院與上市櫃製造業"}, {"c": "6811", "n": "宏碁資訊", "p": 96, "d": "企業生成式 AI 導入（微軟 Azure OpenAI／Copilot 核心夥伴）、雲端資安與數位轉型", "cu": "台灣大型製造業、金控銀行、政府機關與跨國企業"}, {"c": "6870", "n": "騰雲", "p": 96, "d": "AI 智慧零售與智慧場域軟體平台（AIoT 客流分析、無人結帳、智慧商辦與金融支付）", "cu": "台灣、日本與東南亞大型百貨商場（新光三越／三井等）、連鎖零售與飯店"}, {"c": "6874", "n": "倍力", "p": 96, "d": "企業 ESG 碳盤查 AI 軟體（碳管家）、財報自編軟體與資料庫／資安代理整合", "cu": "台灣上市櫃公司（逾半數使用其財報系統）、金融與製造業大廠"}, {"c": "6906", "n": "現觀科", "p": 96, "d": "電信網路 AI 智慧定位與優化軟體（CovMo）、5G 網路大數據分析與 AI 數位孿生", "cu": "全球中東、東南亞、印度與美歐一線大型電信營運商（逾 25 國）"}, {"c": "5203", "n": "訊連", "p": 95, "d": "生成式 AI 影音/修圖訂閱軟體（威力導演/相片大師）、AI 行銷平台（Promeo）、FaceMe 邊緣辨識", "cu": "全球創作者與中小企業（北美/日/歐）、安防與智慧零售系統商"}, {"c": "5289", "n": "宜鼎", "p": 95, "d": "工業級邊緣 AI 運算擴充卡（攜手子公司安提）、工控高耐用 SSD、寬溫 DDR5/CXL 記憶體", "cu": "全球工業電腦大廠（研華/樺漢生態）、智慧工廠、軌道交通與醫療系統商"}, {"c": "3416", "n": "融程電", "p": 94, "d": "軍工與無人機強固控制平板（GCS）、車檢與倉儲物流強固電腦、防爆醫療平板", "cu": "歐美汽車維修大廠、倉儲物流巨頭、歐洲與北美無人機國防商"}, {"c": "6183", "n": "關貿", "p": 94, "d": "海關通關網路與 AI 智慧報關系統、財稅與電子發票雲端服務、政府與企業資安防禦", "cu": "財政部關務署與賦稅署、進出口貿易商、大型流通與保險業"}, {"c": "6231", "n": "系微", "p": 94, "d": "AI 伺服器與 AI PC 韌體核心（UEFI BIOS）、遠端基板管理韌體（OpenBMC）", "cu": "NVIDIA／AMD／Intel／Qualcomm 生態系、全球前五大筆電與伺服器 ODM"}, {"c": "6416", "n": "瑞祺電通", "p": 94, "d": "企業級防火牆、零信任網路資安閘道（SD-WAN / SASE）、電信邊緣運算伺服器", "cu": "全球前十大資安品牌（Fortinet、Palo Alto 等生態系）、美系電信商"}, {"c": "6689", "n": "伊雲谷", "p": 94, "d": "企業多雲託管服務（AWS 亞太核心夥伴）、企業生成式 AI 雲端導入與資安監控", "cu": "亞太與台灣電商、金融、製造與跨國企業客戶"}, {"c": "2471", "n": "資通", "p": 92, "d": "企業製造執行系統（MES／ciMes）、銀行海外核心系統與政府國防／資安軟體", "cu": "台灣與東南亞半導體封測與精密製造廠、各大銀行與政府機關"}, {"c": "3029", "n": "零壹", "p": 92, "d": "NVIDIA 企業級 AI 伺服器軟體與硬體代理、VMware 雲端虛擬化、Palo Alto 等頂尖資安", "cu": "台灣金控、高科技製造大廠、電信商與大型企業 IT 部門"}, {"c": "3088", "n": "艾訊", "p": 92, "d": "無風扇邊緣 AI 工業電腦、鐵道智慧交通運算系統、智慧醫療與自動化控制主機", "cu": "歐美工廠自動化大廠、鐵道交通系統商與智慧醫療客戶"}, {"c": "6112", "n": "邁達特", "p": 92, "d": "三大公有雲架構遷移與託管（MSP）、AI 算力與軟體代理、零信任資安整合服務", "cu": "台灣與美國（Brainstorm）大型企業、製造業與金融機構"}, {"c": "6206", "n": "飛捷", "p": 92, "d": "AI 智慧零售 POS 終端、自助點餐 Kiosk、子公司華捷智能（Berry AI）餐飲視覺辨識", "cu": "全球前十大連鎖速食餐飲品牌（歐美速食巨頭）、大型零售商"}, {"c": "6214", "n": "精誠", "p": 92, "d": "企業生成式 AI 導入（EAI 平台）、多雲管理、零信任資安與金融高科技系統整合", "cu": "台灣八成以上上市櫃企業、金控銀行、半導體與醫療體系"}, {"c": "2453", "n": "凌群", "p": 90, "d": "企業生成式 AI 平台（NeuroChain）、智慧機器人（Ayuda）、金融證券核心系統與資安", "cu": "台灣證券交易所、各大金控銀行、警政與交通政府機關"}, {"c": "6245", "n": "立端", "p": 90, "d": "企業級網路資安硬體平台（UTM／防火牆／SD-WAN）、5G 邊緣 AI 運算伺服器", "cu": "全球前十大資安品牌（Fortinet／Palo Alto 等生態系）、歐美電信營運商"}, {"c": "8099", "n": "大世科", "p": 90, "d": "AI 伺服器算力中心系統整合、生成式 AI 智能客服（ibo.ai）、資安與混合雲建置", "cu": "台灣政府機關、電信商、金融業、醫療院所與製造大廠"}, {"c": "2395", "n": "研華", "p": 88, "d": "邊緣 AI 工業電腦、NVIDIA Jetson 平台系統、智慧醫療與工廠物聯網（IIoT）", "cu": "全球製造業巨頭、半導體設備商、歐美醫療與交通基礎設施"}, {"c": "2480", "n": "敦陽科", "p": 88, "d": "企業級 AI 系統整合、金融與政府核心資安架構、地端私有雲與無人機應用系統", "cu": "台灣半導體龍頭、金控銀行、政府國防與電信大廠"}, {"c": "3479", "n": "安勤", "p": 88, "d": "AI 醫療邊緣運算電腦、智慧零售與智慧製造高階嵌入式工業電腦", "cu": "歐美頂級醫療設備大廠（心導管／影像診斷）、日本與歐美智慧零售商"}, {"c": "3564", "n": "其陽", "p": 88, "d": "網路資安硬體設備、AI 邊緣運算伺服器與雙相浸沒式液冷系統解決方案", "cu": "友通／佳世達艦隊、美歐資安軟體大廠、電信與資料中心客戶"}, {"c": "6579", "n": "研揚", "p": 88, "d": "NVIDIA Jetson 邊緣 AI 推論盒（BOXER 系列）、智慧交通監控、網安與醫療 IPC", "cu": "歐美智慧城市交通局、零售連鎖巨頭、NVIDIA 生態系"}, {"c": "8050", "n": "廣積", "p": 88, "d": "高階網通資安硬體（防火牆/SD-WAN）、AI 數位看板播放器、工業自動化主機", "cu": "全球前三大網安軟體品牌大廠、歐美連鎖零售與能源客戶"}, {"c": "3147", "n": "大綜", "p": 86, "d": "企業級 AI 算力基礎設施建置（GPU 叢集整合）、企業雲端資安與系統整合服務", "cu": "台積電、國內大型半導體與金融業、政府與醫療機構"}, {"c": "6166", "n": "凌華", "p": 86, "d": "邊緣 AI GPU 推論平台、ROS 2 機器人控制器、自駕車與半導體設備強固電腦", "cu": "友達集團、鴻海、NVIDIA 生態系、歐美日半導體與汽車廠"}, {"c": "8114", "n": "振樺電", "p": 86, "d": "半導體 AI 晶片老化測試系統（瑞傳）、全球自助結帳 Kiosk（KIOSK）、智慧 POS", "cu": "美系 AI GPU 巨頭（測試設備）、Amazon、全球機場與連鎖零售"}, {"c": "3022", "n": "威強電", "p": 85, "d": "醫療級 AI 內視鏡與手術影像運算主機、網通資安設備、投票機與邊緣 AI 伺服器", "cu": "全球一線醫療器械大廠（以色列/歐美）、美系網安與政府客戶"}, {"c": "2468", "n": "華經", "p": 84, "d": "企業 AI 伺服器與儲存架構整合、資安零信任防護與金融／政府雲端數位轉型", "cu": "台灣金融機構、政府機關、電信與大型製造業"}, {"c": "8234", "n": "新漢", "p": 84, "d": "網通資安硬體平台（uCPE/防火牆）、人形機器人功能安全控制器（創博）、智慧製造 IPC", "cu": "全球一線資安軟體大廠、歐美協作與人形機器人廠、製造業"}, {"c": "6414", "n": "樺漢", "p": 78, "d": "邊緣 AI 推論主機、歐洲品牌 Kontron、工廠自動化與 ESaaS 雲端訂閱服務", "cu": "歐美大型零售、博弈、鐵道交通、半導體廠與雲端資料中心"}, {"c": "2397", "n": "友通", "p": 62, "d": "嵌入式工業主板、邊緣 AI 推論系統、透過子公司其陽深耕網安硬體與液冷伺服器", "cu": "佳世達艦隊生態系、歐美自動化設備商與網通資安品牌"}, {"c": "6928", "n": "攸泰科技", "p": 54, "d": "抗鹽霧海事船舶強固平板、智慧農業強固終端、無人機強固控制站（GCS）與衛星終端", "cu": "歐美海事電子龍頭、智慧農業設備商與軍工無人機系統商"}, {"c": "3005", "n": "神基", "p": 52, "d": "自有品牌 Getac 軍規/工業強固型 AI 筆電與平板、警用車載系統、無人機控制站（GCS）", "cu": "歐美公用事業、製造業巡檢、汽車廠、美國國防部與北約警消單位"}, {"c": "4916", "n": "事欣科", "p": 37, "d": "博弈機台工業電腦、美軍標強固型邊緣運算主機、醫療與工業自動化系統", "cu": "美國內華達大型博弈機台廠、美國國防主承包商與醫療設備廠"}, {"c": "2352", "n": "佳世達", "p": 34, "d": "大艦隊整合友通、其陽、邁達特、羅昇與拍檔，打造台灣最大邊緣 AI 與智慧場域生態系", "cu": "全球工控、智慧醫療、零售餐飲與企業網安客戶"}, {"c": "3704", "n": "合勤控", "p": 28, "d": "企業級 AI 雲端網管資安防火牆（Nebula 雲端平台）、零信任遠端存取與企業資安設備", "cu": "歐洲與北美中小企業、系統整合商與電信商"}, {"c": "2357", "n": "華碩", "p": 22, "d": "AIoT 邊緣運算工業電腦、智慧醫療 AI 平台、企業 AI 工作站與自有生成式 AI 軟體", "cu": "全球企業客戶、智慧工廠、醫療院所與消費／商用 PC 品牌市場"}, {"c": "2376", "n": "技嘉", "p": 18, "d": "邊緣 AI 工業電腦、AI 工作站主機、嵌入式系統與自駕／機器人運算開發平台", "cu": "全球企業 AI 開發者、自動化設備廠與歐美雲端客戶"}, {"c": "2377", "n": "微星", "p": 18, "d": "AI 邊緣運算工業主機、智慧充電樁管理系統、車載與自主移動機器人（AMR）運算系統", "cu": "歐美商用客戶、智慧零售、充電營運商與工業自動化廠"}, {"c": "5309", "n": "系統電", "p": 14, "d": "強固型工業平板電腦（IPC）、智慧物流與軍工無人機控制終端", "cu": "歐美物流、工業自動化與美系無人機客戶"}]}, {"key": "ev", "label": "電動車與自駕", "color": "#15803d", "eyebrow": "2026–2029 自駕感測與 800V 電氣化", "title": "電動車、自駕光達（LiDAR）與車用電子", "desc": "歷經兩年車用晶片庫存調整後，2027 年全球電動車與混合動力車邁向 800V 高壓碳化矽（SiC）平台與 L3/L4 自駕 Robotaxi 商轉，帶動車載多鏡頭、光達（LiDAR）、車用毫米波雷達、AR-HUD 智慧座艙與高壓功率半導體迎來谷底翻身。", "kpis": [{"label": "單車 ADAS 鏡頭用量", "val": "4 → 11–14 顆"}, {"label": "電動車高壓平台演進", "val": "400V → 800V SiC"}], "count": 86, "top": [{"c": "2497", "n": "怡利電", "p": 98}, {"c": "3552", "n": "同致", "p": 98}, {"c": "2231", "n": "為升", "p": 95}, {"c": "6279", "n": "胡連", "p": 94}], "all_stocks": [{"c": "2497", "n": "怡利電", "p": 98, "d": "3D 裸視 AR-HUD 擴增實境抬頭顯示器、VPA 語音助理、電動車智慧座艙電子", "cu": "吉利、比亞迪、紅旗、豐田（Toyota）東南亞與歐美車廠"}, {"c": "3552", "n": "同致", "p": 98, "d": "自動代客泊車系統（APA/AVP）、360 度環景影像系統、超音波與 77GHz 毫米波雷達", "cu": "通用（GM）、福特、比亞迪、長城與全球前十大車廠"}, {"c": "2231", "n": "為升", "p": 95, "d": "77GHz 4D 成像毫米波雷達、內輪差盲區偵測（BSIS）、通用型胎壓偵測器（TPMS）", "cu": "歐美售後維修通路（AM）、北美校車與重卡車廠、亞太商用車廠"}, {"c": "6279", "n": "胡連", "p": 94, "d": "電動車高壓連接器、自駕車高頻乙太網路連接器、智慧配電盒與域控制器線束", "cu": "比亞迪、吉利、長安、歐美 Tier 1（Lear/Magna）與美系車廠"}, {"c": "3346", "n": "麗清", "p": 92, "d": "電動車貫穿式 LED 尾燈、智慧矩陣頭燈（ADB）模組與頭燈控制器（PCBA）", "cu": "比亞迪、上汽、長安、美系車廠（GM 等）與全球 Tier 1 車燈大廠（華域視覺等）"}, {"c": "3162", "n": "精確", "p": 88, "d": "電動車鋁合金動力電池盒（Battery Tray）、壓鑄車身結構件與 AI 水冷散熱板探索", "cu": "Volvo、VW、Stellantis、小鵬、長城及歐洲一線車廠與電池大廠（寧德時代等）"}, {"c": "3717", "n": "聯嘉投控", "p": 88, "d": "貫穿式 LED 尾燈、智慧矩陣頭燈（ADB）、電動車發光車標與車用 Mini LED 顯示", "cu": "Tesla、Ford、GM、Rivian、保時捷等歐美一線車廠"}, {"c": "6235", "n": "華孚", "p": 88, "d": "電動車超輕量化鋁鎂合金中控大螢幕支架、儀表板橫樑、電池包與馬達殼體", "cu": "歐美日一線車廠、Tesla 與全球車載面板 Tier 1 大廠"}, {"c": "8255", "n": "朋程", "p": 88, "d": "48V 輕油電混動（MHEV）MOSFET 模組、高效能車用二極體（ULLD）、800V SiC 功率模組", "cu": "全球前十大車用發電機與 Tier 1 大廠（Valeo、Bosch 等）"}, {"c": "2239", "n": "英利-KY", "p": 86, "d": "電動車熱沖壓高強度車身結構件、鋁合金防撞樑與非金屬電池下護板", "cu": "Volvo、Benz、BMW、一汽大眾、吉利與中國主流新能源車廠"}, {"c": "1563", "n": "巧新", "p": 84, "d": "全球頂級電動車與超跑專用輕量化鍛造鋁合金輪圈、底盤鍛造懸吊安全件", "cu": "Porsche、Mercedes-Benz、BMW、Ferrari、Lexus 及美系豪華電動車廠"}, {"c": "2228", "n": "劍麟", "p": 84, "d": "電動車安全氣囊充氣殼體、預縮式安全帶導管與電子轉向系統（EPS）精密件", "cu": "Autoliv、ZF、Joyson 等全球前三大汽車安全系統 Tier 1 巨頭"}, {"c": "1536", "n": "和大", "p": 82, "d": "電動車單速/雙速減速齒輪箱、高精度傳動軸、並跨足半導體測試分選機與機器人齒輪", "cu": "Tesla、BorgWarner、BMW、Ford 與美系新創電動車廠"}, {"c": "2355", "n": "敬鵬", "p": 80, "d": "電動車電池管理（BMS）PCB、ADAS 自駕域控制器多層板、低軌衛星與網通板", "cu": "歐美日全球前二十大汽車電子 Tier 1 大廠"}, {"c": "4721", "n": "美琪瑪", "p": 78, "d": "電動車動力電池正極材料用硫酸鈷／硫酸鎳、電池回收循環提純與氧化觸媒", "cu": "Panasonic、日韓動力電池正極材料大廠與全球石化廠"}, {"c": "1524", "n": "耿鼎", "p": 76, "d": "北美汽車售後（AM）金屬鈑金碰撞件（引擎蓋／葉子板）與新能源車售後金屬件", "cu": "北美大型汽車保險與售後維修通路（CAPA 認證）"}, {"c": "4739", "n": "康普", "p": 76, "d": "電動車動力電池正極材料關鍵原料（硫酸鎳／硫酸鈷）、電子級化學品與 PTA 觸媒", "cu": "日韓與全球一線動力電池正極材料大廠（Panasonic／Sumitomo 生態系）"}, {"c": "6605", "n": "帝寶", "p": 74, "d": "電動車與燃油車 LED 智慧頭尾燈、北美 AM 售後車燈龍頭與高階 OEM 車燈", "cu": "北美與歐洲售後維修通路、國際電動車與傳統車廠"}, {"c": "1319", "n": "東陽", "p": 72, "d": "電動車與傳統車用輕量化塑件（保險桿／水箱護罩）、北美 AM 售後碰撞件龍頭", "cu": "北美大型汽車保險與售後通路（State Farm 採用）、美歐中電動車原廠（OEM）"}, {"c": "2233", "n": "宇隆", "p": 72, "d": "汽車動力與電動車精密金屬加工件、氫燃料電池閥件、自有品牌 TUF ONE 行星減速機", "cu": "Bosch、Denso、BorgWarner 與全球機器人/自動化客戶"}, {"c": "1522", "n": "堤維西", "p": 70, "d": "電動車與燃油車 LED 頭尾燈、北美認證售後（CAPA）車燈與美國在地車燈產線", "cu": "北美大型汽車保險與售後通路、歐美電動車原廠"}, {"c": "2402", "n": "毅嘉", "p": 70, "d": "車用電子軟板整合模組（顯示器、方向盤、ADAS 感測）、智慧座艙機構與散熱整合件", "cu": "歐美日全球前十大汽車 Tier 1 供應商、新能源車廠"}, {"c": "3715", "n": "定穎投控", "p": 64, "d": "L3 自駕域控制器高階 HDI 車用板、電動車電源與智慧座艙板、AI 伺服器加速卡板", "cu": "歐美電動車龍頭、全球汽車 Tier 1 與美系 AI 伺服器大廠"}, {"c": "5309", "n": "系統電", "p": 62, "d": "電動車藍牙胎壓偵測系統（BLE TPMS）、車載強固顯示與智慧車電感測器", "cu": "美系電動車龍頭（主力供應商）、歐美新能源車廠與 AM 通路"}, {"c": "6271", "n": "同欣電", "p": 60, "d": "車用高畫素 CIS 影像感測器晶圓重組（RW）與封測、車用 LED 陶瓷散熱基板", "cu": "安森美（Onsemi）、豪威（OmniVision）、索尼（Sony）車用體系"}, {"c": "4551", "n": "智伸科", "p": 56, "d": "電動車與油電車高壓幫浦、煞車安全系統（ABS/ESC）精密金屬件、AI 伺服器水冷快接頭", "cu": "Bosch、Continental、ZF、BorgWarner（全球前五大車用 Tier 1）"}, {"c": "5285", "n": "界霖", "p": 56, "d": "電動車主驅逆變器 IGBT／SiC 功率模組高散熱異型導線架、車用功率元件導線架", "cu": "Infineon、Onsemi、STMicroelectronics、Mitsubishi 等國際車用 IDM 巨頭"}, {"c": "4566", "n": "時碩工業", "p": 54, "d": "電動車與燃油車傳動系統、安全氣囊氣體發生器精密金屬件與高壓電驅軸心", "cu": "Autoliv、BorgWarner、ZF 等歐美一線汽車 Tier 1 巨頭"}, {"c": "4569", "n": "六方科-KY", "p": 54, "d": "電動車傳動軸、減速齒輪件、電子剎車（EPB）與自動駕駛感測器精密金屬加工件", "cu": "Bosch、ZF、Continental 等歐美一線車用 Tier 1 大廠"}, {"c": "2351", "n": "順德", "p": 52, "d": "電動車 IGBT / SiC 功率模組導線架、車用 BMS 導線架、AI 伺服器穩壓器導線架", "cu": "英飛凌（Infineon）、意法半導體（STM）、安森美（Onsemi）、恩智浦"}, {"c": "4976", "n": "佳凌", "p": 46, "d": "高耐熱全玻璃/玻塑混合車載鏡頭、自駕車 LiDAR 光達光學鏡片組、無人機鏡頭", "cu": "歐美日車用 Tier 1 大廠、美系與中系 LiDAR 光達領導廠商"}, {"c": "5425", "n": "台半", "p": 46, "d": "車規 40V–100V MOSFET（與聯電合作 8 吋廠）、車用 TVS 靜電保護與碳化矽元件", "cu": "歐美汽車 Tier 1（Bosch、Continental 等）、中國新能源車廠"}, {"c": "6509", "n": "聚和", "p": 46, "d": "電動車鋰電池關鍵電解液添加劑（全球市占領先）、生物緩衝劑與特用化學品", "cu": "全球前五大鋰電池電解液與動力電池大廠、國際製藥廠"}, {"c": "3016", "n": "嘉晶", "p": 45, "d": "電動車碳化矽（SiC）與氮化鎵（GaN）化合物半導體磊晶片、車規矽磊晶片", "cu": "漢磊及全球一線車用功率半導體 IDM 大廠"}, {"c": "1723", "n": "中碳", "p": 42, "d": "電動車與儲能鋰電池負極材料（介相瀝青碳微球／人造石墨）與超級電容活性碳", "cu": "全球新能源車、儲能電池與超級電容製造大廠"}, {"c": "2342", "n": "茂矽", "p": 42, "d": "車用高壓 IGBT、車規二極體與碳化矽（SiC）功率半導體晶圓代工", "cu": "大股東朋程（車用二極體龍頭）、強茂、台半與車電功率廠"}, {"c": "3675", "n": "德微", "p": 42, "d": "車規瞬態電壓抑制器（TVS）、肖特基二極體、MOSFET 與晶圓代工（併購喜可士）", "cu": "美商達爾科技（Diodes，大股東）、歐美車用 Tier 1 大廠"}, {"c": "3707", "n": "漢磊", "p": 42, "d": "電動車 800V 平台專用碳化矽（SiC）與氮化鎵（GaN）功率半導體晶圓代工", "cu": "歐美日車用功率元件廠、台系與國際新能源車逆變器供應鏈"}, {"c": "2481", "n": "強茂", "p": 36, "d": "車規碳化矽（SiC）二極體與 MOSFET、IGBT 功率模組、AI 伺服器與電動車保護元件", "cu": "歐美日車用 Tier 1 大廠、比亞迪、AI 伺服器電源大廠"}, {"c": "6209", "n": "今國光", "p": 36, "d": "車載環景與 ADAS 鏡頭、車用夜視自動緊急煞車（AEB）遠紅外線熱成像鏡頭", "cu": "歐美日汽車 Tier 1、中國與全球新能源車廠（AEB 夜視強制規範受惠）"}, {"c": "2457", "n": "飛宏", "p": 34, "d": "360kW–480kW 液冷直流超級充電樁、MCS 兆瓦級電動重卡超充系統（馳諾瓦 Zerova）", "cu": "歐美大型充電營運商（CPO）、國際油企（Shell 等）、歐美日車廠"}, {"c": "3059", "n": "華晶科", "p": 34, "d": "高階車載 ADAS 攝影機模組、AI 邊緣視覺深度相機、一次性醫療內視鏡光學模組", "cu": "美系電動車與自駕車新創、高通（Qualcomm）視覺夥伴、歐美醫療大廠"}, {"c": "6525", "n": "捷敏-KY", "p": 32, "d": "車規級功率半導體（MOSFET／IGBT／SiC）專業封裝測試代工", "cu": "全球前十大功率半導體 IDM 與車用功率晶片設計廠"}, {"c": "8016", "n": "矽創", "p": 32, "d": "車載儀表板、中控與抬頭顯示器（HUD）專用零電容顯示驅動 IC", "cu": "歐美日一線車廠面板供應鏈、全球工控儀表大廠"}, {"c": "3357", "n": "臺慶科", "p": 28, "d": "電動車車規一體成型功率電感、車載乙太網路變壓器與共模濾波器", "cu": "歐美汽車 Tier 1、新能源車廠與全球車電模組商"}, {"c": "6205", "n": "詮欣", "p": 28, "d": "車用高頻 FAKRA / Mini-FAKRA 連接器、車載高頻乙太網路與 ADAS 鏡頭連接器", "cu": "歐美日一線汽車 Tier 1 大廠、美系電動車領導品牌"}, {"c": "2337", "n": "旺宏", "p": 26, "d": "車規級高密度 NOR Flash（全球市占領先）、車載儀表與自駕系統用安全快閃記憶體", "cu": "歐美日一線車廠、全球汽車電子 Tier 1 系統商"}, {"c": "3526", "n": "凡甲", "p": 26, "d": "新能源車動力電池管理系統（BMS）連接器、高壓互鎖與儲能電池連接器", "cu": "比亞迪、寧德時代、吉利與中國主流新能源車廠"}, {"c": "3592", "n": "瑞鼎", "p": 26, "d": "車載 OLED／LCD 大尺寸智慧座艙顯示驅動 IC（DDI）與車規觸控整合晶片", "cu": "歐美日與中國新能源車廠、友達與國際車載面板大廠"}, {"c": "5347", "n": "世界", "p": 26, "d": "車用高壓 BCD 電源管理晶片、車規功率元件代工與新加坡 VSMC 12 吋車用合資廠", "cu": "恩智浦（NXP）、Infineon 等歐美車用 IDM 巨頭與車用 IC 設計廠"}, {"c": "6284", "n": "佳邦", "p": 26, "d": "電動車車用 5G／GPS 整合天線、車載無線充電線圈與車規高耐溫功率電感", "cu": "全球歐美日與新能源車廠、汽車 Tier 1 模組廠"}, {"c": "6862", "n": "三集瑞-KY", "p": 26, "d": "電動車高耐溫車規一體成型電感、ADAS 電源電感與車載充電電感", "cu": "歐美新能源車廠、全球車用電子 Tier 1 大廠"}, {"c": "2344", "n": "華邦電", "p": 24, "d": "全球市占領先之車規級 NOR Flash、車用安全快閃記憶體（TrustME）與車載利基 DRAM", "cu": "歐美日全球前十大車廠、車用 Tier 1（Bosch／Continental 等）"}, {"c": "2360", "n": "致茂", "p": 24, "d": "電動車三電（馬達／電控／電池包）自動化量測測試系統與車用半導體測試設備", "cu": "全球一線電動車廠、動力電池大廠與車用功率半導體 IDM"}, {"c": "2409", "n": "友達", "p": 24, "d": "智慧座艙人機介面（HMI）、車用空調控制（併購德商 BHTC）與車載透明 Micro LED 顯示器", "cu": "歐美日一線車廠（Mercedes、BMW、VW、GM 等全球車廠）"}, {"c": "2472", "n": "立隆電", "p": 24, "d": "車規耐高溫固液混合鋁電解電容、電動車 OBC 車載充電器與 ADAS 電源濾波電容", "cu": "全球一線汽車電子 Tier 1 大廠、歐美與中國新能源車廠"}, {"c": "3042", "n": "晶技", "p": 24, "d": "車規 AEC-Q200 石英晶體與振盪器（應用於 ADAS 自駕雷達、智慧座艙與 800V 電控）", "cu": "歐美日車用 Tier 1（Bosch、Continental、Denso）與全球電動車大廠"}, {"c": "2327", "n": "國巨*", "p": 22, "d": "車規高壓高容 MLCC、電動車逆變器用薄膜電容、車規鉭質電容、電流感測電阻與溫度感測器", "cu": "Bosch、Continental、Tesla、歐美日一線車廠與 Tier 1 供應商"}, {"c": "3003", "n": "健和興", "p": 22, "d": "美規 NACS 與歐規 CCS 液冷超充槍連接器、車載 800V 高壓電池與馬達連接端子", "cu": "美系電動車廠、北美超充站營運商與全球充電樁大廠"}, {"c": "3019", "n": "亞光", "p": 22, "d": "高耐熱非球面模造玻璃車載鏡頭、LiDAR 光達光學模組、自駕車與機器人雙目鏡頭", "cu": "Tesla（車載鏡頭主力）、歐美車廠與 LiDAR 系統大廠"}, {"c": "3501", "n": "維熹", "p": 22, "d": "電動車交流／直流充電樁大電流充電線束、車載充電槍與高耐候車用電源線", "cu": "美系電動車與充電樁營運商、歐洲車用充電設備廠"}, {"c": "3545", "n": "敦泰", "p": 22, "d": "新能源車大尺寸中控螢幕專用車載顯示觸控整合晶片（車規 IDC／TDDI）", "cu": "全球與中國主流新能源車廠、車載面板模組大廠"}, {"c": "6415", "n": "矽力*-KY", "p": 22, "d": "新能源車車規級電源管理 IC（PMIC）、BMS 電池管理與智慧座艙電源晶片", "cu": "全球與中國一線新能源車廠、歐美車用 Tier 1 系統商"}, {"c": "2303", "n": "聯電", "p": 20, "d": "車規 22nm／28nm OLED 顯示驅動、車用微控制器（MCU）、高壓 BCD 與電源晶片代工", "cu": "歐美日一線車用 IDM 大廠（Infineon、NXP、STM 等）與車載 IC 設計廠"}, {"c": "2462", "n": "良得電", "p": 20, "d": "電動車車用充電槍線束、高壓電池線材與歐美充電樁電源線", "cu": "美系電動車大廠、歐美車用 Tier 1 與充電設備廠"}, {"c": "2492", "n": "華新科", "p": 20, "d": "電動車車規級高壓 MLCC、高功率晶片電阻與車用保護元件", "cu": "歐美日與中國新能源車廠、全球汽車 Tier 1 系統商"}, {"c": "3714", "n": "富采", "p": 20, "d": "車用智慧矩陣頭燈（ADB）LED 晶粒、貫穿式尾燈、座艙 Mini／Micro LED 車載顯示", "cu": "歐美與亞洲一線車燈大廠、全球新能源車與傳統車廠"}, {"c": "8261", "n": "富鼎", "p": 20, "d": "電動車車規 MOSFET、車用 SiC 碳化矽功率元件與電動載具電控功率晶片", "cu": "鴻海 MIH 電動車聯盟、全球車用 Tier 1 與充電樁大廠"}, {"c": "2374", "n": "佳能", "p": 18, "d": "車載 AI 駕駛監控（DMS）、環景鏡頭模組與智慧座艙光學影像系統", "cu": "日系與歐美車載 Tier 1 客戶、全球智慧影像品牌"}, {"c": "2421", "n": "建準", "p": 18, "d": "電動車 ADAS 自駕運算單元散熱風扇、智慧座艙螢幕、車載無線充電與電池熱管理風扇", "cu": "歐美日與中國全球一線電動車廠及汽車 Tier 1 系統商"}, {"c": "2426", "n": "鼎元", "p": 18, "d": "車用光電感測元件、車載紅外線／座艙手勢感測與車用高可靠度光耦合元件", "cu": "歐美日與亞洲車用電子模組廠、全球汽車 Tier 1 供應鏈"}, {"c": "3023", "n": "信邦", "p": 18, "d": "電動車 800V 液冷超充槍線束、高壓電池包線束、ADAS 感測器高速傳輸線", "cu": "歐美電動車大廠、國際充電樁營運商（ChargePoint 等）、新能源車廠"}, {"c": "3504", "n": "揚明光", "p": 18, "d": "車載抬頭顯示器（AR-HUD）光機、智慧頭燈（ADB）投影光學與光達（LiDAR）鏡頭", "cu": "歐美與新能源車廠、全球一線車燈與 HUD 系統商"}, {"c": "3665", "n": "貿聯-KY", "p": 18, "d": "電動車 800V 高壓電池線束、車用矽膠耐高溫線材、超充站冷卻線纜", "cu": "Tesla（核心長期供應商）、Rivian、Lucid 與歐美車廠"}, {"c": "4536", "n": "拓凱", "p": 18, "d": "電動車輕量化碳纖維電池盒蓋、高階車身結構複材與熱塑碳纖零件", "cu": "歐美豪華電動車品牌、全球航太與運動大廠"}, {"c": "2379", "n": "瑞昱", "p": 16, "d": "車用乙太網路晶片（Automotive Ethernet，全球市占領先）與車載資訊娛樂通訊晶片", "cu": "歐美日與中國全球前十大車廠、一線車載通訊 Tier 1"}, {"c": "4938", "n": "和碩", "p": 16, "d": "電動車中央車載電腦、車用充電控制模組、中控顯示總成與智慧座艙電子", "cu": "Tesla、北美新創電動車廠與歐美傳統車廠"}, {"c": "2308", "n": "台達電", "p": 14, "d": "電動車 800V 驅動馬達逆變器、車載充電器（OBC）、DC-DC 轉換器與直流快充樁", "cu": "歐美日一線傳統與電動車大廠（Stellantis、GM、歐系豪華車）"}, {"c": "2454", "n": "聯發科", "p": 14, "d": "天璣汽車（Dimensity Auto）智慧座艙 SoC（與 NVIDIA 合作整合 GPU）、車載 5G 與 ADAS 晶片", "cu": "全球與中國主流新能源車廠、一線車載系統 Tier 1"}, {"c": "3706", "n": "神達", "p": 14, "d": "車用行車記錄器、智慧聯網車隊管理終端、ADAS 警示系統與車載導航（旗下神達數位）", "cu": "全球商用車隊營運商、歐美日車廠（OEM）與售後通路"}, {"c": "2324", "n": "仁寶", "p": 12, "d": "電動車車載電子控制單元（ECU）、ADAS 運算模組與車用 5G 通訊模組", "cu": "賓士（Mercedes-Benz）等歐美日一線車廠與車用 Tier 1"}, {"c": "2356", "n": "英業達", "p": 12, "d": "電動車車載資訊系統、ADAS 域控制器、中央網關（Central Gateway）與車用伺服器", "cu": "歐美與日系一線汽車 Tier 1 大廠、國際新能源車廠"}, {"c": "3406", "n": "玉晶光", "p": 12, "d": "車載 ADAS 感測鏡頭、環景光學鏡頭與空間運算 AR／VR 光學模組", "cu": "美系科技巨頭、全球車用鏡頭模組廠與穿戴大廠"}, {"c": "2382", "n": "廣達", "p": 8, "d": "電動車 L2+/L3 自動駕駛中央域控制器（ADAS ECU）、車載 AI 運算電腦與智慧座艙主機", "cu": "Tesla（長期核心供應商）、GM、歐美一線傳統與電動車大廠"}, {"c": "3231", "n": "緯創", "p": 8, "d": "電動車智慧座艙電子、自駕車載電腦控制器與車用顯示模組代工", "cu": "歐美與亞洲新能源車廠、一線車用電子系統商"}, {"c": "2317", "n": "鴻海", "p": 6, "d": "電動車整車委託設計製造（CDMS）、Model B/C/D 平台、車用電池與碳化矽模組", "cu": "裕隆納智捷、日本三菱等日系與歐美車廠客戶"}]}];
+    const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    let currentXrefTier = 4;
+
+    function buildStockMatrix() {
+      const map = new Map();
+      INDUSTRIES.forEach(ind => {
+        ind.all_stocks.forEach(st => {
+          if (!map.has(st.c)) {
+            map.set(st.c, { c: st.c, n: st.n, inds: [] });
+          }
+          map.get(st.c).inds.push({
+            k: ind.key,
+            l: ind.label,
+            color: ind.color,
+            p: st.p,
+            d: st.d || '',
+            cu: st.cu || ''
+          });
+        });
+      });
+      for (const item of map.values()) {
+        item.inds.sort((a, b) => b.p - a.p);
+      }
+      return [...map.values()];
+    }
+
+    function refreshStatsAndXref() {
+      const totalEntries = INDUSTRIES.reduce((acc, x) => acc + x.count, 0);
+      const allUnique = buildStockMatrix();
+      const multi = allUnique.filter(x => x.inds.length >= 2);
+      const t4 = multi.filter(x => x.inds.length >= 4);
+      const t3 = multi.filter(x => x.inds.length === 3);
+      const t2 = multi.filter(x => x.inds.length === 2);
+
+      document.getElementById('statStocks').textContent = `${allUnique.length} 檔 / ${totalEntries} 檔次`;
+      document.getElementById('statXref').textContent = `${multi.length} 檔`;
+
+      const tabs = document.querySelectorAll('.xref-tab');
+      tabs.forEach(btn => {
+        const tier = +btn.dataset.tier;
+        if (tier === 4) btn.textContent = `跨 4–5 產業 (${t4.length})`;
+        if (tier === 3) btn.textContent = `跨 3 產業 (${t3.length})`;
+        if (tier === 2) btn.textContent = `跨 2 產業 (${t2.length})`;
+      });
+
+      renderXrefGrid(t4, t3, t2);
+    }
+
+    function renderXrefGrid(t4, t3, t2) {
+      const grid = document.getElementById('xrefGrid');
+      if (currentXrefTier === 0) {
+        grid.hidden = true;
+        return;
+      }
+      grid.hidden = false;
+      const list = (currentXrefTier === 4 ? t4 : currentXrefTier === 3 ? t3 : t2)
+        .sort((a, b) => b.inds.length - a.inds.length || b.inds[0].p - a.inds[0].p);
+
+      grid.innerHTML = list.map(st => `
+        <div class="xref-card">
+          <div class="xref-card-top">
+            <div><strong>${esc(st.n)}</strong><small>${esc(st.c)}</small></div>
+            <span class="xref-cnt">跨 ${st.inds.length} 產業</span>
+          </div>
+          <div class="xref-pills">
+            ${st.inds.map(x => `<a class="xp" href="${x.k}.html#stock=${encodeURIComponent(st.c)}"><i style="background:${x.color}"></i>${esc(x.l)} <b>${x.p}%</b></a>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('xrefTabs').addEventListener('click', e => {
+      const btn = e.target.closest('.xref-tab');
+      if (!btn) return;
+      currentXrefTier = +btn.dataset.tier;
+      document.querySelectorAll('.xref-tab').forEach(b => b.classList.toggle('on', b === btn));
+      refreshStatsAndXref();
+    });
+
+    function renderCards(list) {
+      document.getElementById('indGrid').innerHTML = list.map(ind => `
+        <article class="ind-card" style="--card-accent:${ind.color}">
+          <div>
+            <div class="card-top">
+              <span class="ind-badge">${esc(ind.label)}</span>
+              <span class="count-pill">收錄 ${ind.count} 家台股</span>
+            </div>
+            <h2 class="card-title"><a href="${ind.key}.html">${esc(ind.title)}</a></h2>
+            <p class="card-desc">${esc(ind.desc)}</p>
+          </div>
+          <div class="kpi-mini">
+            ${ind.kpis.map(k => `<div><small>${esc(k.label)}</small><b>${esc(k.val)}</b></div>`).join('')}
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:6px;">高純度代表個股（點擊直達展開深度法說卡）</div>
+            <div class="chip-row">
+              ${ind.top.map(s => `<a class="chip" href="${ind.key}.html#stock=${encodeURIComponent(s.c)}">${esc(s.n)} <b>${s.p}%</b></a>`).join('')}
+            </div>
+          </div>
+          <div class="card-foot">
+            <span style="font-size:12.5px;color:var(--ink-3);">${esc(ind.eyebrow)}</span>
+            <a class="open-btn" href="${ind.key}.html">進入 3D 結構 →</a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    refreshStatsAndXref();
+    renderCards(INDUSTRIES);
+
+    async function syncAllIndustriesFromJson() {
+      let changed = false;
+      await Promise.allSettled(INDUSTRIES.map(async ind => {
+        const urls = [`./data/${ind.key}.json?v=${Date.now()}`, `./${ind.key}.json?v=${Date.now()}`];
+        for (const url of urls) {
+          try {
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) continue;
+            const d = await res.json();
+            if (d && Array.isArray(d.companies) && d.companies.length > 0) {
+              const comps = [...d.companies].sort((a, b) => b.p - a.p);
+              ind.eyebrow = d.eyebrow || ind.eyebrow;
+              ind.title = d.title || ind.title;
+              ind.desc = d.desc || ind.desc;
+              if (Array.isArray(d.kpis) && d.kpis.length >= 2) {
+                ind.kpis = d.kpis.slice(0, 2).map(kp => ({ label: kp.label, val: kp.val }));
+              }
+              ind.count = comps.length;
+              ind.top = comps.slice(0, 4).map(x => ({ c: x.c, n: x.n, p: x.p }));
+              ind.all_stocks = comps.map(x => ({ c: x.c, n: x.n, p: x.p, d: x.d, cu: x.cu || '' }));
+              changed = true;
+              break;
+            }
+          } catch (e) {}
+        }
+      }));
+      if (changed) {
+        refreshStatsAndXref();
+        const searchEl = document.getElementById('globalSearch');
+        if (searchEl && searchEl.value.trim()) {
+          searchEl.dispatchEvent(new Event('input'));
+        } else {
+          renderCards(INDUSTRIES);
+        }
+      }
+    }
+    syncAllIndustriesFromJson();
+
+    document.getElementById('globalSearch').addEventListener('input', e => {
+      const q = e.target.value.trim().toLowerCase();
+      const box = document.getElementById('searchResults');
+      if (!q) {
+        box.hidden = true;
+        renderCards(INDUSTRIES);
+        return;
+      }
+
+      const matrix = buildStockMatrix();
+      const hits = matrix.filter(st =>
+        st.c.toLowerCase().includes(q) ||
+        st.n.toLowerCase().includes(q) ||
+        st.inds.some(x => x.d.toLowerCase().includes(q) || x.cu.toLowerCase().includes(q) || x.l.toLowerCase().includes(q))
+      ).sort((a, b) => b.inds.length - a.inds.length || b.inds[0].p - a.inds[0].p);
+
+      const hitIndKeys = new Set();
+      hits.forEach(h => h.inds.forEach(x => hitIndKeys.add(x.k)));
+
+      const matchedInds = INDUSTRIES.filter(ind =>
+        ind.label.toLowerCase().includes(q) ||
+        ind.title.toLowerCase().includes(q) ||
+        ind.desc.toLowerCase().includes(q) ||
+        hitIndKeys.has(ind.key)
+      );
+      renderCards(matchedInds.length ? matchedInds : INDUSTRIES);
+
+      box.hidden = false;
+      if (!hits.length) {
+        box.innerHTML = `<h2>跨產業個股搜尋：「${esc(q)}」查無符合個股</h2>`;
+      } else {
+        box.innerHTML = `
+          <h2>跨產業個股搜尋結果（共 ${hits.length} 檔不重複個股，點擊產業標籤直達並展開法說卡）</h2>
+          <div class="hit-list">
+            ${hits.slice(0, 30).map(st => `
+              <div class="xref-card">
+                <div class="xref-card-top">
+                  <div><strong>${esc(st.n)}</strong><small>${esc(st.c)}</small></div>
+                  ${st.inds.length >= 2 ? `<span class="xref-cnt">跨 ${st.inds.length} 產業</span>` : `<span class="count-pill">1 產業</span>`}
+                </div>
+                <div class="xref-pills">
+                  ${st.inds.map(x => `<a class="xp" href="${x.k}.html#stock=${encodeURIComponent(st.c)}"><i style="background:${x.color}"></i>${esc(x.l)} <b>${x.p}%</b></a>`).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>
