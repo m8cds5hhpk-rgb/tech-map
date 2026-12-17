@@ -198,12 +198,16 @@ jobs:
               ].filter(Boolean).join('\n');
             } else {
               body = [
-                '⚠️ **雲端執行未完成，請檢查以下兩項設定：**',
-                '1. 是否已在專案 `Settings → Secrets and variables → Actions` 新增名稱為 `GEMINI_API_KEY` 的金鑰。',
-                '2. 是否已在專案 `Settings → Pages → Build and deployment → Source` 切換為 **`GitHub Actions`**。',
+                '⚠️ **雲端執行未完成**',
+                summary ? `> 執行摘要：${summary}` : '',
                 '',
-                `可點進 Actions 執行紀錄查看詳細訊息：https://github.com/${owner}/${repo}/actions`
-              ].join('\n');
+                '常見原因檢查：',
+                '1. `Settings → Secrets and variables → Actions` 是否已設定 `GEMINI_API_KEY`。',
+                '2. `Settings → Pages → Source` 是否已切換為 **`GitHub Actions`**。',
+                '3. 若遇 Gemini 免費額度尖峰限流（429/503），請稍等 1～2 分鐘後到 Actions 頁面點 `Re-run failed jobs` 重跑即可。',
+                '',
+                `詳細執行紀錄：https://github.com/${owner}/${repo}/actions`
+              ].filter(Boolean).join('\n');
             }
             await github.rest.issues.createComment({
               owner,

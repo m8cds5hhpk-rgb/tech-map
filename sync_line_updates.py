@@ -37,6 +37,7 @@ def now_tw() -> datetime:
     return datetime.now(TW_TZ)
 import zipfile
 import ssl
+import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
 import xml.etree.ElementTree as ET
@@ -680,87 +681,213 @@ def _normalize_researched_card(code: str, raw: dict, official_name: str, officia
     }
 
 
+def _http_get_text(url: str, timeout: int = 12, encoding: str = "utf-8") -> str:
+    ctx = ssl._create_unverified_context()
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "Accept-Language": "zh-TW,zh;q=0.9",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+        return resp.read().decode(encoding, errors="replace")
+
+
+def fetch_free_live_stock_context(code: str, official_name: str, official_mkt: str) -> str:
+    """完全免費、免 API Key：直接向證交所／櫃買中心公開 API 與 Google 新聞台灣繁中 RSS 抓取最新月營收與近期法說新聞。"""
+    sections = []
+
+    # 1. 證交所／櫃買中心公開 API：最新月營收
+    rev_urls = []
+    if official_mkt == "上櫃":
+        rev_urls = [("上櫃", "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O")]
+    elif official_mkt == "上市":
+        rev_urls = [("上市", "https://openapi.twse.com.tw/v1/opendata/t187ap05_L")]
+    else:
+        rev_urls = [
+            ("上市", "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"),
+            ("上櫃", "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"),
+        ]
+
+    for mkt_lbl, url in rev_urls:
+        try:
+            data = json.loads(_http_get_text(url, timeout=12))
+            if isinstance(data, list):
+                for row in data:
+                    row_code = str(row.get("公司代號") or row.get("SecuritiesCompanyCode") or "").strip()
+                    if row_code == code:
+                        ym = row.get("資料年月") or row.get("Date") or ""
+                        rev_cur = row.get("營業收入-當月營收") or row.get("MonthlyRevenue") or ""
+                        yoy = row.get("營業收入-去年同月增減(%)") or row.get("YoY") or ""
+                        mom = row.get("營業收入-上月比較增減(%)") or row.get("MoM") or ""
+                        cum_rev = row.get("累計營業收入-當月累計營收") or ""
+                        cum_yoy = row.get("累計營業收入-前期比較增減(%)") or ""
+                        ind_cat = row.get("產業別") or ""
+                        note = row.get("備註") or ""
+                        lines = [
+                            f"【證交所／櫃買官方最新月營收（{mkt_lbl}）】",
+                            f"- 資料年月：{ym}｜產業別：{ind_cat}",
+                            f"- 當月營收（千元）：{rev_cur}｜月增：{mom}%｜年增：{yoy}%",
+                            f"- 累計營收（千元）：{cum_rev}｜累計年增：{cum_yoy}%",
+                        ]
+                        if note and note != "-":
+                            lines.append(f"- 官方營收變動說明：{note}")
+                        sections.append("\n".join(lines))
+                        break
+            if sections:
+                break
+        except Exception:
+            continue
+
+    # 2. 證交所／櫃買公開 API：公司基本資料
+    info_urls = []
+    if official_mkt == "上櫃":
+        info_urls = ["https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O"]
+    elif official_mkt == "上市":
+        info_urls = ["https://openapi.twse.com.tw/v1/opendata/t187ap03_L"]
+    else:
+        info_urls = [
+            "https://openapi.twse.com.tw/v1/opendata/t187ap03_L",
+            "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O",
+        ]
+    for url in info_urls:
+        try:
+            data = json.loads(_http_get_text(url, timeout=12))
+            if isinstance(data, list):
+                for row in data:
+                    row_code = str(row.get("公司代號") or row.get("SecuritiesCompanyCode") or "").strip()
+                    if row_code == code:
+                        cname = row.get("公司名稱") or ""
+                        biz = row.get("主要經營業務") or ""
+                        cap = row.get("實收資本額") or ""
+                        addr = row.get("住址") or ""
+                        sections.append(
+                            f"【官方公司基本資料】\n- 全稱：{cname}｜實收資本額：{cap}\n- 地址：{addr}"
+                            + (f"\n- 主要業務：{biz}" if biz else "")
+                        )
+                        break
+        except Exception:
+            continue
+
+    # 3. Google News 台灣繁中 RSS：抓取最新 14 則財經新聞、法說會、新產品與券商動態
+    clean_name = re.sub(r"[\*\-創]+$", "", official_name or "").strip()
+    queries = [f"{code} {clean_name} 法說 營收 產品", f"{code} {clean_name}"] if clean_name else [f"{code} 台股"]
+    seen_titles = set()
+    news_items = []
+    for q in queries:
+        if len(news_items) >= 14:
+            break
+        try:
+            rss_url = (
+                "https://news.google.com/rss/search?q="
+                + urllib.parse.quote(q)
+                + "&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
+            )
+            xml_raw = _http_get_text(rss_url, timeout=12)
+            root = ET.fromstring(xml_raw)
+            for item in root.iter("item"):
+                title = (item.findtext("title") or "").strip()
+                pub = (item.findtext("pubDate") or "").strip()
+                if not title or title in seen_titles:
+                    continue
+                seen_titles.add(title)
+                news_items.append(f"- [{pub[:16]}] {title}")
+                if len(news_items) >= 14:
+                    break
+        except Exception:
+            continue
+
+    if news_items:
+        sections.append("【最新台灣財經新聞與法說動態（Google News 即時擷取）】\n" + "\n".join(news_items))
+
+    return "\n\n".join(sections)
+
+
 def research_stock_with_gemini(client, model_name: str, code: str, official_name: str, official_mkt: str,
                                today_str: str, existing_updates: list = None) -> dict:
-    """呼叫 Gemini API 搭配即時 Google 搜尋，為清單外自選股自動建立完整 3 欄研究卡。"""
+    """結合免費官方公開數據＋即時新聞 RSS 與 Gemini API 結構化輸出，為清單外自選股建立完整 3 欄研究卡（100% 相容免費方案）。"""
     from google.genai import types
 
     hint = f"{code} {official_name}（{official_mkt}）" if official_name else f"台股代號 {code}"
+    live_ctx = fetch_free_live_stock_context(code, official_name, official_mkt)
+    if live_ctx:
+        print(f"    已透過免費公開來源抓到即時基本面／新聞資料（{len(live_ctx):,} 字），交由 Gemini 深度整理...")
+    else:
+        print("    （公開即時新聞無回傳，將以 Gemini 模型知識整理最新基本面）")
+
     prompt = f"""今日日期：{today_str}
-請先使用即時 Google 搜尋查詢「{hint}」截至 {today_str} 最新的基本面、近期月營收、最新季報／法說會重點、產品結構比重、核心客戶、產能佈局、護城河與 2027–2028 催化劑與風險。
+研究標的：{hint}
 
-請嚴格只回傳一個繁體中文 JSON 物件（不可使用簡體字），格式如下：
-{{
-  "n": "{official_name or '公司簡稱'}",
-  "m": "{official_mkt or '上市或上櫃或興櫃'}",
-  "theme": "4~10字產業分類（如 貨櫃海運、特用化學）",
-  "p": 75,
-  "per": "{today_str} 最新法說與財報核對（簡述核心業務占比口徑）",
-  "d": "關鍵產品與技術規格（40~100字）",
-  "cu": "核心客戶群與終端市場（20~70字）",
-  "moat": "核心技術或商業模式護城河（40~110字）",
-  "cap": "產能與製造／營運基地佈局（30~100字）",
-  "tiles": [
-    {{"l": "指標1", "v": "亮點數值", "s": "精簡說明"}},
-    {{"l": "指標2", "v": "亮點數值", "s": "精簡說明"}},
-    {{"l": "指標3", "v": "亮點數值", "s": "精簡說明"}},
-    {{"l": "指標4", "v": "亮點數值", "s": "精簡說明"}}
-  ],
-  "w": "最新法說／財報與營運重點摘要（70~160字）",
-  "mix": [
-    {{"label": "主營產品線A", "pct": 70}},
-    {{"label": "產品線B", "pct": 20}},
-    {{"label": "其他", "pct": 10}}
-  ],
-  "next": [
-    "2027-2028 成長催化劑 1",
-    "2027-2028 成長催化劑 2",
-    "2027-2028 成長催化劑 3"
-  ],
-  "risk": [
-    "潛在風險與檢驗點 1",
-    "潛在風險與檢驗點 2"
-  ]
-}}"""
+以下是剛剛從台灣證交所／櫃買中心公開資料與台灣財經新聞即時抓到的最新素材：
+{live_ctx or '（無額外即時素材，請依據公開財報與產業資料整理）'}
 
+請結合以上最新素材與你的台股產業分析能力，為「{hint}」產出與 tech-map 18 大產業完全相同規格的繁體中文研究卡（嚴禁簡體字，嚴禁捏造未公開數字）：
+- n: 官方簡稱（優先用 {official_name or '公司簡稱'}）
+- m: 市場別（{official_mkt or '上市／上櫃／興櫃'}）
+- theme: 4～10 字所屬核心產業分類（例如 細胞治療生技、貨櫃海運、特用化學）
+- p: 核心主營業務占合併營收百分比（數字 0～100；生技研發期公司可填核心研發產品線占比如 90 或 100）
+- per: 最新數據基準期與口徑說明（例如「{today_str} 最新月營收與法說會重點核對」）
+- d: 關鍵產品、主力藥品／技術規格（40～100 字）
+- cu: 核心客戶群、合作夥伴或主要目標市場（20～70 字）
+- moat: 核心技術護城河與競爭優勢（40～110 字）
+- cap: 產能、GMP 廠區或全球營運基地佈局（30～100 字）
+- tiles: 剛好 4 格核心量化指標卡片（含最新營收／臨床／產能／營運亮點）
+- w: 最新法說／財報與營運現況深度摘要（70～160 字）
+- mix: 合併營收或核心產品線結構（2～4 項，加總約 100%）
+- next: 3 條 2027–2028 成長催化劑與關鍵里程碑
+- risk: 2～3 條潛在風險與檢驗點
+"""
+
+    # 免費方案呼叫 Gemini 內建 google_search Grounding 會立即回傳 429 RESOURCE_EXHAUSTED，
+    # 故預設改用上方免費官方 API ＋ Google News RSS 即時資料搭配結構化 JSON 輸出（100% 免費可用）。
+    # 若已啟用付費帳單並設定 GEMINI_USE_SEARCH_GROUNDING=true，才會優先嘗試 Grounding，遇 429 亦會自動降級。
+    use_search = os.environ.get("GEMINI_USE_SEARCH_GROUNDING", "").strip().lower() in ("1", "true", "yes")
     fallback_model = os.environ.get("GEMINI_FALLBACK_MODEL", "").strip()
-    retry_waits = [4, 8, 15, 25, 0]
+    candidate_models = [model_name]
+    for fb in (fallback_model, "gemini-3.5-flash-lite", "gemini-2.5-flash"):
+        if fb and fb not in candidate_models:
+            candidate_models.append(fb)
 
-    use_search = True
     last_err = None
-    for attempt, wait_sec in enumerate(retry_waits, 1):
-        cur_model = fallback_model if (fallback_model and attempt >= 4) else model_name
-        try:
-            if use_search:
-                cfg = types.GenerateContentConfig(
-                    system_instruction=WATCHLIST_RESEARCH_SYSTEM,
-                    temperature=0.2,
-                    tools=[types.Tool(google_search=types.GoogleSearch())],
+    for m_idx, cur_model in enumerate(candidate_models):
+        retry_waits = [5, 12, 0] if m_idx == 0 else [6, 0]
+        for attempt, wait_sec in enumerate(retry_waits, 1):
+            try:
+                if use_search:
+                    cfg = types.GenerateContentConfig(
+                        system_instruction=WATCHLIST_RESEARCH_SYSTEM,
+                        temperature=0.2,
+                        tools=[types.Tool(google_search=types.GoogleSearch())],
+                    )
+                else:
+                    cfg = types.GenerateContentConfig(
+                        system_instruction=WATCHLIST_RESEARCH_SYSTEM,
+                        temperature=0.2,
+                        response_mime_type="application/json",
+                        response_schema=WATCHLIST_CARD_SCHEMA,
+                    )
+                resp = client.models.generate_content(
+                    model=cur_model,
+                    contents=prompt,
+                    config=cfg,
                 )
-            else:
-                cfg = types.GenerateContentConfig(
-                    system_instruction=WATCHLIST_RESEARCH_SYSTEM,
-                    temperature=0.2,
-                    response_mime_type="application/json",
-                    response_schema=WATCHLIST_CARD_SCHEMA,
-                )
-            resp = client.models.generate_content(
-                model=cur_model,
-                contents=prompt,
-                config=cfg,
-            )
-            parsed = _extract_first_json_object(resp.text or "")
-            return _normalize_researched_card(code, parsed, official_name, official_mkt, today_str, existing_updates)
-        except Exception as e:
-            last_err = e
-            err_s = str(e).lower()
-            if use_search and ("tool" in err_s or "google_search" in err_s or "invalid_argument" in err_s):
-                print(f"    [提示] 模型 {cur_model} 不支援即時搜尋工具，自動改以內建知識結構化模式重試...")
-                use_search = False
-                continue
-            if wait_sec > 0:
-                print(f"    [重試 {attempt}/{len(retry_waits)}] 研究 {code} 異常：{e}，{wait_sec} 秒後重試...")
-                time.sleep(wait_sec)
+                parsed = _extract_first_json_object(resp.text or "")
+                return _normalize_researched_card(code, parsed, official_name, official_mkt, today_str, existing_updates)
+            except Exception as e:
+                last_err = e
+                err_s = str(e).lower()
+                if use_search and ("429" in err_s or "resource_exhausted" in err_s or "tool" in err_s or "google_search" in err_s or "invalid_argument" in err_s):
+                    print("    [提示] Google Search Grounding 需付費額度或受限，自動切換為「免費即時新聞＋結構化 JSON 模式」...")
+                    use_search = False
+                    continue
+                if "404" in err_s or "not_found" in err_s or "429" in err_s or "resource_exhausted" in err_s:
+                    print(f"    [切換備援] 模型 {cur_model} 額度受限或不可用，改試下一個模型...")
+                    break
+                if wait_sec > 0:
+                    print(f"    [重試 {attempt}/{len(retry_waits)}] 模型 {cur_model} 暫時異常：{e}，{wait_sec} 秒後重試...")
+                    time.sleep(wait_sec)
+
     raise RuntimeError(f"AI 研究自選股 {code} 失敗：{last_err}")
 
 
@@ -1287,30 +1414,38 @@ def extract_with_gemini(client, model_name: str, roster_text: str, today_str: st
     )
 
     fallback_model = os.environ.get("GEMINI_FALLBACK_MODEL", "").strip()
-    retry_waits = [4, 8, 15, 25, 0]
+    candidate_models = [model_name]
+    for fb in (fallback_model, "gemini-3.5-flash-lite", "gemini-2.5-flash"):
+        if fb and fb not in candidate_models:
+            candidate_models.append(fb)
+
     last_err = None
-    for attempt, wait_sec in enumerate(retry_waits, 1):
-        cur_model = fallback_model if (fallback_model and attempt >= 4) else model_name
-        try:
-            resp = client.models.generate_content(
-                model=cur_model,
-                contents=contents,
-                config=config,
-            )
-            raw_json = (resp.text or "").strip()
-            if raw_json.startswith("```"):
-                raw_json = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_json, flags=re.S)
-            parsed = json.loads(raw_json)
-            return {
-                "updates": parsed.get("updates", []),
-                "candidates": parsed.get("candidates", []),
-            }
-        except Exception as e:
-            last_err = e
-            if wait_sec > 0:
-                extra = f"（將切換備援模型 {fallback_model}）" if (fallback_model and attempt == 3) else ""
-                print(f"    [重試 {attempt}/{len(retry_waits)}] 模型 {cur_model} 呼叫異常：{e}，{wait_sec} 秒後重試...{extra}")
-                time.sleep(wait_sec)
+    for m_idx, cur_model in enumerate(candidate_models):
+        retry_waits = [4, 10, 0] if m_idx == 0 else [6, 0]
+        for attempt, wait_sec in enumerate(retry_waits, 1):
+            try:
+                resp = client.models.generate_content(
+                    model=cur_model,
+                    contents=contents,
+                    config=config,
+                )
+                raw_json = (resp.text or "").strip()
+                if raw_json.startswith("```"):
+                    raw_json = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_json, flags=re.S)
+                parsed = json.loads(raw_json)
+                return {
+                    "updates": parsed.get("updates", []),
+                    "candidates": parsed.get("candidates", []),
+                }
+            except Exception as e:
+                last_err = e
+                err_s = str(e).lower()
+                if "404" in err_s or "not_found" in err_s or "429" in err_s or "resource_exhausted" in err_s:
+                    print(f"    [切換備援] 模型 {cur_model} 額度受限或不可用，改試下一個模型...")
+                    break
+                if wait_sec > 0:
+                    print(f"    [重試 {attempt}/{len(retry_waits)}] 模型 {cur_model} 呼叫異常：{e}，{wait_sec} 秒後重試...")
+                    time.sleep(wait_sec)
     raise RuntimeError(f"Gemini API 連續失敗：{last_err}")
 
 
