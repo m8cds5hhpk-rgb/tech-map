@@ -1,0 +1,1802 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+tech-map LINE 群組情報一鍵同步工具（方案二）
+----------------------------------------------------
+功能：
+1. 自動讀取 inbox/ 內的 LINE 聊天紀錄（.txt/.md/.csv）、Excel（.xlsx/.xlsm）、Word（.docx）、簡報（.pptx）、券商 PDF（.pdf）與截圖（.png/.jpg/.webp）
+2. 預先清洗 LINE 雜訊（貼圖、收回、閒聊）並智慧分段
+3. 呼叫 Gemini API（google-genai）抽取有具體基本面／產能／法說／營收／客戶情報的個股動態，
+   並自動分級標註來源：法說／財報、券商報告、市場／群組傳聞（絕不覆蓋原有基本面欄位）
+4. 自動寫入對應的 data/*.json（跨產業個股會同步更新各相關產業），並重建 *.html 內嵌資料與動態時間軸 UI
+5. 不在目前 490 檔清單內的高價值提及個股，獨立彙整到 candidates_review.md 供人工審核
+6. 已處理檔案自動歸檔到 inbox_done/YYYY-MM-DD/，並可選 --push 自動推送 GitHub Pages
+
+用法：
+  python sync_line_updates.py             # 更新本機 data/*.json 與 *.html（不推送 GitHub）
+  python sync_line_updates.py --dry-run   # 僅預覽擷取結果，不修改任何檔案
+  python sync_line_updates.py --push      # 更新並自動 git commit + git push 部署上線
+  python sync_line_updates.py --upgrade-ui-only  # 僅幫 18 頁 HTML 加上「最新動態追蹤」顯示區塊
+"""
+
+import argparse
+import hashlib
+import json
+import mimetypes
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+
+TW_TZ = timezone(timedelta(hours=8))
+
+def now_tw() -> datetime:
+    return datetime.now(TW_TZ)
+import zipfile
+import ssl
+import urllib.request
+from html.parser import HTMLParser
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+ROOT_DIR = Path(__file__).resolve().parent
+DATA_DIR = ROOT_DIR / "data"
+INBOX_DIR = ROOT_DIR / "inbox"
+DONE_DIR = ROOT_DIR / "inbox_done"
+LOG_DIR = ROOT_DIR / "sync_logs"
+CANDIDATES_JSON = ROOT_DIR / "candidates_review.json"
+CANDIDATES_MD = ROOT_DIR / "candidates_review.md"
+LATEST_UPDATES_JSON = DATA_DIR / "latest_updates.json"
+WATCHLIST_TXT = ROOT_DIR / "my_watchlist.txt"
+WATCHLIST_JSON = DATA_DIR / "watchlist.json"
+NON_INDUSTRY_JSONS = {"latest_updates.json", "watchlist.json"}
+IND_META = {"ai": {"l": "AI 伺服器", "color": "#e65100"}, "cpo": {"l": "矽光子 / 光通訊", "color": "#c2185b"}, "bot": {"l": "人形機器人", "color": "#0052cc"}, "fab": {"l": "廠務設備", "color": "#0d9488"}, "sub": {"l": "基板材料", "color": "#d97706"}, "mem": {"l": "記憶體", "color": "#6d28d9"}, "leo": {"l": "低軌衛星", "color": "#0e6e8c"}, "osat": {"l": "封裝測試", "color": "#e11d48"}, "pas": {"l": "被動元件", "color": "#b45309"}, "thm": {"l": "散熱", "color": "#dc2626"}, "icd": {"l": "IC 設計", "color": "#4f46e5"}, "mat": {"l": "半導體材料", "color": "#059669"}, "waf": {"l": "矽晶圓", "color": "#0369a1"}, "pwr": {"l": "AI 電力重電", "color": "#ca8a04"}, "conn": {"l": "高速連接線束", "color": "#0891b2"}, "def": {"l": "無人機軍工", "color": "#3f6212"}, "edg": {"l": "邊緣AI與資安", "color": "#7c3aed"}, "ev": {"l": "電動車與自駕", "color": "#15803d"}}
+
+TEXT_EXTS = {".txt", ".md", ".csv"}
+MEDIA_EXTS = {".pdf", ".png", ".jpg", ".jpeg", ".webp"}
+OFFICE_EXTS = {".xlsx", ".xlsm", ".docx", ".pptx"}
+LEGACY_OFFICE_EXTS = {".xls", ".doc", ".ppt"}
+MAX_EXCEL_ROWS_PER_SHEET = 1200
+VALID_TIERS = {"法說／財報", "券商報告", "市場／群組傳聞"}
+VALID_SENTIMENTS = {"正向", "中性", "留意風險"}
+MAX_UPDATES_PER_STOCK = 20
+CHUNK_CHAR_LIMIT = 24000
+
+# ================= HTML 模板升級（新增「最新動態追蹤」區塊） =================
+
+UPDATES_CSS = """
+    /* 最新情報與群組動態追蹤樣式 */
+    .tag-upd {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid rgba(3, 105, 161, 0.22);
+      letter-spacing: 0.02em;
+    }
+    .updates-box {
+      margin-top: 14px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .updates-box h4 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-1);
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .updates-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .upd-item {
+      background: var(--bg-body);
+      border-radius: 10px;
+      padding: 10px 12px;
+      border-left: 3px solid #94a3b8;
+    }
+    .upd-item.tier-official { border-left-color: #0d9488; }
+    .upd-item.tier-broker { border-left-color: #2563eb; }
+    .upd-item.tier-rumor { border-left-color: #d97706; }
+    .upd-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 11.5px;
+    }
+    .upd-date {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+    .upd-src {
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .upd-src.tier-official { background: #ccfbf1; color: #0f766e; }
+    .upd-src.tier-broker { background: #dbeafe; color: #1d4ed8; }
+    .upd-src.tier-rumor { background: #fef3c7; color: #b45309; }
+    .upd-sent {
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .upd-sent.pos { background: #dcfce7; color: #15803d; }
+    .upd-sent.neg { background: #fee2e2; color: #b91c1c; }
+    .upd-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink-1);
+      margin-bottom: 3px;
+    }
+    .upd-body {
+      font-size: 12.8px;
+      color: var(--ink-2);
+      line-height: 1.55;
+      margin: 0;
+    }
+"""
+
+UPDATES_JS_SNIPPET = """
+            const updArr = Array.isArray(c.updates) ? c.updates : [];
+            const updBadge = updArr.length ? `<span class="tag-upd">動態 ${updArr.length}</span>` : '';
+            const updatesHtml = updArr.length ? `
+              <div class="updates-box">
+                <h4>最新情報與群組動態追蹤 <small style="font-weight:600;color:var(--ink-3);">（共 ${updArr.length} 筆・依時間由新到舊，與基本面架構獨立分層）</small></h4>
+                <ul class="updates-list">
+                  ${updArr.map(u => {
+                    const tCls = u.src === '法說／財報' ? 'tier-official' : (u.src === '券商報告' ? 'tier-broker' : 'tier-rumor');
+                    const sCls = u.sent === '正向' ? 'pos' : (u.sent === '留意風險' ? 'neg' : '');
+                    return `
+                      <li class="upd-item ${tCls}">
+                        <div class="upd-meta">
+                          <span class="upd-date">${esc(u.date || '')}</span>
+                          <span class="upd-src ${tCls}">${esc(u.src || '市場／群組傳聞')}</span>
+                          ${u.sent ? `<span class="upd-sent ${sCls}">${esc(u.sent)}</span>` : ''}
+                        </div>
+                        <div class="upd-title">${esc(u.title || '')}</div>
+                        <p class="upd-body">${esc(u.summary || '')}</p>
+                      </li>
+                    `;
+                  }).join('')}
+                </ul>
+              </div>
+            ` : '';
+"""
+
+
+def load_dotenv(env_path: Path):
+    """簡易讀取 .env 檔，不需額外安裝 python-dotenv。"""
+    if not env_path.is_file():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip()
+        v = v.strip().strip('"').strip("'")
+        if k and k not in os.environ:
+            os.environ[k] = v
+
+
+def upgrade_html_template(html_path: Path) -> bool:
+    """為產業 HTML 補上最新動態追蹤（updates）的 CSS 與渲染程式碼（具備冪等性，不重複寫入）。"""
+    txt = html_path.read_text(encoding="utf-8")
+    if ".updates-box {" in txt and "${updatesHtml}" in txt:
+        return False
+
+    orig = txt
+    # 1. 插入 CSS
+    if ".updates-box {" not in txt and ".risk-box {" in txt:
+        txt = txt.replace(".risk-box {", UPDATES_CSS.lstrip("\n") + "\n    .risk-box {", 1)
+
+    # 2. 讓搜尋列也能搜尋 updates 內容
+    old_filter = "(c.cu && c.cu.toLowerCase().includes(q)))"
+    new_filter = (
+        "(c.cu && c.cu.toLowerCase().includes(q)) || "
+        "(Array.isArray(c.updates) && c.updates.some(u => ((u.title || '') + (u.summary || '')).toLowerCase().includes(q))))"
+    )
+    if old_filter in txt and "Array.isArray(c.updates)" not in txt:
+        txt = txt.replace(old_filter, new_filter, 1)
+
+    # 3. 定義 updBadge 與 updatesHtml
+    anchor_risk = "const riskHtml = (Array.isArray(c.risk) && c.risk.length) ? `"
+    if "const updatesHtml =" not in txt and anchor_risk in txt:
+        txt = txt.replace(anchor_risk, UPDATES_JS_SNIPPET.lstrip("\n") + "            " + anchor_risk, 1)
+
+    # 4. 在列表列加上「動態 N」標籤
+    if "${updBadge}" not in txt and "${xrefBadge}" in txt:
+        txt = txt.replace("${xrefBadge}", "${xrefBadge}\n                  ${updBadge}", 1)
+
+    # 5. 在 .rk-drawer 底部（.vz-grid 下方）插入 ${updatesHtml}
+    drawer_end_old = "${riskHtml}\n                  </div>\n                </div>\n              </div>"
+    drawer_end_new = "${riskHtml}\n                  </div>\n                </div>\n                ${updatesHtml}\n              </div>"
+    if "${updatesHtml}" not in txt and drawer_end_old in txt:
+        txt = txt.replace(drawer_end_old, drawer_end_new, 1)
+
+    if txt != orig:
+        html_path.write_text(txt, encoding="utf-8")
+        return True
+    return False
+
+
+def upgrade_all_htmls() -> int:
+    changed = 0
+    for jf in sorted(DATA_DIR.glob("*.json")):
+        if jf.name in NON_INDUSTRY_JSONS:
+            continue
+        hf = ROOT_DIR / f"{jf.stem}.html"
+        if hf.is_file() and upgrade_html_template(hf):
+            changed += 1
+    return changed
+
+
+def embed_json_into_html(ind_key: str, data_obj: dict) -> bool:
+    """把更新後的 data/{ind_key}.json 同步回寫到 {ind_key}.html 內的 const DATA 區塊。"""
+    hf = ROOT_DIR / f"{ind_key}.html"
+    if not hf.is_file():
+        return False
+    upgrade_html_template(hf)
+    htxt = hf.read_text(encoding="utf-8")
+    pat = re.compile(rf"(const DATA = \{{\s*{re.escape(ind_key)}:\s*)(\{{.*?\}})(\s*\}};)", re.DOTALL)
+    m = pat.search(htxt)
+    if not m:
+        print(f"  [警告] {hf.name} 找不到 const DATA 區塊，略過內嵌同步")
+        return False
+    new_json_str = json.dumps(data_obj, ensure_ascii=False)
+    new_htxt = htxt[:m.start(2)] + new_json_str + htxt[m.end(2):]
+    hf.write_text(new_htxt, encoding="utf-8")
+    return True
+
+def sync_index_html(jsons: dict, watchlist_obj: dict = None) -> int:
+    """從全部 18 份產業 JSON 彙整所有個股 updates，同步寫入 data/latest_updates.json 與 index.html 今日更新看板。"""
+    merged = {}
+    for ind_key, obj in jsons.items():
+        meta = IND_META.get(ind_key, {"l": ind_key, "color": "#475569"})
+        for cp in obj.get("companies", []):
+            code = str(cp.get("c", "")).strip()
+            name = str(cp.get("n", "")).strip()
+            purity = cp.get("p", 0)
+            for u in cp.get("updates", []):
+                dt = str(u.get("date", "")).strip()
+                title = str(u.get("title", "")).strip()
+                summary = str(u.get("summary", "")).strip()
+                if not title or not summary:
+                    continue
+                dedup_id = f"{code}|{make_dedup_key(dt, title)}"
+                if dedup_id not in merged:
+                    merged[dedup_id] = {
+                        "code": code,
+                        "name": name,
+                        "date": dt,
+                        "synced_date": str(u.get("synced_date") or dt).strip(),
+                        "src": u.get("src", "市場／群組傳聞"),
+                        "sent": u.get("sent", "中性"),
+                        "title": title,
+                        "summary": summary,
+                        "inds": [],
+                    }
+                else:
+                    sd = str(u.get("synced_date") or dt).strip()
+                    if sd > merged[dedup_id]["synced_date"]:
+                        merged[dedup_id]["synced_date"] = sd
+                if not any(x["k"] == ind_key for x in merged[dedup_id]["inds"]):
+                    merged[dedup_id]["inds"].append({
+                        "k": ind_key,
+                        "l": meta["l"],
+                        "color": meta["color"],
+                        "p": purity,
+                    })
+
+    if watchlist_obj and isinstance(watchlist_obj.get("companies"), list):
+        for cp in watchlist_obj["companies"]:
+            code = str(cp.get("c", "")).strip()
+            name = str(cp.get("n", "")).strip()
+            for u in cp.get("updates", []):
+                dt = str(u.get("date", "")).strip()
+                title = str(u.get("title", "")).strip()
+                summary = str(u.get("summary", "")).strip()
+                if not title or not summary:
+                    continue
+                dedup_id = f"{code}|{make_dedup_key(dt, title)}"
+                if dedup_id not in merged:
+                    merged[dedup_id] = {
+                        "code": code,
+                        "name": name,
+                        "date": dt,
+                        "synced_date": str(u.get("synced_date") or dt).strip(),
+                        "src": u.get("src", "市場／群組傳聞"),
+                        "sent": u.get("sent", "中性"),
+                        "title": title,
+                        "summary": summary,
+                        "inds": cp.get("xref", []) if cp.get("xref") else [],
+                    }
+                else:
+                    sd = str(u.get("synced_date") or dt).strip()
+                    if sd > merged[dedup_id]["synced_date"]:
+                        merged[dedup_id]["synced_date"] = sd
+
+    feed = list(merged.values())
+    for item in feed:
+        item["inds"].sort(key=lambda x: x["p"], reverse=True)
+    feed.sort(key=lambda x: (x.get("synced_date") or x.get("date") or "", x.get("date") or "", x.get("code") or ""), reverse=True)
+    feed = feed[:60]
+
+    sync_ts = now_tw().strftime("%Y-%m-%d %H:%M")
+    payload = {
+        "last_sync": sync_ts,
+        "count": len(feed),
+        "updates": feed,
+    }
+    LATEST_UPDATES_JSON.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    idx_path = ROOT_DIR / "index.html"
+    if idx_path.is_file():
+        htxt = idx_path.read_text(encoding="utf-8")
+        pat_upd = re.compile(r"(/\*LATEST_UPDATES_START\*/)(.*?)(/\*LATEST_UPDATES_END\*/)", re.DOTALL)
+        pat_ts = re.compile(r"(/\*LAST_SYNC_START\*/)(.*?)(/\*LAST_SYNC_END\*/)", re.DOTALL)
+        if pat_upd.search(htxt):
+            feed_json = json.dumps(feed, ensure_ascii=False)
+            htxt = pat_upd.sub(lambda m: m.group(1) + feed_json + m.group(3), htxt, count=1)
+        if pat_ts.search(htxt):
+            ts_json = json.dumps(sync_ts, ensure_ascii=False)
+            htxt = pat_ts.sub(lambda m: m.group(1) + ts_json + m.group(3), htxt, count=1)
+        idx_path.write_text(htxt, encoding="utf-8")
+
+    return len(feed)
+
+
+# ================= 自選股管理與 AI 連網深度研究 =================
+
+_TWSE_MASTER_CACHE = None
+
+class _IsinTableParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.td, self.r, self.rows, self.b = False, [], [], []
+
+    def handle_starttag(self, t, a):
+        if t == "tr":
+            self.r = []
+        elif t == "td":
+            self.td, self.b = True, []
+
+    def handle_endtag(self, t):
+        if t == "td":
+            self.td = False
+            self.r.append("".join(self.b).strip())
+        elif t == "tr" and self.r:
+            self.rows.append(self.r)
+
+    def handle_data(self, d):
+        if self.td:
+            self.b.append(d)
+
+
+def lookup_twse_official(code: str) -> tuple[str, str]:
+    """向證交所官方 ISIN 清冊查核上市／上櫃／興櫃正式簡稱與市場別（失敗時靜默退回空值）。"""
+    global _TWSE_MASTER_CACHE
+    if _TWSE_MASTER_CACHE is None:
+        _TWSE_MASTER_CACHE = {}
+        urls = {
+            "上市": "https://isin.twse.com.tw/isin/C_public.jsp?strMode=2",
+            "上櫃": "https://isin.twse.com.tw/isin/C_public.jsp?strMode=4",
+            "興櫃": "https://isin.twse.com.tw/isin/C_public.jsp?strMode=5",
+        }
+        ctx = ssl._create_unverified_context()
+        for mkt, u in urls.items():
+            try:
+                req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
+                raw = urllib.request.urlopen(req, timeout=20, context=ctx).read().decode("cp950", errors="replace")
+                p = _IsinTableParser()
+                p.feed(raw)
+                for r in p.rows:
+                    if len(r) < 5:
+                        continue
+                    pts = re.split(r"[\u3000\s]+", r[0].strip(), maxsplit=1)
+                    if len(pts) == 2 and re.fullmatch(r"\d{4,6}", pts[0]) and pts[0] not in _TWSE_MASTER_CACHE:
+                        _TWSE_MASTER_CACHE[pts[0]] = (pts[1].strip(), mkt)
+            except Exception:
+                continue
+    return _TWSE_MASTER_CACHE.get(code, ("", ""))
+
+
+def parse_watch_codes_from_args(raw_tokens: list[str]) -> list[str]:
+    codes = []
+    for tk in raw_tokens:
+        for part in re.split(r"[\s,，、;；]+", str(tk or "").strip()):
+            c = re.sub(r"\.(?:TW|TE)$", "", part.strip(), flags=re.I)
+            if re.fullmatch(r"\d{4,6}", c) and c not in codes:
+                codes.append(c)
+    return codes
+
+
+def load_watchlist_txt() -> list[str]:
+    if not WATCHLIST_TXT.is_file():
+        return []
+    codes = []
+    for line in read_text_auto(WATCHLIST_TXT).splitlines():
+        s = line.split("#", 1)[0].strip()
+        if not s:
+            continue
+        for c in parse_watch_codes_from_args([s]):
+            if c not in codes:
+                codes.append(c)
+    return codes
+
+
+def save_watchlist_txt(codes: list[str], name_map: dict = None):
+    name_map = name_map or {}
+    lines = [
+        "# 我的自選股清單（一行一檔台股代號，# 開頭為註解）",
+        "# 編輯存檔後，雙擊「新增自選股並研究.bat」或執行 python sync_line_updates.py --sync-watch 即可自動補齊最新研究卡",
+        "",
+    ]
+    for c in codes:
+        nm = name_map.get(c, "")
+        lines.append(f"{c}  # {nm}" if nm else c)
+    WATCHLIST_TXT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def load_watchlist_json() -> dict:
+    if WATCHLIST_JSON.is_file():
+        try:
+            obj = json.loads(WATCHLIST_JSON.read_text(encoding="utf-8"))
+            if isinstance(obj, dict) and isinstance(obj.get("companies"), list):
+                return obj
+        except Exception:
+            pass
+    return {"updated_at": "", "companies": []}
+
+
+def save_watchlist_and_inject_index(wl_obj: dict):
+    sync_ts = now_tw().strftime("%Y-%m-%d %H:%M")
+    wl_obj["updated_at"] = sync_ts
+    WATCHLIST_JSON.write_text(json.dumps(wl_obj, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    idx_path = ROOT_DIR / "index.html"
+    if idx_path.is_file():
+        htxt = idx_path.read_text(encoding="utf-8")
+        pat_wl = re.compile(r"(/\*WATCHLIST_START\*/)(.*?)(/\*WATCHLIST_END\*/)", re.DOTALL)
+        pat_ts = re.compile(r"(/\*WATCHLIST_TIME_START\*/)(.*?)(/\*WATCHLIST_TIME_END\*/)", re.DOTALL)
+        if pat_wl.search(htxt):
+            wl_json = json.dumps(wl_obj.get("companies", []), ensure_ascii=False)
+            htxt = pat_wl.sub(lambda m: m.group(1) + wl_json + m.group(3), htxt, count=1)
+        if pat_ts.search(htxt):
+            ts_json = json.dumps(sync_ts, ensure_ascii=False)
+            htxt = pat_ts.sub(lambda m: m.group(1) + ts_json + m.group(3), htxt, count=1)
+        repo_info = detect_github_repo_from_git()
+        if repo_info:
+            pat_repo = re.compile(r"(/\*GITHUB_REPO_START\*/)(.*?)(/\*GITHUB_REPO_END\*/)", re.DOTALL)
+            if pat_repo.search(htxt):
+                htxt = pat_repo.sub(lambda m: m.group(1) + json.dumps(repo_info, ensure_ascii=False) + m.group(3), htxt, count=1)
+        idx_path.write_text(htxt, encoding="utf-8")
+
+
+def build_watchlist_card_from_db(code: str, jsons: dict, existing_updates: list = None):
+    """若該股已在 18 大產業 490 檔清單內，直接彙整其最完整研究卡與跨產業連結（零 API 費用）。"""
+    matches = []
+    for ind_key, obj in jsons.items():
+        for cp in obj.get("companies", []):
+            if str(cp.get("c", "")).strip() == code:
+                matches.append((ind_key, cp))
+    if not matches:
+        return None
+
+    matches.sort(key=lambda x: x[1].get("p", 0), reverse=True)
+    top_ind, base = matches[0]
+    meta_top = IND_META.get(top_ind, {"l": top_ind, "color": "#0052cc"})
+
+    xref = []
+    all_upd = {}
+    for ind_key, cp in matches:
+        m = IND_META.get(ind_key, {"l": ind_key, "color": "#475569"})
+        xref.append({"k": ind_key, "l": m["l"], "color": m["color"], "p": cp.get("p", 0)})
+        for u in cp.get("updates", []):
+            k = make_dedup_key(u.get("date", ""), u.get("title", ""))
+            if k not in all_upd:
+                all_upd[k] = dict(u)
+    for u in (existing_updates or []):
+        k = make_dedup_key(u.get("date", ""), u.get("title", ""))
+        if k not in all_upd:
+            all_upd[k] = dict(u)
+    merged_updates = sorted(all_upd.values(), key=lambda x: x.get("date", ""), reverse=True)[:MAX_UPDATES_PER_STOCK]
+
+    return {
+        "c": code,
+        "n": base.get("n", code),
+        "m": base.get("m", "台股"),
+        "theme": meta_top["l"],
+        "p": base.get("p", 0),
+        "per": base.get("per", ""),
+        "d": base.get("d", ""),
+        "cu": base.get("cu", ""),
+        "moat": base.get("moat", ""),
+        "cap": base.get("cap", ""),
+        "tiles": base.get("tiles", []),
+        "w": base.get("w", ""),
+        "mix": base.get("mix", []),
+        "next": base.get("next", []),
+        "risk": base.get("risk", []),
+        "xref": xref,
+        "updates": merged_updates,
+        "source": "in_db",
+    }
+
+
+WATCHLIST_RESEARCH_SYSTEM = """你是專業台股產業與基本面研究分析師，負責為使用者加入自選股的新標的，透過即時網路搜尋取得截至今日最新的財報、月營收、法說會與產業地位，產出與 tech-map 18 大產業完全相同規格的結構化研究卡。
+
+嚴格規則：
+1. 全面使用「繁體中文」，絕對不可出現簡體字。
+2. 優先引用最新一季財報、最新法說會與近期月營收／產能／客戶等真實公開資訊，嚴禁憑空捏造不存在的客戶或數據。
+3. 必須輸出嚴格合法的單一 JSON 物件，欄位名稱與型別必須完全符合指定格式，不可多加註解或非 JSON 文字。"""
+
+WATCHLIST_CARD_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "n": {"type": "STRING", "description": "台股官方簡稱"},
+        "m": {"type": "STRING", "description": "市場別：上市、上櫃或興櫃"},
+        "theme": {"type": "STRING", "description": "4～10字所屬核心產業／題材分類"},
+        "p": {"type": "NUMBER", "description": "核心主營業務占合併營收百分比（0～100）"},
+        "per": {"type": "STRING", "description": "數據口徑與最新基準期"},
+        "d": {"type": "STRING", "description": "關鍵產品與技術規格（40～100字）"},
+        "cu": {"type": "STRING", "description": "核心客戶群或主要終端市場（20～70字）"},
+        "moat": {"type": "STRING", "description": "核心技術護城河與產業競爭優勢（40～110字）"},
+        "cap": {"type": "STRING", "description": "全球產能與製造基地佈局（30～100字）"},
+        "tiles": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "l": {"type": "STRING"},
+                    "v": {"type": "STRING"},
+                    "s": {"type": "STRING"},
+                },
+                "required": ["l", "v", "s"],
+            },
+        },
+        "w": {"type": "STRING", "description": "最新法說／財報與營運現況深度摘要（70～160字）"},
+        "mix": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "label": {"type": "STRING"},
+                    "pct": {"type": "NUMBER"},
+                },
+                "required": ["label", "pct"],
+            },
+        },
+        "next": {"type": "ARRAY", "items": {"type": "STRING"}},
+        "risk": {"type": "ARRAY", "items": {"type": "STRING"}},
+    },
+    "required": ["n", "m", "theme", "p", "per", "d", "cu", "moat", "cap", "tiles", "w", "mix", "next", "risk"],
+}
+
+
+def _extract_first_json_object(raw_text: str) -> dict:
+    s = (raw_text or "").strip()
+    m_fence = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", s, re.DOTALL)
+    if m_fence:
+        return json.loads(m_fence.group(1))
+    start = s.find("{")
+    if start == -1:
+        raise ValueError("回傳內容未包含 JSON 物件")
+    depth, in_str, esc_next = 0, False, False
+    for idx in range(start, len(s)):
+        ch = s[idx]
+        if esc_next:
+            esc_next = False
+            continue
+        if ch == "\\" and in_str:
+            esc_next = True
+            continue
+        if ch == '"':
+            in_str = not in_str
+        elif not in_str:
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    return json.loads(s[start : idx + 1])
+    raise ValueError("JSON 括號未閉合")
+
+
+def _normalize_researched_card(code: str, raw: dict, official_name: str, official_mkt: str, today_str: str, existing_updates: list = None) -> dict:
+    mix_norm = []
+    for item in (raw.get("mix") or []):
+        if isinstance(item, dict) and item.get("label"):
+            val = round(float(item.get("pct", 0)), 1)
+            mix_norm.append([str(item["label"]).strip(), int(val) if val == int(val) else val])
+        elif isinstance(item, (list, tuple)) and len(item) >= 2:
+            val = round(float(item[1]), 1)
+            mix_norm.append([str(item[0]).strip(), int(val) if val == int(val) else val])
+    if not mix_norm:
+        mix_norm = [["主要本業", 100]]
+
+    tiles_norm = []
+    for tl in (raw.get("tiles") or [])[:4]:
+        if isinstance(tl, dict):
+            tiles_norm.append({
+                "l": str(tl.get("l", "")).strip(),
+                "v": str(tl.get("v", "")).strip(),
+                "s": str(tl.get("s", "")).strip(),
+            })
+
+    p_val = raw.get("p", 0)
+    try:
+        p_val = round(float(p_val), 1)
+        if p_val == int(p_val):
+            p_val = int(p_val)
+    except Exception:
+        p_val = 0
+
+    return {
+        "c": code,
+        "n": official_name or str(raw.get("n") or code).strip(),
+        "m": official_mkt or str(raw.get("m") or "上市").strip(),
+        "theme": str(raw.get("theme") or "自選追蹤").strip(),
+        "p": p_val,
+        "per": str(raw.get("per") or f"{today_str} AI 最新公開資料彙整").strip(),
+        "d": str(raw.get("d") or "").strip(),
+        "cu": str(raw.get("cu") or "").strip(),
+        "moat": str(raw.get("moat") or "").strip(),
+        "cap": str(raw.get("cap") or "").strip(),
+        "tiles": tiles_norm,
+        "w": str(raw.get("w") or "").strip(),
+        "mix": mix_norm,
+        "next": [str(x).strip() for x in (raw.get("next") or []) if str(x).strip()],
+        "risk": [str(x).strip() for x in (raw.get("risk") or []) if str(x).strip()],
+        "xref": [],
+        "updates": list(existing_updates or []),
+        "source": "ai_researched",
+        "researched_at": today_str,
+    }
+
+
+def research_stock_with_gemini(client, model_name: str, code: str, official_name: str, official_mkt: str,
+                               today_str: str, existing_updates: list = None) -> dict:
+    """呼叫 Gemini API 搭配即時 Google 搜尋，為清單外自選股自動建立完整 3 欄研究卡。"""
+    from google.genai import types
+
+    hint = f"{code} {official_name}（{official_mkt}）" if official_name else f"台股代號 {code}"
+    prompt = f"""今日日期：{today_str}
+請先使用即時 Google 搜尋查詢「{hint}」截至 {today_str} 最新的基本面、近期月營收、最新季報／法說會重點、產品結構比重、核心客戶、產能佈局、護城河與 2027–2028 催化劑與風險。
+
+請嚴格只回傳一個繁體中文 JSON 物件（不可使用簡體字），格式如下：
+{{
+  "n": "{official_name or '公司簡稱'}",
+  "m": "{official_mkt or '上市或上櫃或興櫃'}",
+  "theme": "4~10字產業分類（如 貨櫃海運、特用化學）",
+  "p": 75,
+  "per": "{today_str} 最新法說與財報核對（簡述核心業務占比口徑）",
+  "d": "關鍵產品與技術規格（40~100字）",
+  "cu": "核心客戶群與終端市場（20~70字）",
+  "moat": "核心技術或商業模式護城河（40~110字）",
+  "cap": "產能與製造／營運基地佈局（30~100字）",
+  "tiles": [
+    {{"l": "指標1", "v": "亮點數值", "s": "精簡說明"}},
+    {{"l": "指標2", "v": "亮點數值", "s": "精簡說明"}},
+    {{"l": "指標3", "v": "亮點數值", "s": "精簡說明"}},
+    {{"l": "指標4", "v": "亮點數值", "s": "精簡說明"}}
+  ],
+  "w": "最新法說／財報與營運重點摘要（70~160字）",
+  "mix": [
+    {{"label": "主營產品線A", "pct": 70}},
+    {{"label": "產品線B", "pct": 20}},
+    {{"label": "其他", "pct": 10}}
+  ],
+  "next": [
+    "2027-2028 成長催化劑 1",
+    "2027-2028 成長催化劑 2",
+    "2027-2028 成長催化劑 3"
+  ],
+  "risk": [
+    "潛在風險與檢驗點 1",
+    "潛在風險與檢驗點 2"
+  ]
+}}"""
+
+    fallback_model = os.environ.get("GEMINI_FALLBACK_MODEL", "").strip()
+    retry_waits = [4, 8, 15, 25, 0]
+
+    use_search = True
+    last_err = None
+    for attempt, wait_sec in enumerate(retry_waits, 1):
+        cur_model = fallback_model if (fallback_model and attempt >= 4) else model_name
+        try:
+            if use_search:
+                cfg = types.GenerateContentConfig(
+                    system_instruction=WATCHLIST_RESEARCH_SYSTEM,
+                    temperature=0.2,
+                    tools=[types.Tool(google_search=types.GoogleSearch())],
+                )
+            else:
+                cfg = types.GenerateContentConfig(
+                    system_instruction=WATCHLIST_RESEARCH_SYSTEM,
+                    temperature=0.2,
+                    response_mime_type="application/json",
+                    response_schema=WATCHLIST_CARD_SCHEMA,
+                )
+            resp = client.models.generate_content(
+                model=cur_model,
+                contents=prompt,
+                config=cfg,
+            )
+            parsed = _extract_first_json_object(resp.text or "")
+            return _normalize_researched_card(code, parsed, official_name, official_mkt, today_str, existing_updates)
+        except Exception as e:
+            last_err = e
+            err_s = str(e).lower()
+            if use_search and ("tool" in err_s or "google_search" in err_s or "invalid_argument" in err_s):
+                print(f"    [提示] 模型 {cur_model} 不支援即時搜尋工具，自動改以內建知識結構化模式重試...")
+                use_search = False
+                continue
+            if wait_sec > 0:
+                print(f"    [重試 {attempt}/{len(retry_waits)}] 研究 {code} 異常：{e}，{wait_sec} 秒後重試...")
+                time.sleep(wait_sec)
+    raise RuntimeError(f"AI 研究自選股 {code} 失敗：{last_err}")
+
+
+def sync_watchlist_pipeline(jsons: dict, today_str: str, add_codes: list[str] = None,
+                            remove_codes: list[str] = None, force_refresh: bool = False,
+                            client=None, model_name: str = "") -> tuple[dict, bool]:
+    """同步 my_watchlist.txt、data/watchlist.json 與 index.html 自選股看板。"""
+    wl_obj = load_watchlist_json()
+    existing_map = {str(cp.get("c", "")).strip(): cp for cp in wl_obj.get("companies", []) if cp.get("c")}
+
+    ordered_codes = load_watchlist_txt()
+    for c in existing_map.keys():
+        if c not in ordered_codes:
+            ordered_codes.append(c)
+
+    changed = False
+    for c in (add_codes or []):
+        if c not in ordered_codes:
+            ordered_codes.append(c)
+            changed = True
+
+    rm_set = set(remove_codes or [])
+    if rm_set:
+        before = len(ordered_codes)
+        ordered_codes = [c for c in ordered_codes if c not in rm_set]
+        if len(ordered_codes) != before:
+            changed = True
+
+    new_companies = []
+    name_map = {}
+
+    for code in ordered_codes:
+        old_cp = existing_map.get(code)
+        old_updates = old_cp.get("updates", []) if old_cp else []
+
+        db_card = build_watchlist_card_from_db(code, jsons, existing_updates=old_updates)
+        if db_card is not None:
+            if old_cp != db_card:
+                changed = True
+            new_companies.append(db_card)
+            name_map[code] = db_card["n"]
+            if old_cp is None:
+                print(f"  [自選庫內連動] {code} {db_card['n']}（直接帶入 {db_card['theme']} 完整研究卡，免耗 API）")
+            continue
+
+        if old_cp is not None and not force_refresh:
+            new_companies.append(old_cp)
+            name_map[code] = old_cp.get("n", "")
+            continue
+
+        if client is None:
+            print(f"  [略過] {code} 尚未有研究資料，需設定 GEMINI_API_KEY 後執行 AI 自動研究。")
+            continue
+
+        off_name, off_mkt = lookup_twse_official(code)
+        label_txt = f"{code} {off_name} ({off_mkt})" if off_name else code
+        print(f"  [AI 連網研究] 正在為自選股 {label_txt} 蒐集截至 {today_str} 的最新財報、法說與產業資料...")
+        card = research_stock_with_gemini(client, model_name, code, off_name, off_mkt, today_str, existing_updates=old_updates)
+        new_companies.append(card)
+        name_map[code] = card["n"]
+        changed = True
+        print(f"    -> 完成！{card['c']} {card['n']}（{card['theme']}｜核心占比 {card['p']}%）")
+
+    wl_obj["companies"] = new_companies
+    if changed or (add_codes or remove_codes or force_refresh):
+        save_watchlist_txt(ordered_codes, name_map)
+        save_watchlist_and_inject_index(wl_obj)
+    return wl_obj, changed
+
+
+
+
+# ================= LINE 文本清洗與智慧分段 =================
+
+LINE_NOISE_PATTERNS = [
+    re.compile(r"^\[?(貼圖|照片|圖片|影片|語音訊息|檔案|相簿|聯絡資訊|位置資訊|禮物|Sticker|Photo|Video|Voice message|File)\]?$", re.I),
+    re.compile(r"已收回訊息|已加入聊天|已退出聊天|邀請.+加入|已將.+設為公告|通話時間|未接來電|開始群組通話"),
+    re.compile(r"^[\s\+\-\!\?\.\,\~\。\，\！\？\^\_\*\(\)\[\]👍👌🙏❤️🔥🚀💪😂🤣😭😍👏✅❌]+$"),
+    re.compile(r"^(早安|午安|晚安|收到|感謝|謝謝|謝謝分享|感謝分享|讚|讚啦|推|推推|辛苦了|加油|了解|知道了|ok|okay|thx|thanks|good|\+1|哈哈+|笑死|真的嗎|太強了|好猛)$", re.I),
+]
+LINE_DATE_RE = re.compile(r"^(?:20\d{2}[/\-.]\d{1,2}[/\-.]\d{1,2}|\d{4}年\d{1,2}月\d{1,2}日)")
+
+
+def read_text_auto(path: Path) -> str:
+    for enc in ("utf-8-sig", "utf-8", "cp950", "big5"):
+        try:
+            return path.read_text(encoding=enc)
+        except UnicodeDecodeError:
+            continue
+    return path.read_text(encoding="utf-8", errors="replace")
+
+# ================= Office 文件零套件解析（.xlsx / .docx / .pptx） =================
+
+def _local_tag(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1] if "}" in tag else tag
+
+
+def _excel_col_to_idx(ref: str) -> int:
+    m = re.match(r"([A-Za-z]+)", ref or "")
+    if not m:
+        return 0
+    idx = 0
+    for ch in m.group(1).upper():
+        idx = idx * 26 + (ord(ch) - ord("A") + 1)
+    return idx - 1
+
+
+def _fmt_excel_number(raw_val: str) -> str:
+    try:
+        num = float(raw_val)
+    except (ValueError, TypeError):
+        return str(raw_val or "").strip()
+    if abs(num - round(num)) < 1e-9 and abs(num) < 1e12:
+        return str(int(round(num)))
+    return f"{num:.4f}".rstrip("0").rstrip(".")
+
+
+def _excel_serial_to_date(raw_val: str) -> str:
+    try:
+        serial = float(raw_val)
+        if 1 <= serial <= 2958465:
+            dt = datetime(1899, 12, 30) + timedelta(days=int(serial))
+            return dt.strftime("%Y-%m-%d")
+    except Exception:
+        pass
+    return _fmt_excel_number(raw_val)
+
+
+def _get_xlsx_date_style_indices(zf: zipfile.ZipFile) -> set[int]:
+    """從 xl/styles.xml 辨識日期格式儲存格樣式索引，自動將 Excel 序列數字轉回 YYYY-MM-DD。"""
+    date_styles = set()
+    if "xl/styles.xml" not in zf.namelist():
+        return date_styles
+    try:
+        root = ET.fromstring(zf.read("xl/styles.xml"))
+    except Exception:
+        return date_styles
+
+    builtin_date_ids = set(range(14, 23)) | {27, 28, 29, 30, 31, 36, 45, 46, 47, 50, 51, 52, 53, 54, 57, 58}
+    custom_date_ids = set()
+    for el in root.iter():
+        if _local_tag(el.tag) == "numFmt":
+            try:
+                nid = int(el.attrib.get("numFmtId", "-1"))
+            except ValueError:
+                continue
+            fmt = re.sub(r'"[^"]*"|\[[^\]]*\]', "", el.attrib.get("formatCode", "")).lower()
+            if any(tok in fmt for tok in ("yy", "mm", "dd", "年", "月", "日")) and "#" not in fmt and "0.0" not in fmt:
+                custom_date_ids.add(nid)
+
+    all_date_ids = builtin_date_ids | custom_date_ids
+    for el in root.iter():
+        if _local_tag(el.tag) == "cellXfs":
+            xf_idx = 0
+            for child in el:
+                if _local_tag(child.tag) == "xf":
+                    try:
+                        nid = int(child.attrib.get("numFmtId", "0"))
+                    except ValueError:
+                        nid = 0
+                    if nid in all_date_ids:
+                        date_styles.add(xf_idx)
+                    xf_idx += 1
+            break
+    return date_styles
+
+
+def read_xlsx_text(path: Path) -> str:
+    """純標準函式庫讀取 .xlsx / .xlsm 各工作表（支援公式快取值、日期、中文共享字串與對齊欄位）。"""
+    with zipfile.ZipFile(path, "r") as zf:
+        names = set(zf.namelist())
+        shared_strings = []
+        if "xl/sharedStrings.xml" in names:
+            ss_root = ET.fromstring(zf.read("xl/sharedStrings.xml"))
+            for si in ss_root:
+                if _local_tag(si.tag) == "si":
+                    parts = [t.text or "" for t in si.iter() if _local_tag(t.tag) == "t"]
+                    shared_strings.append("".join(parts))
+
+        date_styles = _get_xlsx_date_style_indices(zf)
+
+        rels = {}
+        if "xl/_rels/workbook.xml.rels" in names:
+            r_root = ET.fromstring(zf.read("xl/_rels/workbook.xml.rels"))
+            for rel in r_root:
+                if _local_tag(rel.tag) == "Relationship":
+                    rid = rel.attrib.get("Id", "")
+                    tgt = rel.attrib.get("Target", "").lstrip("/")
+                    if not tgt.startswith("xl/"):
+                        tgt = "xl/" + tgt
+                    rels[rid] = tgt
+
+        sheets = []
+        if "xl/workbook.xml" in names:
+            wb_root = ET.fromstring(zf.read("xl/workbook.xml"))
+            for el in wb_root.iter():
+                if _local_tag(el.tag) == "sheet":
+                    sname = el.attrib.get("name", "Sheet")
+                    rid = ""
+                    for k, v in el.attrib.items():
+                        if k.endswith("}id") or k == "id":
+                            rid = v
+                            break
+                    target = rels.get(rid)
+                    if target and target in names:
+                        sheets.append((sname, target))
+        if not sheets:
+            for nm in sorted(n for n in names if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", n)):
+                sheets.append((Path(nm).stem, nm))
+
+        out_blocks = []
+        for sname, spath in sheets:
+            s_root = ET.fromstring(zf.read(spath))
+            rows_text = []
+            truncated = False
+            for el in s_root.iter():
+                if _local_tag(el.tag) != "row":
+                    continue
+                row_cells = {}
+                max_col = -1
+                seq_col = 0
+                for c in el:
+                    if _local_tag(c.tag) != "c":
+                        continue
+                    ref = c.attrib.get("r", "")
+                    col_idx = _excel_col_to_idx(ref) if ref else seq_col
+                    seq_col = col_idx + 1
+                    ctype = c.attrib.get("t", "")
+                    style_idx = int(c.attrib["s"]) if c.attrib.get("s", "").isdigit() else -1
+
+                    val = ""
+                    if ctype == "inlineStr":
+                        val = "".join(t.text or "" for t in c.iter() if _local_tag(t.tag) == "t")
+                    else:
+                        v_el = next((ch for ch in c if _local_tag(ch.tag) == "v"), None)
+                        raw_v = (v_el.text or "").strip() if v_el is not None else ""
+                        if not raw_v:
+                            continue
+                        if ctype == "s":
+                            try:
+                                val = shared_strings[int(raw_v)]
+                            except (ValueError, IndexError):
+                                val = raw_v
+                        elif ctype == "b":
+                            val = "TRUE" if raw_v == "1" else "FALSE"
+                        elif ctype in ("str", "e"):
+                            val = raw_v
+                        else:
+                            val = _excel_serial_to_date(raw_v) if style_idx in date_styles else _fmt_excel_number(raw_v)
+
+                    val = re.sub(r"[\r\n\t]+", " ", str(val)).strip()
+                    if val:
+                        row_cells[col_idx] = val
+                        if col_idx > max_col:
+                            max_col = col_idx
+
+                if not row_cells:
+                    continue
+                if max_col > 60:
+                    vals = [row_cells[k] for k in sorted(row_cells.keys())]
+                else:
+                    vals = [row_cells.get(i, "") for i in range(max_col + 1)]
+                rows_text.append(" | ".join(vals).rstrip(" |"))
+                if len(rows_text) >= MAX_EXCEL_ROWS_PER_SHEET:
+                    truncated = True
+                    break
+
+            if rows_text:
+                block = f"=== Excel 工作表：{sname} ===\n" + "\n".join(rows_text)
+                if truncated:
+                    block += f"\n（此工作表超過 {MAX_EXCEL_ROWS_PER_SHEET} 列，僅取前 {MAX_EXCEL_ROWS_PER_SHEET} 列分析）"
+                out_blocks.append(block)
+        return "\n\n".join(out_blocks)
+
+
+def _extract_w_paragraph(p_el) -> str:
+    parts = []
+    for node in p_el.iter():
+        lt = _local_tag(node.tag)
+        if lt == "t" and node.text:
+            parts.append(node.text)
+        elif lt == "tab":
+            parts.append("\t")
+        elif lt in ("br", "cr"):
+            parts.append("\n")
+    return "".join(parts).strip()
+
+
+def read_docx_text(path: Path) -> str:
+    """純標準函式庫讀取 .docx 內文段落與研究表格（保留原有閱讀順序）。"""
+    with zipfile.ZipFile(path, "r") as zf:
+        if "word/document.xml" not in zf.namelist():
+            return ""
+        root = ET.fromstring(zf.read("word/document.xml"))
+        body = next((el for el in root.iter() if _local_tag(el.tag) == "body"), root)
+        lines = []
+        for child in body:
+            lt = _local_tag(child.tag)
+            if lt == "p":
+                txt = _extract_w_paragraph(child)
+                if txt:
+                    lines.append(txt)
+            elif lt == "tbl":
+                for tr in child:
+                    if _local_tag(tr.tag) != "tr":
+                        continue
+                    cells = []
+                    for tc in tr:
+                        if _local_tag(tc.tag) != "tc":
+                            continue
+                        p_texts = [_extract_w_paragraph(p) for p in tc if _local_tag(p.tag) == "p"]
+                        cell_str = " ".join(x for x in p_texts if x).replace("\n", " ").strip()
+                        cells.append(cell_str)
+                    if any(cells):
+                        lines.append(" | ".join(cells).rstrip(" |"))
+        return "\n".join(lines)
+
+
+def read_pptx_text(path: Path) -> str:
+    """純標準函式庫讀取 .pptx 各頁投影片文字與表格。"""
+    with zipfile.ZipFile(path, "r") as zf:
+        slide_names = [n for n in zf.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)]
+        slide_names.sort(key=lambda s: int(re.search(r"slide(\d+)\.xml$", s).group(1)))
+        blocks = []
+        for idx, sn in enumerate(slide_names, 1):
+            root = ET.fromstring(zf.read(sn))
+            slines = []
+            for p in root.iter():
+                if _local_tag(p.tag) == "p":
+                    txt = "".join(t.text or "" for t in p.iter() if _local_tag(t.tag) == "t").strip()
+                    if txt:
+                        slines.append(txt)
+            if slines:
+                blocks.append(f"--- 投影片 第 {idx} 頁 ---\n" + "\n".join(slines))
+        return "\n\n".join(blocks)
+
+
+def read_office_document(path: Path) -> str:
+    ext = path.suffix.lower()
+    if ext in (".xlsx", ".xlsm"):
+        return read_xlsx_text(path)
+    if ext == ".docx":
+        return read_docx_text(path)
+    if ext == ".pptx":
+        return read_pptx_text(path)
+    return ""
+
+
+
+def clean_line_text(raw: str) -> str:
+    """剔除 LINE 聊天匯出檔中的貼圖、系統通知、無意義短回覆與重複訊息。"""
+    cleaned = []
+    seen_recent = set()
+    for line in raw.splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        # 保留日期標頭行，讓 AI 準確對齊每則訊息日期
+        if LINE_DATE_RE.match(s):
+            cleaned.append(s)
+            continue
+        # 拆解 LINE tab 格式：時間 \t 發言者 \t 內容
+        parts = line.split("\t")
+        msg_body = parts[2].strip() if len(parts) >= 3 else s
+        if any(p.search(msg_body) for p in LINE_NOISE_PATTERNS):
+            continue
+        # 去除完全相同的重複轉貼（保留日期與有意義長文一次）
+        if len(msg_body) >= 12:
+            h = hashlib.md5(msg_body.encode("utf-8")).hexdigest()
+            if h in seen_recent:
+                continue
+            seen_recent.add(h)
+        cleaned.append(s)
+    return "\n".join(cleaned)
+
+
+def chunk_text(text: str, max_chars: int = CHUNK_CHAR_LIMIT) -> list[str]:
+    """依行與日期切段，避免單次請求過長。"""
+    if len(text) <= max_chars:
+        return [text] if text.strip() else []
+    chunks, buf, buf_len = [], [], 0
+    current_date = ""
+    for line in text.splitlines():
+        if LINE_DATE_RE.match(line):
+            current_date = line
+        if buf_len + len(line) + 1 > max_chars and buf:
+            chunks.append("\n".join(buf))
+            buf = [current_date] if current_date else []
+            buf_len = len(current_date)
+        buf.append(line)
+        buf_len += len(line) + 1
+    if buf:
+        chunks.append("\n".join(buf))
+    return chunks
+
+
+# ================= 載入全站 18 大產業清冊 =================
+
+def load_roster():
+    """從 data/*.json 讀取最新個股清冊與名稱對照。"""
+    jsons = {}
+    code_to_info = {}  # code -> {"name": ..., "industries": [...]}
+    name_to_code = {}
+    for jf in sorted(DATA_DIR.glob("*.json")):
+        if jf.name in NON_INDUSTRY_JSONS:
+            continue
+        key = jf.stem
+        obj = json.loads(jf.read_text(encoding="utf-8"))
+        jsons[key] = obj
+        for cp in obj.get("companies", []):
+            c = str(cp["c"]).strip()
+            n = str(cp["n"]).strip()
+            if c not in code_to_info:
+                code_to_info[c] = {"name": n, "industries": []}
+            if key not in code_to_info[c]["industries"]:
+                code_to_info[c]["industries"].append(key)
+            name_to_code[n] = c
+    wl_obj = load_watchlist_json()
+    for cp in wl_obj.get("companies", []):
+        c = str(cp.get("c", "")).strip()
+        n = str(cp.get("n", "")).strip()
+        if not c:
+            continue
+        if c not in code_to_info:
+            code_to_info[c] = {"name": n, "industries": ["watchlist"]}
+        if n and n not in name_to_code:
+            name_to_code[n] = c
+    return jsons, code_to_info, name_to_code
+
+
+def build_roster_prompt_table(code_to_info: dict) -> str:
+    lines = []
+    for c in sorted(code_to_info.keys()):
+        info = code_to_info[c]
+        lines.append(f"{c} {info['name']} [{','.join(info['industries'])}]")
+    return "\n".join(lines)
+
+
+# ================= Gemini API 結構化擷取 =================
+
+SYSTEM_INSTRUCTION = """你是專業台股產業研究分析師，負責從使用者提供的 LINE 股票群組聊天紀錄、券商研究報告（PDF、Excel、Word、簡報）或截圖中，萃取對長期基本面追蹤有價值的個股情報。
+
+嚴格規則：
+1. 全面使用「繁體中文」，絕對不可出現簡體字。
+2. 徹底過濾雜訊：忽略純喊盤、情緒發言、無數據的「要噴了／漲停／好強」、短線當沖點位猜測、未附理由的推薦與一般閒聊。
+3. 只保留具備「具體實質資訊」的內容，例如：法說會重點、最新月營收／財報 EPS 與毛利率、產能擴建進度、大客戶認證或切入新供應鏈、新產品規格升級（如 CPO、Rubin、800V、CoWoS、FOPLP 等）、訂單能見度、券商目標價與獲利預估、產業供需／報價變動。
+4. 嚴格區分來源可信度（source_tier 必須是以下三者之一）：
+   - "法說／財報"：明確引用公司法說會、重訊、公開財報、董事會公告或官方數據。
+   - "券商報告"：明確引用投顧／外資／本土券商研究報告、法說筆記、EPS 預估或目標價。
+   - "市場／群組傳聞"：群組討論、供應鏈訪查傳聞、未經官方證實的訂單或媒體消息。
+5. 精準對應股票代號：
+   - 優先對照「現有 tech-map 490 檔清單」填寫正確代號（code）。
+   - 若出現具備高價值基本面情報、但「不在」現有清單中的台灣上市櫃／興櫃個股，請放進 candidates 陣列，不要塞進 updates。
+6. 日期（date）格式為 YYYY-MM-DD；優先取該則 LINE 訊息或文件上的日期，若無明確日期則使用今日日期。
+7. 若整段內容完全沒有具體個股基本面情報，直接回傳空陣列 {"updates": [], "candidates": []}，絕對不可自行捏造。"""
+
+RESPONSE_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "updates": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "code": {"type": "STRING", "description": "台灣股票代號，例如 2330 或 3008"},
+                    "name": {"type": "STRING", "description": "公司簡稱"},
+                    "date": {"type": "STRING", "description": "YYYY-MM-DD"},
+                    "source_tier": {"type": "STRING", "enum": ["法說／財報", "券商報告", "市場／群組傳聞"]},
+                    "sentiment": {"type": "STRING", "enum": ["正向", "中性", "留意風險"]},
+                    "title": {"type": "STRING", "description": "12～28字繁體中文重點標題"},
+                    "summary": {"type": "STRING", "description": "40～140字具體數據、客戶、產能或法說重點摘要（繁體中文）"},
+                },
+                "required": ["code", "name", "date", "source_tier", "sentiment", "title", "summary"],
+            },
+        },
+        "candidates": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "code": {"type": "STRING", "description": "不在現有清單中的台股代號"},
+                    "name": {"type": "STRING", "description": "公司名稱"},
+                    "suggested_industry": {"type": "STRING", "description": "建議歸屬產業（如 ai, cpo, fab, ev 等）"},
+                    "date": {"type": "STRING", "description": "YYYY-MM-DD"},
+                    "source_tier": {"type": "STRING", "enum": ["法說／財報", "券商報告", "市場／群組傳聞"]},
+                    "reason": {"type": "STRING", "description": "為何值得納入 tech-map 與該則情報重點"},
+                },
+                "required": ["code", "name", "suggested_industry", "date", "source_tier", "reason"],
+            },
+        },
+    },
+    "required": ["updates", "candidates"],
+}
+
+
+def extract_with_gemini(client, model_name: str, roster_text: str, today_str: str,
+                        text_content: str = None, media_path: Path = None) -> dict:
+    from google.genai import types
+
+    base_prompt = (
+        f"今日日期：{today_str}\n\n"
+        f"=== 現有 tech-map 個股清單（代號 名稱 [產業]）===\n{roster_text}\n\n"
+        "=== 請從以下資料擷取具備實質基本面／產業價值的個股更新與候選股 ===\n"
+    )
+
+    if text_content is not None:
+        contents = base_prompt + text_content
+    elif media_path is not None:
+        mime, _ = mimetypes.guess_type(str(media_path))
+        if not mime:
+            mime = "application/pdf" if media_path.suffix.lower() == ".pdf" else "image/png"
+        contents = [
+            base_prompt + f"（檔案名稱：{media_path.name}）",
+            types.Part.from_bytes(data=media_path.read_bytes(), mime_type=mime),
+        ]
+    else:
+        return {"updates": [], "candidates": []}
+
+    config = types.GenerateContentConfig(
+        system_instruction=SYSTEM_INSTRUCTION,
+        temperature=0.1,
+        response_mime_type="application/json",
+        response_schema=RESPONSE_SCHEMA,
+    )
+
+    fallback_model = os.environ.get("GEMINI_FALLBACK_MODEL", "").strip()
+    retry_waits = [4, 8, 15, 25, 0]
+    last_err = None
+    for attempt, wait_sec in enumerate(retry_waits, 1):
+        cur_model = fallback_model if (fallback_model and attempt >= 4) else model_name
+        try:
+            resp = client.models.generate_content(
+                model=cur_model,
+                contents=contents,
+                config=config,
+            )
+            raw_json = (resp.text or "").strip()
+            if raw_json.startswith("```"):
+                raw_json = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_json, flags=re.S)
+            parsed = json.loads(raw_json)
+            return {
+                "updates": parsed.get("updates", []),
+                "candidates": parsed.get("candidates", []),
+            }
+        except Exception as e:
+            last_err = e
+            if wait_sec > 0:
+                extra = f"（將切換備援模型 {fallback_model}）" if (fallback_model and attempt == 3) else ""
+                print(f"    [重試 {attempt}/{len(retry_waits)}] 模型 {cur_model} 呼叫異常：{e}，{wait_sec} 秒後重試...{extra}")
+                time.sleep(wait_sec)
+    raise RuntimeError(f"Gemini API 連續失敗：{last_err}")
+
+
+# ================= 合併、去重、寫回與歸檔 =================
+
+def normalize_date(d: str, fallback: str) -> str:
+    m = re.search(r"(20\d{2})[/\-.](\d{1,2})[/\-.](\d{1,2})", str(d or ""))
+    if m:
+        return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+    return fallback
+
+
+def make_dedup_key(date_str: str, title: str) -> str:
+    norm_t = re.sub(r"[\s\W_]+", "", title or "").lower()[:18]
+    return f"{date_str}|{norm_t}"
+
+
+def merge_updates_into_jsons(jsons: dict, code_to_info: dict, name_to_code: dict,
+                             extracted_updates: list, today_str: str, watchlist_obj: dict = None):
+    """將擷取結果合併寫入對應的各產業公司 updates 陣列，回傳 (變動產業集合, 新增紀錄明細)。"""
+    touched_industries = set()
+    applied_log = []
+
+    for item in extracted_updates:
+        code = str(item.get("code", "")).strip()
+        name = str(item.get("name", "")).strip()
+        if code not in code_to_info and name in name_to_code:
+            code = name_to_code[name]
+        if code not in code_to_info:
+            continue
+
+        date_str = normalize_date(item.get("date"), today_str)
+        src = item.get("source_tier", "市場／群組傳聞")
+        if src not in VALID_TIERS:
+            src = "市場／群組傳聞"
+        sent = item.get("sentiment", "中性")
+        if sent not in VALID_SENTIMENTS:
+            sent = "中性"
+        title = str(item.get("title", "")).strip()
+        summary = str(item.get("summary", "")).strip()
+        if not title or not summary:
+            continue
+
+        entry = {
+            "date": date_str,
+            "synced_date": today_str,
+            "src": src,
+            "sent": sent,
+            "title": title,
+            "summary": summary,
+        }
+        dkey = make_dedup_key(date_str, title)
+
+        added_here = False
+        for ind_key in code_to_info[code]["industries"]:
+            if ind_key == "watchlist":
+                continue
+            for cp in jsons[ind_key].get("companies", []):
+                if str(cp["c"]).strip() == code:
+                    existing = cp.setdefault("updates", [])
+                    existing_keys = {make_dedup_key(u.get("date", ""), u.get("title", "")) for u in existing}
+                    if dkey not in existing_keys:
+                        existing.append(entry)
+                        existing.sort(key=lambda u: u.get("date", ""), reverse=True)
+                        cp["updates"] = existing[:MAX_UPDATES_PER_STOCK]
+                        touched_industries.add(ind_key)
+                        added_here = True
+
+        if watchlist_obj and isinstance(watchlist_obj.get("companies"), list):
+            for cp in watchlist_obj["companies"]:
+                if str(cp.get("c", "")).strip() == code:
+                    existing = cp.setdefault("updates", [])
+                    existing_keys = {make_dedup_key(u.get("date", ""), u.get("title", "")) for u in existing}
+                    if dkey not in existing_keys:
+                        existing.append(entry)
+                        existing.sort(key=lambda u: u.get("date", ""), reverse=True)
+                        cp["updates"] = existing[:MAX_UPDATES_PER_STOCK]
+                        touched_industries.add("watchlist")
+                        added_here = True
+        if added_here:
+            applied_log.append({
+                "code": code,
+                "name": code_to_info[code]["name"],
+                "industries": code_to_info[code]["industries"],
+                **entry,
+            })
+
+    return touched_industries, applied_log
+
+
+def save_candidates(new_candidates: list, code_to_info: dict, today_str: str):
+    if not new_candidates:
+        return 0
+    existing = []
+    if CANDIDATES_JSON.is_file():
+        try:
+            existing = json.loads(CANDIDATES_JSON.read_text(encoding="utf-8"))
+        except Exception:
+            existing = []
+
+    seen = {(str(x.get("code", "")).strip(), normalize_date(x.get("date"), today_str)) for x in existing}
+    added = 0
+    for c in new_candidates:
+        code = str(c.get("code", "")).strip()
+        if not re.fullmatch(r"\d{4,6}", code) or code in code_to_info:
+            continue
+        dt = normalize_date(c.get("date"), today_str)
+        if (code, dt) in seen:
+            continue
+        seen.add((code, dt))
+        existing.append({
+            "code": code,
+            "name": str(c.get("name", "")).strip(),
+            "suggested_industry": str(c.get("suggested_industry", "")).strip(),
+            "date": dt,
+            "source_tier": c.get("source_tier", "市場／群組傳聞"),
+            "reason": str(c.get("reason", "")).strip(),
+        })
+        added += 1
+
+    if added == 0:
+        return 0
+
+    existing.sort(key=lambda x: x.get("date", ""), reverse=True)
+    CANDIDATES_JSON.write_text(json.dumps(existing, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    md_lines = [
+        "# 待審核候選個股清單（尚未納入 tech-map 490 檔）",
+        "",
+        "| 日期 | 代號 | 名稱 | 建議產業 | 來源分級 | 情報重點與納入理由 |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- |",
+    ]
+    for x in existing:
+        reason_clean = x["reason"].replace("|", "｜").replace("\n", " ")
+        md_lines.append(
+            f"| {x['date']} | {x['code']} | {x['name']} | {x['suggested_industry']} | {x['source_tier']} | {reason_clean} |"
+        )
+    CANDIDATES_MD.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+    return added
+
+
+def write_sync_log(applied_log: list, processed_files: list[Path], cand_added: int) -> Path:
+    LOG_DIR.mkdir(exist_ok=True)
+    ts = now_tw().strftime("%Y-%m-%d_%H%M%S")
+    log_path = LOG_DIR / f"sync_{ts}.md"
+    lines = [
+        f"# LINE 情報同步紀錄（{ts}）",
+        "",
+        f"- 處理檔案數：{len(processed_files)} 份（{', '.join(p.name for p in processed_files)}）",
+        f"- 新增個股動態：{len(applied_log)} 筆",
+        f"- 新增待審核候選股：{cand_added} 筆",
+        "",
+        "## 更新明細",
+        "",
+    ]
+    if not applied_log:
+        lines.append("（本次檔案無符合條件的新增個股基本面動態）")
+    else:
+        for row in applied_log:
+            inds = ", ".join(row["industries"])
+            lines.append(
+                f"- **[{row['date']}] {row['code']} {row['name']}**（`{inds}`｜{row['src']}｜{row['sent']}）"
+                f"：{row['title']} — {row['summary']}"
+            )
+    log_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return log_path
+
+
+def archive_inbox_files(files: list[Path], today_str: str):
+    target_dir = DONE_DIR / today_str
+    target_dir.mkdir(parents=True, exist_ok=True)
+    for f in files:
+        dest = target_dir / f.name
+        if dest.exists():
+            stem, suf = f.stem, f.suffix
+            dest = target_dir / f"{stem}_{now_tw().strftime('%H%M%S')}{suf}"
+        shutil.move(str(f), str(dest))
+
+
+def git_pull_latest():
+    """在本機修改檔案前先拉取雲端最新進度（例如手機透過 GitHub Actions 新增的自選股），避免衝突。"""
+    if os.environ.get("GITHUB_ACTIONS") == "true" or not (ROOT_DIR / ".git").exists():
+        return
+    env = dict(os.environ)
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    chk = subprocess.run(["git", "remote", "get-url", "origin"], cwd=str(ROOT_DIR), capture_output=True, text=True, env=env)
+    if chk.returncode != 0 or not chk.stdout.strip():
+        return
+    print("同步雲端最新進度（git pull --rebase --autostash origin main）...")
+    res = subprocess.run(
+        ["git", "pull", "--rebase", "--autostash", "origin", "main"],
+        cwd=str(ROOT_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace", env=env
+    )
+    if res.returncode == 0:
+        out = (res.stdout or "").strip()
+        if out and "already up to date" not in out.lower():
+            print("  " + out.replace("\n", "\n  "))
+    else:
+        print("  [提醒] 無法自動拉取雲端（可能離線或首次推送），將直接以本機進度繼續。")
+
+
+def detect_github_repo_from_git():
+    """從本機 git remote origin 自動偵測 GitHub 帳號與專案名稱，改名後也能自動對齊網頁按鈕。"""
+    if not (ROOT_DIR / ".git").exists():
+        return None
+    res = subprocess.run(["git", "remote", "get-url", "origin"], cwd=str(ROOT_DIR), capture_output=True, text=True)
+    if res.returncode != 0:
+        return None
+    url = (res.stdout or "").strip()
+    m = re.search(r"github\.com[:/]([^/]+)/([^/.]+)(?:\.git)?$", url, re.I)
+    if m:
+        return {"owner": m.group(1), "repo": m.group(2)}
+    return None
+
+
+def git_push_updates(today_str: str, count: int):
+    add_targets = ["data", "*.html", ".gitignore"]
+    for extra in ("sync_line_updates.py", "my_watchlist.txt", ".github"):
+        if (ROOT_DIR / extra).exists():
+            add_targets.append(extra)
+
+    cmds = [
+        ["git", "add", *add_targets],
+        ["git", "commit", "-m", f"chore: sync {count} tech-map updates ({today_str})"],
+    ]
+    for cmd in cmds:
+        print(f"執行：{' '.join(cmd)}")
+        res = subprocess.run(cmd, cwd=str(ROOT_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if res.stdout.strip():
+            print(res.stdout.strip())
+        if res.returncode != 0:
+            if "nothing to commit" in (res.stdout + res.stderr).lower():
+                print("沒有檔案變動需要提交。")
+                return
+            raise RuntimeError(f"Git 指令失敗：{' '.join(cmd)}\n{res.stderr}")
+
+    print("執行：git push")
+    push_res = subprocess.run(["git", "push"], cwd=str(ROOT_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if push_res.returncode != 0:
+        err_low = (push_res.stdout + push_res.stderr).lower()
+        if "rejected" in err_low or "fetch first" in err_low or "non-fast-forward" in err_low:
+            print("偵測到雲端有較新提交，自動合併後重新推送...")
+            subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"], cwd=str(ROOT_DIR), capture_output=True, text=True)
+            push_res = subprocess.run(["git", "push"], cwd=str(ROOT_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if push_res.stdout.strip():
+        print(push_res.stdout.strip())
+    if push_res.returncode != 0:
+        raise RuntimeError(f"Git 推送失敗：\n{push_res.stderr}")
+
+
+# ================= 主程式入口 =================
+
+def main():
+    parser = argparse.ArgumentParser(description="tech-map LINE 群組情報自動同步工具")
+    parser.add_argument("--dry-run", action="store_true", help="僅預覽擷取結果，不寫入檔案也不移動 inbox")
+    parser.add_argument("--push", action="store_true", help="更新完畢後自動 git commit 並 git push 上 GitHub Pages")
+    parser.add_argument("--upgrade-ui-only", action="store_true", help="僅升級 18 頁 HTML 加入動態時間軸 UI，不呼叫 API")
+    parser.add_argument("--sync-index-only", action="store_true", help="僅把目前 data/*.json 的所有動態重新彙整寫入 index.html 今日更新看板，不呼叫 API")
+    parser.add_argument("--add-watch", nargs="+", metavar="CODE", help="新增自選股代號（可多檔），庫內自動連動，庫外由 AI 連網查最新資料補齊研究卡")
+    parser.add_argument("--remove-watch", nargs="+", metavar="CODE", help="從自選股清單移除指定代號")
+    parser.add_argument("--sync-watch", action="store_true", help="同步 my_watchlist.txt 與自選股看板，自動補齊尚未研究的新代號")
+    parser.add_argument("--refresh-watch", action="store_true", help="強制用最新 Google 搜尋資料重查所有 AI 研究自選股")
+    args = parser.parse_args()
+
+    if not DATA_DIR.is_dir() or not list(DATA_DIR.glob("*.json")):
+        print(f"[錯誤] 找不到 {DATA_DIR}/*.json，請把此腳本放在 tech-map 專案根目錄執行！")
+        sys.exit(1)
+
+    INBOX_DIR.mkdir(exist_ok=True)
+
+    if args.upgrade_ui_only:
+        n = upgrade_all_htmls()
+        print(f"已完成 HTML 模板升級：更新 {n} 份產業頁面（支援顯示最新動態追蹤區塊）。")
+        return
+
+    if args.sync_index_only:
+        jsons, _, _ = load_roster()
+        wl_obj = load_watchlist_json()
+        save_watchlist_and_inject_index(wl_obj)
+        cnt = sync_index_html(jsons, wl_obj)
+        print(f"已重新彙整首頁今日更新看板（{cnt} 筆動態）與自選股看板（{len(wl_obj.get('companies', []))} 檔）。")
+        return
+
+    load_dotenv(ROOT_DIR / ".env")
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    model_name = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen").strip()
+    today_str = now_tw().strftime("%Y-%m-%d")
+
+    def _make_gemini_client():
+        if not api_key or api_key == "請貼上你的_Gemini_API_Key":
+            print("[錯誤] 尚未設定 GEMINI_API_KEY！請先將金鑰填入 .env 檔。")
+            sys.exit(1)
+        try:
+            from google import genai
+        except ImportError:
+            print("[錯誤] 尚未安裝新版 Gemini SDK，請先執行：pip install -U google-genai")
+            sys.exit(1)
+        return genai.Client(api_key=api_key)
+
+    if args.add_watch or args.remove_watch or args.sync_watch or args.refresh_watch:
+        git_pull_latest()
+        jsons, _, _ = load_roster()
+        add_codes = parse_watch_codes_from_args(args.add_watch or [])
+        rm_codes = parse_watch_codes_from_args(args.remove_watch or [])
+        if args.add_watch and not add_codes:
+            print("[錯誤] 未偵測到有效的 4–6 碼台股代號，請重新輸入（例如 2603 2330）。")
+            sys.exit(1)
+
+        existing_wl = load_watchlist_json()
+        existing_wl_codes = {str(cp.get("c", "")).strip() for cp in existing_wl.get("companies", [])}
+        db_codes = {str(cp.get("c", "")).strip() for obj in jsons.values() for cp in obj.get("companies", [])}
+        target_codes = set(load_watchlist_txt()) | set(add_codes) | existing_wl_codes
+        target_codes -= set(rm_codes)
+        need_ai = args.refresh_watch or any((c not in db_codes and c not in existing_wl_codes) for c in target_codes)
+
+        client = _make_gemini_client() if need_ai else None
+        print(f"開始同步自選股清單（目標共 {len(target_codes)} 檔）...")
+        wl_obj, wl_changed = sync_watchlist_pipeline(
+            jsons, today_str,
+            add_codes=add_codes,
+            remove_codes=rm_codes,
+            force_refresh=args.refresh_watch,
+            client=client,
+            model_name=model_name,
+        )
+        feed_cnt = sync_index_html(jsons, wl_obj)
+        print(f"完成！目前自選股共 {len(wl_obj.get('companies', []))} 檔，已寫入 data/watchlist.json 與 index.html（首頁動態 {feed_cnt} 筆）。")
+        if args.push and wl_changed:
+            print("\n開始推送自選股更新至 GitHub Pages...")
+            git_push_updates(today_str, len(wl_obj.get("companies", [])))
+            print("部署完成！")
+        return
+
+
+
+    if args.push and not args.dry_run:
+        git_pull_latest()
+
+    all_supported = TEXT_EXTS | OFFICE_EXTS | MEDIA_EXTS
+    legacy_files = sorted(
+        f for f in INBOX_DIR.iterdir()
+        if f.is_file() and not f.name.startswith((".", "~$")) and f.suffix.lower() in LEGACY_OFFICE_EXTS
+    )
+    if legacy_files:
+        print(f"[提醒] 偵測到 {len(legacy_files)} 份舊版 Office 檔案（{', '.join(f.name for f in legacy_files)}）：")
+        print("       舊版 .xls / .doc / .ppt 格式無法直接解析，請用 Office 另存為 .xlsx / .docx / .pptx 或 .pdf 再同步。")
+
+    inbox_files = sorted(
+        f for f in INBOX_DIR.iterdir()
+        if f.is_file() and not f.name.startswith((".", "~$")) and f.suffix.lower() in all_supported
+    )
+    jsons_pre, _, _ = load_roster()
+    wl_pre = load_watchlist_json()
+    wl_pre_codes = {str(cp.get("c", "")).strip() for cp in wl_pre.get("companies", [])}
+    txt_codes = load_watchlist_txt()
+    unmatched_wl = [c for c in txt_codes if c not in wl_pre_codes]
+
+    if not inbox_files:
+        if unmatched_wl:
+            print(f"inbox/ 無新檔，但偵測到 my_watchlist.txt 有 {len(unmatched_wl)} 檔新自選股，自動補齊中...")
+            db_codes_pre = {str(cp.get("c", "")).strip() for obj in jsons_pre.values() for cp in obj.get("companies", [])}
+            client_wl = _make_gemini_client() if any(c not in db_codes_pre for c in unmatched_wl) else None
+            wl_obj, _ = sync_watchlist_pipeline(jsons_pre, today_str, client=client_wl, model_name=model_name)
+            sync_index_html(jsons_pre, wl_obj)
+            print(f"自選股同步完成（共 {len(wl_obj.get('companies', []))} 檔）。")
+            if args.push:
+                git_push_updates(today_str, len(unmatched_wl))
+            return
+        print("inbox/ 資料夾目前沒有待處理檔案（支援 .txt / .md / .csv / .xlsx / .docx / .pptx / .pdf / .png / .jpg / .webp）。")
+        print(f"請將 LINE 聊天紀錄、券商 PDF、Excel、Word 或截圖放進：{INBOX_DIR}")
+        return
+
+    client = _make_gemini_client()
+    if unmatched_wl:
+        print(f"偵測到 my_watchlist.txt 有 {len(unmatched_wl)} 檔新自選股，先為其建立研究卡...")
+        sync_watchlist_pipeline(jsons_pre, today_str, client=client, model_name=model_name)
+    jsons, code_to_info, name_to_code = load_roster()
+    wl_obj = load_watchlist_json()
+    roster_text = build_roster_prompt_table(code_to_info)
+
+    print(f"載入 tech-map 清單完成：{len(jsons)} 大產業、{len(code_to_info)} 檔不重複標的")
+    print(f"使用模型：{model_name}｜待處理檔案：{len(inbox_files)} 份" + ("（乾跑預覽模式）" if args.dry_run else ""))
+
+    all_updates = []
+    all_candidates = []
+    processed_files = []
+
+    for f in inbox_files:
+        ext = f.suffix.lower()
+        print(f"\n→ 解析：{f.name}")
+        if ext in TEXT_EXTS:
+            raw = read_text_auto(f)
+            cleaned = clean_line_text(raw)
+            if not cleaned.strip():
+                print("  （清洗雜訊後無實質內容，略過）")
+                processed_files.append(f)
+                continue
+            chunks = chunk_text(cleaned)
+            print(f"  原文 {len(raw):,} 字 → 清洗後 {len(cleaned):,} 字（分為 {len(chunks)} 段分析）")
+            for idx, ch in enumerate(chunks, 1):
+                res = extract_with_gemini(client, model_name, roster_text, today_str, text_content=f"（檔案名稱：{f.name}）\n" + ch)
+                print(f"  [第 {idx}/{len(chunks)} 段] 抽取出 {len(res['updates'])} 筆動態、{len(res['candidates'])} 檔候選股")
+                all_updates.extend(res["updates"])
+                all_candidates.extend(res["candidates"])
+            processed_files.append(f)
+        elif ext in OFFICE_EXTS:
+            try:
+                doc_text = read_office_document(f)
+            except zipfile.BadZipFile:
+                print(f"  [略過] {f.name} 疑似設有密碼保護或非標準 Office 格式，已保留在 inbox/（建議解密後另存或轉存 PDF）。")
+                continue
+            except Exception as e:
+                print(f"  [略過] 讀取 {f.name} 失敗：{e}，已保留在 inbox/。")
+                continue
+            if not doc_text.strip():
+                print("  （檔案內無可讀取文字或表格內容，略過）")
+                processed_files.append(f)
+                continue
+            chunks = chunk_text(doc_text)
+            print(f"  成功擷取 Office 內容 {len(doc_text):,} 字（分為 {len(chunks)} 段分析）")
+            for idx, ch in enumerate(chunks, 1):
+                res = extract_with_gemini(client, model_name, roster_text, today_str, text_content=f"（檔案名稱：{f.name}）\n" + ch)
+                print(f"  [第 {idx}/{len(chunks)} 段] 抽取出 {len(res['updates'])} 筆動態、{len(res['candidates'])} 檔候選股")
+                all_updates.extend(res["updates"])
+                all_candidates.extend(res["candidates"])
+            processed_files.append(f)
+        else:
+            res = extract_with_gemini(client, model_name, roster_text, today_str, media_path=f)
+            print(f"  抽取出 {len(res['updates'])} 筆動態、{len(res['candidates'])} 檔候選股")
+            all_updates.extend(res["updates"])
+            all_candidates.extend(res["candidates"])
+            processed_files.append(f)
+
+    touched, applied_log = merge_updates_into_jsons(jsons, code_to_info, name_to_code, all_updates, today_str, watchlist_obj=wl_obj)
+
+    print("\n================ 擷取結果總覽 ================")
+    print(f"命中 tech-map 個股新增動態：{len(applied_log)} 筆（涵蓋 {len(touched)} 個產業）")
+    for row in applied_log:
+        print(f"  • [{row['date']}] {row['code']} {row['name']} ({row['src']}/{row['sent']})：{row['title']}\n    摘要：{row['summary']}")
+
+    if args.dry_run:
+        print(f"\n[乾跑預覽完成] 另有 {len(all_candidates)} 筆清單外候選提及，未寫入任何檔案。")
+        return
+
+    # 1. 寫回有變動的 data/*.json 與 *.html（同時確保全部 18 頁 HTML 已支援顯示動態區塊）
+    ui_upgraded = upgrade_all_htmls()
+    if ui_upgraded:
+        print(f"\n已自動升級 {ui_upgraded} 份產業 HTML，加入「最新情報與群組動態追蹤」時間軸區塊。")
+
+    for ind_key in sorted(touched):
+        if ind_key == "watchlist":
+            continue
+        jf = DATA_DIR / f"{ind_key}.json"
+        jf.write_text(json.dumps(jsons[ind_key], ensure_ascii=False, indent=2), encoding="utf-8")
+        embed_json_into_html(ind_key, jsons[ind_key])
+        print(f"  [已更新] data/{ind_key}.json & {ind_key}.html")
+
+    if wl_obj.get("companies") or "watchlist" in touched:
+        save_watchlist_and_inject_index(wl_obj)
+        wl_obj, _ = sync_watchlist_pipeline(jsons, today_str, client=None)
+        save_watchlist_and_inject_index(wl_obj)
+        if "watchlist" in touched:
+            print("  [已更新自選] data/watchlist.json & index.html 自選股看板")
+
+    # 1.5 同步彙整更新首頁 index.html「今日更新資訊」看板與 data/latest_updates.json
+    feed_cnt = sync_index_html(jsons, wl_obj)
+    print(f"  [已更新首頁] index.html 今日更新看板與 data/latest_updates.json（累計 {feed_cnt} 筆動態）")
+
+    # 2. 儲存候選股與執行日誌
+    cand_added = save_candidates(all_candidates, code_to_info, today_str)
+    if cand_added:
+        print(f"  [候選股] 新增 {cand_added} 筆清單外高價值個股至 {CANDIDATES_MD.name}")
+
+    log_path = write_sync_log(applied_log, processed_files, cand_added)
+    archive_inbox_files(processed_files, today_str)
+    print(f"  [完成歸檔] 原始檔案已移至 inbox_done/{today_str}/，更新日誌：{log_path.name}")
+
+    # 3. 若指定 --push，自動部署至 GitHub Pages
+    if args.push:
+        if touched or ui_upgraded:
+            print("\n開始推送至 GitHub Pages...")
+            git_push_updates(today_str, len(applied_log))
+            print("部署指令完成！約 1～2 分鐘後 GitHub Pages 就會顯示最新動態。")
+        else:
+            print("\n本次無資料變動，略過 GitHub 推送。")
+
+
+if __name__ == "__main__":
+    main()

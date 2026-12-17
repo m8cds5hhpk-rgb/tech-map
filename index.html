@@ -391,6 +391,23 @@
       border-color: var(--line-strong);
     }
     .wl-btn.secondary:hover { background: var(--bg-subtle); opacity: 1; }
+    .wl-btn.cloud {
+      background: linear-gradient(135deg, #0052cc, #6d28d9);
+      border-color: transparent;
+      color: #fff;
+    }
+    .wl-btn.cloud:hover { opacity: 0.92; }
+    .wl-cloud-rm {
+      border: 1px solid rgba(185, 28, 28, 0.25);
+      background: #fff5f5;
+      color: #b91c1c;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .wl-cloud-rm:hover { background: #fee2e2; border-color: #f87171; }
     .wl-btn.accent {
       background: #0052cc;
       border-color: #0052cc;
@@ -982,6 +999,7 @@
         </div>
         <div class="xref-tabs" id="wlTabs">
           <button type="button" class="xref-tab on" data-wl="open">展開自選</button>
+          <button type="button" class="xref-tab" data-wl="refresh" title="透過 GitHub 雲端機器人用最新財報與法說資料重查全部 AI 自選股">↻ 雲端重查最新</button>
           <button type="button" class="xref-tab" data-wl="hide">收合</button>
         </div>
       </div>
@@ -1026,7 +1044,7 @@
     const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
     let LATEST_UPDATES = /*LATEST_UPDATES_START*/[{"code": "1519", "name": "華城", "date": "2026-12-17", "synced_date": "2026-12-17", "src": "券商報告", "sent": "正向", "title": "變壓器訂單能見度至2030年，中信看旺擴產效益", "summary": "1-3Q26營收162.07億元、EPS 10.48元，11月營收年增33.36%。AIDC占比2026年升至18%，訂單能見度達2030年；觀音3B及台中新廠將推升總產能由50GVA至90GVA。預估2026/2027年EPS為18.29/22.01元，維持買進、目標價726元。", "inds": [{"k": "pwr", "l": "AI 電力重電", "color": "#ca8a04", "p": 88}, {"k": "ai", "l": "AI 伺服器", "color": "#e65100", "p": 38}]}]/*LATEST_UPDATES_END*/;
-    let LAST_SYNC_TIME = /*LAST_SYNC_START*/"2026-12-17 11:09"/*LAST_SYNC_END*/;
+    let LAST_SYNC_TIME = /*LAST_SYNC_START*/"2026-12-17 11:45"/*LAST_SYNC_END*/;
     let currentDailyScope = 'today';
     let currentXrefTier = 0;
 
@@ -1145,7 +1163,41 @@
     });
 
     let WATCHLIST_DATA = /*WATCHLIST_START*/[{"c": "6870", "n": "騰雲", "m": "上櫃", "theme": "邊緣AI與資安", "p": 96, "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 96%）", "d": "AI 智慧零售與智慧場域軟體平台（AIoT 客流分析、無人結帳、智慧商辦與金融支付）", "cu": "台灣、日本與東南亞大型百貨商場（新光三越／三井等）、連鎖零售與飯店", "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「AI 智慧零售與智慧場域軟體平台（AIoT 客流分析」切入 台灣 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "tiles": [{"l": "邊緣AI與資安純度", "v": "96%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 智慧零售與智慧場域軟體", "s": "台灣"}, {"l": "純度區間／口徑", "v": "82% – 100%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "w": "台灣少數成功輸出日本與東南亞的 AI 軟體即服務（SaaS）黑馬，AI 數據中台與場域自動化方案毛利率高達 65–70%。", "mix": [["AI 智慧商場／零售客流與數據軟體平台", 64], ["海外場域數位轉型專案與 SaaS 維運", 36]], "next": ["日本與馬來西亞大型購物中心與集團客戶爆發性擴張", "AI 代理（AI Agent）導入智慧零售與商辦推升客單價", "高毛利 SaaS 經常性軟體授權占比持續墊高"], "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 96}], "updates": [], "source": "in_db"}]/*WATCHLIST_END*/;
-    let WATCHLIST_UPDATED_AT = /*WATCHLIST_TIME_START*/"2026-12-17 11:09"/*WATCHLIST_TIME_END*/;
+    let WATCHLIST_UPDATED_AT = /*WATCHLIST_TIME_START*/"2026-12-17 11:45"/*WATCHLIST_TIME_END*/;
+    const GITHUB_REPO_DEFAULT = /*GITHUB_REPO_START*/{"owner": "m8cds5hhpk-rgb", "repo": "tech-map"}/*GITHUB_REPO_END*/;
+
+    function getGitHubRepoInfo() {
+      const host = (window.location.hostname || '').toLowerCase();
+      if (host.endsWith('.github.io')) {
+        const owner = host.replace(/\.github\.io$/, '');
+        const seg = (window.location.pathname || '/').split('/').filter(Boolean)[0] || GITHUB_REPO_DEFAULT.repo;
+        return { owner, repo: seg };
+      }
+      return GITHUB_REPO_DEFAULT;
+    }
+
+    function openCloudWatchlistAction(action, codes) {
+      const { owner, repo } = getGitHubRepoInfo();
+      const codeStr = Array.isArray(codes) ? codes.join(' ') : String(codes || '').trim();
+      const title = codeStr ? `[WATCHLIST] ${action} ${codeStr}` : `[WATCHLIST] ${action}`;
+      const actionMap = {
+        ADD: '新增自選股並由雲端 AI 連網補齊最新 3 欄研究卡',
+        REMOVE: '從自選股清單移除指定標的',
+        REFRESH: '用今日最新公開資料重新研究所有 AI 自選股',
+        SYNC: '同步自選股清單並補齊缺漏研究卡'
+      };
+      const body = [
+        '此工單由 tech-map 網頁自動帶入，請直接點擊下方綠色按鈕送出即可：',
+        '',
+        `- 執行動作：${action}（${actionMap[action] || action}）`,
+        codeStr ? `- 目標代號：${codeStr}` : '- 目標範圍：全部自選股',
+        '',
+        '送出後 GitHub Actions 雲端機器人會自動驗證專案擁有者身分、完成 AI 研究並自動部署網站（約 1～2 分鐘後重新整理網頁即可看到結果，此工單也會自動關閉）。'
+      ].join('\n');
+      const url = `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+      window.open(url, '_blank', 'noopener');
+      showWlToast('已開啟 GitHub 雲端確認頁，按下「Create」送出後約 1～2 分鐘自動完成！');
+    }
     let wlOpen = true;
     const WL_STORAGE_KEY = 'techmap_custom_watch_v1';
     const WL_PALETTE = ['#0052cc', '#0d9488', '#d97706', '#7c3aed', '#94a3b8'];
@@ -1218,20 +1270,24 @@
       if (!wlOpen) return;
 
       if (draftCodes.length > 0) {
-        const cmd = `python sync_line_updates.py --add-watch ${draftCodes.join(' ')}`;
+        const cmd = `python sync_line_updates.py --add-watch ${draftCodes.join(' ')} --push`;
         banner.hidden = false;
         banner.innerHTML = `
           <div>
-            <strong>有 ${draftCodes.length} 檔自選股待由本機 AI 補齊完整 3 欄研究卡並永久儲存：</strong>
-            <code>${esc(cmd)}</code>
+            <strong>有 ${draftCodes.length} 檔新自選股待補齊完整 3 欄研究卡（${esc(draftCodes.join('、'))}）：</strong>
+            <div style="font-size:12px;color:#334155;margin-top:2px;">點右側「雲端 AI 立即研究」後在 GitHub 按一下送出，約 1～2 分鐘手機與電腦就會自動更新上線</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="wl-btn accent" id="wlCopyCmdBtn">複製 AI 補齊指令</button>
+            <button type="button" class="wl-btn cloud" id="wlCloudAddBtn">☁️ 雲端 AI 立即研究（手機可用）</button>
+            <button type="button" class="wl-btn secondary" id="wlCopyCmdBtn">複製本機指令</button>
             <button type="button" class="wl-btn secondary" id="wlClearDraftBtn">清除暫存</button>
           </div>
         `;
+        document.getElementById('wlCloudAddBtn').addEventListener('click', () => {
+          openCloudWatchlistAction('ADD', draftCodes);
+        });
         document.getElementById('wlCopyCmdBtn').addEventListener('click', () => {
-          copyTextToClipboard(cmd, '已複製！請貼到 tech-map 的 PowerShell 執行');
+          copyTextToClipboard(cmd, '已複製本機指令！');
         });
         document.getElementById('wlClearDraftBtn').addEventListener('click', () => {
           saveLocalDraftCodes([]);
@@ -1245,7 +1301,7 @@
       if (totalCount === 0) {
         listEl.innerHTML = `
           <div class="daily-empty">
-            <span>目前尚未加入自選股。可在上方輸入台股代號（如 <code>2330, 2603</code>），或直接雙擊電腦資料夾裡的 <strong>「新增自選股並研究.bat」</strong> 輸入代號，AI 就會自動連網補齊完整研究卡並顯示在這裡。</span>
+            <span>目前尚未加入自選股。在上方輸入台股代號（如 <code>2330, 2603</code>）點「＋ 加入自選」，再按 <strong>「☁️ 雲端 AI 立即研究」</strong>，不用開電腦也能由 GitHub 雲端自動補齊完整 3 欄研究卡並上線。</span>
           </div>
         `;
         return;
@@ -1324,7 +1380,8 @@
               ${c.p != null ? `<b>${c.p}%</b>` : ''}
               <span class="wl-caliber">${isAi ? 'AI 連網最新財報與法說研究' : '18 大產業核對研究卡'}</span>
               <span>${esc(c.per || '')}</span>
-              <button type="button" class="wl-rm-btn" data-copy-rm="${esc(c.c)}" title="複製移除此檔自選股指令">移除指令</button>
+              <button type="button" class="wl-cloud-rm" data-cloud-rm="${esc(c.c)}" title="透過 GitHub 雲端機器人移除此檔自選股並重新部署">☁️ 雲端移除</button>
+              <button type="button" class="wl-rm-btn" data-copy-rm="${esc(c.c)}" title="複製本機移除指令">本機指令</button>
             </div>
             ${xrefHtml}
             <div class="vz-grid">
@@ -1456,7 +1513,7 @@
         inp.value = '';
         wlOpen = true;
         renderWatchlist();
-        showWlToast(`已加入 ${added} 檔！點上方按鈕複製指令或雙擊 .bat 即可補齊完整研究卡`);
+        showWlToast(`已加入 ${added} 檔！請點上方藍色「☁️ 雲端 AI 立即研究」按鈕送出`);
       } else if (already > 0) {
         showWlToast('這些代號已經在自選股清單裡了');
         inp.value = '';
@@ -1476,6 +1533,10 @@
     document.getElementById('wlTabs').addEventListener('click', e => {
       const btn = e.target.closest('.xref-tab');
       if (!btn) return;
+      if (btn.dataset.wl === 'refresh') {
+        openCloudWatchlistAction('REFRESH', []);
+        return;
+      }
       wlOpen = btn.dataset.wl === 'open';
       renderWatchlist();
     });
@@ -1488,6 +1549,13 @@
         saveLocalDraftCodes(getLocalDraftCodes().filter(x => x !== code));
         renderWatchlist();
         showWlToast(`已從暫存移除 ${code}`);
+        return;
+      }
+      const cloudRm = e.target.closest('[data-cloud-rm]');
+      if (cloudRm) {
+        e.stopPropagation();
+        const code = cloudRm.dataset.cloudRm;
+        openCloudWatchlistAction('REMOVE', [code]);
         return;
       }
       const rmSynced = e.target.closest('[data-copy-rm]');

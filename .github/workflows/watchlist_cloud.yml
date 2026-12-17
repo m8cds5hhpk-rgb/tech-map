@@ -1,0 +1,221 @@
+name: Cloud Watchlist AI Research & Deploy
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "執行動作（add=新增、remove=移除、refresh=全部重查最新、sync=同步清單）"
+        required: true
+        default: "add"
+        type: choice
+        options:
+          - add
+          - remove
+          - refresh
+          - sync
+      codes:
+        description: "台股代號（可多檔以空白隔開，例如 2603 2330；refresh/sync 可留空）"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "watchlist-cloud-sync"
+  cancel-in-progress: false
+
+jobs:
+  update-watchlist:
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event_name == 'issues' &&
+        github.actor == github.repository_owner &&
+        startsWith(github.event.issue.title, '[WATCHLIST]')
+      )
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.commit_push.outputs.changed }}
+      summary: ${{ steps.run_sync.outputs.summary }}
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Gemini SDK
+        run: pip install --quiet -U google-genai
+
+      - name: Parse command & run AI Watchlist Research
+        id: run_sync
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          INPUT_ACTION: ${{ inputs.action }}
+          INPUT_CODES: ${{ inputs.codes }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-hydrogen' }}
+          GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite' }}
+        run: |
+          python - << 'PYEOF'
+          import os, re, subprocess, sys
+
+          event = os.environ.get("EVENT_NAME", "")
+          if event == "workflow_dispatch":
+              action = os.environ.get("INPUT_ACTION", "sync").strip().upper()
+              raw_codes = os.environ.get("INPUT_CODES", "")
+              codes = re.findall(r"\b\d{4,6}\b", raw_codes)
+          else:
+              title = os.environ.get("ISSUE_TITLE", "").strip()
+              m = re.match(r"^\[WATCHLIST\]\s*(ADD|REMOVE|REFRESH|SYNC)(.*)$", title, re.I)
+              if not m:
+                  print(f"[錯誤] 標題格式無法辨識：{title}")
+                  sys.exit(1)
+              action = m.group(1).upper()
+              codes = re.findall(r"\b\d{4,6}\b", m.group(2))
+              if not codes and action in ("ADD", "REMOVE"):
+                  codes = re.findall(r"\b\d{4,6}\b", os.environ.get("ISSUE_BODY", ""))
+
+          cmd = [sys.executable, "sync_line_updates.py"]
+          if action == "ADD":
+              if not codes:
+                  print("[錯誤] 請提供至少一個 4～6 碼台股代號（例如 2603）。")
+                  sys.exit(1)
+              cmd += ["--add-watch", *codes]
+          elif action == "REMOVE":
+              if not codes:
+                  print("[錯誤] 請提供要移除的台股代號。")
+                  sys.exit(1)
+              cmd += ["--remove-watch", *codes]
+          elif action == "REFRESH":
+              cmd += ["--refresh-watch"]
+          else:
+              cmd += ["--sync-watch"]
+
+          print("執行指令：", " ".join(cmd))
+          res = subprocess.run(cmd, capture_output=True, text=True)
+          print(res.stdout)
+          if res.stderr:
+              print(res.stderr, file=sys.stderr)
+
+          summary_lines = [l.strip() for l in (res.stdout or "").splitlines() if l.strip()]
+          summary_text = " / ".join(summary_lines[-4:]) if summary_lines else f"{action} {' '.join(codes)}"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"summary={summary_text.replace(chr(10), ' ')[:400]}\n")
+
+          if res.returncode != 0:
+              sys.exit(res.returncode)
+          PYEOF
+
+      - name: Commit & push updated watchlist to main
+        id: commit_push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/watchlist.json data/latest_updates.json my_watchlist.txt index.html
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "chore(cloud): update watchlist via GitHub Actions"
+            git push origin main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy-pages:
+    needs: update-watchlist
+    if: needs.update-watchlist.outputs.changed == 'true'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Prepare clean public site files (HTML + data only)
+        run: |
+          mkdir -p _site
+          cp *.html _site/
+          cp -r data _site/data
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  close-issue:
+    needs: [update-watchlist, deploy-pages]
+    if: always() && github.event_name == 'issues' && github.actor == github.repository_owner && startsWith(github.event.issue.title, '[WATCHLIST]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reply & close watchlist issue
+        uses: actions/github-script@v7
+        env:
+          UPD_RESULT: ${{ needs.update-watchlist.result }}
+          DEP_RESULT: ${{ needs.deploy-pages.result }}
+          SUMMARY: ${{ needs.update-watchlist.outputs.summary }}
+        with:
+          script: |
+            const updOk = process.env.UPD_RESULT === 'success';
+            const depOk = process.env.DEP_RESULT === 'success' || process.env.DEP_RESULT === 'skipped';
+            const summary = process.env.SUMMARY || '';
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const siteUrl = `https://${owner}.github.io/${repo}/`;
+            let body = '';
+            if (updOk && depOk) {
+              body = [
+                '✅ **雲端 AI 自選股研究與網站部署已完成！**',
+                '',
+                summary ? `> ${summary}` : '',
+                '',
+                `請直接開啟或重新整理你的網站查看最新 3 欄研究卡：${siteUrl}`,
+                '（此工單已自動關閉，不需額外操作。）'
+              ].filter(Boolean).join('\n');
+            } else {
+              body = [
+                '⚠️ **雲端執行未完成，請檢查以下兩項設定：**',
+                '1. 是否已在專案 `Settings → Secrets and variables → Actions` 新增名稱為 `GEMINI_API_KEY` 的金鑰。',
+                '2. 是否已在專案 `Settings → Pages → Build and deployment → Source` 切換為 **`GitHub Actions`**。',
+                '',
+                `可點進 Actions 執行紀錄查看詳細訊息：https://github.com/${owner}/${repo}/actions`
+              ].join('\n');
+            }
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: context.issue.number,
+              body
+            });
+            if (updOk && depOk) {
+              await github.rest.issues.update({
+                owner,
+                repo,
+                issue_number: context.issue.number,
+                state: 'closed'
+              });
+            }
