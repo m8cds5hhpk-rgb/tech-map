@@ -1,0 +1,20 @@
+# 敏感金鑰與私人 LINE 群組資料（絕對不上傳到公開 GitHub）
+.env
+.env.example
+inbox/
+inbox_done/
+sync_logs/
+candidates_review.json
+candidates_review.md
+
+# 本機專用工具與台新匯入檔（不需佔用 GitHub Pages 空間）
+taishin_import/
+tools/
+sync_line_updates.py
+*.bat
+00_先看我_完整使用說明.txt
+ticker_check_result.txt
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
