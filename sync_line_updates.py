@@ -85,7 +85,7 @@ UPDATES_CSS = """
     }
     .updates-box {
       margin-top: 14px;
-      background: #fff;
+      background: var(--bg-surface);
       border: 1px solid var(--line);
       border-radius: 14px;
       padding: 14px 16px;
@@ -253,6 +253,565 @@ def upgrade_all_htmls() -> int:
             continue
         hf = ROOT_DIR / f"{jf.stem}.html"
         if hf.is_file() and upgrade_html_template(hf):
+            changed += 1
+    return changed
+
+
+# ================= 介面風格主題系統（深炭終端 / 護眼暖岩 / 原版亮色） =================
+
+THEME_HEAD_BLOCK = """<!-- TECHMAP_THEME_HEAD_START -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('techmap_theme_v1') || 'dark';
+        if (t !== 'dark' && t !== 'warm' && t !== 'light') t = 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+      window.__tmGetTheme = function () {
+        return document.documentElement.getAttribute('data-theme') || 'dark';
+      };
+      window.__tmStageHex = function (lightHex) {
+        var t = window.__tmGetTheme();
+        if (t === 'dark') return 0x111722;
+        if (t === 'warm') return 0xd5d1c7;
+        return lightHex;
+      };
+    })();
+  </script>
+  <style id="techmap-theme-css">
+    :root {
+      --bg-elevated: #ffffff;
+      --topbar-bg: rgba(244, 244, 242, 0.86);
+    }
+
+    /* 預設：深炭金融終端（低眩光、無純白刺眼反差） */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-body: #0f131a;
+      --bg-surface: #171d27;
+      --bg-elevated: #1f2735;
+      --bg-subtle: #263042;
+      --ink-1: #e6ecf5;
+      --ink-2: #a4b1c6;
+      --ink-3: #75839c;
+      --line: rgba(226, 232, 240, 0.08);
+      --line-strong: rgba(226, 232, 240, 0.16);
+      --topbar-bg: rgba(15, 19, 26, 0.86);
+      --accent-soft: color-mix(in srgb, var(--accent, #38bdf8) 18%, transparent);
+      --shadow-card: 0 12px 34px -10px rgba(0, 0, 0, 0.52), 0 2px 6px -1px rgba(0, 0, 0, 0.30);
+      --shadow-hover: 0 20px 44px -12px rgba(0, 0, 0, 0.68), 0 4px 12px -2px rgba(0, 0, 0, 0.40);
+    }
+
+    /* 護眼暖岩灰（日間低亮度、零亮白眩光） */
+    html[data-theme="warm"] {
+      color-scheme: light;
+      --bg-body: #d5d1c7;
+      --bg-surface: #e3dfd6;
+      --bg-elevated: #ece8e0;
+      --bg-subtle: #c8c3b7;
+      --ink-1: #1f201d;
+      --ink-2: #4b4c46;
+      --ink-3: #6c6e66;
+      --line: rgba(31, 32, 29, 0.10);
+      --line-strong: rgba(31, 32, 29, 0.20);
+      --topbar-bg: rgba(213, 209, 199, 0.88);
+      --shadow-card: 0 10px 28px -10px rgba(30, 26, 18, 0.11), 0 2px 6px -1px rgba(30, 26, 18, 0.05);
+      --shadow-hover: 0 16px 36px -12px rgba(30, 26, 18, 0.17), 0 4px 10px -2px rgba(30, 26, 18, 0.08);
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+    }
+
+    body {
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    /* 頂部列風格切換器 */
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--line-strong);
+      flex-shrink: 0;
+    }
+    .theme-switch.floating {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 80;
+      box-shadow: var(--shadow-card);
+    }
+    .theme-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .theme-switch button:hover {
+      color: var(--ink-1);
+    }
+    .theme-switch button.on {
+      background: var(--bg-surface);
+      color: var(--ink-1);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+    }
+    html[data-theme="dark"] .theme-switch button.on {
+      background: #e6ecf5;
+      color: #0f131a;
+    }
+
+    /* 統一頂部列與表單背景變數化 */
+    .topbar {
+      background: var(--topbar-bg) !important;
+      border-bottom-color: var(--line) !important;
+    }
+    .stat-box, .daily-section, .wl-section, .xref-section, .search-results,
+    .ind-card, .wl-list, .wl-row, .vz-col, .updates-box, .wl-xref-bar,
+    .wl-caliber, .xp, .chip, .wl-rm-btn, .wl-btn.secondary {
+      background: var(--bg-surface);
+    }
+    .search-input, .wl-input {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+    .search-input::placeholder, .wl-input::placeholder {
+      color: var(--ink-3);
+    }
+    .search-input:focus, .wl-input:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.16);
+    }
+
+    /* 深炭模式專屬微調（全站 index + 18 大產業頁共用） */
+    html[data-theme="dark"] .eyebrow {
+      color: #fb923c;
+      background: rgba(251, 146, 60, 0.14);
+    }
+    html[data-theme="dark"] .brand-dot {
+      box-shadow: 0 0 0 4px rgba(251, 146, 60, 0.18);
+    }
+    html[data-theme="dark"] .daily-badge {
+      background: rgba(251, 146, 60, 0.16);
+      color: #fdba74;
+    }
+    html[data-theme="dark"] .daily-badge.empty {
+      background: var(--bg-subtle);
+      color: var(--ink-3);
+    }
+    html[data-theme="dark"] .wl-badge {
+      background: rgba(96, 165, 250, 0.16);
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .xref-tab {
+      background: var(--bg-elevated);
+      color: var(--ink-2);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] .xref-tab:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-1);
+    }
+    html[data-theme="dark"] .xref-tab.on {
+      background: #e6ecf5;
+      color: #0f131a;
+      border-color: #e6ecf5;
+    }
+    html[data-theme="dark"] .xref-cnt {
+      background: var(--bg-subtle);
+      color: #e6ecf5;
+      border: 1px solid var(--line-strong);
+    }
+    html[data-theme="dark"] .xp,
+    html[data-theme="dark"] .chip {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] .xp:hover {
+      background: #e6ecf5;
+      color: #0f131a;
+      border-color: #e6ecf5;
+    }
+    html[data-theme="dark"] .chip:hover {
+      border-color: color-mix(in srgb, var(--card-accent, #60a5fa) 75%, #ffffff);
+      background: color-mix(in srgb, var(--card-accent, #60a5fa) 18%, var(--bg-elevated));
+    }
+    html[data-theme="dark"] .ind-badge {
+      color: color-mix(in srgb, var(--card-accent, #60a5fa) 66%, #ffffff);
+      background: color-mix(in srgb, var(--card-accent, #60a5fa) 20%, transparent);
+    }
+    html[data-theme="dark"] .chip b,
+    html[data-theme="dark"] .card-title a:hover {
+      color: color-mix(in srgb, var(--card-accent, #60a5fa) 64%, #ffffff);
+    }
+    html[data-theme="dark"] .open-btn {
+      background: color-mix(in srgb, var(--card-accent, #3b82f6) 86%, #1e293b);
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .daily-empty-btn,
+    html[data-theme="dark"] .wl-btn {
+      background: #e6ecf5;
+      border-color: #e6ecf5;
+      color: #0f131a;
+    }
+    html[data-theme="dark"] .wl-btn.secondary {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] .wl-btn.secondary:hover {
+      background: var(--bg-subtle);
+    }
+    html[data-theme="dark"] .wl-btn.accent {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .wl-btn.cloud {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border-color: transparent;
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .wl-cloud-rm {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.34);
+      color: #fda4af;
+    }
+    html[data-theme="dark"] .wl-cloud-rm:hover {
+      background: rgba(244, 63, 94, 0.24);
+    }
+    html[data-theme="dark"] .wl-rm-btn {
+      background: var(--bg-elevated);
+      color: var(--ink-2);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] .wl-rm-btn:hover {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.36);
+    }
+    html[data-theme="dark"] .wl-toast {
+      background: rgba(20, 184, 166, 0.18);
+      color: #5eead4;
+    }
+    html[data-theme="dark"] .wl-cmd-banner {
+      background: rgba(59, 130, 246, 0.13);
+      border-color: rgba(96, 165, 250, 0.28);
+      color: #dbeafe;
+    }
+    html[data-theme="dark"] .wl-cmd-banner div[style*="color:#334155"] {
+      color: #93c5fd !important;
+    }
+    html[data-theme="dark"] .wl-cmd-banner code,
+    html[data-theme="dark"] code {
+      background: var(--bg-elevated);
+      border-color: var(--line-strong);
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .wl-tag.theme {
+      background: rgba(96, 165, 250, 0.16);
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .wl-tag.ai {
+      background: rgba(167, 139, 250, 0.18);
+      color: #c4b5fd;
+    }
+    html[data-theme="dark"] .wl-tag.pending {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+    }
+    html[data-theme="dark"] .wl-tag.upd,
+    html[data-theme="dark"] .tag-upd {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.30);
+    }
+    html[data-theme="dark"] .wl-drawer-head b,
+    html[data-theme="dark"] .vz-col h4 {
+      color: color-mix(in srgb, var(--accent, #60a5fa) 66%, #ffffff);
+    }
+    html[data-theme="dark"] .vz-summary {
+      border-left-color: color-mix(in srgb, var(--accent, #60a5fa) 75%, #ffffff);
+    }
+    html[data-theme="dark"] .vz-ul li::before {
+      color: color-mix(in srgb, var(--accent, #60a5fa) 70%, #ffffff);
+    }
+    html[data-theme="dark"] .risk-box {
+      background: rgba(244, 63, 94, 0.09);
+      border-color: rgba(244, 63, 94, 0.26);
+    }
+    html[data-theme="dark"] .risk-box h5,
+    html[data-theme="dark"] .risk-ul li::before {
+      color: #fda4af;
+    }
+    html[data-theme="dark"] .risk-ul {
+      color: #fecdd3;
+    }
+    html[data-theme="dark"] .daily-src.tier-official,
+    html[data-theme="dark"] .upd-src.tier-official {
+      background: rgba(20, 184, 166, 0.18);
+      color: #5eead4;
+    }
+    html[data-theme="dark"] .daily-src.tier-broker,
+    html[data-theme="dark"] .upd-src.tier-broker {
+      background: rgba(59, 130, 246, 0.20);
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .daily-src.tier-rumor,
+    html[data-theme="dark"] .upd-src.tier-rumor {
+      background: rgba(245, 158, 11, 0.20);
+      color: #fcd34d;
+    }
+    html[data-theme="dark"] .daily-sent,
+    html[data-theme="dark"] .upd-sent {
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    html[data-theme="dark"] .daily-sent.pos,
+    html[data-theme="dark"] .upd-sent.pos {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+    }
+    html[data-theme="dark"] .daily-sent.neg,
+    html[data-theme="dark"] .upd-sent.neg {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+    }
+
+    /* 18 大產業頁專用深炭與 3D 舞台適配 */
+    html[data-theme="dark"] .tag-detail {
+      background: color-mix(in srgb, var(--accent, #38bdf8) 18%, transparent);
+      color: color-mix(in srgb, var(--accent, #38bdf8) 65%, #ffffff);
+    }
+    html[data-theme="dark"] .tag-pill {
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    html[data-theme="dark"] .rk-row:hover {
+      background: var(--bg-elevated);
+    }
+    html[data-theme="dark"] .rk-drawer {
+      background: var(--bg-body);
+    }
+    html[data-theme="dark"] .stage-card,
+    html[data-theme="dark"] .stage-wrap,
+    html[data-theme="dark"] .canvas-wrap,
+    html[data-theme="dark"] .stage,
+    html[data-theme="dark"] #stage,
+    html[data-theme="dark"] #viewport {
+      background: radial-gradient(circle at 50% 40%, #1c2434 0%, #10151f 100%);
+    }
+    html[data-theme="dark"] button.sys-btn,
+    html[data-theme="dark"] button.part-btn,
+    html[data-theme="dark"] button.ctrl-btn,
+    html[data-theme="dark"] button.tab-btn,
+    html[data-theme="dark"] button.pill-btn,
+    html[data-theme="dark"] .nav-btn,
+    html[data-theme="dark"] .back-link {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] button.sys-btn.on,
+    html[data-theme="dark"] button.part-btn.on,
+    html[data-theme="dark"] button.tab-btn.on,
+    html[data-theme="dark"] button.pill-btn.on {
+      background: var(--accent, #2563eb);
+      color: #f8fafc;
+      border-color: transparent;
+    }
+    html[data-theme="dark"] input[type="search"],
+    html[data-theme="dark"] input[type="text"],
+    html[data-theme="dark"] select {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+
+    /* 暖岩模式細微優化 */
+    html[data-theme="warm"] .daily-empty-btn,
+    html[data-theme="warm"] .xref-tab.on,
+    html[data-theme="warm"] .xref-cnt {
+      background: #2b2c28;
+      color: #f4f2ec;
+      border-color: #2b2c28;
+    }
+    html[data-theme="warm"] .stage-card,
+    html[data-theme="warm"] .stage-wrap,
+    html[data-theme="warm"] .canvas-wrap,
+    html[data-theme="warm"] .stage,
+    html[data-theme="warm"] #stage,
+    html[data-theme="warm"] #viewport {
+      background: radial-gradient(circle at 50% 40%, #dfdbd1 0%, #ccc7bc 100%);
+    }
+
+    /* 深色細捲軸 */
+    html[data-theme="dark"] ::-webkit-scrollbar { width: 9px; height: 9px; }
+    html[data-theme="dark"] ::-webkit-scrollbar-track { background: #0f131a; }
+    html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #2b3547; border-radius: 999px; }
+    html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #3b4961; }
+  </style>
+<!-- TECHMAP_THEME_HEAD_END -->"""
+
+THEME_SWITCH_HTML = (
+    '<!-- TECHMAP_THEME_SWITCH_START -->'
+    '<div class="theme-switch" id="themeSwitch" role="group" aria-label="切換介面風格">'
+    '<button type="button" data-theme="dark" title="深炭終端（預設低眩光）">深炭</button>'
+    '<button type="button" data-theme="warm" title="護眼暖岩灰">暖岩</button>'
+    '<button type="button" data-theme="light" title="原版亮色">淺色</button>'
+    '</div>'
+    '<!-- TECHMAP_THEME_SWITCH_END -->'
+)
+
+THEME_JS_BLOCK = """<!-- TECHMAP_THEME_JS_START -->
+  <script>
+    (function () {
+      var KEY = 'techmap_theme_v1';
+      function applyTheme(t) {
+        if (t !== 'dark' && t !== 'warm' && t !== 'light') t = 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        try { localStorage.setItem(KEY, t); } catch (e) {}
+        document.querySelectorAll('#themeSwitch button').forEach(function (btn) {
+          btn.classList.toggle('on', btn.getAttribute('data-theme') === t);
+        });
+        window.dispatchEvent(new CustomEvent('techmap-theme-change', { detail: { theme: t } }));
+      }
+      var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      var sw = document.getElementById('themeSwitch');
+      if (!sw) {
+        sw = document.createElement('div');
+        sw.id = 'themeSwitch';
+        sw.className = 'theme-switch floating';
+        sw.setAttribute('role', 'group');
+        sw.setAttribute('aria-label', '切換介面風格');
+        sw.innerHTML = '<button type="button" data-theme="dark">深炭</button><button type="button" data-theme="warm">暖岩</button><button type="button" data-theme="light">淺色</button>';
+        document.body.appendChild(sw);
+      }
+      sw.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-theme]');
+        if (!btn) return;
+        applyTheme(btn.getAttribute('data-theme'));
+      });
+      applyTheme(cur);
+    })();
+  </script>
+<!-- TECHMAP_THEME_JS_END -->"""
+
+
+def _normalize_light_surfaces_in_orig_style(html_txt: str) -> str:
+    """只針對頁面原始 <style> 區塊，把寫死的純白底色轉為 var(--bg-surface) 與 var(--topbar-bg)，淺色模式仍完全等價。"""
+    def _repl_style(m):
+        tag_open, body, tag_close = m.group(1), m.group(2), m.group(3)
+        if 'id="techmap-theme-css"' in tag_open:
+            return m.group(0)
+        body = re.sub(r"(background(?:-color)?\s*:\s*)#fff(?:fff)?(\s*;)", r"\1var(--bg-surface)\2", body, flags=re.I)
+        body = re.sub(r"(background(?:-color)?\s*:\s*)rgba\(\s*244\s*,\s*244\s*,\s*242\s*,\s*0\.\d+\s*\)(\s*;)", r"\1var(--topbar-bg)\2", body, flags=re.I)
+        body = re.sub(r"(background(?:-color)?\s*:\s*)rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*0\.[789]\d*\s*\)(\s*;)", r"\1var(--topbar-bg)\2", body, flags=re.I)
+        return tag_open + body + tag_close
+
+    return re.sub(r"(<style\b[^>]*>)(.*?)(</style>)", _repl_style, html_txt, flags=re.DOTALL | re.I)
+
+
+def _hook_threejs_light_bg(html_txt: str) -> str:
+    """若產業頁 Three.js 明確設定亮白色場景背景，改為連動 window.__tmStageHex 並即時監聽風格切換。"""
+    if "__tmStageHex(" in html_txt:
+        return html_txt
+
+    def _repl_bg(m):
+        prefix, hex_val, suffix = m.group(1), m.group(2), m.group(3)
+        return f"{prefix}window.__tmStageHex({hex_val}){suffix}"
+
+    # 僅攔截淺色十六進位背景（0xd/e/f 開頭），保留本來就深色的 3D 場景不動
+    new_txt = re.sub(
+        r"(scene\.background\s*=\s*new\s+THREE\.Color\(\s*)(0x[defDEF][0-9a-fA-F]{5})(\s*\))",
+        _repl_bg,
+        html_txt,
+    )
+    new_txt = re.sub(
+        r"(renderer\.setClearColor\(\s*)(0x[defDEF][0-9a-fA-F]{5})(\s*(?:,|\)))",
+        _repl_bg,
+        new_txt,
+    )
+    if new_txt != html_txt and "techmap-theme-change" not in new_txt:
+        # 在第一個 scene.background = new THREE.Color(window.__tmStageHex(...)) 後掛上即時監聽
+        new_txt = re.sub(
+            r"(scene\.background\s*=\s*new\s+THREE\.Color\(window\.__tmStageHex\((0x[0-9a-fA-F]{6})\)\)\s*;)",
+            r"\1\n    window.addEventListener('techmap-theme-change', function(){ if (typeof scene !== 'undefined' && scene && scene.background && scene.background.setHex) scene.background.setHex(window.__tmStageHex(\2)); });",
+            new_txt,
+            count=1,
+        )
+    return new_txt
+
+
+def apply_theme_to_html(html_path: Path) -> bool:
+    """為單一 HTML（index.html 或任一產業頁）植入 3 模式低眩光風格引擎（具備冪等性，不破壞任何既有資料）。"""
+    orig = html_path.read_text(encoding="utf-8")
+    txt = _normalize_light_surfaces_in_orig_style(orig)
+
+    # 1. 植入 / 更新 <head> 主題樣式與防閃白腳本
+    pat_head = re.compile(r"<!-- TECHMAP_THEME_HEAD_START -->.*?<!-- TECHMAP_THEME_HEAD_END -->", re.DOTALL)
+    if pat_head.search(txt):
+        txt = pat_head.sub(lambda _: THEME_HEAD_BLOCK, txt, count=1)
+    elif "</head>" in txt:
+        txt = txt.replace("</head>", THEME_HEAD_BLOCK + "\n</head>", 1)
+
+    # 2. 植入 / 更新頂部列風格切換器
+    pat_sw = re.compile(r"<!-- TECHMAP_THEME_SWITCH_START -->.*?<!-- TECHMAP_THEME_SWITCH_END -->", re.DOTALL)
+    if pat_sw.search(txt):
+        txt = pat_sw.sub(lambda _: THEME_SWITCH_HTML, txt, count=1)
+    else:
+        # 優先放在 <div class="topbar-inner"> 內部尾端（</header> 前的最後一個 </div>）
+        m_hdr = re.search(r"(<header\b[^>]*class=\"[^\"]*topbar[^\"]*\"[^>]*>.*?)(\s*</div>\s*</header>)", txt, re.DOTALL)
+        if m_hdr:
+            txt = txt[:m_hdr.start(2)] + "\n      " + THEME_SWITCH_HTML + txt[m_hdr.start(2):]
+
+    # 3. 若為產業 3D 頁且 Three.js 有設亮色場景背景，加上主題連動
+    if html_path.name != "index.html":
+        txt = _hook_threejs_light_bg(txt)
+
+    # 4. 植入 / 更新 </body> 前的切換器事件腳本
+    pat_js = re.compile(r"<!-- TECHMAP_THEME_JS_START -->.*?<!-- TECHMAP_THEME_JS_END -->", re.DOTALL)
+    if pat_js.search(txt):
+        txt = pat_js.sub(lambda _: THEME_JS_BLOCK, txt, count=1)
+    elif "</body>" in txt:
+        txt = txt.replace("</body>", THEME_JS_BLOCK + "\n</body>", 1)
+
+    if txt != orig:
+        html_path.write_text(txt, encoding="utf-8")
+        return True
+    return False
+
+
+def apply_theme_all() -> int:
+    """套用 3 模式低眩光風格到首頁 index.html 與全部 18 份產業 HTML。"""
+    changed = 0
+    targets = []
+    idx_f = ROOT_DIR / "index.html"
+    if idx_f.is_file():
+        targets.append(idx_f)
+    for jf in sorted(DATA_DIR.glob("*.json")):
+        if jf.name in NON_INDUSTRY_JSONS:
+            continue
+        hf = ROOT_DIR / f"{jf.stem}.html"
+        if hf.is_file():
+            targets.append(hf)
+    for hf in targets:
+        if apply_theme_to_html(hf):
             changed += 1
     return changed
 
@@ -1704,6 +2263,7 @@ def main():
     parser.add_argument("--push", action="store_true", help="更新完畢後自動 git commit 並 git push 上 GitHub Pages")
     parser.add_argument("--upgrade-ui-only", action="store_true", help="僅升級 18 頁 HTML 加入動態時間軸 UI，不呼叫 API")
     parser.add_argument("--sync-index-only", action="store_true", help="僅把目前 data/*.json 的所有動態重新彙整寫入 index.html 今日更新看板，不呼叫 API")
+    parser.add_argument("--apply-theme", action="store_true", help="將首頁與全部 18 份產業頁升級為低眩光深炭終端風格（含深炭／暖岩／淺色切換器），不遺失任何既有資料")
     parser.add_argument("--add-watch", nargs="+", metavar="CODE", help="新增自選股代號（可多檔），庫內自動連動，庫外由 AI 連網查最新資料補齊研究卡")
     parser.add_argument("--remove-watch", nargs="+", metavar="CODE", help="從自選股清單移除指定代號")
     parser.add_argument("--sync-watch", action="store_true", help="同步 my_watchlist.txt 與自選股看板，自動補齊尚未研究的新代號")
@@ -1727,6 +2287,23 @@ def main():
         save_watchlist_and_inject_index(wl_obj)
         cnt = sync_index_html(jsons, wl_obj)
         print(f"已重新彙整首頁今日更新看板（{cnt} 筆動態）與自選股看板（{len(wl_obj.get('companies', []))} 檔）。")
+        return
+
+    if args.apply_theme:
+        git_pull_latest()
+        upgrade_all_htmls()
+        n_themed = apply_theme_all()
+        jsons, _, _ = load_roster()
+        wl_obj = load_watchlist_json()
+        save_watchlist_and_inject_index(wl_obj)
+        cnt = sync_index_html(jsons, wl_obj)
+        print(f"已完成低眩光風格升級：共套用 {n_themed} 份網頁（預設深炭終端，頂部列可一鍵切換 深炭／暖岩／淺色）。")
+        print(f"已保留並同步全部資料：自選股 {len(wl_obj.get('companies', []))} 檔、最新動態 {cnt} 筆。")
+        if args.push:
+            today_str = now_tw().strftime("%Y-%m-%d")
+            print("\n開始推送新配色網站至 GitHub Pages...")
+            git_push_updates(today_str, max(n_themed, 1))
+            print("部署指令完成！約 1～2 分鐘後重新整理網站即可看到低眩光深炭新風格。")
         return
 
     load_dotenv(ROOT_DIR / ".env")
