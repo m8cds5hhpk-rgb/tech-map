@@ -2502,6 +2502,33 @@ def lookup_twse_official(code: str) -> tuple[str, str]:
     return _TWSE_MASTER_CACHE.get(code, ("", ""))
 
 
+def _norm_company_name(name: str) -> str:
+    s = re.sub(r"[\s\-*＊・\.()（）股份有限公司]+", "", str(name or "")).strip().lower()
+    if s.endswith("科技") and len(s) >= 4:
+        s = s[:-1]  # 例如「蔚華科技」→「蔚華科」
+    return s
+
+
+def lookup_twse_by_name(name: str) -> tuple[str, str, str]:
+    """當文件或 AI 只抓到公司名稱（如 蔚華科／蔚華科技）卻漏填代號時，反查證交所官方清冊補回 (code, official_name, market)。"""
+    raw = str(name or "").strip()
+    if not raw:
+        return ("", "", "")
+    if _TWSE_MASTER_CACHE is None:
+        lookup_twse_official("2330")
+    if not _TWSE_MASTER_CACHE:
+        return ("", "", "")
+    for code, (off_name, mkt) in _TWSE_MASTER_CACHE.items():
+        if off_name == raw:
+            return (code, off_name, mkt)
+    target = _norm_company_name(raw)
+    if len(target) >= 2:
+        for code, (off_name, mkt) in _TWSE_MASTER_CACHE.items():
+            if _norm_company_name(off_name) == target:
+                return (code, off_name, mkt)
+    return ("", "", "")
+
+
 def parse_watch_codes_from_args(raw_tokens: list[str]) -> list[str]:
     codes = []
     for tk in raw_tokens:
@@ -3717,16 +3744,31 @@ def make_dedup_key(date_str: str, title: str, source_name: str = "") -> str:
 
 def merge_updates_into_jsons(jsons: dict, code_to_info: dict, name_to_code: dict,
                              extracted_updates: list, today_str: str, watchlist_obj: dict = None):
-    """將擷取結果合併寫入對應的各產業公司 updates 陣列，回傳 (變動產業集合, 新增紀錄明細)。"""
+    """將擷取結果合併寫入對應的各產業公司 updates 陣列；若 AI 把清單外個股放進 updates，亦完整轉回 unlisted_updates 供全自動收編。"""
     touched_industries = set()
     applied_log = []
+    unlisted_updates = []
 
     for item in extracted_updates:
-        code = str(item.get("code", "")).strip()
+        code = re.sub(r"\.(?:TW|TE)$", "", str(item.get("code", "")).strip(), flags=re.I)
         name = str(item.get("name", "")).strip()
         if code not in code_to_info and name in name_to_code:
             code = name_to_code[name]
         if code not in code_to_info:
+            unlisted_updates.append({
+                "code": code,
+                "name": name,
+                "suggested_industry": str(item.get("suggested_industry") or "").strip(),
+                "new_industry_key": str(item.get("new_industry_key") or "").strip(),
+                "new_industry_label": str(item.get("new_industry_label") or "").strip(),
+                "date": item.get("date", today_str),
+                "source_tier": item.get("source_tier", "法說／財報"),
+                "source_name": str(item.get("source_name") or item.get("by") or "").strip(),
+                "sentiment": item.get("sentiment", "中性"),
+                "title": str(item.get("title", "")).strip(),
+                "summary": str(item.get("summary", "")).strip(),
+                "reason": str(item.get("summary", "")).strip(),
+            })
             continue
 
         date_str = normalize_date(item.get("date"), today_str)
@@ -3787,7 +3829,7 @@ def merge_updates_into_jsons(jsons: dict, code_to_info: dict, name_to_code: dict
                 **entry,
             })
 
-    return touched_industries, applied_log
+    return touched_industries, applied_log, unlisted_updates
 
 
 
@@ -3835,10 +3877,17 @@ def auto_enlist_candidates(candidates: list, jsons: dict, code_to_info: dict, na
     if not candidates:
         return set(), [], [], []
 
-    # 按股票代號合併同檔多份報告
+    # 按股票代號合併同檔多份報告（若漏填代號，自動用公司名稱反查證交所官方清冊）
     grouped = {}
     for item in candidates:
         code = re.sub(r"\.(?:TW|TE)$", "", str(item.get("code", "")).strip(), flags=re.I)
+        raw_name = str(item.get("name", "")).strip()
+        if not re.fullmatch(r"\d{4,6}", code) and raw_name:
+            found_code, _, _ = lookup_twse_by_name(raw_name)
+            if found_code:
+                code = found_code
+                item = dict(item)
+                item["code"] = code
         if not re.fullmatch(r"\d{4,6}", code) or code in code_to_info:
             continue
         grouped.setdefault(code, []).append(item)
@@ -4512,11 +4561,17 @@ def main():
             sys.exit(1)
         print("========================================================")
 
-    touched, applied_log = merge_updates_into_jsons(jsons, code_to_info, name_to_code, all_updates, today_str, watchlist_obj=wl_obj)
+    touched, applied_log, unlisted_from_updates = merge_updates_into_jsons(
+        jsons, code_to_info, name_to_code, all_updates, today_str, watchlist_obj=wl_obj
+    )
+    if unlisted_from_updates:
+        print(f"\n[自動轉導收編] 偵測到 {len(unlisted_from_updates)} 筆清單外個股情報（原位於 updates），已自動併入全自動收編流程！")
+        all_candidates.extend(unlisted_from_updates)
 
     enlisted_stocks_log = []
     remaining_candidates = all_candidates
-    if all_candidates and not args.dry_run and not args.no_auto_enlist and not interrupted_reason:
+    quota_or_ctrlc = bool(interrupted_reason and any(k in interrupted_reason.lower() for k in ("429", "resource_exhausted", "ctrl+c", "手動中斷")))
+    if all_candidates and not args.dry_run and not args.no_auto_enlist and not quota_or_ctrlc:
         print("\n================ 全自動收編與分類檢核 ================")
         e_touched, e_updates, enlisted_stocks_log, remaining_candidates = auto_enlist_candidates(
             all_candidates, jsons, code_to_info, name_to_code, wl_obj,
