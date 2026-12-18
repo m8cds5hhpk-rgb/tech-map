@@ -4276,6 +4276,70 @@ def git_push_updates(today_str: str, count: int):
 
 # ================= 主程式入口 =================
 
+
+def prune_enlisted_candidates(code_to_info: dict = None, quiet: bool = False) -> int:
+    """防呆：自動比對 data/*.json，清掉已正式入站或重複的候選股，並同步更新 candidates_review.json / .md。"""
+    if not CANDIDATES_JSON.is_file():
+        return 0
+    try:
+        existing = json.loads(CANDIDATES_JSON.read_text(encoding="utf-8-sig"))
+    except Exception:
+        return 0
+    if not isinstance(existing, list):
+        return 0
+
+    skip_files = set(globals().get("NON_INDUSTRY_JSONS", set())) | {"latest_updates.json", "watchlist.json"}
+    in_site = set(code_to_info.keys()) if isinstance(code_to_info, dict) else set()
+    if DATA_DIR.is_dir():
+        for jf in DATA_DIR.glob("*.json"):
+            if jf.name in skip_files:
+                continue
+            try:
+                obj = json.loads(jf.read_text(encoding="utf-8-sig"))
+                for cp in obj.get("companies", []):
+                    c = str(cp.get("c", "")).strip()
+                    if c:
+                        in_site.add(c)
+            except Exception:
+                pass
+
+    kept, removed = [], []
+    seen_codes = set()
+    for item in existing:
+        code = str(item.get("code", "")).strip()
+        if code and (code in in_site or code in seen_codes):
+            removed.append(item)
+            continue
+        if code:
+            seen_codes.add(code)
+        kept.append(item)
+
+    if not removed:
+        return 0
+
+    kept.sort(key=lambda x: x.get("date", ""), reverse=True)
+    CANDIDATES_JSON.write_text(json.dumps(kept, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    md_lines = [
+        "# 待審核候選個股清單（尚未納入 tech-map 站內清單）",
+        "",
+        "| 日期 | 代號 | 名稱 | 建議產業 | 來源分級 | 情報重點與納入理由 |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- |",
+    ]
+    for x in kept:
+        reason_clean = str(x.get("reason", "")).replace("|", "｜").replace("\n", " ")
+        md_lines.append(
+            f"| {x.get('date', '')} | {x.get('code', '')} | {x.get('name', '')} | "
+            f"{x.get('suggested_industry', '')} | {x.get('source_tier', '')} | {reason_clean} |"
+        )
+    CANDIDATES_MD.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+
+    if not quiet:
+        tags = ", ".join(f"{r.get('code', '')} {r.get('name', '')}".strip() for r in removed)
+        print(f"  [候選股防呆] 已自動清掉 {len(removed)} 筆已入站／重複候選股：{tags}")
+    return len(removed)
+
+
 def main():
     parser = argparse.ArgumentParser(description="tech-map LINE 群組情報自動同步工具")
     parser.add_argument("--dry-run", action="store_true", help="僅預覽擷取結果，不寫入檔案也不移動 inbox")
@@ -4644,3 +4708,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+    if "--dry-run" not in sys.argv:
+        prune_enlisted_candidates()
