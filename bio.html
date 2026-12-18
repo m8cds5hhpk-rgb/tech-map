@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生技醫療｜生技醫療：商業化新藥、CDMO、細胞治療與高階醫材</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <style>
+    :root {
+      --bg-body: #f4f4f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #ebebea;
+      --ink-1: #141518;
+      --ink-2: #4b4f58;
+      --ink-3: #838894;
+      --line: rgba(20, 21, 24, 0.08);
+      --line-strong: rgba(20, 21, 24, 0.16);
+      --accent: #10b981;
+      --accent-soft: color-mix(in srgb, #10b981 12%, transparent);
+      --shadow-card: 0 12px 36px -10px rgba(20, 21, 24, 0.06), 0 2px 6px -1px rgba(20, 21, 24, 0.04);
+      --sans: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --serif: "Noto Serif TC", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--bg-body);
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15.5px;
+      color: var(--ink-1);
+      text-decoration: none;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+    .back-link {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-1);
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 6px 14px;
+      transition: all 0.16s;
+    }
+    .back-link:hover { border-color: var(--accent); }
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 80px;
+    }
+    .hero {
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: clamp(26px, 3.6vw, 40px);
+      line-height: 1.2;
+      margin: 0 0 8px;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--ink-2);
+      max-width: 740px;
+      font-size: 15px;
+    }
+    .kpi-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .kpi-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 11px 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-box small { display: block; font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
+    .kpi-box b { font-family: var(--serif); font-size: 18px; font-weight: 900; color: var(--ink-1); }
+
+    .stage-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 24px;
+      overflow: hidden;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .stage-canvas {
+      width: 100%;
+      height: 310px;
+      position: relative;
+      cursor: grab;
+    }
+    .stage-canvas:active { cursor: grabbing; }
+    .stage-hint {
+      position: absolute;
+      left: 14px;
+      bottom: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-2);
+      background: var(--topbar-bg, rgba(15, 19, 26, 0.72));
+      backdrop-filter: blur(8px);
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      pointer-events: none;
+    }
+    .stage-bar {
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-surface);
+    }
+    .grp-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .sys-btn {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s;
+    }
+    .sys-btn i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .sys-btn.on {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+    .grp-desc {
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 24px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .panel-head h2 {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 900;
+      margin: 0;
+    }
+    .search-input {
+      width: 340px;
+      max-width: 100%;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      color: var(--ink-1);
+      outline: none;
+    }
+    .rk-row {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      padding: 12px 8px;
+      display: grid;
+      grid-template-columns: 32px minmax(220px, 310px) 1fr 84px;
+      gap: 12px;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--sans);
+      color: var(--ink-1);
+      transition: background-color 0.15s;
+    }
+    .rk-row:hover { background: var(--bg-body); border-radius: 10px; }
+    .rk-row.hit { background: var(--accent-soft); border-radius: 10px; }
+    .rk-no { font-family: var(--serif); font-weight: 700; color: var(--ink-3); text-align: right; font-size: 14px; }
+    .rk-name { font-weight: 800; font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rk-name small { font-weight: 500; color: var(--ink-3); font-size: 13px; }
+    .tag-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    .tag-detail {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .rk-bar {
+      position: relative;
+      height: 12px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .rk-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 68%, #ffffff));
+    }
+    .rk-pct {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 15px;
+      text-align: right;
+      color: var(--ink-1);
+    }
+    .rk-drawer {
+      background: var(--bg-body);
+      border-bottom: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin: 4px 0 10px;
+    }
+    .drawer-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .drawer-head b { font-family: var(--serif); font-size: 21px; color: var(--accent); }
+    .vz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 14px;
+    }
+    .vz-col {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .vz-col h4 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+    .vz-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .vz-tile { background: var(--bg-body); border-radius: 10px; padding: 9px 11px; }
+    .vz-tile small { display: block; font-size: 11.5px; color: var(--ink-3); }
+    .vz-tile b { display: block; font-family: var(--serif); font-size: 16px; color: var(--ink-1); margin: 2px 0; }
+    .vz-tile span { display: block; font-size: 11.8px; color: var(--ink-2); line-height: 1.4; }
+    .vz-summary {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.6;
+      padding: 9px 12px;
+      background: var(--bg-body);
+      border-radius: 10px;
+      border-left: 3px solid var(--accent);
+    }
+    .vz-mixbar { display: flex; height: 11px; border-radius: 999px; overflow: hidden; background: var(--bg-subtle); }
+    .vz-mixleg { list-style: none; margin: 7px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; }
+    .vz-mixleg li { display: flex; justify-content: space-between; gap: 8px; color: var(--ink-2); }
+    .vz-mixleg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+    .vz-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 13px; color: var(--ink-2); }
+    .vz-ul li { position: relative; padding-left: 13px; line-height: 1.55; }
+    .vz-ul li::before { content: "•"; position: absolute; left: 0; color: var(--accent); font-weight: 900; }
+    .vz-ul strong { color: var(--ink-1); }
+    .tag-upd {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid rgba(3, 105, 161, 0.22);
+    }
+    .updates-box {
+      margin-top: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .updates-box h4 { margin: 0 0 10px; font-size: 13px; font-weight: 800; color: var(--ink-1); }
+    .updates-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .upd-item {
+      background: var(--bg-body);
+      border-radius: 10px;
+      padding: 10px 12px;
+      border-left: 3px solid #94a3b8;
+    }
+    .upd-item.tier-official { border-left-color: #0d9488; }
+    .upd-item.tier-broker { border-left-color: #2563eb; }
+    .upd-item.tier-rumor { border-left-color: #d97706; }
+    .upd-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 11.5px; }
+    .upd-date { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; color: var(--ink-2); }
+    .upd-src { font-weight: 800; padding: 1px 7px; border-radius: 999px; font-size: 11px; }
+    .upd-src.tier-official { background: #ccfbf1; color: #0f766e; }
+    .upd-src.tier-broker { background: #dbeafe; color: #1d4ed8; }
+    .upd-src.tier-rumor { background: #fef3c7; color: #b45309; }
+    .upd-by { font-weight: 800; padding: 1px 8px; border-radius: 999px; font-size: 11px; background: #ede9fe; color: #6d28d9; border: 1px solid rgba(109, 40, 217, 0.18); }
+    .upd-sent { font-weight: 700; padding: 1px 6px; border-radius: 6px; font-size: 11px; background: #f1f5f9; color: #475569; }
+    .upd-sent.pos { background: #dcfce7; color: #15803d; }
+    .upd-sent.neg { background: #fee2e2; color: #b91c1c; }
+    .upd-title { font-size: 13.5px; font-weight: 800; color: var(--ink-1); margin-bottom: 3px; }
+    .upd-body { font-size: 12.8px; color: var(--ink-2); line-height: 1.55; margin: 0; }
+    .risk-box {
+      margin-top: 4px;
+      background: #fff5f5;
+      border: 1px solid rgba(190, 18, 60, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .risk-box h5 { margin: 0 0 6px; font-size: 12px; font-weight: 800; color: #be123c; }
+    .risk-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 12.5px; color: #7f1d1d; }
+    .risk-ul li { position: relative; padding-left: 12px; line-height: 1.5; }
+    .risk-ul li::before { content: "!"; position: absolute; left: 0; font-weight: 900; color: #be123c; }
+    .xp {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink-1);
+    }
+    .xp i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    @media (max-width: 980px) {
+      .vz-grid { grid-template-columns: 1fr; }
+      .rk-row { grid-template-columns: 26px 1fr 70px; }
+      .rk-bar { display: none; }
+    }
+  </style>
+<!-- TECHMAP_THEME_HEAD_START -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('techmap_theme_v1') || 'dark';
+        if (t !== 'dark' && t !== 'warm' && t !== 'light') t = 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+      window.__tmGetTheme = function () {
+        return document.documentElement.getAttribute('data-theme') || 'dark';
+      };
+      window.__tmStageHex = function (lightHex) {
+        var t = window.__tmGetTheme();
+        if (t === 'dark') return 0x111722;
+        if (t === 'warm') return 0xd5d1c7;
+        return lightHex;
+      };
+    })();
+  </script>
+  <style id="techmap-theme-css">
+    :root {
+      --bg-elevated: #ffffff;
+      --topbar-bg: rgba(244, 244, 242, 0.86);
+    }
+
+    /* 預設：深炭金融終端（低眩光、無純白刺眼反差） */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-body: #0f131a;
+      --bg-surface: #171d27;
+      --bg-elevated: #1f2735;
+      --bg-subtle: #263042;
+      --ink-1: #e6ecf5;
+      --ink-2: #a4b1c6;
+      --ink-3: #75839c;
+      --line: rgba(226, 232, 240, 0.08);
+      --line-strong: rgba(226, 232, 240, 0.16);
+      --topbar-bg: rgba(15, 19, 26, 0.86);
+      --accent-soft: color-mix(in srgb, var(--accent, #38bdf8) 18%, transparent);
+      --shadow-card: 0 12px 34px -10px rgba(0, 0, 0, 0.52), 0 2px 6px -1px rgba(0, 0, 0, 0.30);
+      --shadow-hover: 0 20px 44px -12px rgba(0, 0, 0, 0.68), 0 4px 12px -2px rgba(0, 0, 0, 0.40);
+    }
+
+    /* 護眼暖岩灰（日間低亮度、零亮白眩光） */
+    html[data-theme="warm"] {
+      color-scheme: light;
+      --bg-body: #d5d1c7;
+      --bg-surface: #e3dfd6;
+      --bg-elevated: #ece8e0;
+      --bg-subtle: #c8c3b7;
+      --ink-1: #1f201d;
+      --ink-2: #4b4c46;
+      --ink-3: #6c6e66;
+      --line: rgba(31, 32, 29, 0.10);
+      --line-strong: rgba(31, 32, 29, 0.20);
+      --topbar-bg: rgba(213, 209, 199, 0.88);
+      --shadow-card: 0 10px 28px -10px rgba(30, 26, 18, 0.11), 0 2px 6px -1px rgba(30, 26, 18, 0.05);
+      --shadow-hover: 0 16px 36px -12px rgba(30, 26, 18, 0.17), 0 4px 10px -2px rgba(30, 26, 18, 0.08);
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+    }
+
+    body {
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    /* 頂部列風格切換器 */
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--line-strong);
+      flex-shrink: 0;
+    }
+    .theme-switch.floating {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 80;
+      box-shadow: var(--shadow-card);
+    }
+    .theme-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .theme-switch button:hover {
+      color: var(--ink-1);
+    }
+    .theme-switch button.on {
+      background: var(--bg-surface);
+      color: var(--ink-1);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+    }
+    html[data-theme="dark"] .theme-switch button.on {
+      background: #e6ecf5;
+      color: #0f131a;
+    }
+
+    /* 統一頂部列與表單背景變數化 */
+    .topbar {
+      background: var(--topbar-bg) !important;
+      border-bottom-color: var(--line) !important;
+    }
+    .stat-box, .daily-section, .wl-section, .xref-section, .search-results,
+    .ind-card, .wl-list, .wl-row, .vz-col, .updates-box, .wl-xref-bar,
+    .wl-caliber, .xp, .chip, .wl-rm-btn, .wl-btn.secondary {
+      background: var(--bg-surface);
+    }
+    .search-input, .wl-input {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+    .search-input::placeholder, .wl-input::placeholder {
+      color: var(--ink-3);
+    }
+    .search-input:focus, .wl-input:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.16);
+    }
+
+    /* 深炭模式專屬微調（全站 index + 18 大產業頁共用） */
+    html[data-theme="dark"] .eyebrow {
+      color: #fb923c;
+      background: rgba(251, 146, 60, 0.14);
+    }
+    html[data-theme="dark"] .brand-dot {
+      box-shadow: 0 0 0 4px rgba(251, 146, 60, 0.18);
+    }
+    html[data-theme="dark"] .daily-badge {
+      background: rgba(251, 146, 60, 0.16);
+      color: #fdba74;
+    }
+    html[data-theme="dark"] .daily-badge.empty {
+      background: var(--bg-subtle);
+      color: var(--ink-3);
+    }
+    html[data-theme="dark"] .wl-badge {
+      background: rgba(96, 165, 250, 0.16);
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .xref-tab {
+      background: var(--bg-elevated);
+      color: var(--ink-2);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] .xref-tab:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-1);
+    }
+    html[data-theme="dark"] .xref-tab.on {
+      background: #e6ecf5;
+      color: #0f131a;
+      border-color: #e6ecf5;
+    }
+    html[data-theme="dark"] .xref-cnt {
+      background: var(--bg-subtle);
+      color: #e6ecf5;
+      border: 1px solid var(--line-strong);
+    }
+    html[data-theme="dark"] .xp,
+    html[data-theme="dark"] .chip {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] .xp:hover {
+      background: #e6ecf5;
+      color: #0f131a;
+      border-color: #e6ecf5;
+    }
+    html[data-theme="dark"] .chip:hover {
+      border-color: color-mix(in srgb, var(--card-accent, #60a5fa) 75%, #ffffff);
+      background: color-mix(in srgb, var(--card-accent, #60a5fa) 18%, var(--bg-elevated));
+    }
+    html[data-theme="dark"] .ind-badge {
+      color: color-mix(in srgb, var(--card-accent, #60a5fa) 66%, #ffffff);
+      background: color-mix(in srgb, var(--card-accent, #60a5fa) 20%, transparent);
+    }
+    html[data-theme="dark"] .chip b,
+    html[data-theme="dark"] .card-title a:hover {
+      color: color-mix(in srgb, var(--card-accent, #60a5fa) 64%, #ffffff);
+    }
+    html[data-theme="dark"] .open-btn {
+      background: color-mix(in srgb, var(--card-accent, #3b82f6) 86%, #1e293b);
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .daily-empty-btn,
+    html[data-theme="dark"] .wl-btn {
+      background: #e6ecf5;
+      border-color: #e6ecf5;
+      color: #0f131a;
+    }
+    html[data-theme="dark"] .wl-btn.secondary {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] .wl-btn.secondary:hover {
+      background: var(--bg-subtle);
+    }
+    html[data-theme="dark"] .wl-btn.accent {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .wl-btn.cloud {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border-color: transparent;
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .wl-cloud-rm {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.34);
+      color: #fda4af;
+    }
+    html[data-theme="dark"] .wl-cloud-rm:hover {
+      background: rgba(244, 63, 94, 0.24);
+    }
+    html[data-theme="dark"] .wl-rm-btn {
+      background: var(--bg-elevated);
+      color: var(--ink-2);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] .wl-rm-btn:hover {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.36);
+    }
+    html[data-theme="dark"] .wl-toast {
+      background: rgba(20, 184, 166, 0.18);
+      color: #5eead4;
+    }
+    html[data-theme="dark"] .wl-cmd-banner {
+      background: rgba(59, 130, 246, 0.13);
+      border-color: rgba(96, 165, 250, 0.28);
+      color: #dbeafe;
+    }
+    html[data-theme="dark"] .wl-cmd-banner div[style*="color:#334155"] {
+      color: #93c5fd !important;
+    }
+    html[data-theme="dark"] .wl-cmd-banner code,
+    html[data-theme="dark"] code {
+      background: var(--bg-elevated);
+      border-color: var(--line-strong);
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .wl-tag.theme {
+      background: rgba(96, 165, 250, 0.16);
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .wl-tag.ai {
+      background: rgba(167, 139, 250, 0.18);
+      color: #c4b5fd;
+    }
+    html[data-theme="dark"] .wl-tag.pending {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+    }
+    html[data-theme="dark"] .wl-tag.upd,
+    html[data-theme="dark"] .tag-upd {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.30);
+    }
+    html[data-theme="dark"] .wl-drawer-head b,
+    html[data-theme="dark"] .vz-col h4 {
+      color: color-mix(in srgb, var(--accent, #60a5fa) 66%, #ffffff);
+    }
+    html[data-theme="dark"] .vz-summary {
+      border-left-color: color-mix(in srgb, var(--accent, #60a5fa) 75%, #ffffff);
+    }
+    html[data-theme="dark"] .vz-ul li::before {
+      color: color-mix(in srgb, var(--accent, #60a5fa) 70%, #ffffff);
+    }
+    html[data-theme="dark"] .risk-box {
+      background: rgba(244, 63, 94, 0.09);
+      border-color: rgba(244, 63, 94, 0.26);
+    }
+    html[data-theme="dark"] .risk-box h5,
+    html[data-theme="dark"] .risk-ul li::before {
+      color: #fda4af;
+    }
+    html[data-theme="dark"] .risk-ul {
+      color: #fecdd3;
+    }
+    html[data-theme="dark"] .daily-src.tier-official,
+    html[data-theme="dark"] .upd-src.tier-official {
+      background: rgba(20, 184, 166, 0.18);
+      color: #5eead4;
+    }
+    html[data-theme="dark"] .daily-src.tier-broker,
+    html[data-theme="dark"] .upd-src.tier-broker {
+      background: rgba(59, 130, 246, 0.20);
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .daily-src.tier-rumor,
+    html[data-theme="dark"] .upd-src.tier-rumor {
+      background: rgba(245, 158, 11, 0.20);
+      color: #fcd34d;
+    }
+    html[data-theme="dark"] .daily-sent,
+    html[data-theme="dark"] .upd-sent {
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    html[data-theme="dark"] .daily-sent.pos,
+    html[data-theme="dark"] .upd-sent.pos {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+    }
+    html[data-theme="dark"] .daily-sent.neg,
+    html[data-theme="dark"] .upd-sent.neg {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+    }
+    .daily-by, .upd-by {
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #ede9fe;
+      color: #6d28d9;
+      border: 1px solid rgba(109, 40, 217, 0.18);
+    }
+    html[data-theme="dark"] .daily-by,
+    html[data-theme="dark"] .upd-by {
+      background: rgba(167, 139, 250, 0.20);
+      color: #ddd6fe;
+      border-color: rgba(167, 139, 250, 0.34);
+    }
+
+    /* 18 大產業頁專用深炭與 3D 舞台適配 */
+    html[data-theme="dark"] .tag-detail {
+      background: color-mix(in srgb, var(--accent, #38bdf8) 18%, transparent);
+      color: color-mix(in srgb, var(--accent, #38bdf8) 65%, #ffffff);
+    }
+    html[data-theme="dark"] .tag-pill {
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    html[data-theme="dark"] .rk-row:hover {
+      background: var(--bg-elevated);
+    }
+    html[data-theme="dark"] .rk-drawer {
+      background: var(--bg-body);
+    }
+    html[data-theme="dark"] .stage-card,
+    html[data-theme="dark"] .stage-wrap,
+    html[data-theme="dark"] .canvas-wrap,
+    html[data-theme="dark"] .stage,
+    html[data-theme="dark"] #stage,
+    html[data-theme="dark"] #viewport {
+      background: radial-gradient(circle at 50% 40%, #1c2434 0%, #10151f 100%);
+    }
+    html[data-theme="dark"] button.sys-btn,
+    html[data-theme="dark"] button.part-btn,
+    html[data-theme="dark"] button.ctrl-btn,
+    html[data-theme="dark"] button.tab-btn,
+    html[data-theme="dark"] button.pill-btn,
+    html[data-theme="dark"] .nav-btn,
+    html[data-theme="dark"] .back-link {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] button.sys-btn.on,
+    html[data-theme="dark"] button.part-btn.on,
+    html[data-theme="dark"] button.tab-btn.on,
+    html[data-theme="dark"] button.pill-btn.on {
+      background: var(--accent, #2563eb);
+      color: #f8fafc;
+      border-color: transparent;
+    }
+    html[data-theme="dark"] input[type="search"],
+    html[data-theme="dark"] input[type="text"],
+    html[data-theme="dark"] select {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+
+    /* 暖岩模式細微優化 */
+    html[data-theme="warm"] .daily-empty-btn,
+    html[data-theme="warm"] .xref-tab.on,
+    html[data-theme="warm"] .xref-cnt {
+      background: #2b2c28;
+      color: #f4f2ec;
+      border-color: #2b2c28;
+    }
+    html[data-theme="warm"] .stage-card,
+    html[data-theme="warm"] .stage-wrap,
+    html[data-theme="warm"] .canvas-wrap,
+    html[data-theme="warm"] .stage,
+    html[data-theme="warm"] #stage,
+    html[data-theme="warm"] #viewport {
+      background: radial-gradient(circle at 50% 40%, #dfdbd1 0%, #ccc7bc 100%);
+    }
+
+    /* 深色細捲軸 */
+    html[data-theme="dark"] ::-webkit-scrollbar { width: 9px; height: 9px; }
+    html[data-theme="dark"] ::-webkit-scrollbar-track { background: #0f131a; }
+    html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #2b3547; border-radius: 999px; }
+    html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #3b4961; }
+  </style>
+<!-- TECHMAP_THEME_HEAD_END -->
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <a class="back-link" href="index.html">← 回總覽首頁</a>
+        <a class="brand" href="bio.html">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>生技醫療｜互動 3D 結構與台股純度</span>
+        </a>
+      </div>
+      <!-- TECHMAP_THEME_SWITCH_START --><div class="theme-switch" id="themeSwitch" role="group" aria-label="切換介面風格"><button type="button" data-theme="dark" title="深炭終端（預設低眩光）">深炭</button><button type="button" data-theme="warm" title="護眼暖岩灰">暖岩</button><button type="button" data-theme="light" title="原版亮色">淺色</button></div><!-- TECHMAP_THEME_SWITCH_END -->
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow" id="heroEyebrow">2026–2028 新藥取證・CDMO・精準醫療</div>
+        <h1 id="heroTitle">生技醫療：商業化新藥、CDMO、細胞治療與高階醫材</h1>
+        <p id="heroDesc"></p>
+      </div>
+      <div class="kpi-row" id="kpiRow"></div>
+    </section>
+
+    <section class="stage-card">
+      <div class="stage-canvas" id="stage">
+        <div class="stage-hint">拖曳旋轉 3D 產業架構・點擊次族群模組篩選受惠台股</div>
+      </div>
+      <div class="stage-bar">
+        <div class="grp-btns" id="grpBtns"></div>
+        <div class="grp-desc" id="grpDesc"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 id="listHeading">台股純度排行與深度法說研究卡</h2>
+        <input type="search" id="stockSearch" class="search-input" placeholder="搜尋代號、名稱、產品、客戶或券商報告...">
+      </div>
+      <div id="stockList"></div>
+    </section>
+  </main>
+
+  <script>
+    const IND_KEY = "bio";
+    const DATA = { bio: {"key": "bio", "label": "生技醫療", "color": "#10b981", "eyebrow": "2026–2028 新藥取證・CDMO・精準醫療", "title": "生技醫療：商業化新藥、CDMO、細胞治療與高階醫材", "desc": "台灣生技醫療邁入獲利兌現與國際授權收割期，涵蓋已具高毛利營收的新藥與跨國特藥廠、北美擴產的 CDMO 龍頭、BNCT 與 CAR-T 精準細胞醫療、矽水膠隱形眼鏡及高階醫材。點擊下方五大次族群透視核心受惠標的。", "kpis": [{"label": "商業化龍頭毛利率", "val": "65% – 96%"}, {"label": "2027 產業關鍵催化", "val": "美日台藥證與擴產兌現"}], "groups": [{"k": "drug", "l": "新藥與跨國特藥", "color": "#10b981", "desc": "已商業化高毛利新藥、505(b)(2) 特殊劑型與三期臨床授權題材"}, {"k": "cell", "l": "細胞與精準醫療", "color": "#8b5cf6", "desc": "CAR-T 細胞治療、異體幹細胞、外泌體與 BNCT 硼中子捕獲治療"}, {"k": "cdmo", "l": "CDMO 與原料藥", "color": "#0284c7", "desc": "小分子／大分子生物藥委託開發製造、ADC 針劑與高階原料藥"}, {"k": "lens", "l": "矽水膠隱形眼鏡", "color": "#f59e0b", "desc": "高透氧矽水膠日拋、彩拋代工與日本／歐美品牌通路放量"}, {"k": "med", "l": "高階醫材與通路", "color": "#ec4899", "desc": "洗腎導管、人工關節、血糖監測 CGM 與連鎖眼科醫療服務"}], "companies": [{"c": "6446", "n": "藥華藥", "m": "上市", "p": 98, "lo": 95, "hi": 100, "q": "a", "per": "2026Q3 法說揭露（前三季本業大賺 83.7 億元年增近 150%，Q3 毛利率 96.84%）", "grp": ["drug"], "d": "長效干擾素新藥 BESREMi（Ropeginterferon alfa-2b），涵蓋真性紅血球增多症（PV）與原發性血小板過多症（ET）", "cu": "美國、歐洲、日本、台灣與亞太血液腫瘤科醫師、醫療院所及國際授權夥伴", "w": "台灣最具代表性的商業化生技新藥龍頭，2026 前三季營業利益跳增近 150%、毛利率逾 96%。受惠美國 PV 用藥滲透率持續拉升與 ET 新適應症審查推進，加上第三成長引擎將於 2027 年完成三期臨床，獲利規模化效應顯著。", "tiles": [{"l": "2026Q3 毛利率", "v": "96.84%", "s": "商業化新藥極致高毛利結構"}, {"l": "2026 前三季本業", "v": "83.7 億元", "s": "營業利益年增近 150%"}, {"l": "雙引擎適應症", "v": "PV ＋ ET", "s": "ET 擴增美國與全球市場空間"}, {"l": "新適應症催化", "v": "2027 完成三期", "s": "第三成長引擎接棒放量"}], "mix": [["BESREMi 美國商業銷售", 78], ["歐亞日及其他授權／銷售", 22]], "next": ["ET（原發性血小板過多症）美國與全球新適應症取證與保險給付擴大", "美國 PV 病患滲透率持續提升帶動營收與營業槓桿放大", "2027 年第三適應症完成三期臨床並啟動藥證申請"], "xref": [], "moat": "全球首款獲美 FDA 核准用於 PV 的長效型干擾素新藥，具備極高專利與法規護城河，自建北美直銷團隊掌握高達 96% 以上毛利率。", "cap": "台中與竹北自建生物藥原液與無菌針劑充填廠，同步擴充第二條產線因應全球 ET 放量需求。", "risk": ["單一主力產品 BESREMi 營收占比極高，須密切追蹤美國保險給付與競品動態", "ET 新適應症審查時程或海外市場拓展進度若遞延將影響估值預期"]}, {"c": "6472", "n": "保瑞", "m": "上市", "p": 96, "lo": 92, "hi": 100, "q": "a", "per": "2026Q3 法說與 10 月營收核對（前三季 CDMO 新簽訂單達 4.37 億美元）", "grp": ["cdmo", "drug"], "d": "全球口服劑型、無菌針劑與大分子生物藥 CDMO 委託開發製造，以及北美特殊學名藥與品牌藥銷售（USL）", "cu": "全球前二十大跨國藥廠、北美生技新藥公司與美國大型藥品批發通路", "w": "台灣市值與營收規模領先的國際級 CDMO 集團，透過連續併購完成北美無菌針劑廠（馬里蘭）、口服廠（明尼蘇達／加拿大）與台灣廠區拼圖。2026 前三季 CDMO 新簽訂單高達 4.37 億美元，受惠美國在地製造回流趨勢，長線訂單能見度高。", "tiles": [{"l": "CDMO 新簽訂單", "v": "4.37 億美元", "s": "2026 前三季創高，在手訂單充沛"}, {"l": "2026/10 營收", "v": "19.9 億元", "s": "年增 15.91%，雙引擎穩健推進"}, {"l": "北美製造優勢", "v": "美加多廠佈局", "s": "受惠美國在地化醫藥製造趨勢"}, {"l": "劑型完整度", "v": "口服＋無菌針劑", "s": "涵蓋小分子、無菌充填與大分子"}], "mix": [["全球市場銷售（北美特藥／學名藥）", 55], ["CDMO 委託開發暨製造服務", 45]], "next": ["馬里蘭無菌針劑廠新產線投產與高毛利商業化代工專案放量", "CDMO 龐大在手訂單逐步轉為商業化量產營收，拉升整體毛利率", "北美特殊品牌藥與高門檻學名藥新品上市優化產品組合"], "xref": [], "moat": "具備通過美歐日多國 FDA 查廠的跨國多廠區 CDMO 平台，能提供從臨床開發到北美商業化量產的一站式在地製造服務。", "cap": "橫跨美國（馬里蘭無菌針劑廠、明尼蘇達口服廠）、加拿大與台灣竹南／中壢／台南共逾十座 GMP 製造基地。", "risk": ["跨國併購廠區整合與產能利用率爬坡期間可能帶來短期折舊與費用波動", "美國特殊學名藥面臨市場競爭降價壓力，須靠高毛利 CDMO 持續補位"]}, {"c": "1795", "n": "美時", "m": "上市", "p": 95, "lo": 92, "hi": 98, "q": "a", "per": "2026Q3 法說與 11 月營收核對（受惠合併 Alvogen，11 月營收達 30.16 億元月增 41.31%）", "grp": ["drug"], "d": "高技術門檻腫瘤學名藥（血癌藥 Lenalidomide 等）、戒毒癮用藥、亞太品牌藥與 505(b)(2) 新藥", "cu": "美國大型藥品通路商、韓國／台灣／東南亞醫院與藥局通路、跨國授權藥廠", "w": "亞太領先的跨國特藥與困難學名藥龍頭，2026 年受惠合併 Alvogen 效應與美國重磅血癌藥穩定貢獻，11 月營收跳升至 30.16 億元；同時透過東南亞品牌藥併購與多項等待 FDA 核准的新產品，全力分散單一藥品專利懸崖風險。", "tiles": [{"l": "2026/11 營收", "v": "30.16 億元", "s": "受惠合併 Alvogen 月增 41.31%"}, {"l": "FDA 審查催化", "v": "2 項重磅新品", "s": "等待美國 FDA 核准接棒營收"}, {"l": "區域佈局", "v": "美歐＋亞太並進", "s": "韓國、台灣與東南亞現金流穩健"}, {"l": "策略轉型", "v": "特藥＋品牌併購", "s": "降低單一學名藥波動影響"}], "mix": [["歐美外銷特藥與腫瘤學名藥", 52], ["亞洲市場（韓／台／東南亞品牌藥）", 48]], "next": ["兩項待美國 FDA 核准之高難度新產品取證與上市出貨節奏", "Alvogen 整合後的營運綜效、毛利率優化與財務結構改善", "東南亞與亞太品牌藥新產品線擴張帶動穩定現金流成長"], "xref": [], "moat": "擁有台灣少數具備全球首發學名藥（First-to-File）法規挑戰實力與高致敏性抗癌口服藥生產認證之製造平台，並具亞太直營銷售網。", "cap": "南投高致敏性口服抗癌藥 PIC/S GMP 廠區（通過美 FDA 與歐盟認證）及韓國、東南亞行銷據點。", "risk": ["主力血癌學名藥於 2026 年後面臨完全學名藥開放競爭，須靠新品與併購填補毛利", "跨國併購後之美元融資成本、匯率波動與整合費用控管"]}, {"c": "6919", "n": "康霈*", "m": "上市", "p": 100, "lo": 98, "hi": 100, "q": "a", "per": "2026H2 法說會揭露（CBL-514 美加樞紐三期 SUPREME-01 已啟動收案）", "grp": ["drug"], "d": "First-in-Class 局部減脂注射新藥 CBL-514（誘導脂肪細胞凋亡），涵蓋腹部減脂、橘皮組織與 GLP-1 聯合減重療法", "cu": "鎖定全球跨國大型藥廠（Big Pharma）國際授權合作與全球醫美／體重管理市場", "w": "台股生技醫療指數第二大權重股，主打全球首創精準誘導脂肪細胞凋亡的注射新藥 CBL-514。2026 下半年美加樞紐三期試驗 SUPREME-01 已依 FDA 建議調整主要療效指標並正式收案，SUPREME-02 亦獲美加澳核准，加上 GLP-1 聯合減重題材，授權想像空間龐大。", "tiles": [{"l": "主力三期進度", "v": "SUPREME-01 收案", "s": "美加 25–30 臨床中心正式推進"}, {"l": "二期臨床亮點", "v": "21.2% 達標", "s": "改善 2 等級比例優於已核准先例"}, {"l": "新藍海適應症", "v": "GLP-1 聯合療法", "s": "解決瘦瘦針停藥復胖與局部塑形"}, {"l": "臨床總規劃", "v": "5 國 9 項臨床", "s": "2026–2028 總收案逾千人拚授權"}], "mix": [["局部減脂與醫美新藥 CBL-514 研發", 75], ["GLP-1 聯合減重與其他適應症開發", 25]], "next": ["SUPREME-01 / SUPREME-02 全球三期臨床收案進度與期中數據里程碑", "與歐美跨國大藥廠洽談區域或全球商業化授權合作（Licensing）", "GLP-1 聯合體重管理與中國／亞太臨床試驗推進"], "xref": [], "moat": "CBL-514 作用機制為精準誘導皮下脂肪細胞凋亡而非發炎壞死，安全性與大面積減脂效果明顯優於傳統溶脂針，具全球專利保護。", "cap": "輕資產新藥研發模式，委由國際認證 CDMO 執行臨床與未來商業化製劑生產。", "risk": ["目前仍處臨床三期研發階段、無商業化產品營收，股價高度受臨床數據與授權進度牽動", "三期臨床收案速度、FDA 審查標準或跨國授權談判時程存在高度不確定性"]}, {"c": "7799", "n": "禾榮科", "m": "上市", "p": 100, "lo": 95, "hi": 100, "q": "a", "per": "2026/11/20 法說會揭露（手握 6 台 BNCT 訂單，定調 2027 年為營收兌現元年）", "grp": ["cell", "med"], "d": "加速器型硼中子捕獲治療系統（AB-BNCT）、專用含硼藥物（BPA）與治療計畫軟體全套解決方案", "cu": "台灣大型醫學中心、中國大陸（南京明基醫院等）、新加坡國立大學醫院與亞太癌症治療中心", "w": "漢民集團扶植的精準放射抗癌設備龍頭，2026 年 9 月掛牌上市並迅速躋身台股生技指數前三大權重。2026 年 11 月法說會明確指出手握 6 台 BNCT 系統訂單，2027 年改採完工比例法認列，上半年目標認列 12 億元營收並力拚全年 EPS 轉正。", "tiles": [{"l": "在手設備訂單", "v": "6 台 AB-BNCT", "s": "涵蓋台灣、大陸與東南亞醫學中心"}, {"l": "2027H1 營收指引", "v": "估認列 12 億元", "s": "定調 2027 為營收兌現元年"}, {"l": "商業模式", "v": "設備＋耗材藥物", "s": "硬體裝機後持續賺取含硼藥耗材"}, {"l": "營運轉折", "v": "力拚 EPS 轉正", "s": "改採完工比例法平滑營收認列"}], "mix": [["AB-BNCT 加速器治療系統建置", 80], ["專用含硼藥物、軟體與維運服務", 20]], "next": ["2027 年上半年既有 6 台 BNCT 系統依完工比例法加速認列營收", "新加坡國立大學醫院與海外指標癌症中心裝機與新增訂單落地", "專用含硼藥品（BPA）藥證與臨床適應症擴大帶動經常性耗材收入"], "xref": [], "moat": "全球極少數能同時整合質子加速器硬體、中子射束整形、治療計畫軟體與含硼藥物的 BNCT 一條龍供應商，技術與資本門檻極高。", "cap": "新竹生醫園區與漢民集團精密製造支援，具備大型醫療加速器系統組裝與跨國場域建置能力。", "risk": ["單台設備金額龐大且醫院輻射防護建置期長，工程驗收遞延易影響單季財報表現", "高階癌症放療設備需長期累積臨床數據與各國衛福法規取證"]}, {"c": "6949", "n": "沛爾*-創", "m": "上市", "p": 100, "lo": 95, "hi": 100, "q": "a", "per": "2026H2 法說會揭露（CTL-001 二期療效顯著提前終止衝藥證，8.6 億現增到位）", "grp": ["cell", "drug"], "d": "自體 CD19 CAR-T 細胞治療（CTL-001）、多鏈實體瘤 CAR-T（CTL-49）與穿透血腦屏障小肽神經新藥（PL-021）", "cu": "台灣大型醫學中心血液腫瘤科、美國 Right to Try 臨床通路與日本／東南亞授權夥伴", "w": "台股生技指數前四大權重焦點股，核心 CAR-T 新藥 CTL-001 二期臨床因療效顯著提前終止，全力推進台灣再生醫療雙法下的藥證申請與商轉；另拓展鎖定帕金森氏症與阿茲海默症的小肽藥物 PL-021，打造細胞治療與神經退化雙平台。", "tiles": [{"l": "主力藥證進度", "v": "CTL-001 搶藥證", "s": "二期臨床療效顯著提前終止"}, {"l": "製程成本護城河", "v": "7 天製程／低 5 成", "s": "自製慢病毒載體大幅壓低成本"}, {"l": "神經退化新藥", "v": "PL-021 進二期", "s": "2027 推進帕金森與阿茲海默臨床"}, {"l": "財務銀彈", "v": "8.6 億現增完成", "s": "資金水位充裕支撐多管線開發"}], "mix": [["CAR-T 細胞治療（CTL-001／CTL-49）", 70], ["神經退化小肽新藥（PL-021）", 30]], "next": ["CTL-001 取得台灣藥證並啟動商業化自費治療與醫院通路放量", "PL-021 於 2027 年啟動帕金森氏症與阿茲海默症二期臨床收案", "透過美國 Right to Try 法案及日／星授權合作拓展海外商機"], "xref": [], "moat": "自主開發 7 天快速 CAR-T 細胞製備流程與自製慢病毒載體（LV 成本較國際大廠低逾五成），具定價與可及性優勢。", "cap": "台灣自建符合 PIC/S GMP 規範之細胞製備廠與慢病毒載體產線。", "risk": ["目前仍處新藥研發查登期、營收基期極低且持續研發虧損，股價波動劇烈", "藥證審查進度、醫院導入速度與神經新藥臨床結果具高度不確定性"]}, {"c": "7729", "n": "仲恩生醫", "m": "興櫃", "p": 100, "lo": 98, "hi": 100, "q": "a", "per": "2026/12 上市前業績發表會（2027 年 1 月上旬掛牌上市，拚 2027 台日雙藥證）", "grp": ["cell"], "d": "異體間質幹細胞新藥 Stemchymal（主攻脊髓小腦萎縮症 SCA3），並拓展至其他神經退化與罕見疾病", "cu": "日本授權夥伴（ReproCELL）、台灣醫學中心與亞太再生醫療臨床通路", "w": "台灣異體幹細胞新藥先驅，預計 2027 年 1 月上旬掛牌上市。主力新藥 Stemchymal 鎖定目前無藥可醫的小腦萎縮症，已取得日本再生醫療等製品外國製造業者認定，且日本臨床費用由當地授權夥伴全額支應，力拚 2027 年拿下台日雙藥證進入商業化。", "tiles": [{"l": "資本市場里程碑", "v": "2027/01 轉上市", "s": "2026/12 舉辦上市前業績發表會"}, {"l": "藥證催化劑", "v": "拚台日雙藥證", "s": "2027 鎖定小腦萎縮症商業化取證"}, {"l": "日本製造認證", "v": "已獲外國製造認定", "s": "自建 PIC/S GMP 廠可直供日本"}, {"l": "臨床合作模式", "v": "日方負擔臨床費", "s": "大幅減輕跨國三期資金消耗"}], "mix": [["小腦萎縮症幹細胞新藥 Stemchymal", 85], ["其他再生醫療與外泌體研發", 15]], "next": ["2027 年 1 月正式掛牌上市提升機構能見度與募資彈性", "2027 年推進日本條件及期限許可藥證與台灣再生醫療藥證審查", "韓國與美國等其他海外區域授權談判與新適應症開發"], "xref": [], "moat": "少數獲日本 PMDA 外國製造業者認定的台灣細胞廠，主打「異體現貨型（Off-the-shelf）」幹細胞製劑，可批次量產且具罕病孤兒藥保護。", "cap": "台北自建符合 PIC/S GMP 規範之異體幹細胞商業化製劑廠，通過日本官方查核認證。", "risk": ["仍處研發期尚未產生穩定產品營收，掛牌前後與藥證審查期間股價波動風險高", "日本與台灣再生醫療審查標準若要求補件將延後取證時程"]}, {"c": "6782", "n": "視陽", "m": "上市", "p": 100, "lo": 98, "hi": 100, "q": "a", "per": "2026/11 法說會揭露（2026Q3 EPS 6.32 元創單季新高，前三季累計 EPS 14.77 元）", "grp": ["lens"], "d": "高透氧矽水膠隱形眼鏡（透明片、彩拋、散光片與老花多焦點片）OEM／ODM 代工", "cu": "日本、歐洲、中國大陸與美國一線隱形眼鏡品牌商（明基佳世達集團旗下）", "w": "亞洲最大的矽水膠隱形眼鏡專業代工龍頭，受惠日本與亞洲矽水膠彩拋需求爆單，2026Q3 單季 EPS 衝上 6.32 元改寫歷史新高、前三季 EPS 達 14.77 元。因應產能持續滿載，2027Q1 月產能將擴至 8,000 萬片並啟動第三廠擴建，兼具高成長與高獲利能見度。", "tiles": [{"l": "2026Q3 獲利", "v": "EPS 6.32 元", "s": "單季創歷史新高，營收年增 28%"}, {"l": "前三季累計獲利", "v": "EPS 14.77 元", "s": "高階矽水膠彩拋推升毛利率"}, {"l": "產能擴張", "v": "8,000 萬片／月", "s": "2027Q1 達標並啟動馬國第三廠"}, {"l": "產品結構升級", "v": "矽水膠彩拋＋散光", "s": "單價與毛利顯著優於傳統水膠"}], "mix": [["矽水膠透明隱形眼鏡", 68], ["矽水膠彩拋與散光／多焦功能片", 32]], "next": ["2027Q1 馬來西亞廠月產能擴增至 8,000 萬片並啟動第三廠建置", "歐洲、美國與日本高毛利矽水膠散光片與老花多焦點鏡片認證放量", "高單價矽水膠彩拋比重續升帶動毛利率與獲利續創新高"], "xref": [], "moat": "深耕矽水膠材料配方與自動化模具逾十年，為亞洲少數具備大規模矽水膠全品項（彩拋／散光／老花）量產良率與各國藥證的代工霸主。", "cap": "馬來西亞檳城兩座大型自動化製造廠全面滿載，已啟動第三廠擴產計畫，避開地緣關稅風險。", "risk": ["同業（晶碩、望隼等）加速切入矽水膠市場，中長期恐面臨代工單價競爭", "馬來西亞令吉與日圓／美元匯率波動影響毛利率與業外匯兌損益"]}, {"c": "4771", "n": "望隼", "m": "上市", "p": 100, "lo": 98, "hi": 100, "q": "a", "per": "2026/11 營收公告核對（2026 前 11 月累計營收 37.1 億元，年增 28.2%）", "grp": ["lens"], "d": "高含水彩拋、濾藍光機能鏡片、矽水膠隱形眼鏡與散光／老花功能型日拋隱形眼鏡 ODM", "cu": "日本與中國大陸大型隱形眼鏡品牌及電商龍頭（長華集團轉投資）", "w": "高速成長的隱形眼鏡代工黑馬，2026 前 11 月營收年增高達 28.2%。憑藉極具特色的濾藍光、美瞳彩拋與高自動化生產效率，深獲日本與中國客戶青睞，2026–2027 年隨矽水膠新產線陸續取得美日歐證照放量，營運進入第二階段成長。", "tiles": [{"l": "2026 前 11 月營收", "v": "37.1 億元", "s": "年增 28.2%，成長動能居族群前段"}, {"l": "差異化產品", "v": "濾藍光＋彩拋", "s": "成功打入日本與中國主力品牌"}, {"l": "產品升級", "v": "矽水膠取證放量", "s": "2027 切入高毛利歐美日矽水膠"}, {"l": "稼動率表現", "v": "兩岸產線高稼動", "s": "自動化生產帶動高毛利與高 ROE"}], "mix": [["彩拋與機能型隱形眼鏡", 62], ["水膠／矽水膠透明隱形眼鏡", 38]], "next": ["矽水膠透明片與彩拋於日本、台灣及歐美陸續取證出貨", "台灣苗栗與大陸江蘇廠新產線擴充支應日本客戶長單需求", "散光與老花多焦點高單價鏡片導入提升平均售價（ASP）"], "xref": [], "moat": "高度自動化光學檢測與模具開發能力，能快速配合品牌客戶推出少量多樣彩拋與濾藍光等差異化機能片，交期與良率具領先優勢。", "cap": "台灣竹南廠與大陸江蘇昆山廠雙基地運作，持續擴建矽水膠專屬產線。", "risk": ["中國大陸電商促銷市場競爭激烈，須觀察彩拋單價與客戶庫存調節節奏", "矽水膠高階市場面臨視陽、晶碩等強力競爭對手"]}, {"c": "6491", "n": "晶碩", "m": "上市", "p": 98, "lo": 95, "hi": 100, "q": "a", "per": "2026Q4 產業與營收追蹤（日本市場訂單強勁，矽水膠透片與彩拋擴張）", "grp": ["lens"], "d": "水膠與矽水膠隱形眼鏡日拋／彩拋／散光片專業代工（ODM）與自有品牌（Pegavision）", "cu": "日本最大品牌客戶群、歐洲與中國大陸一線品牌商及台灣直營門市（和碩集團旗下）", "w": "和碩集團旗下隱形眼鏡製造龍頭，憑藉電子業等級的全自動化製程與良率管理，成為日本品牌最大台廠代工夥伴之一。隨大溪新廠啟用與矽水膠透片／彩拋於歐洲及日本陸續出貨，2027 年聚焦以高階矽水膠比重拉升對抗中國水膠價格競爭。", "tiles": [{"l": "日本市場地位", "v": "主力核心市場", "s": "日本訂單強勁撐起 Q4 營運高峰"}, {"l": "矽水膠轉型", "v": "歐日陸續放量", "s": "透片與彩拋雙線提升產品單價"}, {"l": "製造優勢", "v": "電子級全自動化", "s": "承襲和碩精密製造與高良率控管"}, {"l": "產能佈局", "v": "龜山＋大溪新廠", "s": "大溪廠與越南擴產支撐長期成長"}], "mix": [["隱形眼鏡代工（日本／中國／歐美）", 84], ["自有品牌直營與代理銷售", 16]], "next": ["矽水膠日拋透片與彩拋在歐洲、日本市場滲透率拉升帶動毛利回溫", "大溪廠產能利用率提升與越南新廠佈局分散地緣與成本風險", "日本客戶高階機能片與新色彩拋訂單持續擴增"], "xref": [], "moat": "業界少見將電子業高度自動化檢測與模具精密加工導入隱形眼鏡製造，規模經濟與日本客戶黏著度極高。", "cap": "台灣桃園龜山總部廠、大溪新廠與籌建中之越南廠，總產能居台灣同業前茅。", "risk": ["中國大陸水膠彩拋市場價格競爭壓力仍存，壓抑中低階代工毛利率", "大溪廠折舊費用增加須靠矽水膠高階訂單加速填滿產能"]}, {"c": "6620", "n": "漢達", "m": "上櫃", "p": 98, "lo": 95, "hi": 100, "q": "a", "per": "2026/11 法說會與重訊核對（推進多項美國 505(b)(2) 新藥與高難度學名藥授權）", "grp": ["drug"], "d": "美國 505(b)(2) 改良型新藥（多發性硬化症 TASCENSO ODT、胃食道逆流 HND-002 等）與高技術門檻特殊學名藥", "cu": "美國大型特藥行銷夥伴與全球藥品授權客戶", "w": "專精「藥物製劑配方設計」與美國 FDA 專利挑戰的高毛利藥廠，透過 505(b)(2) 新藥與困難學名藥切入美國百億美元利基市場。營運模式以授權簽約金、里程碑金及高毛利銷售分潤為主，2026–2027 年聚焦美國既有產品市占提升與新藥查登審查。", "tiles": [{"l": "核心技術平台", "v": "505(b)(2) 改良藥", "s": "開發期短、成功率高於全新分子"}, {"l": "主力已上市藥", "v": "TASCENSO ODT", "s": "美國口溶錠多發性硬化症特藥"}, {"l": "獲利結構", "v": "高毛利分潤模式", "s": "輕資產委外製造，專注配方專利"}, {"l": "新品催化", "v": "胃食道逆流新藥", "s": "多項高門檻美國藥證接力審查"}], "mix": [["美國特藥與困難學名藥銷售分潤", 75], ["授權簽約金與里程碑收入", 25]], "next": ["HND-002 等多項美國 505(b)(2) 新藥與高門檻學名藥 FDA 審查結果", "美國既有主力產品（多發性硬化症口溶錠等）市占率與處方量成長", "新藥物傳遞平台對外簽訂海外授權合約貢獻簽約金"], "xref": [], "moat": "核心研發團隊具備豐富美國 FDA 特殊劑型與專利迴避（Paragraph IV）實戰經驗，能以較低研發成本打造高毛利改良型新藥。", "cap": "採輕資產研發模式，專注於美國與台灣配方開發，商業化量產委由國際認證 GMP 藥廠製造。", "risk": ["單季營收易受美國合作夥伴拉貨節奏與授權里程碑認列時點影響而波動", "美國 FDA 藥證審查進度與原廠專利訴訟結果具不確定性"]}, {"c": "6589", "n": "台康生技", "m": "上櫃", "p": 98, "lo": 95, "hi": 100, "q": "a", "per": "2026Q3 公開財報與法說核對（大分子生物藥 CDMO ＋乳癌生物相似藥 EG12014）", "grp": ["cdmo", "drug"], "d": "大分子單株抗體／重組蛋白生物藥 CDMO 服務，以及乳癌生物相似藥 EG12014（授權 Sandoz）", "cu": "諾華旗下 Sandoz、鴻海集團策略合作生態系、歐美日及台灣生技藥廠", "w": "台灣規模最大的大分子生物藥 CDMO 廠，獲鴻海集團策略入股支持。營運採「CDMO 代工現金流＋生物相似藥授權」雙軌並進，2026–2027 年核心觀察點在於乳癌藥 EG12014 美國藥證審查與日本／歐美商業化放量，以及竹北商業化大廠產能利用率攀升。", "tiles": [{"l": "核心定位", "v": "台灣最大生物藥 CDMO", "s": "專攻單株抗體、雙抗與 ADC 原液"}, {"l": "重磅相似藥", "v": "EG12014 授權 Sandoz", "s": "對標賀癌平，進軍歐美日市場"}, {"l": "策略股東", "v": "鴻海集團入股", "s": "強化資本實力與國際商業拓展"}, {"l": "產能規模", "v": "竹北大型生物反應器", "s": "商業化產能就緒待稼動率爬升"}], "mix": [["生物藥 CDMO 委託開發製造", 72], ["生物相似藥授權與權利金", 28]], "next": ["EG12014 美國 FDA 重新送件審查與歐洲／日本銷售分潤放量", "竹北商業化生產廠區接獲更多歐美日大分子與 ADC 商業化 CDMO 長約", "第二代 HER2 乳癌相似藥 EG1206A 臨床推進與國際授權"], "xref": [], "moat": "擁有台灣稀缺的大型哺乳動物細胞商業化生物反應器產能與完整 CMC 法規經驗，且成功將自主研發生物相似藥授權國際龍頭 Sandoz。", "cap": "汐止研發／臨床廠與竹北商業化大規模生物藥原液製造基地。", "risk": ["竹北廠折舊與研發費用龐大，獲利轉正高度取決於 EG12014 藥證時程與 CDMO 稼動率", "美國 FDA 查廠與補件進度若延宕將壓抑短期股價與現金流"]}, {"c": "4746", "n": "台耀", "m": "上市", "p": 94, "lo": 90, "hi": 98, "q": "a", "per": "2026Q3 公開財報與法說核對（原料藥 API ＋ ADC 抗體藥物複合體與針劑 CDMO）", "grp": ["cdmo"], "d": "降膽固醇／降磷酸鹽高分子原料藥（API）、維生素 D 衍生物、高致敏抗癌原料藥及 ADC／無菌針劑 CDMO", "cu": "全球學名藥大廠、歐美新藥生技公司與日本藥廠（子公司台新藥亦佈局眼科新藥）", "w": "台灣高難度原料藥龍頭並成功轉型切入高成長的 ADC（抗體藥物複合體）與無菌針劑 CDMO 領域。高分子原料藥市占居全球領先地位，隨無菌針劑新產線投產與 ADC Linker-Payload 代工專案擴增，逐步擺脫傳統原料藥景氣波動。", "tiles": [{"l": "主力 API 地位", "v": "降膽固醇 API 龍頭", "s": "全球高市占高分子聚合原料藥"}, {"l": "新成長引擎", "v": "ADC ＋ 無菌針劑", "s": "切入高毛利腫瘤新藥 CDMO 鏈"}, {"l": "轉投資亮點", "v": "台新藥眼科新藥", "s": "已獲美國 FDA 核准並展開商業化"}, {"l": "認證壁壘", "v": "美歐日 FDA 查廠", "s": "數十年高活性抗癌原料藥製造經驗"}], "mix": [["高階原料藥（API）銷售", 74], ["CDMO（ADC 連結子／針劑充填）", 26]], "next": ["ADC 高活性毒素連結子（Linker-Payload）與針劑 CDMO 專案轉入商業化", "新針劑廠產能利用率提升改善毛利率與本業獲利表現", "降膽固醇與維生素 D 衍生物原料藥客戶拉貨回溫與新品出貨"], "xref": [], "moat": "具備高活性抗癌細胞毒藥物（OEB-5 等級）防護生產能力，成為全球少數能跨足 ADC 關鍵化學毒素與連結子 CDMO 的台灣藥廠。", "cap": "桃園蘆竹原料藥與高活性 ADC／無菌針劑 GMP 綜合廠區。", "risk": ["原料藥受印度與大陸同業報價競爭及客戶庫存去化週期影響", "針劑廠初期折舊攤提與轉投資公司研發損益可能影響合併淨利"]}, {"c": "4105", "n": "東洋", "m": "上櫃", "p": 95, "lo": 92, "hi": 98, "q": "a", "per": "2026Q3 財報與法說核對（穩健獲利配息，聚焦困難學名藥外銷與高階疫苗代理）", "grp": ["drug"], "d": "微脂體（Liposome）與微球抗癌困難學名藥（Lipo-AB 等）、細胞培養流感疫苗與國際原廠癌症／重症用藥代理", "cu": "台灣各大醫學中心與衛福部公費疫苗標案、美國及海外藥品授權銷售夥伴", "w": "台灣少數具備長期穩定獲利與高現金股息殖利率的綜合藥廠。近年全力推進微脂體抗真菌藥 Lipo-AB 美國市占率，並拓展抗生素與微球劑型海外授權，搭配台灣公費／自費高階佐劑流感疫苗與癌症新藥代理，防禦性與成長性兼具。", "tiles": [{"l": "核心技術", "v": "微脂體／微球劑型", "s": "台灣極具門檻之困難學名藥平台"}, {"l": "美國外銷動能", "v": "Lipo-AB 市占提升", "s": "高毛利抗真菌微脂體銷美放量"}, {"l": "防禦性收益", "v": "穩定獲利高配息", "s": "具生技族群少見之防禦現金流"}, {"l": "代理與疫苗", "v": "高階流感疫苗", "s": "細胞培養與佐劑疫苗穩健貢獻"}], "mix": [["癌症與重症藥物代理及自製銷售", 62], ["困難學名藥外銷與 CDMO", 23], ["疫苗與醫療保健", 15]], "next": ["微脂體與微球等高門檻困難學名藥擴大歐美日海外授權與取證", "美國 Lipo-AB 市場份額續升與新規格產線擴充", "高階自費疫苗與新型抗癌標靶代理品項持續擴大台灣市占"], "xref": [], "moat": "深耕微脂體與緩釋微球特殊劑型逾二十年，製造門檻高使競品稀少；同時掌握台灣醫學中心腫瘤科深厚通路網絡。", "cap": "中壢廠（微脂體／高致敏針劑通過歐美認證）與六堵廠雙製造基地。", "risk": ["台灣健保藥價年度調降對內銷成熟品項毛利形成長期壓力", "公費疫苗標案得標量與海外困難學名藥審查進度波動"]}, {"c": "4162", "n": "智擎", "m": "上櫃", "p": 100, "lo": 98, "hi": 100, "q": "a", "per": "2026Q3 公開財報核對（安能得全球權利金與一線胰臟癌適應症穩健貢獻）", "grp": ["drug"], "d": "胰臟癌新藥安能得（ONIVYDE）全球銷售權利金與里程碑金（授權 Ipsen），另開發新一代抗癌小分子新藥 PEP07／PEP08", "cu": "法國跨國藥廠 Ipsen（美歐日全球商業化行銷夥伴）與亞太醫療通路", "w": "台灣最經典的「NRDO（無工廠研發授權）」獲利模範生，靠主力胰臟癌新藥安能得穩定收取歐美日高毛利銷售權利金，長年維持穩健獲利與配息；隨安能得擴大用於一線轉移性胰臟癌並推進新一代標靶藥 PEP07 臨床，下檔防禦性佳。", "tiles": [{"l": "主力新藥", "v": "安能得 ONIVYDE", "s": "美歐日核准一／二線胰臟癌用藥"}, {"l": "商業模式", "v": "輕資產高毛利", "s": "坐收全球銷售分潤與銷售里程碑"}, {"l": "財務體質", "v": "零負債穩定配息", "s": "生技新藥族群少見之穩定獲利股"}, {"l": "新管線接棒", "v": "PEP07 / PEP08", "s": "鎖定 CHK1 與 PRMT5 腫瘤標靶"}], "mix": [["安能得歐美日全球權利金與銷售", 92], ["里程碑金與其他收入", 8]], "next": ["安能得於美國與歐洲一線胰臟癌滲透率提升帶動權利金與銷售里程碑入帳", "新一代抗癌標靶新藥 PEP07（CHK1 抑制劑）臨床數據公佈與對外授權機會", "PEP08（MTAP 缺失腫瘤抑制劑）早期臨床推進"], "xref": [], "moat": "成功驗證台灣新藥從早期選題、臨床驗證到授權跨國大藥廠全球上市的完整商模，極低營運固定成本創造高淨利率。", "cap": "採全輕資產 NRDO 模式，無自建工廠包袱，將資金集中於新藥臨床轉譯與授權。", "risk": ["短期獲利高度依賴單一產品安能得銷售表現，專利保護期後需靠新管線接棒", "PEP07／PEP08 尚處早期臨床，研發與對外授權具不確定性"]}, {"c": "4129", "n": "聯合", "m": "上櫃", "p": 98, "lo": 95, "hi": 100, "q": "a", "per": "2026/11 營收公告核對（11 月營收 5.6 億元年增 17.7%，前 11 月 51.4 億元年增 10.4%）", "grp": ["med"], "d": "人工髖關節、人工膝關節、腫瘤型客製化人工骨關節與骨科微創手術器械", "cu": "歐美日大型醫院骨科中心、台灣醫學中心與新興市場醫療通路（自有品牌 United）", "w": "亞洲唯一從鍛造、鑄造、精密加工到無菌包裝一條龍垂直整合的人工關節品牌廠，2026 前 11 月營收已突破 51 億元且維持雙位數成長。受惠歐洲、日本與美國直營通路市占穩步攀升及高毛利翻修／腫瘤關節比重提高，屬高齡化長線穩健成長醫材股。", "tiles": [{"l": "2026/11 營收", "v": "5.6 億元", "s": "年增 17.7%，創旺季亮眼表現"}, {"l": "前 11 月累計", "v": "51.4 億元", "s": "年增 10.4%，歐美日穩健雙位數增"}, {"l": "垂直整合", "v": "鍛造到無菌包裝", "s": "亞洲唯一全製程自有品牌關節廠"}, {"l": "長線趨勢", "v": "全球高齡化剛需", "s": "不受電子景氣循環影響之防禦成長"}], "mix": [["歐美與日本海外人工關節銷售", 76], ["台灣與亞洲其他市場", 24]], "next": ["歐洲（法／瑞／英／德）、日本與美國直營醫院滲透率持續擴大", "高毛利翻修型與腫瘤型特殊人工關節出貨比重拉升", "高雄廠擴建與搭配手術導航機器人系統相容品項拓展"], "xref": [], "moat": "具備美 FDA 與歐盟 MDR 雙認證及逾三十年臨床追蹤數據，加上鈦合金鍛造到表面塗層垂直整合，成本優勢足以挑戰美系四大骨科巨頭。", "cap": "台灣新竹科學園區與高雄路竹科學園區雙核心製造基地，全球歐美日設有直營子公司。", "risk": ["各國醫療保險給付調整及中國大陸集採政策對部分區域單價造成壓力", "歐元、日圓與美元匯率波動影響外銷毛利表現"]}, {"c": "4107", "n": "邦特", "m": "上櫃", "p": 98, "lo": 95, "hi": 100, "q": "a", "per": "2026Q3 公開財報核對（高毛利 TPU 體內導管與洗腎耗材，宜蘭新廠擴產）", "grp": ["med"], "d": "高毛利 TPU 體內導管、血液透析迴路管（洗腎管）、藥用軟袋與微創血管導管耗材", "cu": "美歐日跨國醫材大廠（OEM/ODM）及亞太、中南美洗腎醫療通路（自有品牌 BIOTEQ）", "w": "台灣高階醫用導管隱形冠軍，主力 TPU 體內導管毛利率高達七成以上，獲國際大廠長期穩定代工訂單；宜蘭科學園區新廠完工投產後大幅舒緩產能瓶頸，搭配全球高齡化與慢性腎病透析剛性需求，營運與獲利高度穩健。", "tiles": [{"l": "高毛利核心", "v": "TPU 體內導管", "s": "技術門檻高，毛利率居全產品線之冠"}, {"l": "新產能動能", "v": "宜科新廠放量", "s": "導入自動化產線支援歐美大廠長單"}, {"l": "剛性需求", "v": "洗腎與微創耗材", "s": "一次性醫療消耗品具高回購率"}, {"l": "財務特質", "v": "穩健獲利配息", "s": "低景氣循環相關性之優質醫材股"}], "mix": [["TPU 體內與微創導管", 32], ["血液迴路管（洗腎耗材）", 30], ["藥用軟袋與其他醫材", 38]], "next": ["宜蘭科學園區新廠通過國際客戶認證並逐步拉升產能利用率", "高毛利 TPU 導管與心血管微創耗材歐美代工訂單續增", "菲律賓廠深耕東協洗腎迴路管市場擴大市占"], "xref": [], "moat": "掌握醫用級 TPU 押出成型與多腔體導管精密製程，通過嚴格生物相容性與多國醫材查登，客戶轉換供應商成本極高。", "cap": "台灣宜蘭利澤廠、宜蘭科學園區新廠與菲律賓廠三大製造基地。", "risk": ["宜科新廠折舊費用增加與大客戶庫存調節可能影響短期季營收節奏", "美元與新興市場匯率波動及醫用塑化原料價格變化"]}, {"c": "4126", "n": "太醫", "m": "上櫃", "p": 98, "lo": 95, "hi": 100, "q": "a", "per": "2026Q3 公開財報核對（密閉式抽痰管全球龍頭，穩健獲利與高配息醫材）", "grp": ["med"], "d": "密閉式抽痰管、醫用氣體設備、呼吸治療管路與一次性醫療耗材（自有品牌＋國際大廠 ODM）", "cu": "日本、歐美大型醫療耗材品牌商及台灣各大醫療院所", "w": "台灣老牌高毛利醫療耗材績優生，密閉式抽痰管市占率居全球前段班，自有品牌與日本／歐美代工雙軌並行。隨著銅鑼新廠自動化效益發酵、醫院重症監護耗材需求穩定成長，長期維持高毛利率與高股息發放率。", "tiles": [{"l": "招牌主力產品", "v": "密閉式抽痰管", "s": "全球高市占，毛利優異之剛需耗材"}, {"l": "主要外銷市場", "v": "日本與歐美為主", "s": "品質深獲嚴謹的日本醫療體系肯定"}, {"l": "產能優勢", "v": "銅鑼智慧新廠", "s": "高潔淨度自動化產線拉高毛利率"}, {"l": "股利特色", "v": "長期高配息率", "s": "現金流穩定之防禦型醫材標的"}], "mix": [["密閉式抽痰管與呼吸治療耗材", 68], ["傷口引流與其他醫療管類／設備", 32]], "next": ["日本與歐洲老齡化重症照護耗材訂單穩定擴張", "高毛利自有品牌（PAHSCO）在全球新興市場與亞太市占率提升", "銅鑼廠自動化產線效率優化支撐毛利率維持高檔"], "xref": [], "moat": "一次性呼吸重症耗材具備高安規與感控門檻，長期深耕日本醫療通路建立高度信任壁壘。", "cap": "苗栗銅鑼科學園區現代化無塵室醫療耗材製造中心。", "risk": ["日圓匯率走勢與歐洲客戶庫存調整影響外銷營收換算", "高階耗材成長幅度偏向穩健型，較無爆發性新藥題材"]}, {"c": "4736", "n": "泰博", "m": "上櫃", "p": 96, "lo": 92, "hi": 100, "q": "a", "per": "2026/11 法說會核對（勞資爭議落幕最壞情況已過，2027 聚焦連續式血糖監測 CGM）", "grp": ["med"], "d": "血糖儀與試片（FORA 品牌／代工）、連續式血糖監測系統（CGM）、血壓計與遠距照護醫材", "cu": "歐美藥局通路、慢性病照護保險機構與台灣連鎖藥局", "w": "台灣家用血糖監測龍頭，2026 年歷經勞資爭議導致部分海外訂單流失後，11 月法說會釋出爭議已落幕、谷底已過訊號；2027 年核心轉機在於新一代免校正連續式血糖監測儀（CGM）上市推進與歐美客戶訂單回補，搭配高殖利率保護。", "tiles": [{"l": "營運轉折", "v": "爭議落幕拚回溫", "s": "2026/11 法說定調最壞情況已過"}, {"l": "2027 關鍵新品", "v": "CGM 連續血糖監測", "s": "切入全球百億美元高成長賽道"}, {"l": "核心本業", "v": "血糖儀＋試片", "s": "試片具高毛利長期耗材回購特性"}, {"l": "獲利體質", "v": "高毛利與配息", "s": "垂直整合電子與生化試片技術"}], "mix": [["血糖儀與生化檢測耗材試片", 76], ["血壓計、體溫計與遠距照護醫材", 24]], "next": ["連續式血糖監測系統（CGM）於台灣與歐洲市場取證上市與放量進度", "北美與歐洲既有血糖試片客戶訂單回補與新通路拓展", "遠距醫療雲端照護系統搭配慢性病多合一檢測儀推廣"], "xref": [], "moat": "兼具硬體電子量測與酵素試片開發能力，自有品牌 FORA 在歐美遠距醫療市場具備完整認證與通路基礎。", "cap": "台灣五股與宜蘭廠區自動化試片與電子醫材產線。", "risk": ["CGM 市場由亞培（Abbott）與 Dexcom 兩大巨頭主導，市場推廣與定價競爭激烈", "先前海外訂單流失後的客戶回流速度仍需逐季財報檢驗"]}, {"c": "3218", "n": "大學光", "m": "上櫃", "p": 98, "lo": 95, "hi": 100, "q": "a", "per": "2026Q3 公開財報核對（2026 前 11 月營收年增近 9%，眼科雷射與白內障雙引擎）", "grp": ["med"], "d": "眼科雷射屈光手術（SMILE Pro）技術服務、飛秒雷射白內障手術、角膜塑型片與眼鏡醫學驗光通路", "cu": "台灣與中國大陸自費眼科近視雷射、老花矯正及高齡白內障病患", "w": "台灣市占第一的眼科醫療連鎖服務龍頭，憑藉導入最新一代微創 SMILE Pro 雷射設備與高單價老花／白內障手術，維持優異毛利率與現金流。台灣據點持續擴展且高齡白內障需求具長線剛性，2026 年營運重返穩健成長軌道。", "tiles": [{"l": "台灣市占地位", "v": "眼科連鎖第一品牌", "s": "高自費手術比重帶動優異毛利"}, {"l": "技術升級", "v": "SMILE Pro 導入", "s": "拉升雷射屈光平均客單價"}, {"l": "高齡化引擎", "v": "老花＋白內障手術", "s": "高單價人工水晶體需求連年攀升"}, {"l": "商業體質", "v": "高現金流連鎖", "s": "無新藥失敗風險之穩定醫服標的"}], "mix": [["眼科雷射與白內障手術技術服務", 74], ["醫學驗光配鏡與角膜塑型片", 26]], "next": ["台灣新設與升級大型旗艦眼科據點帶動手術量穩健成長", "老花近視雷射與高階功能性人工水晶體滲透率拉升", "中國大陸合作據點營運調整止穩回溫"], "xref": [], "moat": "在台深耕逾三十年之醫師團隊、品牌口碑與高規格雷射設備資本門檻，形成強大連鎖規模與轉介護城河。", "cap": "全台逾 30 家合作眼科診所與醫學驗光門市，並於大陸華東地區設有合作據點。", "risk": ["消費景氣與中國大陸內需放緩可能影響高單價自費近視雷射意願", "國內眼科同業競相引進新機台造成行銷與醫師人力成本上升"]}, {"c": "6712", "n": "長聖", "m": "上櫃", "p": 100, "lo": 98, "hi": 100, "q": "a", "per": "2026Q3 公開財報核對（特管辦法細胞治療穩定獲利＋異體 CAR-T／外泌體開發）", "grp": ["cell"], "d": "自體免疫細胞治療（DC、DC-CIK 等癌症治療）、異體臍帶間質幹細胞、異體實體瘤 CAR-T（CAR001）與外泌體技術", "cu": "台灣各大醫學中心（中國附醫體系及全台合作醫院）癌症與退化性疾病病患", "w": "台灣少數靠細胞治療本業即實現穩定獲利與配息的再生醫療龍頭。受惠台灣再生醫療雙法上路與全台合作醫院核准件數領先，細胞委託製造現金流充沛，同時投入美 FDA 核准臨床之異體實體瘤 CAR001 與外泌體（轉投資聖安）打造長線新藥爆發力。", "tiles": [{"l": "商業化優勢", "v": "細胞治療穩定獲利", "s": "少數兼具現金流與新藥題材細胞廠"}, {"l": "新藥爆發力", "v": "CAR001 異體實體瘤", "s": "獲美 FDA 臨床核准搶攻實體癌"}, {"l": "政策順風", "v": "再生醫療雙法落地", "s": "加速臨床收案與條件藥證推進"}, {"l": "技術延伸", "v": "外泌體平台佈局", "s": "透過集團生態系切入藥物載體"}], "mix": [["特管辦法自體免疫／幹細胞治療服務", 85], ["細胞委託製備與新藥研發合作", 15]], "next": ["異體非病毒基因編輯實體瘤 CAR001 一／二期臨床數據進展與授權機會", "台灣再生醫療雙法細則上路後擴大合作醫院與自費細胞治療滲透率", "外泌體與異體幹細胞新藥（UMSC01）臨床推進"], "xref": [], "moat": "背靠醫學中心臨床量能，擁有全台最多核准細胞治療項目與高收案量，能以本業獲利自給自足支撐高風險異體新藥研發。", "cap": "台中科學園區自建符合 GTP／PIC/S GMP 規格之大型細胞製備中心。", "risk": ["台灣特管辦法細胞治療競爭者增加，須維持收案成長與高毛利表現", "實體瘤異體 CAR-T 臨床難度高，研發數據具不確定性"]}, {"c": "1784", "n": "訊聯", "m": "上櫃", "p": 98, "lo": 95, "hi": 100, "q": "a", "per": "2026Q3 公開財報核對（外泌體 Exosome 醫美與 CDMO 代工＋再生醫療細胞治療）", "grp": ["cell"], "d": "外泌體（Exosome）研發與代工（Foundry 模式）、間質幹細胞儲存與細胞治療、精準基因檢測（訊聯基因）", "cu": "台灣與亞太醫美診所、醫院再生醫療門診、孕產婦臍帶血儲存客戶與生技品牌", "w": "台灣老牌幹細胞儲存龍頭成功轉型「外泌體（Exosome）商轉領航者」，結合台灣再生醫療法規開放與自建外泌體廠房，以類似晶圓代工模式提供外泌體研發與代工服務，並切入醫美、毛髮與皮膚修護高頻消費市場。", "tiles": [{"l": "新成長曲線", "v": "外泌體代工＋醫美", "s": "快速切入高頻消費與醫療修護市場"}, {"l": "政策題材", "v": "再生醫療法受惠", "s": "核准多項脂肪／間質幹細胞治療案"}, {"l": "穩定底盤", "v": "細胞儲存＋基因檢測", "s": "臍帶血與間質幹細胞穩定現金流"}, {"l": "集團協同", "v": "訊聯基因精準醫療", "s": "結合 AI 智慧研發加速外泌體應用"}], "mix": [["幹細胞儲存與細胞治療服務", 58], ["外泌體研發代工與醫美應用", 24], ["基因與精準醫療檢測", 18]], "next": ["外泌體（Exosome）全球醫美與醫療代工客戶拓展及新廠產能放大", "再生醫療雙法正式施行後帶動自體與異體細胞治療業務成長", "間質幹細胞新藥臨床進度與海外授權合作"], "xref": [], "moat": "台灣細胞庫市占與品牌歷史最悠久，累積龐大細胞來源與法規合規經驗，搶先卡位外泌體醫美與醫療級製備標準。", "cap": "台北內湖與竹北符合 GTP／GMP 規格細胞儲存與外泌體製備廠區。", "risk": ["台灣少子化趨勢對傳統臍帶血儲存業務形成長期結構逆風", "外泌體醫美市場同業湧入，須靠醫療級規格與功效實證維持定價"]}, {"c": "4743", "n": "合一", "m": "上櫃", "p": 100, "lo": 98, "hi": 100, "q": "a", "per": "2026Q3 公開財報核對（糖尿病足潰瘍新藥速必一 ON101 與醫材 Bonvadis 全球拓展）", "grp": ["drug"], "d": "糖尿病足慢性傷口潰瘍新藥速必一（ON101／Fespixon）、傷口醫材 Bonvadis、核酸與抗體新藥（SNS812 等）", "cu": "中國大陸醫保醫院通路、美國／歐盟／東南亞醫材與藥品經銷商（中天集團旗下）", "w": "中天集團核心新藥旗艦，主力產品速必一（ON101）已於台灣、中國大陸（納入醫保）、新加坡與馬來西亞取證上市，並同步以高階傷口醫材 Bonvadis 進軍美國、歐洲與印度市場；長線則佈局廣效抗病毒核酸新藥 SNS812 與抗體新藥授權。", "tiles": [{"l": "商業化主力", "v": "ON101 ＋ Bonvadis", "s": "新藥與高階傷口醫材雙軌全球銷售"}, {"l": "大陸通路", "v": "納入大陸醫保", "s": "擴大糖尿病足潰瘍醫院覆蓋率"}, {"l": "歐美佈局", "v": "醫材多國取證", "s": "透過 Bonvadis 加速切入美歐市場"}, {"l": "新藥管線", "v": "SNS812 核酸新藥", "s": "鎖定廣效呼吸道抗病毒授權題材"}], "mix": [["ON101 傷口新藥與 Bonvadis 醫材", 82], ["新藥授權金與其他收入", 18]], "next": ["中國大陸醫保進院數量與實際終端銷售額放量節奏", "Bonvadis 傷口敷料於美國、歐洲與東南亞經銷商拉貨表現", "SNS812 抗病毒核酸新藥與其他早期管線國際授權進展"], "xref": [], "moat": "ON101 為罕見通過多國三期臨床驗證、可主動調節巨噬細胞促進慢性潰瘍癒合之植物新藥，具全球專利與臨床實證門檻。", "cap": "屏東南州自建符合 PIC/S GMP 規範之植物新藥萃取與軟膏製造廠。", "risk": ["ON101 與 Bonvadis 終端商業銷售放量速度長期低於市場高預期，須檢驗月營收實際爬升", "新藥研發管線費用高，獲利轉正時程取決於銷售放量或大型國際授權"]}, {"c": "4147", "n": "中裕", "m": "上櫃", "p": 100, "lo": 98, "hi": 100, "q": "a", "per": "2026Q3 公開財報核對（愛滋病抗體新藥 Trogarzo 與新一代長效 TMB-365/380 臨床）", "grp": ["drug", "cdmo"], "d": "多重抗藥性愛滋病單株抗體新藥 Trogarzo、每兩月一針長效愛滋組合療法（TMB-365/380）與生物藥 CDMO", "cu": "北美行銷夥伴 Theratechnologies、全球愛滋病醫療市場與生技 CDMO 委託客戶", "w": "台灣率先拿下美國 FDA 生物新藥藥證的先驅之一，除既有的 Trogarzo 靜脈推注劑型與竹北廠 CDMO 業務外，市場核心焦點鎖定「每兩個月打一針」的新一代愛滋病一線維持長效雙抗體療法 TMB-365/380，具挑戰百億美元長效愛滋維持市場的授權潛力。", "tiles": [{"l": "已上市新藥", "v": "Trogarzo 銷美", "s": "美 FDA 核准多重抗藥性愛滋抗體藥"}, {"l": "重磅研發催化", "v": "TMB-365/380", "s": "兩月一針長效維持療法搶大市場"}, {"l": "製造能力", "v": "竹北生物藥廠", "s": "通過美 FDA 查廠並承接 CDMO"}, {"l": "授權潛力", "v": "國際大廠合作", "s": "二期數據為跨國授權關鍵里程碑"}], "mix": [["Trogarzo 商業供貨與銷售分潤", 68], ["生物藥 CDMO 與授權相關", 32]], "next": ["長效愛滋維持療法 TMB-365/380 二期 b 臨床數據公佈與跨國大藥廠授權談判", "竹北生物藥製造廠承接外部大分子 CDMO 訂單提升產能利用率", "Trogarzo 靜脈推注與肌肉注射劑型於美國市場銷售表現"], "xref": [], "moat": "具備完整單株抗體美國 FDA 取證與生物藥廠查廠實績，TMB-365/380 結合廣譜中和抗體概念切入高成長長效維持療法。", "cap": "新竹生物醫學園區自建通過美國 FDA 認證之單株抗體商業化生物藥廠。", "risk": ["Trogarzo 鎖定後線多重抗藥市場規模有限，公司轉虧為盈高度依賴新藥授權", "愛滋病長效針劑市場面臨 Gilead、GSK（ViiV）等國際大廠激烈競爭"]}, {"c": "6535", "n": "順藥", "m": "上櫃", "p": 100, "lo": 98, "hi": 100, "q": "a", "per": "2026Q3 公開資訊核對（急性缺血性中風新藥 LT3001 全球臨床與國際授權推進）", "grp": ["drug"], "d": "急性缺血性中風（AIS）創新小分子新藥 LT3001（兼具溶栓與神經保護雙效機制），以及長效止痛針劑 LT1001", "cu": "鎖定全球跨國神經科藥廠授權合作夥伴（晟德集團核心新藥子公司）", "w": "晟德集團旗下重點新藥公司，明星候選藥 LT3001 主攻全球逾百億美元且長期缺乏安全有效新藥的「急性缺血性中風」市場，強調可在中風黃金 24 小時內給藥且顯著降低腦出血風險，全球臨床數據與國際授權進度為市場關注核心。", "tiles": [{"l": "重磅候選藥", "v": "LT3001 中風新藥", "s": "鎖定 24 小時內給藥之百億藍海"}, {"l": "差異化機制", "v": "溶栓＋神經保護", "s": "大幅降低傳統 tPA 腦出血副作用"}, {"l": "集團奧援", "v": "晟德集團旗艦", "s": "具豐富跨國臨床與授權資源"}, {"l": "研發定位", "v": "高槓桿授權題材", "s": "二／三期臨床數據牽動授權估值"}], "mix": [["急性缺血性中風新藥 LT3001 開發", 85], ["長效止痛藥 LT1001 與其他研發", 15]], "next": ["LT3001 全球二期臨床完整數據發表與三期臨床設計獲美歐監管認同", "推進美國、歐洲或全球大型藥廠國際授權合作（Out-Licensing）", "評估搭配機械取栓術合併療法擴大適應症市場"], "xref": [], "moat": "LT3001 為全球少數兼具溫和溶栓與清除自由基神經保護雙效的新成分新藥，有機會大幅延長現行中風 4.5 小時治療黃金窗。", "cap": "輕資產新藥研發商模，專注臨床設計與跨國授權，生產委由合格 CDMO 執行。", "risk": ["中風新藥為全球臨床失敗率最高的領域之一，三期臨床與授權進度風險極高", "營收基期極低且研發投入持續，股價對臨床解盲消息極度敏感"]}, {"c": "6696", "n": "仁新*", "m": "興櫃", "p": 100, "lo": 98, "hi": 100, "q": "a", "per": "2026Q3 公開資訊核對（子公司 Belite Bio 於那斯達克掛牌，推進眼科新藥 LBS-008）", "grp": ["drug"], "d": "口服視黃醇結合蛋白拮抗劑新藥 LBS-008（Tinlarebant），主攻青少年斯特格病變（STGD1）與乾性黃斑部病變（GA）", "cu": "鎖定全球眼科大藥廠授權合作與美歐日罕病／老年黃斑部病變市場", "w": "透過美國那斯達克掛牌子公司 Belite Bio（BLTE）在國際資本市場打響名號，主力口服眼科新藥 LBS-008 針對目前無藥可醫的青少年斯特格病變（STGD1）及龐大的老年乾性黃斑部病變（GA）推進全球三期臨床，屬台灣極具國際能見度的新藥指標。", "tiles": [{"l": "主力重磅新藥", "v": "LBS-008 口服藥", "s": "全球首創口服治療 STGD1 與乾性黃斑"}, {"l": "美股連動", "v": "子公司 BLTE 掛牌", "s": "持股 Belite Bio 具國際機構定價"}, {"l": "罕病優勢", "v": "FDA 突破性認證", "s": "享有孤兒藥保護與優先審查優勢"}, {"l": "龐大二線市場", "v": "乾性黃斑部病變", "s": "口服劑型相較眼內注射具極大優勢"}], "mix": [["眼科新藥 LBS-008（STGD1／GA）研發", 90], ["其他抗癌新藥 LBS-007 開發", 10]], "next": ["LBS-008 斯特格病變全球三期臨床數據解盲與美歐日藥證申請進度", "乾性黃斑部病變（GA）全球三期臨床收案與國際大藥廠授權動態", "子公司 Belite Bio（BLTE）於美股市值與機構籌碼變化"], "xref": [], "moat": "LBS-008 採每日一次口服給藥，相較現行乾性黃斑部病變須定期眼球注射之療法，病患依從性與早期介入優勢極為顯著。", "cap": "透過美國子公司 Belite Bio 統籌全球多國多中心臨床與美股資本市場運作。", "risk": ["處興櫃交易且無商業化產品營收，股價高度連動美股子公司 BLTE 與三期臨床結果", "若三期臨床數據未達預期或藥證審查補件將造成劇烈波動"]}, {"c": "1760", "n": "寶齡富錦", "m": "上市", "p": 94, "lo": 90, "hi": 98, "q": "a", "per": "2026Q3 公開財報與 11 月營收核對（腎病新藥拿百磷權利金＋醫美與快篩醫材）", "grp": ["drug", "med"], "d": "腎病高血磷新藥拿百磷（Nephoxil）全球專利授權與銷售、醫療級保養醫美產品、消毒感控與檢測試劑", "cu": "美國／日本／大陸藥品授權夥伴（Akebia、JT 等）、台灣醫院與醫美通路", "w": "台灣早期成功打入美日市場的腎病新藥指標廠，除主力拿百磷（Nephoxil）持續貢獻美國與日本穩定銷售分潤及中國市場拓展外，亦結合醫美保養品與體外檢測試劑提供穩定現金流，正積極評估拿百磷美國專利期滿後的學名藥轉型與新品接棒。", "tiles": [{"l": "主力新藥", "v": "拿百磷 Nephoxil", "s": "美日台核准腎病高血磷一線用藥"}, {"l": "穩定本業", "v": "醫美＋感控醫材", "s": "提供穩定毛利與台灣醫院通路基礎"}, {"l": "區域擴張", "v": "日本與大陸市場", "s": "降低美國專利到期衝擊"}, {"l": "獲利特質", "v": "持續獲利配息", "s": "兼具新藥權利金與本業現金流"}], "mix": [["西藥與腎病新藥權利金／銷售", 55], ["醫美保養品與感控／檢測試劑", 45]], "next": ["拿百磷於日本、台灣與中國大陸市場銷售成長與授權里程碑貢獻", "美國市場專利期後之授權學名藥（AG）合作與分潤維持情況", "高階醫美保養品與新型體外診斷試劑拓展"], "xref": [], "moat": "擁有拿百磷檸檬酸鐵獨特配方與多國臨床實績，且在台灣醫美與醫院感染控制領域建立長期通路品牌。", "cap": "桃園平鎮 PIC/S GMP 藥廠與醫美／醫材製造基地。", "risk": ["美國主力市場面臨專利到期與學名藥競爭，須密切追蹤權利金變化", "新藥接棒管線規模較小，爆發力相對有限"]}, {"c": "4123", "n": "晟德", "m": "上櫃", "p": 92, "lo": 88, "hi": 96, "q": "a", "per": "2026Q3 公開財報核對（水劑藥品龍頭＋生技工業銀行轉投資涵蓋順藥／益安／博晟等）", "grp": ["cdmo", "drug"], "d": "台灣市占第一之內服水劑藥品與 CDMO，並作為「生技工業銀行」深度投資控股順藥、益安、永昕、博晟等生技集團", "cu": "台灣各大醫院小兒科／內科通路、並透過旗下轉投資涵蓋全球新藥、醫材與 CDMO 市場", "w": "台灣最具代表性的「生技工業銀行」，本業穩坐台灣醫療水劑第一龍頭並切入水劑 CDMO，更透過母雞帶小雞模式孵化超過二十家生技醫療企業（涵蓋順藥中風新藥、益安微創醫材、永昕生物藥 CDMO、東曜 ADC 等），2026–2027 年聚焦旗下獨角獸授權收割與資本變現。", "tiles": [{"l": "集團定位", "v": "台灣生技工業銀行", "s": "深度佈局新藥、CDMO 與高階醫材"}, {"l": "核心轉投資", "v": "順藥／永昕／益安", "s": "多檔子公司進入授權與商轉收割期"}, {"l": "穩健本業", "v": "水劑藥品第一", "s": "台灣醫院小兒與老人水劑高市占"}, {"l": "獲利特色", "v": "投資評價＋配息", "s": "逢高處分轉投資回饋股東股利"}], "mix": [["水劑醫藥本業與藥品代工", 55], ["生技投資控股與轉投資處分收益", 45]], "next": ["核心子公司順藥（LT3001）、益安（微創醫材）與永昕（CDMO）授權及營運轉機", "香港掛牌東曜藥業 ADC CDMO 業務成長與集團價值重估", "水劑本業拓展海外市場與長期穩健股利政策"], "xref": [], "moat": "具備跨足新藥、大分子 CDMO 與高階醫材的完整產業育成平台與法規資本運作經驗，單押個股風險較分散。", "cap": "新竹湖口 PIC/S GMP 水劑專業製造廠，並串聯集團旗下海內外多座 CDMO 與醫材廠。", "risk": ["單季帳面 EPS 高度受轉投資上市櫃生技股股價金融評價波動影響", "部分研發型子公司仍需母公司資金支持，獲利結構較為複雜"]}, {"c": "4174", "n": "浩鼎", "m": "上櫃", "p": 100, "lo": 98, "hi": 100, "q": "a", "per": "2026Q3 公開資訊核對（聚焦 GlycOBI ADC 抗體藥物複合體平台與授權開發）", "grp": ["drug"], "d": "次世代定點鍵結 ADC（抗體藥物複合體）技術平台 GlycOBI、TROP2 ADC（OBI-902）與抗癌新藥開發", "cu": "鎖定國際跨國藥廠 ADC 技術平台授權合作與全球腫瘤新藥開發夥伴", "w": "近年策略重心已從傳統主動免疫抗癌疫苗全面轉向全球當紅的 ADC（抗體藥物複合體）領域。憑藉專利的酵素定點醣鍵結技術平台 GlycOBI，可將藥物精準接在抗體特定位置以提升穩定度與療效，2026–2027 年鎖定 OBI-902（TROP2 ADC）早期臨床進展與平台對外授權。", "tiles": [{"l": "核心轉型技術", "v": "GlycOBI ADC 平台", "s": "專利酵素定點鍵結提升 ADC 均一性"}, {"l": "主力 ADC 管線", "v": "OBI-902 (TROP2)", "s": "切入全球最熱門實體瘤 ADC 靶點"}, {"l": "商業模式", "v": "平台＋管線雙授權", "s": "結合子公司圓祥等資源推進合作"}, {"l": "風險屬性", "v": "研發期高波動", "s": "聚焦臨床數據與國際授權里程碑"}], "mix": [["ADC 技術平台與抗癌新藥研發", 90], ["其他免疫腫瘤與轉投資技術", 10]], "next": ["TROP2 ADC（OBI-902）與其他 ADC 候選藥一期臨床安全性與療效數據", "GlycOBI 定點鍵結技術平台與國際藥廠簽署合作或授權協議", "研發費用控管與集團子公司（如圓祥生技）推進進度"], "xref": [], "moat": "擁有專利的醣基定點鍵結 ADC 技術平台（GlycOBI），可相容多種抗體與毒素載荷，具備技術平台多次對外授權潛力。", "cap": "台北南港研發中心與竹北臨床前／小規模製備基地，商業化採國際 CDMO 合作。", "risk": ["TROP2 ADC 等熱門賽道國際大廠雲集，須證明差異化療效與安全性才能順利授權", "尚無商業化營收且研發支出龐大，須持續關注現金水位與募資稀釋風險"]}, {"c": "1565", "n": "精華", "m": "上櫃", "p": 100, "lo": 98, "hi": 100, "q": "a", "per": "2026Q3 公開財報核對（台灣老牌隱形眼鏡代工廠，推進矽水膠日拋與日本彩拋市場）", "grp": ["lens"], "d": "水膠與矽水膠日拋隱形眼鏡、日本彩拋美瞳鏡片與抗藍光／散光隱形眼鏡 ODM 代工", "cu": "日本一線隱形眼鏡品牌商（SEED 等）、美國電商品牌與台灣自有品牌帝康（TICON）", "w": "台灣隱形眼鏡代工老牌大廠，早年憑藉日本彩拋代工奠定深厚客戶基礎與極佳財務體質（高現金、穩定配息）。面對同業競爭，近年積極調整產品組合、拉升矽水膠高階鏡片比重與開發日本新世代彩拋客戶，主打高現金殖利率與谷底轉機觀察。", "tiles": [{"l": "產業地位", "v": "老牌日系代工大廠", "s": "深耕日本品牌通路與自有品牌帝康"}, {"l": "轉型焦點", "v": "矽水膠鏡片推進", "s": "逐步提升高單價高透氧鏡片比重"}, {"l": "財務結構", "v": "淨現金體質穩健", "s": "歷年維持高現金配息政策"}, {"l": "競爭觀察", "v": "稼動率回升關鍵", "s": "追蹤日本與歐美新訂單回補進度"}], "mix": [["日本與海外隱形眼鏡 ODM 代工", 78], ["台灣自有品牌帝康與其他", 22]], "next": ["日本主力品牌客戶新色彩拋與矽水膠新品拉貨回溫", "歐美矽水膠認證與新客戶導入拉升產線稼動率", "自動化製程升級與成本控管維持穩健毛利率"], "xref": [], "moat": "擁有台灣與日本多國齊全的隱形眼鏡醫療器材許可證與數十年光學模具設計經驗，財務與現金流極為保守穩健。", "cap": "新北汐止與基隆多座自動化隱形眼鏡製造廠。", "risk": ["面對視陽、晶碩、望隼等後起之秀在矽水膠與自動化規模上的激烈市占搶奪", "日圓匯率偏弱壓抑日本代工客戶定價空間"]}]} };
+    const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const PALETTE = ['#10b981', '#0284c7', '#f59e0b', '#8b5cf6', '#94a3b8'];
+
+    let activeGrp = 'all';
+    let sceneObj = null;
+    let meshesByGrp = {};
+
+    function getDataObj() {
+      return DATA[IND_KEY] || { companies: [], groups: [], kpis: [] };
+    }
+
+    function renderHeaderAndGroups() {
+      const d = getDataObj();
+      document.getElementById('heroEyebrow').textContent = d.eyebrow || '';
+      document.getElementById('heroTitle').textContent = d.title || '';
+      document.getElementById('heroDesc').textContent = d.desc || '';
+      document.getElementById('kpiRow').innerHTML = (d.kpis || []).map(k =>
+        `<div class="kpi-box"><small>${esc(k.label)}</small><b>${esc(k.val)}</b></div>`
+      ).join('');
+
+      const groups = Array.isArray(d.groups) && d.groups.length
+        ? d.groups
+        : [{ k: 'core', l: '核心受惠族群', color: '#10b981', desc: '本產業核心台股標的' }];
+
+      const btns = [
+        `<button type="button" class="sys-btn ${activeGrp === 'all' ? 'on' : ''}" data-grp="all">全部標的 (${(d.companies || []).length})</button>`
+      ].concat(groups.map(g => {
+        const cnt = (d.companies || []).filter(c => Array.isArray(c.grp) && c.grp.includes(g.k)).length;
+        return `<button type="button" class="sys-btn ${activeGrp === g.k ? 'on' : ''}" data-grp="${esc(g.k)}"><i style="background:${g.color || '#10b981'}"></i>${esc(g.l)} (${cnt})</button>`;
+      }));
+      document.getElementById('grpBtns').innerHTML = btns.join('');
+      const hitG = groups.find(g => g.k === activeGrp);
+      document.getElementById('grpDesc').textContent = hitG ? (hitG.desc || '') : `共收錄 ${(d.companies || []).length} 檔台股，點擊任一列展開 3 欄深度研究卡`;
+      highlight3DGroup(activeGrp);
+    }
+
+    function renderList() {
+      const d = getDataObj();
+      const q = (document.getElementById('stockSearch').value || '').trim().toLowerCase();
+      const groups = Array.isArray(d.groups) ? d.groups : [];
+      const grpNameMap = Object.fromEntries(groups.map(g => [g.k, g.l]));
+
+      let list = [...(d.companies || [])].sort((a, b) => (Number(b.p) || 0) - (Number(a.p) || 0));
+      if (activeGrp !== 'all') {
+        list = list.filter(c => Array.isArray(c.grp) && c.grp.includes(activeGrp));
+      }
+      if (q) {
+        list = list.filter(c =>
+          (c.c && String(c.c).toLowerCase().includes(q)) ||
+          (c.n && String(c.n).toLowerCase().includes(q)) ||
+          (c.d && String(c.d).toLowerCase().includes(q)) ||
+          (c.cu && String(c.cu).toLowerCase().includes(q)) ||
+          (Array.isArray(c.updates) && c.updates.some(u => ((u.title || '') + (u.summary || '') + (u.by || '')).toLowerCase().includes(q)))
+        );
+      }
+
+      document.getElementById('listHeading').textContent = `台股純度排行與深度研究卡（顯示 ${list.length} 檔）`;
+      const container = document.getElementById('stockList');
+      if (!list.length) {
+        container.innerHTML = '<div style="padding:20px;color:var(--ink-3);text-align:center;">查無符合條件之個股</div>';
+        return;
+      }
+
+      container.innerHTML = list.map((c, idx) => {
+        const grpBadges = (c.grp || []).map(gk => `<span class="tag-pill">${esc(grpNameMap[gk] || gk)}</span>`).join('');
+        const xrefArr = Array.isArray(c.xref) ? c.xref : [];
+        const xrefBadge = xrefArr.length > 1 ? `<span class="tag-detail">跨 ${xrefArr.length} 產業</span>` : '';
+        const updArr = Array.isArray(c.updates) ? c.updates : [];
+        const updBadge = updArr.length ? `<span class="tag-upd">動態 ${updArr.length}</span>` : '';
+        const mixArr = Array.isArray(c.mix) ? c.mix : [];
+        const mixSum = mixArr.reduce((acc, m) => acc + (Number(m[1]) || 0), 0) || 1;
+        const tilesArr = Array.isArray(c.tiles) ? c.tiles : [];
+        const nextArr = Array.isArray(c.next) ? c.next : [];
+        const riskArr = Array.isArray(c.risk) ? c.risk : [];
+
+        const riskHtml = riskArr.length ? `
+          <div class="risk-box">
+            <h5>潛在風險與檢驗點</h5>
+            <ul class="risk-ul">${riskArr.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+          </div>
+        ` : '';
+
+        const updatesHtml = updArr.length ? `
+          <div class="updates-box">
+            <h4>最新情報與群組動態追蹤 <small style="font-weight:600;color:var(--ink-3);">（共 ${updArr.length} 筆・依時間由新到舊）</small></h4>
+            <ul class="updates-list">
+              ${updArr.map(u => {
+                const tCls = u.src === '法說／財報' ? 'tier-official' : (u.src === '券商報告' ? 'tier-broker' : 'tier-rumor');
+                const sCls = u.sent === '正向' ? 'pos' : (u.sent === '留意風險' ? 'neg' : '');
+                return `
+                  <li class="upd-item ${tCls}">
+                    <div class="upd-meta">
+                      <span class="upd-date">${esc(u.date || '')}</span>
+                      <span class="upd-src ${tCls}">${esc(u.src || '市場／群組傳聞')}</span>
+                      ${u.by ? `<span class="upd-by">${esc(u.by)}</span>` : ''}
+                      ${u.sent ? `<span class="upd-sent ${sCls}">${esc(u.sent)}</span>` : ''}
+                    </div>
+                    <div class="upd-title">${esc(u.title || '')}</div>
+                    <p class="upd-body">${esc(u.summary || '')}</p>
+                  </li>
+                `;
+              }).join('')}
+            </ul>
+          </div>
+        ` : '';
+
+        return `
+          <button type="button" class="rk-row" data-code="${esc(c.c)}" aria-expanded="false">
+            <span class="rk-no">${idx + 1}</span>
+            <span class="rk-name">
+              <span>${esc(c.n)}</span>
+              <small>${esc(c.c)}・${esc(c.m || '台股')}</small>
+              ${grpBadges}
+              ${xrefBadge}
+              ${updBadge}
+            </span>
+            <span class="rk-bar"><span class="rk-fill" style="display:block;width:${Math.min(100, Math.max(4, Number(c.p) || 0))}%"></span></span>
+            <span class="rk-pct">${c.p}%</span>
+          </button>
+          <div class="rk-drawer" hidden>
+            <div class="drawer-head">
+              <b>${c.p}%</b>
+              <span>${esc(c.per || '')}</span>
+              ${xrefArr.length ? xrefArr.map(xr => `<a class="xp" href="${xr.k}.html#stock=${encodeURIComponent(c.c)}"><i style="background:${xr.color}"></i>${esc(xr.l)} ${xr.p}% ↗</a>`).join('') : ''}
+            </div>
+            <div class="vz-grid">
+              <div class="vz-col">
+                <h4>產品定位、護城河與全球產能</h4>
+                <ul class="vz-ul">
+                  <li><strong>關鍵產品與規格：</strong>${esc(c.d || '—')}</li>
+                  <li><strong>核心客戶群：</strong>${esc(c.cu || '—')}</li>
+                  ${c.moat ? `<li><strong>技術護城河：</strong>${esc(c.moat)}</li>` : ''}
+                  ${c.cap ? `<li><strong>產能與營運基地：</strong>${esc(c.cap)}</li>` : ''}
+                </ul>
+              </div>
+              <div class="vz-col">
+                <h4>最新法說深度解析與營收結構</h4>
+                ${tilesArr.length ? `
+                  <div class="vz-tiles">
+                    ${tilesArr.map(tl => `<div class="vz-tile"><small>${esc(tl.l)}</small><b>${esc(tl.v)}</b><span>${esc(tl.s)}</span></div>`).join('')}
+                  </div>
+                ` : ''}
+                ${c.w ? `<p class="vz-summary"><strong>研究重點：</strong>${esc(c.w)}</p>` : ''}
+                ${mixArr.length ? `
+                  <div>
+                    <div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:5px;">合併營收／業務組合（%）</div>
+                    <div class="vz-mixbar">
+                      ${mixArr.map((m, mi) => `<i style="display:block;height:100%;width:${((Number(m[1]) || 0) / mixSum * 100).toFixed(1)}%;background:${PALETTE[mi % PALETTE.length]}"></i>`).join('')}
+                    </div>
+                    <ul class="vz-mixleg">
+                      ${mixArr.map((m, mi) => `<li><span><i style="background:${PALETTE[mi % PALETTE.length]}"></i>${esc(m[0])}</span><b>${m[1]}%</b></li>`).join('')}
+                    </ul>
+                  </div>
+                ` : ''}
+              </div>
+              <div class="vz-col">
+                <h4>2027–2028 催化劑與風險檢驗</h4>
+                <ul class="vz-ul">
+                  ${nextArr.map(nx => `<li>${esc(nx)}</li>`).join('')}
+                </ul>
+                ${riskHtml}
+              </div>
+            </div>
+            ${updatesHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function init3DStage() {
+      const el = document.getElementById('stage');
+      if (!el || typeof THREE === 'undefined') return;
+      const d = getDataObj();
+      const groups = Array.isArray(d.groups) && d.groups.length
+        ? d.groups
+        : [{ k: 'core', l: '核心族群', color: '#10b981' }];
+
+      const scene = new THREE.Scene();
+      sceneObj = scene;
+      scene.background = new THREE.Color(window.__tmStageHex ? window.__tmStageHex(0xf4f4f2) : 0x111722);
+      window.addEventListener('techmap-theme-change', () => {
+        if (scene.background && window.__tmStageHex) scene.background.setHex(window.__tmStageHex(0xf4f4f2));
+      });
+
+      const camera = new THREE.PerspectiveCamera(42, el.clientWidth / el.clientHeight, 0.1, 100);
+      camera.position.set(0, 4.4, 9.2);
+      camera.lookAt(0, 0, 0);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(el.clientWidth, el.clientHeight);
+      el.insertBefore(renderer.domElement, el.firstChild);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+      const dir = new THREE.DirectionalLight(0xffffff, 0.9);
+      dir.position.set(6, 10, 7);
+      scene.add(dir);
+
+      const pivot = new THREE.Group();
+      scene.add(pivot);
+
+      const baseGeo = new THREE.CylinderGeometry(4.3, 4.5, 0.22, 48);
+      const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65, metalness: 0.25 });
+      const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+      baseMesh.position.y = -0.8;
+      pivot.add(baseMesh);
+
+      const n = groups.length;
+      const radius = n === 1 ? 0 : 2.55;
+      const clickables = [];
+      meshesByGrp = {};
+
+      groups.forEach((g, i) => {
+        const angle = (i / Math.max(1, n)) * Math.PI * 2 - Math.PI / 2;
+        const x = Math.cos(angle) * radius;
+        const z = Math.sin(angle) * radius;
+        const cnt = (d.companies || []).filter(c => Array.isArray(c.grp) && c.grp.includes(g.k)).length;
+        const h = 0.8 + Math.min(2.2, cnt * 0.16);
+        const col = new THREE.Color(g.color || '#10b981');
+
+        const mat = new THREE.MeshStandardMaterial({
+          color: col,
+          roughness: 0.35,
+          metalness: 0.2,
+          transparent: true,
+          opacity: 0.92,
+        });
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.35, h, 1.35), mat);
+        mesh.position.set(x, -0.68 + h / 2, z);
+        mesh.userData = { grpKey: g.k };
+        pivot.add(mesh);
+        clickables.push(mesh);
+        meshesByGrp[g.k] = mesh;
+      });
+
+      let dragging = false, prevX = 0, prevY = 0;
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      let downPos = { x: 0, y: 0 };
+
+      renderer.domElement.addEventListener('pointerdown', e => {
+        dragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        downPos = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        pivot.rotation.y += (e.clientX - prevX) * 0.008;
+        pivot.rotation.x = Math.max(-0.45, Math.min(0.45, pivot.rotation.x + (e.clientY - prevY) * 0.005));
+        prevX = e.clientX;
+        prevY = e.clientY;
+      });
+      window.addEventListener('pointerup', e => {
+        if (!dragging) return;
+        dragging = false;
+        if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 5) {
+          const rect = renderer.domElement.getBoundingClientRect();
+          pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(clickables);
+          if (hits.length) {
+            const gk = hits[0].object.userData.grpKey;
+            activeGrp = (activeGrp === gk) ? 'all' : gk;
+            renderHeaderAndGroups();
+            renderList();
+          }
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (!el.clientWidth || !el.clientHeight) return;
+        camera.aspect = el.clientWidth / el.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(el.clientWidth, el.clientHeight);
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    function highlight3DGroup(gk) {
+      Object.entries(meshesByGrp).forEach(([k, mesh]) => {
+        const selected = (gk === 'all' || gk === k);
+        mesh.material.opacity = selected ? 0.94 : 0.22;
+        mesh.scale.setScalar(gk === k ? 1.12 : 1.0);
+      });
+    }
+
+    document.getElementById('grpBtns').addEventListener('click', e => {
+      const btn = e.target.closest('.sys-btn[data-grp]');
+      if (!btn) return;
+      activeGrp = btn.dataset.grp;
+      renderHeaderAndGroups();
+      renderList();
+    });
+
+    document.getElementById('stockSearch').addEventListener('input', renderList);
+
+    document.getElementById('stockList').addEventListener('click', e => {
+      const row = e.target.closest('.rk-row[data-code]');
+      if (!row) return;
+      const drawer = row.nextElementSibling;
+      if (!drawer || !drawer.classList.contains('rk-drawer')) return;
+      const open = drawer.hidden;
+      drawer.hidden = !open;
+      row.setAttribute('aria-expanded', String(open));
+    });
+
+    function openStockFromHash() {
+      const m = (window.location.hash || '').match(/stock=([0-9A-Za-z_-]+)/);
+      if (!m) return;
+      const code = decodeURIComponent(m[1]);
+      const row = document.querySelector(`.rk-row[data-code="${CSS.escape(code)}"]`);
+      if (row) {
+        const drawer = row.nextElementSibling;
+        if (drawer) drawer.hidden = false;
+        row.setAttribute('aria-expanded', 'true');
+        row.classList.add('hit');
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    async function syncFromJson() {
+      try {
+        const res = await fetch(`./data/${IND_KEY}.json?v=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const latest = await res.json();
+          if (latest && Array.isArray(latest.companies)) {
+            DATA[IND_KEY] = latest;
+            renderHeaderAndGroups();
+            renderList();
+            openStockFromHash();
+          }
+        }
+      } catch (e) {}
+    }
+
+    renderHeaderAndGroups();
+    renderList();
+    init3DStage();
+    openStockFromHash();
+    window.addEventListener('hashchange', openStockFromHash);
+    syncFromJson();
+  </script>
+<!-- TECHMAP_THEME_JS_START -->
+  <script>
+    (function () {
+      var KEY = 'techmap_theme_v1';
+      function applyTheme(t) {
+        if (t !== 'dark' && t !== 'warm' && t !== 'light') t = 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        try { localStorage.setItem(KEY, t); } catch (e) {}
+        document.querySelectorAll('#themeSwitch button').forEach(function (btn) {
+          btn.classList.toggle('on', btn.getAttribute('data-theme') === t);
+        });
+        window.dispatchEvent(new CustomEvent('techmap-theme-change', { detail: { theme: t } }));
+      }
+      var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      var sw = document.getElementById('themeSwitch');
+      if (!sw) {
+        sw = document.createElement('div');
+        sw.id = 'themeSwitch';
+        sw.className = 'theme-switch floating';
+        sw.setAttribute('role', 'group');
+        sw.setAttribute('aria-label', '切換介面風格');
+        sw.innerHTML = '<button type="button" data-theme="dark">深炭</button><button type="button" data-theme="warm">暖岩</button><button type="button" data-theme="light">淺色</button>';
+        document.body.appendChild(sw);
+      }
+      sw.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-theme]');
+        if (!btn) return;
+        applyTheme(btn.getAttribute('data-theme'));
+      });
+      applyTheme(cur);
+    })();
+  </script>
+<!-- TECHMAP_THEME_JS_END -->
+</body>
+</html>

@@ -56,8 +56,36 @@ CANDIDATES_MD = ROOT_DIR / "candidates_review.md"
 LATEST_UPDATES_JSON = DATA_DIR / "latest_updates.json"
 WATCHLIST_TXT = ROOT_DIR / "my_watchlist.txt"
 WATCHLIST_JSON = DATA_DIR / "watchlist.json"
-NON_INDUSTRY_JSONS = {"latest_updates.json", "watchlist.json"}
-IND_META = {"ai": {"l": "AI 伺服器", "color": "#e65100"}, "cpo": {"l": "矽光子 / 光通訊", "color": "#c2185b"}, "bot": {"l": "人形機器人", "color": "#0052cc"}, "fab": {"l": "廠務設備", "color": "#0d9488"}, "sub": {"l": "基板材料", "color": "#d97706"}, "mem": {"l": "記憶體", "color": "#6d28d9"}, "leo": {"l": "低軌衛星", "color": "#0e6e8c"}, "osat": {"l": "封裝測試", "color": "#e11d48"}, "pas": {"l": "被動元件", "color": "#b45309"}, "thm": {"l": "散熱", "color": "#dc2626"}, "icd": {"l": "IC 設計", "color": "#4f46e5"}, "mat": {"l": "半導體材料", "color": "#059669"}, "waf": {"l": "矽晶圓", "color": "#0369a1"}, "pwr": {"l": "AI 電力重電", "color": "#ca8a04"}, "conn": {"l": "高速連接線束", "color": "#0891b2"}, "def": {"l": "無人機軍工", "color": "#3f6212"}, "edg": {"l": "邊緣AI與資安", "color": "#7c3aed"}, "ev": {"l": "電動車與自駕", "color": "#15803d"}}
+INDUSTRIES_META_JSON = DATA_DIR / "industries_meta.json"
+NON_INDUSTRY_JSONS = {"latest_updates.json", "watchlist.json", "industries_meta.json"}
+RESERVED_IND_KEYS = {"index", "watchlist", "latest_updates", "industries_meta", "data", "inbox", "new", "other"}
+DYNAMIC_IND_COLORS = [
+    "#0284c7", "#db2777", "#ea580c", "#16a34a", "#9333ea",
+    "#0f766e", "#be123c", "#b45309", "#4338ca", "#0369a1",
+    "#65a30d", "#c026d3",
+]
+MAX_AUTO_ENLIST_PER_RUN = 8
+IND_META = {
+    "ai": {"l": "AI 伺服器", "color": "#e65100"},
+    "cpo": {"l": "矽光子 / 光通訊", "color": "#c2185b"},
+    "bot": {"l": "人形機器人", "color": "#0052cc"},
+    "fab": {"l": "廠務設備", "color": "#0d9488"},
+    "sub": {"l": "基板材料", "color": "#d97706"},
+    "mem": {"l": "記憶體", "color": "#6d28d9"},
+    "leo": {"l": "低軌衛星", "color": "#0e6e8c"},
+    "osat": {"l": "封裝測試", "color": "#e11d48"},
+    "pas": {"l": "被動元件", "color": "#b45309"},
+    "thm": {"l": "散熱", "color": "#dc2626"},
+    "icd": {"l": "IC 設計", "color": "#4f46e5"},
+    "mat": {"l": "半導體材料", "color": "#059669"},
+    "waf": {"l": "矽晶圓", "color": "#0369a1"},
+    "pwr": {"l": "AI 電力重電", "color": "#ca8a04"},
+    "conn": {"l": "高速連接線束", "color": "#0891b2"},
+    "def": {"l": "無人機軍工", "color": "#3f6212"},
+    "edg": {"l": "邊緣AI與資安", "color": "#7c3aed"},
+    "ev": {"l": "電動車與自駕", "color": "#15803d"},
+    "bio": {"l": "生技醫療", "color": "#10b981"},
+}
 
 TEXT_EXTS = {".txt", ".md", ".csv"}
 PDF_EXTS = {".pdf"}
@@ -1336,11 +1364,926 @@ def apply_theme_all() -> int:
     return changed
 
 
+
+
+# ================= 動態產業管理與互動 3D 產業網頁自動生成器 =================
+
+def load_ind_meta() -> dict:
+    """合併內建 19 大產業與 data/industries_meta.json 中的自訂／自動生成產業設定。"""
+    if INDUSTRIES_META_JSON.is_file():
+        try:
+            custom = json.loads(INDUSTRIES_META_JSON.read_text(encoding="utf-8"))
+            if isinstance(custom, dict):
+                for k, v in custom.items():
+                    if isinstance(v, dict) and v.get("l"):
+                        IND_META[k] = {
+                            "l": str(v["l"]).strip(),
+                            "color": str(v.get("color") or "#0284c7").strip(),
+                        }
+        except Exception:
+            pass
+    # 同時掃描 data/*.json，若檔案內自帶 label/color 亦自動補進 IND_META
+    if DATA_DIR.is_dir():
+        for jf in sorted(DATA_DIR.glob("*.json")):
+            if jf.name in NON_INDUSTRY_JSONS:
+                continue
+            k = jf.stem
+            if k not in IND_META:
+                try:
+                    obj = json.loads(jf.read_text(encoding="utf-8"))
+                    lbl = str(obj.get("label") or obj.get("title") or k).split("：")[0].strip()[:12]
+                    clr = str(obj.get("color") or pick_next_industry_color()).strip()
+                    IND_META[k] = {"l": lbl or k, "color": clr}
+                except Exception:
+                    IND_META[k] = {"l": k, "color": pick_next_industry_color()}
+    return IND_META
+
+
+def save_ind_meta_entry(ind_key: str, label: str, color: str):
+    IND_META[ind_key] = {"l": label, "color": color}
+    custom = {}
+    if INDUSTRIES_META_JSON.is_file():
+        try:
+            custom = json.loads(INDUSTRIES_META_JSON.read_text(encoding="utf-8"))
+            if not isinstance(custom, dict):
+                custom = {}
+        except Exception:
+            custom = {}
+    custom[ind_key] = {"l": label, "color": color}
+    INDUSTRIES_META_JSON.write_text(json.dumps(custom, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def pick_next_industry_color() -> str:
+    used = {v.get("color", "").lower() for v in IND_META.values()}
+    for c in DYNAMIC_IND_COLORS:
+        if c.lower() not in used:
+            return c
+    return DYNAMIC_IND_COLORS[len(IND_META) % len(DYNAMIC_IND_COLORS)]
+
+
+def sanitize_industry_key(raw_key: str, label: str = "") -> str:
+    k = re.sub(r"[^a-z0-9]+", "", str(raw_key or "").lower())[:8]
+    if len(k) < 2 or k in RESERVED_IND_KEYS:
+        h = hashlib.md5((label or raw_key or "ind").encode("utf-8")).hexdigest()[:4]
+        k = f"ind{h}"
+    return k
+
+
+def format_existing_industries_guide(jsons: dict) -> str:
+    load_ind_meta()
+    lines = []
+    for k in jsons.keys():
+        meta = IND_META.get(k, {"l": k})
+        lines.append(f"- {k}：{meta['l']}")
+    return "\n".join(lines)
+
+
+def generate_industry_html(ind_key: str, data_obj: dict) -> Path:
+    """為生技醫療（bio）及任何自動生成的新產業建立完整互動 3D 結構＋3 欄深度法說卡＋三模式低眩光主題網頁。"""
+    load_ind_meta()
+    meta = IND_META.get(ind_key, {"l": data_obj.get("label") or ind_key, "color": data_obj.get("color") or "#0284c7"})
+    accent = str(data_obj.get("color") or meta.get("color") or "#0284c7").strip()
+    label = str(data_obj.get("label") or meta.get("l") or ind_key).strip()
+    title_txt = str(data_obj.get("title") or f"{label}：產業結構與台股受惠指標").strip()
+    eyebrow_txt = str(data_obj.get("eyebrow") or f"2026–2028 {label}產業追蹤").strip()
+    data_json_str = json.dumps(data_obj, ensure_ascii=False)
+
+    html_content = f"""<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{label}｜{title_txt}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <style>
+    :root {{
+      --bg-body: #f4f4f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #ebebea;
+      --ink-1: #141518;
+      --ink-2: #4b4f58;
+      --ink-3: #838894;
+      --line: rgba(20, 21, 24, 0.08);
+      --line-strong: rgba(20, 21, 24, 0.16);
+      --accent: {accent};
+      --accent-soft: color-mix(in srgb, {accent} 12%, transparent);
+      --shadow-card: 0 12px 36px -10px rgba(20, 21, 24, 0.06), 0 2px 6px -1px rgba(20, 21, 24, 0.04);
+      --sans: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --serif: "Noto Serif TC", Georgia, serif;
+    }}
+    * {{ box-sizing: border-box; }}
+    [hidden] {{ display: none !important; }}
+    body {{
+      margin: 0;
+      background: var(--bg-body);
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }}
+    .topbar {{
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(244, 244, 242, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }}
+    .topbar-inner {{
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }}
+    .brand {{
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15.5px;
+      color: var(--ink-1);
+      text-decoration: none;
+    }}
+    .brand-dot {{
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }}
+    .back-link {{
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-1);
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 6px 14px;
+      transition: all 0.16s;
+    }}
+    .back-link:hover {{ border-color: var(--accent); }}
+    .container {{
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 80px;
+    }}
+    .hero {{
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }}
+    .eyebrow {{
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }}
+    h1 {{
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: clamp(26px, 3.6vw, 40px);
+      line-height: 1.2;
+      margin: 0 0 8px;
+    }}
+    .hero p {{
+      margin: 0;
+      color: var(--ink-2);
+      max-width: 740px;
+      font-size: 15px;
+    }}
+    .kpi-row {{
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }}
+    .kpi-box {{
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 11px 16px;
+      box-shadow: var(--shadow-card);
+    }}
+    .kpi-box small {{ display: block; font-size: 11.5px; color: var(--ink-3); font-weight: 600; }}
+    .kpi-box b {{ font-family: var(--serif); font-size: 18px; font-weight: 900; color: var(--ink-1); }}
+
+    .stage-card {{
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 24px;
+      overflow: hidden;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-card);
+    }}
+    .stage-canvas {{
+      width: 100%;
+      height: 310px;
+      position: relative;
+      cursor: grab;
+    }}
+    .stage-canvas:active {{ cursor: grabbing; }}
+    .stage-hint {{
+      position: absolute;
+      left: 14px;
+      bottom: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-2);
+      background: var(--topbar-bg, rgba(15, 19, 26, 0.72));
+      backdrop-filter: blur(8px);
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      pointer-events: none;
+    }}
+    .stage-bar {{
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-surface);
+    }}
+    .grp-btns {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }}
+    .sys-btn {{
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s;
+    }}
+    .sys-btn i {{ width: 8px; height: 8px; border-radius: 50%; display: inline-block; }}
+    .sys-btn.on {{
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }}
+    .grp-desc {{
+      font-size: 13px;
+      color: var(--ink-2);
+    }}
+
+    .panel {{
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 24px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }}
+    .panel-head {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }}
+    .panel-head h2 {{
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 900;
+      margin: 0;
+    }}
+    .search-input {{
+      width: 340px;
+      max-width: 100%;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      color: var(--ink-1);
+      outline: none;
+    }}
+    .rk-row {{
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      padding: 12px 8px;
+      display: grid;
+      grid-template-columns: 32px minmax(220px, 310px) 1fr 84px;
+      gap: 12px;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--sans);
+      color: var(--ink-1);
+      transition: background-color 0.15s;
+    }}
+    .rk-row:hover {{ background: var(--bg-body); border-radius: 10px; }}
+    .rk-row.hit {{ background: var(--accent-soft); border-radius: 10px; }}
+    .rk-no {{ font-family: var(--serif); font-weight: 700; color: var(--ink-3); text-align: right; font-size: 14px; }}
+    .rk-name {{ font-weight: 800; font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }}
+    .rk-name small {{ font-weight: 500; color: var(--ink-3); font-size: 13px; }}
+    .tag-pill {{
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }}
+    .tag-detail {{
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }}
+    .rk-bar {{
+      position: relative;
+      height: 12px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }}
+    .rk-fill {{
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 68%, #ffffff));
+    }}
+    .rk-pct {{
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 15px;
+      text-align: right;
+      color: var(--ink-1);
+    }}
+    .rk-drawer {{
+      background: var(--bg-body);
+      border-bottom: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin: 4px 0 10px;
+    }}
+    .drawer-head {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }}
+    .drawer-head b {{ font-family: var(--serif); font-size: 21px; color: var(--accent); }}
+    .vz-grid {{
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 14px;
+    }}
+    .vz-col {{
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }}
+    .vz-col h4 {{
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }}
+    .vz-tiles {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }}
+    .vz-tile {{ background: var(--bg-body); border-radius: 10px; padding: 9px 11px; }}
+    .vz-tile small {{ display: block; font-size: 11.5px; color: var(--ink-3); }}
+    .vz-tile b {{ display: block; font-family: var(--serif); font-size: 16px; color: var(--ink-1); margin: 2px 0; }}
+    .vz-tile span {{ display: block; font-size: 11.8px; color: var(--ink-2); line-height: 1.4; }}
+    .vz-summary {{
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.6;
+      padding: 9px 12px;
+      background: var(--bg-body);
+      border-radius: 10px;
+      border-left: 3px solid var(--accent);
+    }}
+    .vz-mixbar {{ display: flex; height: 11px; border-radius: 999px; overflow: hidden; background: var(--bg-subtle); }}
+    .vz-mixleg {{ list-style: none; margin: 7px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; }}
+    .vz-mixleg li {{ display: flex; justify-content: space-between; gap: 8px; color: var(--ink-2); }}
+    .vz-mixleg i {{ display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }}
+    .vz-ul {{ list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 13px; color: var(--ink-2); }}
+    .vz-ul li {{ position: relative; padding-left: 13px; line-height: 1.55; }}
+    .vz-ul li::before {{ content: "•"; position: absolute; left: 0; color: var(--accent); font-weight: 900; }}
+    .vz-ul strong {{ color: var(--ink-1); }}
+    .tag-upd {{
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid rgba(3, 105, 161, 0.22);
+    }}
+    .updates-box {{
+      margin-top: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }}
+    .updates-box h4 {{ margin: 0 0 10px; font-size: 13px; font-weight: 800; color: var(--ink-1); }}
+    .updates-list {{ list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }}
+    .upd-item {{
+      background: var(--bg-body);
+      border-radius: 10px;
+      padding: 10px 12px;
+      border-left: 3px solid #94a3b8;
+    }}
+    .upd-item.tier-official {{ border-left-color: #0d9488; }}
+    .upd-item.tier-broker {{ border-left-color: #2563eb; }}
+    .upd-item.tier-rumor {{ border-left-color: #d97706; }}
+    .upd-meta {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 11.5px; }}
+    .upd-date {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; color: var(--ink-2); }}
+    .upd-src {{ font-weight: 800; padding: 1px 7px; border-radius: 999px; font-size: 11px; }}
+    .upd-src.tier-official {{ background: #ccfbf1; color: #0f766e; }}
+    .upd-src.tier-broker {{ background: #dbeafe; color: #1d4ed8; }}
+    .upd-src.tier-rumor {{ background: #fef3c7; color: #b45309; }}
+    .upd-by {{ font-weight: 800; padding: 1px 8px; border-radius: 999px; font-size: 11px; background: #ede9fe; color: #6d28d9; border: 1px solid rgba(109, 40, 217, 0.18); }}
+    .upd-sent {{ font-weight: 700; padding: 1px 6px; border-radius: 6px; font-size: 11px; background: #f1f5f9; color: #475569; }}
+    .upd-sent.pos {{ background: #dcfce7; color: #15803d; }}
+    .upd-sent.neg {{ background: #fee2e2; color: #b91c1c; }}
+    .upd-title {{ font-size: 13.5px; font-weight: 800; color: var(--ink-1); margin-bottom: 3px; }}
+    .upd-body {{ font-size: 12.8px; color: var(--ink-2); line-height: 1.55; margin: 0; }}
+    .risk-box {{
+      margin-top: 4px;
+      background: #fff5f5;
+      border: 1px solid rgba(190, 18, 60, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }}
+    .risk-box h5 {{ margin: 0 0 6px; font-size: 12px; font-weight: 800; color: #be123c; }}
+    .risk-ul {{ list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 12.5px; color: #7f1d1d; }}
+    .risk-ul li {{ position: relative; padding-left: 12px; line-height: 1.5; }}
+    .risk-ul li::before {{ content: "!"; position: absolute; left: 0; font-weight: 900; color: #be123c; }}
+    .xp {{
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink-1);
+    }}
+    .xp i {{ width: 7px; height: 7px; border-radius: 50%; display: inline-block; }}
+    @media (max-width: 980px) {{
+      .vz-grid {{ grid-template-columns: 1fr; }}
+      .rk-row {{ grid-template-columns: 26px 1fr 70px; }}
+      .rk-bar {{ display: none; }}
+    }}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <a class="back-link" href="index.html">← 回總覽首頁</a>
+        <a class="brand" href="{ind_key}.html">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>{label}｜互動 3D 結構與台股純度</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow" id="heroEyebrow">{eyebrow_txt}</div>
+        <h1 id="heroTitle">{title_txt}</h1>
+        <p id="heroDesc"></p>
+      </div>
+      <div class="kpi-row" id="kpiRow"></div>
+    </section>
+
+    <section class="stage-card">
+      <div class="stage-canvas" id="stage">
+        <div class="stage-hint">拖曳旋轉 3D 產業架構・點擊次族群模組篩選受惠台股</div>
+      </div>
+      <div class="stage-bar">
+        <div class="grp-btns" id="grpBtns"></div>
+        <div class="grp-desc" id="grpDesc"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 id="listHeading">台股純度排行與深度法說研究卡</h2>
+        <input type="search" id="stockSearch" class="search-input" placeholder="搜尋代號、名稱、產品、客戶或券商報告...">
+      </div>
+      <div id="stockList"></div>
+    </section>
+  </main>
+
+  <script>
+    const IND_KEY = {json.dumps(ind_key, ensure_ascii=False)};
+    const DATA = {{ {ind_key}: {data_json_str} }};
+    const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const PALETTE = ['{accent}', '#0284c7', '#f59e0b', '#8b5cf6', '#94a3b8'];
+
+    let activeGrp = 'all';
+    let sceneObj = null;
+    let meshesByGrp = {{}};
+
+    function getDataObj() {{
+      return DATA[IND_KEY] || {{ companies: [], groups: [], kpis: [] }};
+    }}
+
+    function renderHeaderAndGroups() {{
+      const d = getDataObj();
+      document.getElementById('heroEyebrow').textContent = d.eyebrow || '';
+      document.getElementById('heroTitle').textContent = d.title || '';
+      document.getElementById('heroDesc').textContent = d.desc || '';
+      document.getElementById('kpiRow').innerHTML = (d.kpis || []).map(k =>
+        `<div class="kpi-box"><small>${{esc(k.label)}}</small><b>${{esc(k.val)}}</b></div>`
+      ).join('');
+
+      const groups = Array.isArray(d.groups) && d.groups.length
+        ? d.groups
+        : [{{ k: 'core', l: '核心受惠族群', color: '{accent}', desc: '本產業核心台股標的' }}];
+
+      const btns = [
+        `<button type="button" class="sys-btn ${{activeGrp === 'all' ? 'on' : ''}}" data-grp="all">全部標的 (${{(d.companies || []).length}})</button>`
+      ].concat(groups.map(g => {{
+        const cnt = (d.companies || []).filter(c => Array.isArray(c.grp) && c.grp.includes(g.k)).length;
+        return `<button type="button" class="sys-btn ${{activeGrp === g.k ? 'on' : ''}}" data-grp="${{esc(g.k)}}"><i style="background:${{g.color || '{accent}'}}"></i>${{esc(g.l)}} (${{cnt}})</button>`;
+      }}));
+      document.getElementById('grpBtns').innerHTML = btns.join('');
+      const hitG = groups.find(g => g.k === activeGrp);
+      document.getElementById('grpDesc').textContent = hitG ? (hitG.desc || '') : `共收錄 ${{(d.companies || []).length}} 檔台股，點擊任一列展開 3 欄深度研究卡`;
+      highlight3DGroup(activeGrp);
+    }}
+
+    function renderList() {{
+      const d = getDataObj();
+      const q = (document.getElementById('stockSearch').value || '').trim().toLowerCase();
+      const groups = Array.isArray(d.groups) ? d.groups : [];
+      const grpNameMap = Object.fromEntries(groups.map(g => [g.k, g.l]));
+
+      let list = [...(d.companies || [])].sort((a, b) => (Number(b.p) || 0) - (Number(a.p) || 0));
+      if (activeGrp !== 'all') {{
+        list = list.filter(c => Array.isArray(c.grp) && c.grp.includes(activeGrp));
+      }}
+      if (q) {{
+        list = list.filter(c =>
+          (c.c && String(c.c).toLowerCase().includes(q)) ||
+          (c.n && String(c.n).toLowerCase().includes(q)) ||
+          (c.d && String(c.d).toLowerCase().includes(q)) ||
+          (c.cu && String(c.cu).toLowerCase().includes(q)) ||
+          (Array.isArray(c.updates) && c.updates.some(u => ((u.title || '') + (u.summary || '') + (u.by || '')).toLowerCase().includes(q)))
+        );
+      }}
+
+      document.getElementById('listHeading').textContent = `台股純度排行與深度研究卡（顯示 ${{list.length}} 檔）`;
+      const container = document.getElementById('stockList');
+      if (!list.length) {{
+        container.innerHTML = '<div style="padding:20px;color:var(--ink-3);text-align:center;">查無符合條件之個股</div>';
+        return;
+      }}
+
+      container.innerHTML = list.map((c, idx) => {{
+        const grpBadges = (c.grp || []).map(gk => `<span class="tag-pill">${{esc(grpNameMap[gk] || gk)}}</span>`).join('');
+        const xrefArr = Array.isArray(c.xref) ? c.xref : [];
+        const xrefBadge = xrefArr.length > 1 ? `<span class="tag-detail">跨 ${{xrefArr.length}} 產業</span>` : '';
+        const updArr = Array.isArray(c.updates) ? c.updates : [];
+        const updBadge = updArr.length ? `<span class="tag-upd">動態 ${{updArr.length}}</span>` : '';
+        const mixArr = Array.isArray(c.mix) ? c.mix : [];
+        const mixSum = mixArr.reduce((acc, m) => acc + (Number(m[1]) || 0), 0) || 1;
+        const tilesArr = Array.isArray(c.tiles) ? c.tiles : [];
+        const nextArr = Array.isArray(c.next) ? c.next : [];
+        const riskArr = Array.isArray(c.risk) ? c.risk : [];
+
+        const riskHtml = riskArr.length ? `
+          <div class="risk-box">
+            <h5>潛在風險與檢驗點</h5>
+            <ul class="risk-ul">${{riskArr.map(r => `<li>${{esc(r)}}</li>`).join('')}}</ul>
+          </div>
+        ` : '';
+
+        const updatesHtml = updArr.length ? `
+          <div class="updates-box">
+            <h4>最新情報與群組動態追蹤 <small style="font-weight:600;color:var(--ink-3);">（共 ${{updArr.length}} 筆・依時間由新到舊）</small></h4>
+            <ul class="updates-list">
+              ${{updArr.map(u => {{
+                const tCls = u.src === '法說／財報' ? 'tier-official' : (u.src === '券商報告' ? 'tier-broker' : 'tier-rumor');
+                const sCls = u.sent === '正向' ? 'pos' : (u.sent === '留意風險' ? 'neg' : '');
+                return `
+                  <li class="upd-item ${{tCls}}">
+                    <div class="upd-meta">
+                      <span class="upd-date">${{esc(u.date || '')}}</span>
+                      <span class="upd-src ${{tCls}}">${{esc(u.src || '市場／群組傳聞')}}</span>
+                      ${{u.by ? `<span class="upd-by">${{esc(u.by)}}</span>` : ''}}
+                      ${{u.sent ? `<span class="upd-sent ${{sCls}}">${{esc(u.sent)}}</span>` : ''}}
+                    </div>
+                    <div class="upd-title">${{esc(u.title || '')}}</div>
+                    <p class="upd-body">${{esc(u.summary || '')}}</p>
+                  </li>
+                `;
+              }}).join('')}}
+            </ul>
+          </div>
+        ` : '';
+
+        return `
+          <button type="button" class="rk-row" data-code="${{esc(c.c)}}" aria-expanded="false">
+            <span class="rk-no">${{idx + 1}}</span>
+            <span class="rk-name">
+              <span>${{esc(c.n)}}</span>
+              <small>${{esc(c.c)}}・${{esc(c.m || '台股')}}</small>
+              ${{grpBadges}}
+              ${{xrefBadge}}
+              ${{updBadge}}
+            </span>
+            <span class="rk-bar"><span class="rk-fill" style="display:block;width:${{Math.min(100, Math.max(4, Number(c.p) || 0))}}%"></span></span>
+            <span class="rk-pct">${{c.p}}%</span>
+          </button>
+          <div class="rk-drawer" hidden>
+            <div class="drawer-head">
+              <b>${{c.p}}%</b>
+              <span>${{esc(c.per || '')}}</span>
+              ${{xrefArr.length ? xrefArr.map(xr => `<a class="xp" href="${{xr.k}}.html#stock=${{encodeURIComponent(c.c)}}"><i style="background:${{xr.color}}"></i>${{esc(xr.l)}} ${{xr.p}}% ↗</a>`).join('') : ''}}
+            </div>
+            <div class="vz-grid">
+              <div class="vz-col">
+                <h4>產品定位、護城河與全球產能</h4>
+                <ul class="vz-ul">
+                  <li><strong>關鍵產品與規格：</strong>${{esc(c.d || '—')}}</li>
+                  <li><strong>核心客戶群：</strong>${{esc(c.cu || '—')}}</li>
+                  ${{c.moat ? `<li><strong>技術護城河：</strong>${{esc(c.moat)}}</li>` : ''}}
+                  ${{c.cap ? `<li><strong>產能與營運基地：</strong>${{esc(c.cap)}}</li>` : ''}}
+                </ul>
+              </div>
+              <div class="vz-col">
+                <h4>最新法說深度解析與營收結構</h4>
+                ${{tilesArr.length ? `
+                  <div class="vz-tiles">
+                    ${{tilesArr.map(tl => `<div class="vz-tile"><small>${{esc(tl.l)}}</small><b>${{esc(tl.v)}}</b><span>${{esc(tl.s)}}</span></div>`).join('')}}
+                  </div>
+                ` : ''}}
+                ${{c.w ? `<p class="vz-summary"><strong>研究重點：</strong>${{esc(c.w)}}</p>` : ''}}
+                ${{mixArr.length ? `
+                  <div>
+                    <div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:5px;">合併營收／業務組合（%）</div>
+                    <div class="vz-mixbar">
+                      ${{mixArr.map((m, mi) => `<i style="display:block;height:100%;width:${{((Number(m[1]) || 0) / mixSum * 100).toFixed(1)}}%;background:${{PALETTE[mi % PALETTE.length]}}"></i>`).join('')}}
+                    </div>
+                    <ul class="vz-mixleg">
+                      ${{mixArr.map((m, mi) => `<li><span><i style="background:${{PALETTE[mi % PALETTE.length]}}"></i>${{esc(m[0])}}</span><b>${{m[1]}}%</b></li>`).join('')}}
+                    </ul>
+                  </div>
+                ` : ''}}
+              </div>
+              <div class="vz-col">
+                <h4>2027–2028 催化劑與風險檢驗</h4>
+                <ul class="vz-ul">
+                  ${{nextArr.map(nx => `<li>${{esc(nx)}}</li>`).join('')}}
+                </ul>
+                ${{riskHtml}}
+              </div>
+            </div>
+            ${{updatesHtml}}
+          </div>
+        `;
+      }}).join('');
+    }}
+
+    function init3DStage() {{
+      const el = document.getElementById('stage');
+      if (!el || typeof THREE === 'undefined') return;
+      const d = getDataObj();
+      const groups = Array.isArray(d.groups) && d.groups.length
+        ? d.groups
+        : [{{ k: 'core', l: '核心族群', color: '{accent}' }}];
+
+      const scene = new THREE.Scene();
+      sceneObj = scene;
+      scene.background = new THREE.Color(window.__tmStageHex ? window.__tmStageHex(0xf4f4f2) : 0x111722);
+      window.addEventListener('techmap-theme-change', () => {{
+        if (scene.background && window.__tmStageHex) scene.background.setHex(window.__tmStageHex(0xf4f4f2));
+      }});
+
+      const camera = new THREE.PerspectiveCamera(42, el.clientWidth / el.clientHeight, 0.1, 100);
+      camera.position.set(0, 4.4, 9.2);
+      camera.lookAt(0, 0, 0);
+
+      const renderer = new THREE.WebGLRenderer({{ antialias: true }});
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(el.clientWidth, el.clientHeight);
+      el.insertBefore(renderer.domElement, el.firstChild);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+      const dir = new THREE.DirectionalLight(0xffffff, 0.9);
+      dir.position.set(6, 10, 7);
+      scene.add(dir);
+
+      const pivot = new THREE.Group();
+      scene.add(pivot);
+
+      const baseGeo = new THREE.CylinderGeometry(4.3, 4.5, 0.22, 48);
+      const baseMat = new THREE.MeshStandardMaterial({{ color: 0x1e293b, roughness: 0.65, metalness: 0.25 }});
+      const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+      baseMesh.position.y = -0.8;
+      pivot.add(baseMesh);
+
+      const n = groups.length;
+      const radius = n === 1 ? 0 : 2.55;
+      const clickables = [];
+      meshesByGrp = {{}};
+
+      groups.forEach((g, i) => {{
+        const angle = (i / Math.max(1, n)) * Math.PI * 2 - Math.PI / 2;
+        const x = Math.cos(angle) * radius;
+        const z = Math.sin(angle) * radius;
+        const cnt = (d.companies || []).filter(c => Array.isArray(c.grp) && c.grp.includes(g.k)).length;
+        const h = 0.8 + Math.min(2.2, cnt * 0.16);
+        const col = new THREE.Color(g.color || '{accent}');
+
+        const mat = new THREE.MeshStandardMaterial({{
+          color: col,
+          roughness: 0.35,
+          metalness: 0.2,
+          transparent: true,
+          opacity: 0.92,
+        }});
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.35, h, 1.35), mat);
+        mesh.position.set(x, -0.68 + h / 2, z);
+        mesh.userData = {{ grpKey: g.k }};
+        pivot.add(mesh);
+        clickables.push(mesh);
+        meshesByGrp[g.k] = mesh;
+      }});
+
+      let dragging = false, prevX = 0, prevY = 0;
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      let downPos = {{ x: 0, y: 0 }};
+
+      renderer.domElement.addEventListener('pointerdown', e => {{
+        dragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        downPos = {{ x: e.clientX, y: e.clientY }};
+      }});
+      window.addEventListener('pointermove', e => {{
+        if (!dragging) return;
+        pivot.rotation.y += (e.clientX - prevX) * 0.008;
+        pivot.rotation.x = Math.max(-0.45, Math.min(0.45, pivot.rotation.x + (e.clientY - prevY) * 0.005));
+        prevX = e.clientX;
+        prevY = e.clientY;
+      }});
+      window.addEventListener('pointerup', e => {{
+        if (!dragging) return;
+        dragging = false;
+        if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 5) {{
+          const rect = renderer.domElement.getBoundingClientRect();
+          pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(clickables);
+          if (hits.length) {{
+            const gk = hits[0].object.userData.grpKey;
+            activeGrp = (activeGrp === gk) ? 'all' : gk;
+            renderHeaderAndGroups();
+            renderList();
+          }}
+        }}
+      }});
+
+      window.addEventListener('resize', () => {{
+        if (!el.clientWidth || !el.clientHeight) return;
+        camera.aspect = el.clientWidth / el.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(el.clientWidth, el.clientHeight);
+      }});
+
+      function animate() {{
+        requestAnimationFrame(animate);
+        renderer.render(scene, camera);
+      }}
+      animate();
+    }}
+
+    function highlight3DGroup(gk) {{
+      Object.entries(meshesByGrp).forEach(([k, mesh]) => {{
+        const selected = (gk === 'all' || gk === k);
+        mesh.material.opacity = selected ? 0.94 : 0.22;
+        mesh.scale.setScalar(gk === k ? 1.12 : 1.0);
+      }});
+    }}
+
+    document.getElementById('grpBtns').addEventListener('click', e => {{
+      const btn = e.target.closest('.sys-btn[data-grp]');
+      if (!btn) return;
+      activeGrp = btn.dataset.grp;
+      renderHeaderAndGroups();
+      renderList();
+    }});
+
+    document.getElementById('stockSearch').addEventListener('input', renderList);
+
+    document.getElementById('stockList').addEventListener('click', e => {{
+      const row = e.target.closest('.rk-row[data-code]');
+      if (!row) return;
+      const drawer = row.nextElementSibling;
+      if (!drawer || !drawer.classList.contains('rk-drawer')) return;
+      const open = drawer.hidden;
+      drawer.hidden = !open;
+      row.setAttribute('aria-expanded', String(open));
+    }});
+
+    function openStockFromHash() {{
+      const m = (window.location.hash || '').match(/stock=([0-9A-Za-z_-]+)/);
+      if (!m) return;
+      const code = decodeURIComponent(m[1]);
+      const row = document.querySelector(`.rk-row[data-code="${{CSS.escape(code)}}"]`);
+      if (row) {{
+        const drawer = row.nextElementSibling;
+        if (drawer) drawer.hidden = false;
+        row.setAttribute('aria-expanded', 'true');
+        row.classList.add('hit');
+        row.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+      }}
+    }}
+
+    async function syncFromJson() {{
+      try {{
+        const res = await fetch(`./data/${{IND_KEY}}.json?v=${{Date.now()}}`, {{ cache: 'no-store' }});
+        if (res.ok) {{
+          const latest = await res.json();
+          if (latest && Array.isArray(latest.companies)) {{
+            DATA[IND_KEY] = latest;
+            renderHeaderAndGroups();
+            renderList();
+            openStockFromHash();
+          }}
+        }}
+      }} catch (e) {{}}
+    }}
+
+    renderHeaderAndGroups();
+    renderList();
+    init3DStage();
+    openStockFromHash();
+    window.addEventListener('hashchange', openStockFromHash);
+    syncFromJson();
+  </script>
+</body>
+</html>
+"""
+    out_path = ROOT_DIR / f"{ind_key}.html"
+    out_path.write_text(html_content, encoding="utf-8")
+    apply_theme_to_html(out_path)
+    return out_path
+
+
 def embed_json_into_html(ind_key: str, data_obj: dict) -> bool:
     """把更新後的 data/{ind_key}.json 同步回寫到 {ind_key}.html 內的 const DATA 區塊。"""
     hf = ROOT_DIR / f"{ind_key}.html"
     if not hf.is_file():
-        return False
+        generate_industry_html(ind_key, data_obj)
+        return True
     upgrade_html_template(hf)
     htxt = hf.read_text(encoding="utf-8")
     pat = re.compile(rf"(const DATA = \{{\s*{re.escape(ind_key)}:\s*)(\{{.*?\}})(\s*\}};)", re.DOTALL)
@@ -1353,8 +2296,44 @@ def embed_json_into_html(ind_key: str, data_obj: dict) -> bool:
     hf.write_text(new_htxt, encoding="utf-8")
     return True
 
+def _build_index_industries_array(jsons: dict) -> list[dict]:
+    """依目前 data/*.json 動態重建首頁 index.html 的 INDUSTRIES 清單（支援 19+ 大產業與動態生成新產業）。"""
+    load_ind_meta()
+    # 優先保留內建順序，再接續新生成的產業
+    ordered_keys = [k for k in IND_META.keys() if k in jsons] + [k for k in sorted(jsons.keys()) if k not in IND_META]
+    arr = []
+    for ind_key in ordered_keys:
+        obj = jsons[ind_key]
+        meta = IND_META.get(ind_key, {"l": obj.get("label") or ind_key, "color": obj.get("color") or "#0284c7"})
+        comps = sorted(obj.get("companies", []), key=lambda x: float(x.get("p") or 0), reverse=True)
+        kpis_raw = obj.get("kpis") if isinstance(obj.get("kpis"), list) else []
+        kpis = [{"label": str(kp.get("label", "")), "val": str(kp.get("val", ""))} for kp in kpis_raw[:2]]
+        if len(kpis) < 2:
+            kpis = [
+                {"label": "收錄核心台股", "val": f"{len(comps)} 檔"},
+                {"label": "產業更新模式", "val": "AI 自動追蹤"},
+            ]
+        arr.append({
+            "key": ind_key,
+            "label": str(obj.get("label") or meta["l"]),
+            "color": str(obj.get("color") or meta["color"]),
+            "eyebrow": str(obj.get("eyebrow") or f"2026–2028 {meta['l']}產業追蹤"),
+            "title": str(obj.get("title") or f"{meta['l']}：產業結構與台股指標"),
+            "desc": str(obj.get("desc") or f"彙整 {meta['l']} 產業核心受惠台股、最新法說重點與報告追蹤。"),
+            "kpis": kpis,
+            "count": len(comps),
+            "top": [{"c": str(x["c"]), "n": str(x["n"]), "p": x.get("p", 0)} for x in comps[:4]],
+            "all_stocks": [
+                {"c": str(x["c"]), "n": str(x["n"]), "p": x.get("p", 0), "d": str(x.get("d", "")), "cu": str(x.get("cu", ""))}
+                for x in comps
+            ],
+        })
+    return arr
+
+
 def sync_index_html(jsons: dict, watchlist_obj: dict = None) -> int:
-    """從全部 18 份產業 JSON 彙整所有個股 updates，同步寫入 data/latest_updates.json 與 index.html 今日更新看板。"""
+    """從全部產業 JSON 彙整所有個股 updates 與產業總覽，同步寫入 data/latest_updates.json 與 index.html。"""
+    load_ind_meta()
     merged = {}
     for ind_key, obj in jsons.items():
         meta = IND_META.get(ind_key, {"l": ind_key, "color": "#475569"})
@@ -1450,6 +2429,19 @@ def sync_index_html(jsons: dict, watchlist_obj: dict = None) -> int:
         if pat_ts.search(htxt):
             ts_json = json.dumps(sync_ts, ensure_ascii=False)
             htxt = pat_ts.sub(lambda m: m.group(1) + ts_json + m.group(3), htxt, count=1)
+
+        # 動態更新 index.html 內的 const INDUSTRIES 陣列與產業數量標題（支援新增生技醫療與自動生成新分類）
+        ind_arr = _build_index_industries_array(jsons)
+        n_ind = len(ind_arr)
+        pat_inds = re.compile(r"(const INDUSTRIES = )(\[\{.*?\}\])(;)", re.DOTALL)
+        if pat_inds.search(htxt) and ind_arr:
+            inds_json = json.dumps(ind_arr, ensure_ascii=False)
+            htxt = pat_inds.sub(lambda m: m.group(1) + inds_json + m.group(3), htxt, count=1)
+        htxt = re.sub(r'(<b id="statInd">)\d+\s*大產業(</b>)', rf'\g<1>{n_ind} 大產業\g<2>', htxt)
+        htxt = re.sub(r'(<h1>)\d+\s*大(?:科技)?產業 3D 結構與台股純度(</h1>)', rf'\g<1>{n_ind} 大產業 3D 結構與台股純度\g<2>', htxt)
+        htxt = re.sub(r'(硬體結構與台股供應鏈｜)\d+\s*大產業獨立站', rf'\g<1>{n_ind} 大產業獨立站', htxt)
+        htxt = re.sub(r'(<title>硬體結構與台股供應鏈｜)\d+\s*大(?:科技)?產業總覽與跨產業重疊矩陣(</title>)', rf'\g<1>{n_ind} 大產業總覽與跨產業重疊矩陣\g<2>', htxt)
+
         idx_path.write_text(htxt, encoding="utf-8")
 
     return len(feed)
@@ -1678,6 +2670,14 @@ WATCHLIST_CARD_SCHEMA = {
         },
         "next": {"type": "ARRAY", "items": {"type": "STRING"}},
         "risk": {"type": "ARRAY", "items": {"type": "STRING"}},
+        "assigned_industry": {"type": "STRING", "description": "若符合現有產業清單，填其英文代碼（如 ai, bio, ev）；若皆不適合則填 NEW"},
+        "new_industry_key": {"type": "STRING", "description": "僅當 assigned_industry 為 NEW 時填寫 2～6 碼小寫英文代碼（如 ship, fin, aero, stl, chem, food, ret）"},
+        "new_industry_label": {"type": "STRING", "description": "僅當 assigned_industry 為 NEW 時填寫 4～8 字繁中產業名稱（如 航運海運、金融金控、觀光餐飲）"},
+        "new_industry_eyebrow": {"type": "STRING", "description": "新產業簡短副標（如 2026–2028 全球運價與船隊週期）"},
+        "new_industry_title": {"type": "STRING", "description": "新產業主標題（如 航運海運：遠洋貨櫃、散裝與航空物流）"},
+        "new_industry_desc": {"type": "STRING", "description": "新產業 40～90 字繁中簡介"},
+        "group_key": {"type": "STRING", "description": "該股在所屬產業中的次族群英文代碼（如 drug, cell, core）"},
+        "group_label": {"type": "STRING", "description": "該股次族群 4～8 字繁中名稱"},
     },
     "required": ["n", "m", "theme", "p", "per", "d", "cu", "moat", "cap", "tiles", "w", "mix", "next", "risk"],
 }
@@ -1761,6 +2761,16 @@ def _normalize_researched_card(code: str, raw: dict, official_name: str, officia
         "updates": list(existing_updates or []),
         "source": "ai_researched",
         "researched_at": today_str,
+        "_classify": {
+            "assigned_industry": str(raw.get("assigned_industry") or "").strip().lower(),
+            "new_industry_key": str(raw.get("new_industry_key") or "").strip().lower(),
+            "new_industry_label": str(raw.get("new_industry_label") or "").strip(),
+            "new_industry_eyebrow": str(raw.get("new_industry_eyebrow") or "").strip(),
+            "new_industry_title": str(raw.get("new_industry_title") or "").strip(),
+            "new_industry_desc": str(raw.get("new_industry_desc") or "").strip(),
+            "group_key": str(raw.get("group_key") or "core").strip().lower(),
+            "group_label": str(raw.get("group_label") or "核心受惠股").strip(),
+        },
     }
 
 
@@ -1888,7 +2898,8 @@ def fetch_free_live_stock_context(code: str, official_name: str, official_mkt: s
 
 
 def research_stock_with_gemini(client, model_name: str, code: str, official_name: str, official_mkt: str,
-                               today_str: str, existing_updates: list = None) -> dict:
+                               today_str: str, existing_updates: list = None,
+                               extra_context: str = "", available_industries_text: str = "") -> dict:
     """結合免費官方公開數據＋即時新聞 RSS 與 Gemini API 結構化輸出，為清單外自選股建立完整 3 欄研究卡（100% 相容免費方案）。"""
     from google.genai import types
 
@@ -1898,6 +2909,17 @@ def research_stock_with_gemini(client, model_name: str, code: str, official_name
         print(f"    已透過免費公開來源抓到即時基本面／新聞資料（{len(live_ctx):,} 字），交由 Gemini 深度整理...")
     else:
         print("    （公開即時新聞無回傳，將以 Gemini 模型知識整理最新基本面）")
+
+    extra_block = f"\n【剛收到的最新研究報告／群組情報素材（務必吸收整合）】\n{extra_context}\n" if extra_context else ""
+    ind_block = ""
+    if available_industries_text:
+        ind_block = (
+            "\n【請同時判定產業歸屬】\n"
+            "以下是網站現有的產業分類清單：\n"
+            f"{available_industries_text}\n"
+            "- 若該公司明確屬於上述任一現有產業（例如生技新藥/醫材→bio、AI/伺服器→ai、電動車→ev 等），請在 assigned_industry 填入對應英文代碼（如 bio），並填寫該產業內合適的 group_key / group_label。\n"
+            "- 若該公司屬於完全不同的產業（如航運、金融、鋼鐵、食品、零售、觀光、營建、塑化、紡織等），請將 assigned_industry 填為 \"NEW\"，並提供 new_industry_key（2～6 碼小寫英文如 ship / fin / stl / food / ret / prop）、new_industry_label（4～8 字繁中產業名）、new_industry_eyebrow、new_industry_title、new_industry_desc 與 group_key / group_label。\n"
+        )
 
     prompt = f"""今日日期：{today_str}
 研究標的：{hint}
@@ -1920,7 +2942,8 @@ def research_stock_with_gemini(client, model_name: str, code: str, official_name
 - mix: 合併營收或核心產品線結構（2～4 項，加總約 100%）
 - next: 3 條 2027–2028 成長催化劑與關鍵里程碑
 - risk: 2～3 條潛在風險與檢驗點
-"""
+
+{extra_block}{ind_block}"""
 
     # 免費方案呼叫 Gemini 內建 google_search Grounding 會立即回傳 429 RESOURCE_EXHAUSTED，
     # 故預設改用上方免費官方 API ＋ Google News RSS 即時資料搭配結構化 JSON 輸出（100% 免費可用）。
@@ -2029,6 +3052,7 @@ def sync_watchlist_pipeline(jsons: dict, today_str: str, add_codes: list[str] = 
         label_txt = f"{code} {off_name} ({off_mkt})" if off_name else code
         print(f"  [AI 連網研究] 正在為自選股 {label_txt} 蒐集截至 {today_str} 的最新財報、法說與產業資料...")
         card = research_stock_with_gemini(client, model_name, code, off_name, off_mkt, today_str, existing_updates=old_updates)
+        card.pop("_classify", None)
         new_companies.append(card)
         name_map[code] = card["n"]
         changed = True
@@ -2438,7 +3462,8 @@ def chunk_text(text: str, max_chars: int = CHUNK_CHAR_LIMIT) -> list[str]:
 # ================= 載入全站 18 大產業清冊 =================
 
 def load_roster():
-    """從 data/*.json 讀取最新個股清冊與名稱對照。"""
+    """從 data/*.json 讀取全部產業（含生技醫療與自動生成新產業）個股清冊與名稱對照。"""
+    load_ind_meta()
     jsons = {}
     code_to_info = {}  # code -> {"name": ..., "industries": [...]}
     name_to_code = {}
@@ -2529,15 +3554,20 @@ RESPONSE_SCHEMA = {
             "items": {
                 "type": "OBJECT",
                 "properties": {
-                    "code": {"type": "STRING", "description": "不在現有清單中的台股代號"},
+                    "code": {"type": "STRING", "description": "不在現有清單中的台灣上市櫃／興櫃股票代號（4～6碼數字）"},
                     "name": {"type": "STRING", "description": "公司名稱"},
-                    "suggested_industry": {"type": "STRING", "description": "建議歸屬產業（如 ai, cpo, fab, ev 等）"},
+                    "suggested_industry": {"type": "STRING", "description": "最合適的現有產業英文代碼（如 ai, bio, ev, pwr）；若現有分類皆不適合請填 NEW"},
+                    "new_industry_key": {"type": "STRING", "description": "僅當 suggested_industry 為 NEW 時填寫 2～6 碼小寫英文代碼（如 ship, fin, food, stl）"},
+                    "new_industry_label": {"type": "STRING", "description": "僅當 suggested_industry 為 NEW 時填寫 4～8 字繁中產業名稱（如 航運海運、金融金控）"},
                     "date": {"type": "STRING", "description": "報告日／法說日／訊息日（YYYY-MM-DD）"},
                     "source_tier": {"type": "STRING", "enum": ["法說／財報", "券商報告", "市場／群組傳聞"]},
                     "source_name": {"type": "STRING", "description": "具體來源機構、報告或分析師姓名（如 中信報告、大摩報告、法說會 Q&A、群組整理）"},
-                    "reason": {"type": "STRING", "description": "為何值得納入 tech-map，並保留未來展望、毛利率、EPS 或法說 Q&A 關鍵數據"},
+                    "sentiment": {"type": "STRING", "enum": ["正向", "中性", "留意風險"]},
+                    "title": {"type": "STRING", "description": "12～32字繁體中文重點標題"},
+                    "summary": {"type": "STRING", "description": "60～240字完整摘要，務必保留【法說Q&A】【展望】【毛利率】【EPS／目標價】具體數據"},
+                    "reason": {"type": "STRING", "description": "納入理由簡述"},
                 },
-                "required": ["code", "name", "suggested_industry", "date", "source_tier", "source_name", "reason"],
+                "required": ["code", "name", "suggested_industry", "date", "source_tier", "source_name", "sentiment", "title", "summary", "reason"],
             },
         },
     },
@@ -2569,11 +3599,13 @@ def batch_image_files(img_files: list[Path], max_count: int = IMAGE_BATCH_SIZE,
 
 def extract_with_gemini(client, model_name: str, roster_text: str, today_str: str,
                         text_content: str = None, media_path: Path = None,
-                        media_paths: list[Path] = None) -> dict:
+                        media_paths: list[Path] = None, industries_guide: str = "") -> dict:
     from google.genai import types
 
+    ind_section = f"=== 現有產業分類清單（若候選股不屬於以下任一分類，suggested_industry 請填 NEW）===\n{industries_guide}\n\n" if industries_guide else ""
     base_prompt = (
         f"今日日期：{today_str}\n\n"
+        f"{ind_section}"
         f"=== 現有 tech-map 個股清單（代號 名稱 [產業]）===\n{roster_text}\n\n"
         "=== 請從以下資料擷取具備實質基本面／產業價值的個股更新與候選股 ===\n"
     )
@@ -2758,6 +3790,278 @@ def merge_updates_into_jsons(jsons: dict, code_to_info: dict, name_to_code: dict
     return touched_industries, applied_log
 
 
+
+
+def _card_to_industry_company(card: dict, ind_key: str, grp_key: str, updates: list) -> dict:
+    """將 AI 研究卡轉換為與 data/*.json 完全一致的產業公司物件格式。"""
+    p_val = card.get("p", 80) or 80
+    meta = IND_META.get(ind_key, {"l": ind_key, "color": "#0284c7"})
+    lo_val = max(0, round(float(p_val) - 5))
+    hi_val = min(100, round(float(p_val) + 5))
+    return {
+        "c": str(card["c"]),
+        "n": str(card["n"]),
+        "m": str(card.get("m") or "上市"),
+        "p": p_val,
+        "lo": lo_val,
+        "hi": hi_val,
+        "q": "a",
+        "per": str(card.get("per") or ""),
+        "grp": [grp_key or "core"],
+        "d": str(card.get("d") or ""),
+        "cu": str(card.get("cu") or ""),
+        "w": str(card.get("w") or ""),
+        "tiles": card.get("tiles") or [],
+        "mix": card.get("mix") or [["主要本業", 100]],
+        "next": card.get("next") or [],
+        "xref": [{"k": ind_key, "l": meta["l"], "color": meta["color"], "p": p_val, "d_short": str(card.get("d") or "")[:36]}],
+        "moat": str(card.get("moat") or ""),
+        "cap": str(card.get("cap") or ""),
+        "risk": card.get("risk") or [],
+        "updates": list(updates),
+    }
+
+
+def auto_enlist_candidates(candidates: list, jsons: dict, code_to_info: dict, name_to_code: dict,
+                           wl_obj: dict, client, model_name: str, today_str: str,
+                           max_enlist: int = MAX_AUTO_ENLIST_PER_RUN) -> tuple[set, list, list, list]:
+    """全自動收編模式：
+    1. 針對報告中出現、但尚未收錄的台灣上市櫃／興櫃個股，先查證交所官方簡稱
+    2. 連網抓取免費官方月營收＋台灣財經新聞＋整合本次報告內容，由 AI 生成完整 3 欄研究卡並自動判定分類
+    3. 若符合現有分類→寫入該產業 data/{ind}.json 與 {ind}.html；若無合適分類→自動新建產業 JSON＋互動 3D HTML
+    4. 同時自動加入「我的自選股追蹤」，並將本次報告動態掛上首頁「今日更新資訊」
+    回傳：(新增/異動的產業集合, 新增動態明細, 新收編個股摘要列表, 未收編剩餘候選股)
+    """
+    if not candidates:
+        return set(), [], [], []
+
+    # 按股票代號合併同檔多份報告
+    grouped = {}
+    for item in candidates:
+        code = re.sub(r"\.(?:TW|TE)$", "", str(item.get("code", "")).strip(), flags=re.I)
+        if not re.fullmatch(r"\d{4,6}", code) or code in code_to_info:
+            continue
+        grouped.setdefault(code, []).append(item)
+
+    if not grouped:
+        return set(), [], [], []
+
+    # 優先順序：法說／財報、券商報告優先於一般群組傳聞，同級依報告篇數排序
+    def _cand_priority(kv):
+        _, rows = kv
+        best_tier = min(
+            0 if r.get("source_tier") == "法說／財報" else (1 if r.get("source_tier") == "券商報告" else 2)
+            for r in rows
+        )
+        return (best_tier, -len(rows), kv[0])
+
+    ordered = sorted(grouped.items(), key=_cand_priority)
+    touched_inds = set()
+    enlisted_updates_log = []
+    enlisted_stocks_log = []
+    leftover_candidates = []
+
+    wl_codes = load_watchlist_txt()
+    wl_existing_codes = {str(cp.get("c", "")).strip() for cp in wl_obj.get("companies", [])}
+    for c in wl_existing_codes:
+        if c not in wl_codes:
+            wl_codes.append(c)
+    wl_name_map = {str(cp.get("c", "")).strip(): str(cp.get("n", "")).strip() for cp in wl_obj.get("companies", [])}
+
+    enlisted_count = 0
+    for code, rows in ordered:
+        if max_enlist > 0 and enlisted_count >= max_enlist:
+            leftover_candidates.extend(rows)
+            continue
+
+        off_name, off_mkt = lookup_twse_official(code)
+        # 若證交所清冊成功下載（非空），確認代號確為台灣真實掛牌股才自動收編，避免把美股或打錯字收進站內
+        if _TWSE_MASTER_CACHE and not off_name:
+            print(f"  [略過自動收編] 代號 {code}（{rows[0].get('name', '')}）未見於證交所上市櫃興櫃官方清冊，僅保留於候選名單。")
+            leftover_candidates.extend(rows)
+            continue
+
+        # 整理本次報告抽出來的全部 updates
+        stock_updates = []
+        seen_keys = set()
+        report_snippets = []
+        for r in rows:
+            dt = normalize_date(r.get("date"), today_str)
+            src = r.get("source_tier", "市場／群組傳聞")
+            if src not in VALID_TIERS:
+                src = "市場／群組傳聞"
+            src_name = str(r.get("source_name") or "").strip()
+            sent = r.get("sentiment", "中性")
+            if sent not in VALID_SENTIMENTS:
+                sent = "中性"
+            title = str(r.get("title") or "").strip()
+            summary = str(r.get("summary") or r.get("reason") or "").strip()
+            if not title and summary:
+                title = summary[:24]
+            if not title or not summary:
+                continue
+            dk = make_dedup_key(dt, title, src_name)
+            if dk in seen_keys:
+                continue
+            seen_keys.add(dk)
+            stock_updates.append({
+                "date": dt,
+                "synced_date": today_str,
+                "src": src,
+                "by": src_name,
+                "sent": sent,
+                "title": title,
+                "summary": summary,
+            })
+            report_snippets.append(f"[{dt} {src_name or src}] {title}：{summary}")
+
+        if not stock_updates:
+            leftover_candidates.extend(rows)
+            continue
+
+        stock_updates.sort(key=lambda u: u.get("date", ""), reverse=True)
+        label_txt = f"{code} {off_name or rows[0].get('name', '')} ({off_mkt or '台股'})"
+        print(f"\n  ★ [全自動收編 {enlisted_count + 1}/{min(len(ordered), max_enlist if max_enlist > 0 else len(ordered))}] 發現清單外新標的：{label_txt}")
+
+        ind_guide = format_existing_industries_guide(jsons)
+        try:
+            if enlisted_count > 0 and API_PACE_SECONDS > 0:
+                time.sleep(API_PACE_SECONDS)
+            card = research_stock_with_gemini(
+                client,
+                model_name,
+                code,
+                off_name or str(rows[0].get("name") or "").strip(),
+                off_mkt or "上市",
+                today_str,
+                existing_updates=stock_updates,
+                extra_context="\n".join(report_snippets),
+                available_industries_text=ind_guide,
+            )
+        except Exception as e:
+            print(f"    [收編中斷保護] {label_txt} 連網研究暫時失敗：{e}，已保留於候選名單。")
+            leftover_candidates.extend(rows)
+            if "429" in str(e).lower() or "resource_exhausted" in str(e).lower():
+                print("    [收編中斷保護] 偵測到免費額度受限，停止本輪後續自動收編，先保存目前已完成成果。")
+                idx_pos = ordered.index((code, rows))
+                for _, rem_rows in ordered[idx_pos + 1:]:
+                    leftover_candidates.extend(rem_rows)
+                break
+            continue
+
+        cls_info = card.pop("_classify", {}) or {}
+        assigned = (cls_info.get("assigned_industry") or str(rows[0].get("suggested_industry") or "")).strip().lower()
+        created_new_ind = False
+
+        if assigned in jsons:
+            target_ind = assigned
+            target_meta = IND_META.get(target_ind, {"l": target_ind, "color": "#0284c7"})
+            # 確保次族群存在於該產業 groups（若該產業有 groups 定義）
+            grp_key = re.sub(r"[^a-z0-9]+", "", str(cls_info.get("group_key") or "").lower())[:10]
+            existing_grps = jsons[target_ind].get("groups")
+            if isinstance(existing_grps, list) and existing_grps:
+                valid_gks = [g.get("k") for g in existing_grps if isinstance(g, dict) and g.get("k")]
+                if grp_key not in valid_gks:
+                    grp_key = valid_gks[0] if valid_gks else "core"
+            else:
+                grp_key = grp_key or "core"
+            print(f"    → 自動歸類至現有產業：【{target_meta['l']}（{target_ind}）】")
+        else:
+            # 額外自動生成全新產業分類！
+            raw_new_key = cls_info.get("new_industry_key") or str(rows[0].get("new_industry_key") or "")
+            new_lbl = (
+                cls_info.get("new_industry_label")
+                or str(rows[0].get("new_industry_label") or "")
+                or str(card.get("theme") or "新興產業")
+            ).strip()[:10]
+            # 先檢查現有產業是否已有相同中文名稱，避免重複建同義分類
+            dup_key = next((k for k, v in IND_META.items() if k in jsons and v.get("l") == new_lbl), None)
+            if dup_key:
+                target_ind = dup_key
+                target_meta = IND_META[target_ind]
+                grp_key = (jsons[target_ind].get("groups") or [{"k": "core"}])[0].get("k", "core")
+                print(f"    → 自動對應至既有產業：【{target_meta['l']}（{target_ind}）】")
+            else:
+                target_ind = sanitize_industry_key(raw_new_key, new_lbl)
+                while target_ind in jsons or target_ind in RESERVED_IND_KEYS:
+                    target_ind = sanitize_industry_key(target_ind + "x", new_lbl)
+                new_color = pick_next_industry_color()
+                grp_key = re.sub(r"[^a-z0-9]+", "", str(cls_info.get("group_key") or "core").lower())[:10] or "core"
+                grp_lbl = str(cls_info.get("group_label") or f"{new_lbl}核心股").strip()[:10]
+                save_ind_meta_entry(target_ind, new_lbl, new_color)
+                target_meta = IND_META[target_ind]
+                jsons[target_ind] = {
+                    "key": target_ind,
+                    "label": new_lbl,
+                    "color": new_color,
+                    "eyebrow": cls_info.get("new_industry_eyebrow") or f"2026–2028 {new_lbl}產業追蹤",
+                    "title": cls_info.get("new_industry_title") or f"{new_lbl}：核心台股與基本面追蹤",
+                    "desc": cls_info.get("new_industry_desc") or f"系統自動建立之 {new_lbl} 產業分類，持續收錄相關台股深度研究卡與最新法人報告動態。",
+                    "kpis": [
+                        {"label": "產業分類來源", "val": "AI 自動建置"},
+                        {"label": "核心追蹤重點", "val": "法說／毛利率／EPS"},
+                    ],
+                    "groups": [
+                        {"k": grp_key, "l": grp_lbl, "color": new_color, "desc": f"{new_lbl}核心受惠標的"},
+                    ],
+                    "companies": [],
+                }
+                created_new_ind = True
+                print(f"    → 無相符現有分類，已自動建立全新產業：【{new_lbl}（{target_ind}）】")
+
+        # 寫入產業 JSON 記憶體物件
+        ind_comp = _card_to_industry_company(card, target_ind, grp_key, stock_updates)
+        jsons[target_ind].setdefault("companies", []).append(ind_comp)
+        touched_inds.add(target_ind)
+
+        # 更新記憶體清冊（讓同一輪後續或日誌一致）
+        code_to_info[code] = {"name": card["n"], "industries": [target_ind]}
+        name_to_code[card["n"]] = code
+
+        # 同步自動加入「我的自選股追蹤」
+        wl_card = dict(card)
+        wl_card["theme"] = target_meta["l"]
+        wl_card["xref"] = [{"k": target_ind, "l": target_meta["l"], "color": target_meta["color"], "p": card.get("p", 0)}]
+        wl_card["updates"] = list(stock_updates)
+        wl_card["source"] = "ai_researched"
+        if code not in wl_existing_codes:
+            wl_obj.setdefault("companies", []).append(wl_card)
+            wl_existing_codes.add(code)
+        else:
+            for idx_w, cp in enumerate(wl_obj.get("companies", [])):
+                if str(cp.get("c", "")).strip() == code:
+                    wl_obj["companies"][idx_w] = wl_card
+                    break
+        if code not in wl_codes:
+            wl_codes.append(code)
+        wl_name_map[code] = card["n"]
+        touched_inds.add("watchlist")
+
+        for u in stock_updates:
+            enlisted_updates_log.append({
+                "code": code,
+                "name": card["n"],
+                "industries": [target_ind],
+                **u,
+            })
+        enlisted_stocks_log.append({
+            "code": code,
+            "name": card["n"],
+            "industry": target_ind,
+            "industry_label": target_meta["l"],
+            "created_new_industry": created_new_ind,
+            "updates_count": len(stock_updates),
+        })
+        enlisted_count += 1
+        print(f"    ✓ 完成收編：{code} {card['n']} → 已寫入【{target_meta['l']}】＋【我的自選股】＋【首頁今日更新（{len(stock_updates)} 筆）】")
+
+    if enlisted_stocks_log:
+        save_watchlist_txt(wl_codes, wl_name_map)
+        save_watchlist_and_inject_index(wl_obj)
+
+    return touched_inds, enlisted_updates_log, enlisted_stocks_log, leftover_candidates
+
+
 def save_candidates(new_candidates: list, code_to_info: dict, today_str: str):
     if not new_candidates:
         return 0
@@ -2928,6 +4232,8 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="僅預覽擷取結果，不寫入檔案也不移動 inbox")
     parser.add_argument("--days", type=int, default=DEFAULT_LINE_DAYS, metavar="N", help=f"LINE 聊天紀錄僅分析最近 N 天（預設 {DEFAULT_LINE_DAYS} 天；填 0 表示分析全部歷史）")
     parser.add_argument("--batch-images", type=int, default=IMAGE_BATCH_SIZE, metavar="N", help=f"每次 API 請求合併分析的圖片張數（預設 {IMAGE_BATCH_SIZE} 張，節省額度）")
+    parser.add_argument("--no-auto-enlist", action="store_true", help="關閉全自動收編模式（清單外個股僅存 candidates_review.md）")
+    parser.add_argument("--max-enlist", type=int, default=MAX_AUTO_ENLIST_PER_RUN, metavar="N", help=f"單次執行最多自動收編的新標的檔數（預設 {MAX_AUTO_ENLIST_PER_RUN} 檔，保護免費額度）")
     parser.add_argument("--push", action="store_true", help="更新完畢後自動 git commit 並 git push 上 GitHub Pages")
     parser.add_argument("--upgrade-ui-only", action="store_true", help="僅升級 18 頁 HTML 加入動態時間軸 UI，不呼叫 API")
     parser.add_argument("--sync-index-only", action="store_true", help="僅把目前 data/*.json 的所有動態重新彙整寫入 index.html 今日更新看板，不呼叫 API")
@@ -3078,6 +4384,7 @@ def main():
     jsons, code_to_info, name_to_code = load_roster()
     wl_obj = load_watchlist_json()
     roster_text = build_roster_prompt_table(code_to_info)
+    industries_guide = format_existing_industries_guide(jsons)
 
     print(f"載入 tech-map 清單完成：{len(jsons)} 大產業、{len(code_to_info)} 檔不重複標的")
     days_note = f"僅取近 {args.days} 天" if args.days > 0 else "全量歷史"
@@ -3144,7 +4451,7 @@ def main():
                 print(f"  清洗後 {len(cleaned):,} 字（分為 {len(chunks)} 段分析，每段上限 {CHUNK_CHAR_LIMIT:,} 字）")
                 for idx, ch in enumerate(chunks, 1):
                     _pace_api()
-                    res = extract_with_gemini(client, model_name, roster_text, today_str, text_content=f"（檔案名稱：{f.name}）\n" + ch)
+                    res = extract_with_gemini(client, model_name, roster_text, today_str, text_content=f"（檔案名稱：{f.name}）\n" + ch, industries_guide=industries_guide)
                     print(f"  [第 {idx}/{len(chunks)} 段] 抽取出 {len(res['updates'])} 筆動態、{len(res['candidates'])} 檔候選股")
                     all_updates.extend(res["updates"])
                     all_candidates.extend(res["candidates"])
@@ -3166,14 +4473,14 @@ def main():
                 print(f"  成功擷取 Office 內容 {len(doc_text):,} 字（分為 {len(chunks)} 段分析）")
                 for idx, ch in enumerate(chunks, 1):
                     _pace_api()
-                    res = extract_with_gemini(client, model_name, roster_text, today_str, text_content=f"（檔案名稱：{f.name}）\n" + ch)
+                    res = extract_with_gemini(client, model_name, roster_text, today_str, text_content=f"（檔案名稱：{f.name}）\n" + ch, industries_guide=industries_guide)
                     print(f"  [第 {idx}/{len(chunks)} 段] 抽取出 {len(res['updates'])} 筆動態、{len(res['candidates'])} 檔候選股")
                     all_updates.extend(res["updates"])
                     all_candidates.extend(res["candidates"])
                 processed_files.append(f)
             else:
                 _pace_api()
-                res = extract_with_gemini(client, model_name, roster_text, today_str, media_path=f)
+                res = extract_with_gemini(client, model_name, roster_text, today_str, media_path=f, industries_guide=industries_guide)
                 print(f"  抽取出 {len(res['updates'])} 筆動態、{len(res['candidates'])} 檔候選股")
                 all_updates.extend(res["updates"])
                 all_candidates.extend(res["candidates"])
@@ -3183,7 +4490,7 @@ def main():
             names_preview = f"{batch[0].name} ～ {batch[-1].name}" if len(batch) > 1 else batch[0].name
             print(f"\n→ 批次解析圖片 [{b_idx}/{len(image_batches)}]（共 {len(batch)} 張：{names_preview}）")
             _pace_api()
-            res = extract_with_gemini(client, model_name, roster_text, today_str, media_paths=batch)
+            res = extract_with_gemini(client, model_name, roster_text, today_str, media_paths=batch, industries_guide=industries_guide)
             print(f"  抽取出 {len(res['updates'])} 筆動態、{len(res['candidates'])} 檔候選股")
             all_updates.extend(res["updates"])
             all_candidates.extend(res["candidates"])
@@ -3207,7 +4514,24 @@ def main():
 
     touched, applied_log = merge_updates_into_jsons(jsons, code_to_info, name_to_code, all_updates, today_str, watchlist_obj=wl_obj)
 
+    enlisted_stocks_log = []
+    remaining_candidates = all_candidates
+    if all_candidates and not args.dry_run and not args.no_auto_enlist and not interrupted_reason:
+        print("\n================ 全自動收編與分類檢核 ================")
+        e_touched, e_updates, enlisted_stocks_log, remaining_candidates = auto_enlist_candidates(
+            all_candidates, jsons, code_to_info, name_to_code, wl_obj,
+            client=client, model_name=model_name, today_str=today_str,
+            max_enlist=args.max_enlist,
+        )
+        touched |= e_touched
+        applied_log.extend(e_updates)
+
     print("\n================ 擷取結果總覽 ================")
+    if enlisted_stocks_log:
+        print(f"全自動收編新標的：{len(enlisted_stocks_log)} 檔（已自動分類建卡＋加入自選股）")
+        for es in enlisted_stocks_log:
+            tag_new = "【自動新建產業】" if es["created_new_industry"] else ""
+            print(f"  ★ {es['code']} {es['name']} → {es['industry_label']}（{es['industry']}）{tag_new}（附帶 {es['updates_count']} 筆報告動態）")
     print(f"命中 tech-map 個股新增動態：{len(applied_log)} 筆（涵蓋 {len(touched)} 個產業）")
     for row in applied_log:
         by_part = f"｜{row['by']}" if row.get("by") else ""
@@ -3242,7 +4566,7 @@ def main():
     print(f"  [已更新首頁] index.html 今日更新看板與 data/latest_updates.json（累計 {feed_cnt} 筆動態）")
 
     # 2. 儲存候選股與執行日誌
-    cand_added = save_candidates(all_candidates, code_to_info, today_str)
+    cand_added = save_candidates(remaining_candidates, code_to_info, today_str)
     if cand_added:
         print(f"  [候選股] 新增 {cand_added} 筆清單外高價值個股至 {CANDIDATES_MD.name}")
 
