@@ -4344,6 +4344,326 @@ def prune_enlisted_candidates(code_to_info: dict = None, quiet: bool = False) ->
     return len(removed)
 
 
+
+# === OPTION1_WATCHLIST_ENLIST_START ===
+def _extract_watchlist_ind_assignments(argv: list[str]) -> tuple[list[str], dict[str, str], bool]:
+    """預解析 --add-watch 內的 CODE:IND 與 --ind 參數，回傳 (清理後 argv, {code: ind}, withheld_push)。"""
+    assign_map: dict[str, str] = {}
+    global_ind = ""
+    cleaned: list[str] = []
+    i = 0
+    in_add_watch = False
+    add_codes: list[str] = []
+    has_push = False
+
+    while i < len(argv):
+        tok = argv[i]
+        if tok == "--ind" and i + 1 < len(argv):
+            global_ind = str(argv[i + 1]).strip().lower()
+            i += 2
+            continue
+        if tok.startswith("--ind="):
+            global_ind = tok.split("=", 1)[1].strip().lower()
+            i += 1
+            continue
+        if tok == "--push":
+            has_push = True
+            cleaned.append(tok)
+            i += 1
+            continue
+        if tok == "--add-watch":
+            in_add_watch = True
+            cleaned.append(tok)
+            i += 1
+            continue
+        if tok.startswith("--"):
+            in_add_watch = False
+            cleaned.append(tok)
+            i += 1
+            continue
+        if in_add_watch:
+            m = re.match(r"^(\d{4,6})(?::([a-zA-Z0-9_-]+))?$", tok.strip())
+            if m:
+                code = m.group(1)
+                ind = (m.group(2) or "").strip().lower()
+                add_codes.append(code)
+                if ind:
+                    assign_map[code] = ind
+                cleaned.append(code)
+                i += 1
+                continue
+        cleaned.append(tok)
+        i += 1
+
+    if global_ind:
+        for code in add_codes:
+            assign_map.setdefault(code, global_ind)
+
+    withheld_push = False
+    if assign_map and has_push and "--dry-run" not in cleaned:
+        cleaned = [x for x in cleaned if x != "--push"]
+        withheld_push = True
+
+    return cleaned, assign_map, withheld_push
+
+
+def _pick_group_for_enlist(ind_obj: dict, card: dict):
+    comps = ind_obj.get("companies", [])
+    groups = ind_obj.get("groups", {})
+    grp_is_list = bool(comps) and isinstance(comps[0].get("grp"), list)
+
+    non_all = []
+    if isinstance(groups, dict):
+        non_all = [(str(k), str(v)) for k, v in groups.items() if str(k) != "all"]
+
+    chosen = ""
+    blob = f"{card.get('theme', '')} {card.get('d', '')} {card.get('w', '')}"
+    best_score = 0
+    for gk, gv in non_all:
+        tokens = re.findall(r"[\u4e00-\u9fff]{2,}|[A-Za-z0-9]{2,}", gv)
+        score = sum(1 for t in tokens if t.lower() in blob.lower())
+        if score > best_score:
+            best_score = score
+            chosen = gk
+    if not chosen and non_all:
+        chosen = non_all[-1][0]
+    if not chosen and comps:
+        g0 = comps[0].get("grp")
+        if isinstance(g0, list) and g0:
+            chosen = str(g0[0])
+        elif isinstance(g0, str):
+            chosen = g0
+
+    if grp_is_list:
+        return [chosen] if chosen else []
+    return chosen
+
+
+def _adapt_mix_for_industry(ind_obj: dict, raw_mix) -> list:
+    comps = ind_obj.get("companies", [])
+    wants_pair_list = True
+    for cp in comps:
+        mx = cp.get("mix")
+        if isinstance(mx, list) and mx:
+            wants_pair_list = isinstance(mx[0], list)
+            break
+
+    pairs = []
+    if isinstance(raw_mix, list):
+        for item in raw_mix:
+            if isinstance(item, (list, tuple)) and len(item) >= 2:
+                try:
+                    pairs.append((str(item[0]), int(round(float(item[1])))))
+                except Exception:
+                    pairs.append((str(item[0]), 0))
+            elif isinstance(item, dict):
+                lbl = str(item.get("label") or item.get("l") or item.get("name") or "")
+                val = item.get("pct", item.get("v", item.get("value", 0)))
+                try:
+                    num = int(round(float(re.sub(r"[^0-9.]", "", str(val)) or 0)))
+                except Exception:
+                    num = 0
+                if lbl:
+                    pairs.append((lbl, num))
+    if not pairs:
+        return []
+    if wants_pair_list:
+        return [[a, b] for a, b in pairs]
+    return [{"label": a, "pct": b} for a, b in pairs]
+
+
+def _update_index_industries_payload(jsons: dict):
+    idx_path = ROOT_DIR / "index.html"
+    if not idx_path.is_file():
+        return
+    html = idx_path.read_text(encoding="utf-8-sig")
+    m = re.search(r"const\s+INDUSTRIES\s*=\s*\[", html)
+    if not m:
+        return
+    start = m.start()
+    br_start = html.find("[", start)
+    depth = 0
+    in_str = None
+    escaped = False
+    i = br_start
+    n = len(html)
+    end_idx = None
+    while i < n:
+        ch = html[i]
+        if in_str:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == in_str:
+                in_str = None
+        else:
+            if ch in ("'", '"', "`"):
+                in_str = ch
+            elif ch == "[":
+                depth += 1
+            elif ch == "]":
+                depth -= 1
+                if depth == 0:
+                    end_idx = i + 1
+                    break
+        i += 1
+    if end_idx is None:
+        return
+
+    try:
+        ind_arr = json.loads(html[br_start:end_idx])
+    except Exception:
+        return
+
+    changed = False
+    for entry in ind_arr:
+        k = str(entry.get("key", "")).strip()
+        if k in jsons:
+            comps = sorted(jsons[k].get("companies", []), key=lambda x: float(x.get("p", 0) or 0), reverse=True)
+            entry["count"] = len(comps)
+            entry["top"] = [{"c": x.get("c", ""), "n": x.get("n", ""), "p": x.get("p", 0)} for x in comps[:4]]
+            entry["all_stocks"] = [
+                {"c": x.get("c", ""), "n": x.get("n", ""), "p": x.get("p", 0), "d": x.get("d", ""), "cu": x.get("cu", "")}
+                for x in comps
+            ]
+            changed = True
+
+    if changed:
+        payload = json.dumps(ind_arr, ensure_ascii=False).replace("</script>", "<\\/script>")
+        html = html[:br_start] + payload + html[end_idx:]
+        idx_path.write_text(html, encoding="utf-8")
+
+
+def enlist_watchlist_to_industry(assign_map: dict[str, str]) -> int:
+    if not assign_map:
+        return 0
+
+    jsons, _, _ = load_roster()
+    wl_obj = load_watchlist_json()
+    wl_companies = wl_obj.get("companies", []) if isinstance(wl_obj, dict) else []
+    wl_by_code = {str(cp.get("c", "")).strip(): cp for cp in wl_companies if isinstance(cp, dict)}
+
+    touched_inds: set[str] = set()
+    enlisted_codes: list[str] = []
+
+    for code, target_ind in assign_map.items():
+        if target_ind not in jsons:
+            valid_keys = ", ".join(sorted(jsons.keys()))
+            print(f"  [指定入庫略過] 找不到既有產業代碼 '{target_ind}'（不自動建新分類；可用代碼：{valid_keys}）")
+            continue
+
+        ind_obj = jsons[target_ind]
+        comps = ind_obj.setdefault("companies", [])
+        if any(str(cp.get("c", "")).strip() == code for cp in comps):
+            ind_lbl = IND_META.get(target_ind, {"l": target_ind})["l"]
+            print(f"  [指定入庫] {code} 已存在於 {target_ind}（{ind_lbl}），維持原有資料。")
+            enlisted_codes.append(code)
+            continue
+
+        src_card = wl_by_code.get(code)
+        if src_card is None:
+            for ok, oobj in jsons.items():
+                found = next((cp for cp in oobj.get("companies", []) if str(cp.get("c", "")).strip() == code), None)
+                if found:
+                    src_card = found
+                    break
+        if src_card is None:
+            print(f"  [指定入庫略過] 找不到 {code} 的研究卡資料（可能研究未完成）。")
+            continue
+
+        p_val = src_card.get("p", 50)
+        try:
+            p_num = int(round(float(p_val)))
+        except Exception:
+            p_num = 50
+        lo = src_card.get("lo", max(0, p_num - 6))
+        hi = src_card.get("hi", min(100, p_num + 6))
+
+        new_cp = {
+            "c": code,
+            "n": str(src_card.get("n") or code),
+            "m": str(src_card.get("m") or "台股"),
+            "p": p_num,
+            "lo": lo,
+            "hi": hi,
+            "q": str(src_card.get("q") or "b"),
+            "per": str(src_card.get("per") or ""),
+            "grp": _pick_group_for_enlist(ind_obj, src_card),
+            "d": str(src_card.get("d") or ""),
+            "cu": str(src_card.get("cu") or ""),
+            "w": str(src_card.get("w") or ""),
+            "tiles": src_card.get("tiles") if isinstance(src_card.get("tiles"), list) else [],
+            "mix": _adapt_mix_for_industry(ind_obj, src_card.get("mix")),
+            "next": src_card.get("next") if isinstance(src_card.get("next"), list) else [],
+            "moat": str(src_card.get("moat") or ""),
+            "cap": str(src_card.get("cap") or ""),
+            "risk": src_card.get("risk") if isinstance(src_card.get("risk"), list) else [],
+            "xref": [],
+            "updates": list(src_card.get("updates") or []),
+        }
+        comps.append(new_cp)
+        comps.sort(key=lambda x: float(x.get("p", 0) or 0), reverse=True)
+        touched_inds.add(target_ind)
+        enlisted_codes.append(code)
+
+        appear = []
+        for ik, iobj in jsons.items():
+            for cp in iobj.get("companies", []):
+                if str(cp.get("c", "")).strip() == code:
+                    meta = IND_META.get(ik, {"l": ik, "color": "#475569"})
+                    d_txt = str(cp.get("d", "")).strip()
+                    appear.append({
+                        "k": ik,
+                        "l": meta["l"],
+                        "color": meta["color"],
+                        "p": cp.get("p", 0),
+                        "d_short": d_txt.split("、")[0][:24] if d_txt else meta["l"],
+                    })
+        appear.sort(key=lambda x: (-float(x.get("p", 0) or 0), x["k"]))
+        for ik, iobj in jsons.items():
+            meta = IND_META.get(ik, {"l": ik, "color": "#475569"})
+            for cp in iobj.get("companies", []):
+                if str(cp.get("c", "")).strip() == code:
+                    cp["xref"] = [dict(x) for x in appear]
+                    others = [x["l"] for x in appear if x["k"] != ik]
+                    for tl in (cp.get("tiles") or []):
+                        if isinstance(tl, dict) and tl.get("l") == "跨產業版圖":
+                            if len(appear) >= 2:
+                                tl["v"] = f"橫跨 {len(appear)} 大產業"
+                                tl["s"] = f"並涉足 {'、'.join(others[:2])}" + (" 等" if len(others) > 2 else "")
+                            else:
+                                tl["v"] = "單一核心賽道"
+                                tl["s"] = f"聚焦「{meta['l']}」"
+                    touched_inds.add(ik)
+
+        ind_lbl = IND_META.get(target_ind, {"l": target_ind})["l"]
+        print(f"  [指定入庫] {code} {new_cp['n']} 已正式加入 {target_ind}（{ind_lbl}）並更新 {target_ind}.html")
+
+    if not touched_inds:
+        return 0
+
+    for ik in sorted(touched_inds):
+        (DATA_DIR / f"{ik}.json").write_text(json.dumps(jsons[ik], ensure_ascii=False, indent=2), encoding="utf-8")
+        embed_json_into_html(ik, jsons[ik])
+
+    if isinstance(wl_obj, dict) and isinstance(wl_obj.get("companies"), list):
+        new_wl = []
+        for cp in wl_obj["companies"]:
+            c = str(cp.get("c", "")).strip()
+            if c in enlisted_codes:
+                rebuilt = build_watchlist_card_from_db(c, jsons, cp.get("updates"))
+                new_wl.append(rebuilt if rebuilt else cp)
+            else:
+                new_wl.append(cp)
+        wl_obj["companies"] = new_wl
+
+    _update_index_industries_payload(jsons)
+    save_watchlist_and_inject_index(wl_obj)
+    sync_index_html(jsons, wl_obj)
+    return len(enlisted_codes)
+# === OPTION1_WATCHLIST_ENLIST_END ===
+
 def main():
     parser = argparse.ArgumentParser(description="tech-map LINE 群組情報自動同步工具")
     parser.add_argument("--dry-run", action="store_true", help="僅預覽擷取結果，不寫入檔案也不移動 inbox")
@@ -4359,6 +4679,7 @@ def main():
     parser.add_argument("--remove-watch", nargs="+", metavar="CODE", help="從自選股清單移除指定代號")
     parser.add_argument("--sync-watch", action="store_true", help="同步 my_watchlist.txt 與自選股看板，自動補齊尚未研究的新代號")
     parser.add_argument("--refresh-watch", action="store_true", help="強制用最新 Google 搜尋資料重查所有 AI 研究自選股")
+    parser.add_argument("--ind", default="", metavar="IND", help="搭配 --add-watch 指定同步歸入的既有產業代碼（如 edg、odm、cpo；留空僅放自選看板）")
     args = parser.parse_args()
 
     if not DATA_DIR.is_dir() or not list(DATA_DIR.glob("*.json")):
@@ -4711,6 +5032,14 @@ def main():
 
 
 if __name__ == "__main__":
+    _orig_argv = list(sys.argv)
+    _clean_argv, _wl_ind_map, _withheld_push = _extract_watchlist_ind_assignments(_orig_argv)
+    sys.argv = _clean_argv
     main()
-    if "--dry-run" not in sys.argv:
-        prune_enlisted_candidates()
+    if "--dry-run" not in _orig_argv:
+        if _wl_ind_map:
+            _n_enlisted = enlist_watchlist_to_industry(_wl_ind_map)
+            if _withheld_push and _n_enlisted > 0 and "git_push_updates" in globals():
+                git_push_updates(now_tw().strftime("%Y-%m-%d"), _n_enlisted)
+        if "prune_enlisted_candidates" in globals():
+            prune_enlisted_candidates()

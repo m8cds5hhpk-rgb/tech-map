@@ -16,7 +16,12 @@ on:
           - refresh
           - sync
       codes:
-        description: "台股代號（可多檔以空白隔開，例如 2603 2330；refresh/sync 可留空）"
+        description: "台股代號（可多檔以空白隔開，也支援 代號:產業 如 5403:edg 6805:mech；refresh/sync 可留空）"
+        required: false
+        default: ""
+        type: string
+      industry:
+        description: "選填：同步歸入既有產業代碼（如 edg、odm、mech、net、fnd、psu、cpo、bio；留空＝僅放自選看板）"
         required: false
         default: ""
         type: string
@@ -67,6 +72,7 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body }}
           INPUT_ACTION: ${{ inputs.action }}
           INPUT_CODES: ${{ inputs.codes }}
+          INPUT_INDUSTRY: ${{ inputs.industry }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-4-hydrogen' }}
           GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite' }}
@@ -75,32 +81,44 @@ jobs:
           import os, re, subprocess, sys
 
           event = os.environ.get("EVENT_NAME", "")
+          global_ind = ""
+          token_pat = r"\b\d{4,6}(?::[a-zA-Z0-9_-]+)?\b"
+
           if event == "workflow_dispatch":
               action = os.environ.get("INPUT_ACTION", "sync").strip().upper()
               raw_codes = os.environ.get("INPUT_CODES", "")
-              codes = re.findall(r"\b\d{4,6}\b", raw_codes)
+              global_ind = os.environ.get("INPUT_INDUSTRY", "").strip().lower()
+              tokens = re.findall(token_pat, raw_codes)
           else:
               title = os.environ.get("ISSUE_TITLE", "").strip()
+              body = os.environ.get("ISSUE_BODY", "") or ""
               m = re.match(r"^\[WATCHLIST\]\s*(ADD|REMOVE|REFRESH|SYNC)(.*)$", title, re.I)
               if not m:
                   print(f"[錯誤] 標題格式無法辨識：{title}")
                   sys.exit(1)
               action = m.group(1).upper()
-              codes = re.findall(r"\b\d{4,6}\b", m.group(2))
-              if not codes and action in ("ADD", "REMOVE"):
-                  codes = re.findall(r"\b\d{4,6}\b", os.environ.get("ISSUE_BODY", ""))
+              rest = m.group(2)
+              tokens = re.findall(token_pat, rest)
+              if not tokens and action in ("ADD", "REMOVE"):
+                  tokens = re.findall(token_pat, body)
+              m_ind = re.search(r"(?:--ind\s+|IND\s*[=:]\s*)([a-zA-Z0-9_-]+)", f"{rest}\n{body}", re.I)
+              if m_ind:
+                  global_ind = m_ind.group(1).strip().lower()
 
           cmd = [sys.executable, "sync_line_updates.py"]
           if action == "ADD":
-              if not codes:
-                  print("[錯誤] 請提供至少一個 4～6 碼台股代號（例如 2603）。")
+              if not tokens:
+                  print("[錯誤] 請提供至少一個 4～6 碼台股代號（例如 5403 或 5403:edg）。")
                   sys.exit(1)
-              cmd += ["--add-watch", *codes]
+              cmd += ["--add-watch", *tokens]
+              if global_ind:
+                  cmd += ["--ind", global_ind]
           elif action == "REMOVE":
-              if not codes:
+              pure_codes = [t.split(":", 1)[0] for t in tokens]
+              if not pure_codes:
                   print("[錯誤] 請提供要移除的台股代號。")
                   sys.exit(1)
-              cmd += ["--remove-watch", *codes]
+              cmd += ["--remove-watch", *pure_codes]
           elif action == "REFRESH":
               cmd += ["--refresh-watch"]
           else:
@@ -113,7 +131,7 @@ jobs:
               print(res.stderr, file=sys.stderr)
 
           summary_lines = [l.strip() for l in (res.stdout or "").splitlines() if l.strip()]
-          summary_text = " / ".join(summary_lines[-4:]) if summary_lines else f"{action} {' '.join(codes)}"
+          summary_text = " / ".join(summary_lines[-5:]) if summary_lines else f"{action} {' '.join(tokens)}"
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"summary={summary_text.replace(chr(10), ' ')[:400]}\n")
 
