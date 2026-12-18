@@ -1,0 +1,2892 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>機殼導軌機構｜硬體結構與台股供應鏈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-body: #f4f4f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #ebebea;
+      --bg-pill: #e6e6e4;
+      --ink-1: #141518;
+      --ink-2: #4b4f58;
+      --ink-3: #838894;
+      --line: rgba(20, 21, 24, 0.08);
+      --line-strong: rgba(20, 21, 24, 0.16);
+      --accent: #e65100;
+      --accent-2: #b45309;
+      --accent-soft: rgba(230, 81, 0, 0.09);
+      --accent-glow: rgba(230, 81, 0, 0.25);
+      --shadow-card: 0 12px 36px -10px rgba(20, 21, 24, 0.06), 0 2px 6px -1px rgba(20, 21, 24, 0.04);
+      --shadow-float: 0 20px 50px -12px rgba(20, 21, 24, 0.12), 0 4px 12px -2px rgba(20, 21, 24, 0.05);
+      --sans: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --serif: "Noto Serif TC", Georgia, serif;
+    }
+
+    body[data-ind="cpo"] {
+      --accent: #c2185b;
+      --accent-2: #4338ca;
+      --accent-soft: rgba(194, 24, 91, 0.09);
+      --accent-glow: rgba(194, 24, 91, 0.25);
+    }
+
+    body[data-ind="bot"] {
+      --accent: #0052cc;
+      --accent-2: #475569;
+      --accent-soft: rgba(0, 82, 204, 0.09);
+      --accent-glow: rgba(0, 82, 204, 0.24);
+    }
+
+    body[data-ind="fab"] {
+      --accent: #0d9488;
+      --accent-2: #0369a1;
+      --accent-soft: rgba(13, 148, 136, 0.09);
+      --accent-glow: rgba(13, 148, 136, 0.25);
+    }
+
+    body[data-ind="sub"] {
+      --accent: #d97706;
+      --accent-2: #92400e;
+      --accent-soft: rgba(217, 119, 6, 0.10);
+      --accent-glow: rgba(217, 119, 6, 0.26);
+    }
+
+    body[data-ind="mem"] {
+      --accent: #6d28d9;
+      --accent-2: #2563eb;
+      --accent-soft: rgba(109, 40, 217, 0.09);
+      --accent-glow: rgba(109, 40, 217, 0.25);
+    }
+
+    body[data-ind="leo"] {
+      --accent: #0e6e8c;
+      --accent-2: #d97706;
+      --accent-soft: rgba(14, 110, 140, 0.10);
+      --accent-glow: rgba(14, 110, 140, 0.28);
+    }
+
+    body[data-ind="osat"] {
+      --accent: #e11d48;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(225, 29, 72, 0.09);
+      --accent-glow: rgba(225, 29, 72, 0.26);
+    }
+
+    body[data-ind="opt"] {
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --accent-soft: rgba(2, 132, 199, 0.09);
+      --accent-glow: rgba(2, 132, 199, 0.26);
+    }
+
+    body[data-ind="pas"] {
+      --accent: #b45309;
+      --accent-2: #047857;
+      --accent-soft: rgba(180, 83, 9, 0.10);
+      --accent-glow: rgba(180, 83, 9, 0.26);
+    }
+
+    body[data-ind="thm"] {
+      --accent: #dc2626;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(220, 38, 38, 0.09);
+      --accent-glow: rgba(220, 38, 38, 0.26);
+    }
+
+    body[data-ind="icd"] {
+      --accent: #4f46e5;
+      --accent-2: #0d9488;
+      --accent-soft: rgba(79, 70, 229, 0.09);
+      --accent-glow: rgba(79, 70, 229, 0.26);
+    }
+
+    body[data-ind="mat"] {
+      --accent: #059669;
+      --accent-2: #2563eb;
+      --accent-soft: rgba(5, 150, 105, 0.09);
+      --accent-glow: rgba(5, 150, 105, 0.26);
+    }
+
+    body[data-ind="waf"] {
+      --accent: #0369a1;
+      --accent-2: #0d9488;
+      --accent-soft: rgba(3, 105, 161, 0.10);
+      --accent-glow: rgba(3, 105, 161, 0.26);
+    }
+
+    body[data-ind="pwr"] {
+      --accent: #ca8a04;
+      --accent-2: #0f766e;
+      --accent-soft: rgba(202, 138, 4, 0.10);
+      --accent-glow: rgba(202, 138, 4, 0.26);
+    }
+    body[data-ind="conn"] {
+      --accent: #0891b2;
+      --accent-2: #d97706;
+      --accent-soft: rgba(8, 145, 178, 0.10);
+      --accent-glow: rgba(8, 145, 178, 0.26);
+    }
+    body[data-ind="def"] {
+      --accent: #3f6212;
+      --accent-2: #475569;
+      --accent-soft: rgba(63, 98, 18, 0.10);
+      --accent-glow: rgba(63, 98, 18, 0.26);
+    }
+    body[data-ind="edg"] {
+      --accent: #7c3aed;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(124, 58, 237, 0.10);
+      --accent-glow: rgba(124, 58, 237, 0.26);
+    }
+    body[data-ind="ev"] {
+      --accent: #15803d;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(21, 128, 61, 0.10);
+      --accent-glow: rgba(21, 128, 61, 0.26);
+    }
+
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-body);
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.35s ease;
+    }
+
+    .num { font-family: var(--serif); font-weight: 900; font-variant-numeric: tabular-nums; }
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    /* 頂部懸浮膠囊導覽列 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; letter-spacing: -0.02em; color: var(--ink-1); }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      transition: background-color 0.3s, box-shadow 0.3s;
+    }
+
+    /* 產業切換膠囊控制器 */
+    .ind-switch {
+      display: inline-flex;
+      background: var(--bg-pill);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      gap: 2px;
+    }
+    a.brand { text-decoration: none; }
+    .pill-btn {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+    }
+    .pill-btn:hover { color: var(--ink-1); }
+    .pill-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(20, 21, 24, 0.08);
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.on {
+      color: var(--ink-1);
+      background: rgba(20, 21, 24, 0.05);
+    }
+
+    .progress-bar {
+      height: 2px;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear, background-color 0.3s;
+    }
+
+    /* 主容器 */
+    .container { max-width: 1360px; margin: 0 auto; padding: 28px 24px 96px; }
+
+    /* Hero 標題區 */
+    .hero-head {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: clamp(32px, 4vw, 52px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--ink-1);
+    }
+    .hero-desc {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 15.5px;
+      line-height: 1.75;
+    }
+
+    /* 3D 結構解剖主舞台 */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 44px;
+    }
+    .viewport-card {
+      position: relative;
+      background: radial-gradient(circle at 50% 42%, #192231 0%, #0d131d 68%, #070a10 100%);
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 22px 50px -12px rgba(7, 10, 16, 0.45);
+      min-height: 540px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #stageCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #stageCanvas:active { cursor: grabbing; }
+
+    .vp-top {
+      position: relative;
+      z-index: 10;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .vp-badge {
+      pointer-events: auto;
+      background: rgba(15, 21, 32, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 8px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .vp-badge small { display: block; font-size: 11px; font-weight: 700; color: #ff8a3d; letter-spacing: 0.08em; }
+    body[data-ind="cpo"] .vp-badge small { color: #ff6ec7; }
+    body[data-ind="bot"] .vp-badge small { color: #60a5fa; }
+    body[data-ind="fab"] .vp-badge small { color: #2dd4bf; }
+    body[data-ind="sub"] .vp-badge small { color: #fbbf24; }
+    body[data-ind="mem"] .vp-badge small { color: #a78bfa; }
+    body[data-ind="leo"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="osat"] .vp-badge small { color: #fb7185; }
+    body[data-ind="opt"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="pas"] .vp-badge small { color: #fbbf24; }
+    body[data-ind="thm"] .vp-badge small { color: #f87171; }
+    body[data-ind="icd"] .vp-badge small { color: #818cf8; }
+    body[data-ind="mat"] .vp-badge small { color: #34d399; }
+    body[data-ind="waf"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="pwr"] .vp-badge small { color: #facc15; }
+    body[data-ind="conn"] .vp-badge small { color: #22d3ee; }
+    body[data-ind="def"] .vp-badge small { color: #a3e635; }
+    body[data-ind="edg"] .vp-badge small { color: #a78bfa; }
+    body[data-ind="ev"] .vp-badge small { color: #4ade80; }
+    .vp-badge b { font-size: 14px; font-weight: 700; color: #f8fafc; }
+
+    .vp-actions {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+    .ctrl-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 21, 32, 0.84);
+      backdrop-filter: blur(14px);
+      color: #e2e8f0;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+    .ctrl-btn:hover { background: rgba(30, 41, 59, 0.95); border-color: rgba(255, 255, 255, 0.35); color: #fff; transform: translateY(-1px); }
+    .ctrl-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* 3D 空間懸浮標註點（深色玻璃膠囊） */
+    .callout-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+      overflow: hidden;
+    }
+    .callout-pin {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: auto;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px 5px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(13, 19, 29, 0.84);
+      backdrop-filter: blur(12px);
+      color: #f1f5f9;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s;
+      white-space: nowrap;
+    }
+    .callout-pin:hover {
+      background: rgba(30, 41, 59, 0.96);
+      border-color: #ffffff;
+      color: #ffffff;
+      z-index: 12;
+    }
+    .callout-pin.active {
+      background: var(--accent);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 22px var(--accent-glow), 0 8px 20px rgba(0, 0, 0, 0.5);
+      z-index: 13;
+    }
+    .callout-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff8a3d;
+      box-shadow: 0 0 8px #ff8a3d;
+      flex: none;
+    }
+    body[data-ind="cpo"] .callout-dot { background: #ff6ec7; box-shadow: 0 0 8px #ff6ec7; }
+    body[data-ind="bot"] .callout-dot { background: #60a5fa; box-shadow: 0 0 8px #60a5fa; }
+    body[data-ind="fab"] .callout-dot { background: #2dd4bf; box-shadow: 0 0 8px #2dd4bf; }
+    body[data-ind="sub"] .callout-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+    body[data-ind="mem"] .callout-dot { background: #a78bfa; box-shadow: 0 0 8px #a78bfa; }
+    body[data-ind="leo"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="osat"] .callout-dot { background: #fb7185; box-shadow: 0 0 8px #fb7185; }
+    body[data-ind="opt"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="pas"] .callout-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+    body[data-ind="thm"] .callout-dot { background: #f87171; box-shadow: 0 0 8px #f87171; }
+    body[data-ind="icd"] .callout-dot { background: #818cf8; box-shadow: 0 0 8px #818cf8; }
+    body[data-ind="mat"] .callout-dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
+    body[data-ind="waf"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="pwr"] .callout-dot { background: #facc15; box-shadow: 0 0 8px #facc15; }
+    body[data-ind="conn"] .callout-dot { background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
+    body[data-ind="def"] .callout-dot { background: #a3e635; box-shadow: 0 0 8px #a3e635; }
+    body[data-ind="edg"] .callout-dot { background: #a78bfa; box-shadow: 0 0 8px #a78bfa; }
+    body[data-ind="ev"] .callout-dot { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+    .callout-pin.active .callout-dot { background: var(--bg-surface); box-shadow: 0 0 8px #ffffff; }
+    .callout-code { opacity: 0.78; font-weight: 600; font-size: 11px; }
+
+    /* 底部爆炸拆解與鏡位控制條（深色系） */
+    .vp-bottom {
+      position: relative;
+      z-index: 10;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .explode-box {
+      pointer-events: auto;
+      background: rgba(15, 21, 32, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 7px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .explode-box label { font-size: 12.5px; font-weight: 700; color: #e2e8f0; white-space: nowrap; }
+    .explode-box input[type="range"] {
+      width: 130px;
+      accent-color: #ff8a3d;
+      cursor: pointer;
+    }
+    body[data-ind="cpo"] .explode-box input[type="range"] { accent-color: #ff6ec7; }
+    body[data-ind="bot"] .explode-box input[type="range"] { accent-color: #60a5fa; }
+    body[data-ind="fab"] .explode-box input[type="range"] { accent-color: #2dd4bf; }
+    body[data-ind="sub"] .explode-box input[type="range"] { accent-color: #fbbf24; }
+    body[data-ind="mem"] .explode-box input[type="range"] { accent-color: #a78bfa; }
+    body[data-ind="leo"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="osat"] .explode-box input[type="range"] { accent-color: #fb7185; }
+    body[data-ind="opt"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="pas"] .explode-box input[type="range"] { accent-color: #fbbf24; }
+    body[data-ind="thm"] .explode-box input[type="range"] { accent-color: #f87171; }
+    body[data-ind="icd"] .explode-box input[type="range"] { accent-color: #818cf8; }
+    body[data-ind="mat"] .explode-box input[type="range"] { accent-color: #34d399; }
+    body[data-ind="waf"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="pwr"] .explode-box input[type="range"] { accent-color: #facc15; }
+    body[data-ind="conn"] .explode-box input[type="range"] { accent-color: #22d3ee; }
+    body[data-ind="def"] .explode-box input[type="range"] { accent-color: #a3e635; }
+    body[data-ind="edg"] .explode-box input[type="range"] { accent-color: #a78bfa; }
+    body[data-ind="ev"] .explode-box input[type="range"] { accent-color: #4ade80; }
+    .explode-val { font-size: 12.5px; font-weight: 700; color: #ff8a3d; min-width: 38px; text-align: right; }
+    body[data-ind="cpo"] .explode-val { color: #ff6ec7; }
+    body[data-ind="bot"] .explode-val { color: #60a5fa; }
+    body[data-ind="fab"] .explode-val { color: #2dd4bf; }
+    body[data-ind="sub"] .explode-val { color: #fbbf24; }
+    body[data-ind="mem"] .explode-val { color: #a78bfa; }
+    body[data-ind="leo"] .explode-val { color: #38bdf8; }
+    body[data-ind="osat"] .explode-val { color: #fb7185; }
+    body[data-ind="opt"] .explode-val { color: #38bdf8; }
+    body[data-ind="pas"] .explode-val { color: #fbbf24; }
+    body[data-ind="thm"] .explode-val { color: #f87171; }
+    body[data-ind="icd"] .explode-val { color: #818cf8; }
+    body[data-ind="mat"] .explode-val { color: #34d399; }
+    body[data-ind="waf"] .explode-val { color: #38bdf8; }
+    body[data-ind="pwr"] .explode-val { color: #facc15; }
+    body[data-ind="conn"] .explode-val { color: #22d3ee; }
+    body[data-ind="def"] .explode-val { color: #a3e635; }
+    body[data-ind="edg"] .explode-val { color: #a78bfa; }
+    body[data-ind="ev"] .explode-val { color: #4ade80; }
+    .cam-presets {
+      pointer-events: auto;
+      display: inline-flex;
+      background: rgba(15, 21, 32, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .preset-btn {
+      border: 0;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-btn.active, .preset-btn:hover { background: var(--accent); color: #fff; }
+
+    /* 右側說明卡片 */
+    .inspector-card {
+      background: var(--bg-surface);
+      border-radius: 26px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-card);
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .subsys-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .subsys-btn {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--bg-body);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+      transition: all 0.2s;
+      line-height: 1.35;
+    }
+    .subsys-btn:hover { border-color: var(--line-strong); color: var(--ink-1); background: var(--bg-surface); }
+    .subsys-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .station-eye {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .station-title {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 900;
+      margin: 0 0 10px;
+      line-height: 1.3;
+      color: var(--ink-1);
+    }
+    .station-desc {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+    .kpi-box {
+      background: var(--bg-body);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--line);
+    }
+    .kpi-box b { font-family: var(--serif); font-size: 22px; font-weight: 900; color: var(--accent); white-space: nowrap; }
+    .kpi-box span { font-size: 13px; color: var(--ink-2); text-align: right; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-surface);
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+    .chip b { color: var(--accent); font-weight: 800; }
+    .chip.dev { color: var(--ink-3); border-style: dashed; }
+    .chip.dev b { color: var(--ink-3); font-weight: 600; }
+
+    /* 關鍵指標列 */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-card small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-3); margin-bottom: 6px; }
+    .kpi-card b { display: block; font-family: var(--serif); font-size: 28px; font-weight: 900; color: var(--ink-1); line-height: 1.15; }
+    .kpi-card span { display: block; font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+
+    /* 章節標題 */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 48px 0 18px;
+    }
+    .sec-head h2 {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 900;
+      margin: 0;
+      color: var(--ink-1);
+    }
+    .sec-head p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+
+    /* 技術圖解與 Bento 卡片 */
+    .bento-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .bento-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: var(--ink-1); }
+    .card p.lead { margin: 0 0 14px; font-size: 14.5px; color: var(--ink-2); line-height: 1.7; }
+
+    .svg-box {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #11151c;
+      margin-bottom: 14px;
+    }
+    .svg-box svg { display: block; width: 100%; height: auto; }
+    @keyframes dashFlow { to { stroke-dashoffset: -28; } }
+    .flow-line { animation: dashFlow 1.4s linear infinite; }
+
+    /* 水平比較長條 */
+    .bar-list { display: grid; gap: 12px; margin-top: 10px; }
+    .bar-item { display: grid; gap: 5px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; color: var(--ink-1); }
+    .bar-top b { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .bar-track { height: 10px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.5s ease; }
+    .bar-fill.alt { background: var(--accent-2); }
+
+    /* 時程時間軸 */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .tl-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      position: relative;
+    }
+    .tl-card time {
+      display: inline-block;
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tl-card h4 { margin: 0 0 6px; font-size: 15.5px; font-weight: 800; }
+    .tl-card p { margin: 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+
+    /* 台股純度排行榜 */
+    .rank-toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .flt-btn {
+      border: 1px solid var(--line);
+      background: var(--bg-body);
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .flt-btn:hover { color: var(--ink-1); border-color: var(--line-strong); }
+    .flt-btn.on { background: var(--ink-1); color: #fff; border-color: var(--ink-1); }
+
+    .search-box {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      color: var(--ink-1);
+      width: 240px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); background: var(--bg-surface); }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      font-size: 13px;
+      color: var(--ink-2);
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+    .legend-bar i {
+      display: inline-block;
+      width: 22px;
+      height: 10px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .tier-block {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .tier-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 10px;
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .tier-title small { font-weight: 500; color: var(--ink-3); font-size: 13.5px; }
+
+    .rk-row {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      padding: 12px 6px;
+      display: grid;
+      grid-template-columns: 32px 280px 1fr 84px;
+      gap: 12px;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--sans);
+      color: var(--ink-1);
+      transition: background-color 0.15s;
+    }
+    .rk-row:last-of-type { border-bottom: 0; }
+    .rk-row:hover { background: var(--bg-body); border-radius: 10px; }
+    .rk-row.hit { background: var(--accent-soft); transition: background 1.5s; }
+    .rk-no { font-family: var(--serif); font-weight: 700; color: var(--ink-3); text-align: right; font-size: 14px; }
+    .rk-name { font-weight: 800; font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rk-name small { font-weight: 500; color: var(--ink-3); font-size: 13px; }
+    .tag-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    .tag-detail {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .rk-bar {
+      position: relative;
+      height: 14px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .rk-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: var(--accent);
+      border-radius: 999px;
+      min-width: 4px;
+    }
+    .rk-fill.est {
+      background: repeating-linear-gradient(135deg, var(--accent) 0 5px, rgba(255,255,255,0.45) 5px 9px);
+    }
+    .rk-range {
+      position: absolute;
+      top: 50%;
+      height: 2px;
+      background: var(--ink-1);
+      transform: translateY(-50%);
+    }
+    .rk-pct {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 18px;
+      text-align: right;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+    }
+    .rk-pct.sm { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+
+    /* 展開三欄式視覺化細節卡 */
+    .rk-drawer {
+      background: var(--bg-body);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      margin: 6px 0 12px;
+    }
+    .drawer-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px 16px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-head b { font-family: var(--serif); font-size: 22px; color: var(--accent); }
+    .drawer-head span { font-size: 13.5px; color: var(--ink-2); }
+    .caliber-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink-1);
+    }
+
+    .vz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 16px;
+    }
+    .vz-col {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .vz-col h4 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+    .vz-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .vz-tile { background: var(--bg-body); border-radius: 10px; padding: 9px 11px; }
+    .vz-tile small { display: block; font-size: 12px; color: var(--ink-3); }
+    .vz-tile b { display: block; font-family: var(--serif); font-size: 17px; color: var(--ink-1); margin: 2px 0; }
+    .vz-tile span { display: block; font-size: 12px; color: var(--ink-2); line-height: 1.4; }
+
+    .vz-mixbar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--bg-subtle); }
+    .vz-mixleg { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; }
+    .vz-mixleg li { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--ink-2); }
+    .vz-mixleg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+
+    .vz-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 13.5px; color: var(--ink-2); }
+    .vz-ul li { position: relative; padding-left: 14px; line-height: 1.55; }
+    .vz-ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.58em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* 多空分歧 */
+    .debate-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .debate-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .debate-card h3 { margin: 0 0 12px; font-size: 17px; font-weight: 800; }
+    .deb-row { display: grid; grid-template-columns: 24px 1fr; gap: 8px 10px; align-items: start; font-size: 14px; color: var(--ink-2); }
+    .deb-tag {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 12px; font-weight: 800; color: #fff;
+    }
+    .deb-tag.bull { background: #0e7490; }
+    .deb-tag.bear { background: #be123c; }
+
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line-strong);
+      color: var(--ink-3);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    #webglFallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      z-index: 20;
+    }
+
+
+    /* 跨產業重疊與深度研究卡片增強樣式 */
+    .tag-xref {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #141518;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+    .xref-toggle {
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .xref-toggle:hover { background: var(--accent); color: #fff; }
+    .xref-toggle.on { background: var(--accent); color: #fff; box-shadow: 0 4px 12px var(--accent-glow); }
+
+    .xref-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+    }
+    .xref-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-2);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .xref-pill {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      color: var(--ink-1);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .xref-pill:hover {
+      background: #141518;
+      color: #fff;
+      border-color: #141518;
+      transform: translateY(-1px);
+    }
+    .xref-pill.cur {
+      color: #fff;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+    .xref-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: none;
+    }
+    .vz-summary {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.65;
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg-body);
+      border-radius: 10px;
+      border-left: 3px solid var(--accent);
+    }
+        /* 最新情報與群組動態追蹤樣式 */
+    .tag-upd {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid rgba(3, 105, 161, 0.22);
+      letter-spacing: 0.02em;
+    }
+    .updates-box {
+      margin-top: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .updates-box h4 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-1);
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .updates-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .upd-item {
+      background: var(--bg-body);
+      border-radius: 10px;
+      padding: 10px 12px;
+      border-left: 3px solid #94a3b8;
+    }
+    .upd-item.tier-official { border-left-color: #0d9488; }
+    .upd-item.tier-broker { border-left-color: #2563eb; }
+    .upd-item.tier-rumor { border-left-color: #d97706; }
+    .upd-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 11.5px;
+    }
+    .upd-date {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+    .upd-src {
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .upd-src.tier-official { background: #ccfbf1; color: #0f766e; }
+    .upd-src.tier-broker { background: #dbeafe; color: #1d4ed8; }
+    .upd-src.tier-rumor { background: #fef3c7; color: #b45309; }
+    .upd-sent {
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .upd-sent.pos { background: #dcfce7; color: #15803d; }
+    .upd-sent.neg { background: #fee2e2; color: #b91c1c; }
+    .upd-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink-1);
+      margin-bottom: 3px;
+    }
+    .upd-body {
+      font-size: 12.8px;
+      color: var(--ink-2);
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .risk-box {
+      margin-top: 6px;
+      background: #fff5f5;
+      border: 1px solid rgba(190, 18, 60, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .risk-box h5 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #be123c;
+      letter-spacing: 0.06em;
+    }
+    .risk-ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 5px;
+      font-size: 12.8px;
+      color: #7f1d1d;
+    }
+    .risk-ul li {
+      position: relative;
+      padding-left: 12px;
+      line-height: 1.5;
+    }
+    .risk-ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.56em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #be123c;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-head, .stage-grid, .vz-grid { grid-template-columns: 1fr; }
+      .kpi-strip, .timeline-grid { grid-template-columns: repeat(2, 1fr); }
+      .bento-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .kpi-strip, .bento-2, .timeline-grid, .debate-grid, .subsys-tabs { grid-template-columns: 1fr; }
+      .rk-row { grid-template-columns: 26px 1fr 72px; }
+      .rk-bar { grid-column: 2 / 4; }
+      .viewport-card { min-height: 440px; }
+    }
+      .daily-by, .upd-by { font-weight: 800; padding: 1px 8px; border-radius: 999px; font-size: 11px; background: #ede9fe; color: #6d28d9; border: 1px solid rgba(109, 40, 217, 0.18); }
+    html[data-theme="dark"] .daily-by, html[data-theme="dark"] .upd-by { background: rgba(167, 139, 250, 0.20); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.34); }
+  
+body[data-ind="odm"] {
+  --accent: #e65100;
+  --accent-2: #b45309;
+  --accent-soft: rgba(230, 81, 0, 0.10);
+  --accent-glow: rgba(230, 81, 0, 0.26);
+}
+body[data-ind="odm"] .vp-badge small, body[data-ind="odm"] .explode-val { color: #ff8a3d; }
+body[data-ind="odm"] .callout-dot { background: #ff8a3d; box-shadow: 0 0 8px #ff8a3d; }
+body[data-ind="odm"] .explode-box input[type="range"] { accent-color: #ff8a3d; }
+body[data-ind="mech"] {
+  --accent: #334155;
+  --accent-2: #0284c7;
+  --accent-soft: rgba(51, 65, 85, 0.10);
+  --accent-glow: rgba(51, 65, 85, 0.26);
+}
+body[data-ind="mech"] .vp-badge small, body[data-ind="mech"] .explode-val { color: #60a5fa; }
+body[data-ind="mech"] .callout-dot { background: #60a5fa; box-shadow: 0 0 8px #60a5fa; }
+body[data-ind="mech"] .explode-box input[type="range"] { accent-color: #60a5fa; }
+body[data-ind="net"] {
+  --accent: #0284c7;
+  --accent-2: #4f46e5;
+  --accent-soft: rgba(2, 132, 199, 0.10);
+  --accent-glow: rgba(2, 132, 199, 0.26);
+}
+body[data-ind="net"] .vp-badge small, body[data-ind="net"] .explode-val { color: #38bdf8; }
+body[data-ind="net"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+body[data-ind="net"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+body[data-ind="fnd"] {
+  --accent: #1d4ed8;
+  --accent-2: #0d9488;
+  --accent-soft: rgba(29, 78, 216, 0.10);
+  --accent-glow: rgba(29, 78, 216, 0.26);
+}
+body[data-ind="fnd"] .vp-badge small, body[data-ind="fnd"] .explode-val { color: #60a5fa; }
+body[data-ind="fnd"] .callout-dot { background: #60a5fa; box-shadow: 0 0 8px #60a5fa; }
+body[data-ind="fnd"] .explode-box input[type="range"] { accent-color: #60a5fa; }
+body[data-ind="psu"] {
+  --accent: #9333ea;
+  --accent-2: #ca8a04;
+  --accent-soft: rgba(147, 51, 234, 0.10);
+  --accent-glow: rgba(147, 51, 234, 0.26);
+}
+body[data-ind="psu"] .vp-badge small, body[data-ind="psu"] .explode-val { color: #c084fc; }
+body[data-ind="psu"] .callout-dot { background: #c084fc; box-shadow: 0 0 8px #c084fc; }
+body[data-ind="psu"] .explode-box input[type="range"] { accent-color: #c084fc; }
+body[data-ind="bio"] {
+  --accent: #10b981;
+  --accent-2: #0284c7;
+  --accent-soft: rgba(16, 185, 129, 0.10);
+  --accent-glow: rgba(16, 185, 129, 0.26);
+}
+body[data-ind="bio"] .vp-badge small, body[data-ind="bio"] .explode-val { color: #34d399; }
+body[data-ind="bio"] .callout-dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
+body[data-ind="bio"] .explode-box input[type="range"] { accent-color: #34d399; }
+  </style>
+<!-- TECHMAP_THEME_HEAD_START -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('techmap_theme_v1') || 'dark';
+        if (t !== 'dark' && t !== 'warm' && t !== 'light') t = 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+      window.__tmGetTheme = function () {
+        return document.documentElement.getAttribute('data-theme') || 'dark';
+      };
+      window.__tmStageHex = function (lightHex) {
+        var t = window.__tmGetTheme();
+        if (t === 'dark') return 0x111722;
+        if (t === 'warm') return 0xd5d1c7;
+        return lightHex;
+      };
+    })();
+  </script>
+  <style id="techmap-theme-css">
+    :root {
+      --bg-elevated: #ffffff;
+      --topbar-bg: rgba(244, 244, 242, 0.86);
+    }
+
+    /* 預設：深炭金融終端（低眩光、無純白刺眼反差） */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-body: #0f131a;
+      --bg-surface: #171d27;
+      --bg-elevated: #1f2735;
+      --bg-subtle: #263042;
+      --ink-1: #e6ecf5;
+      --ink-2: #a4b1c6;
+      --ink-3: #75839c;
+      --line: rgba(226, 232, 240, 0.08);
+      --line-strong: rgba(226, 232, 240, 0.16);
+      --topbar-bg: rgba(15, 19, 26, 0.86);
+      --accent-soft: color-mix(in srgb, var(--accent, #38bdf8) 18%, transparent);
+      --shadow-card: 0 12px 34px -10px rgba(0, 0, 0, 0.52), 0 2px 6px -1px rgba(0, 0, 0, 0.30);
+      --shadow-hover: 0 20px 44px -12px rgba(0, 0, 0, 0.68), 0 4px 12px -2px rgba(0, 0, 0, 0.40);
+    }
+
+    /* 護眼暖岩灰（日間低亮度、零亮白眩光） */
+    html[data-theme="warm"] {
+      color-scheme: light;
+      --bg-body: #d5d1c7;
+      --bg-surface: #e3dfd6;
+      --bg-elevated: #ece8e0;
+      --bg-subtle: #c8c3b7;
+      --ink-1: #1f201d;
+      --ink-2: #4b4c46;
+      --ink-3: #6c6e66;
+      --line: rgba(31, 32, 29, 0.10);
+      --line-strong: rgba(31, 32, 29, 0.20);
+      --topbar-bg: rgba(213, 209, 199, 0.88);
+      --shadow-card: 0 10px 28px -10px rgba(30, 26, 18, 0.11), 0 2px 6px -1px rgba(30, 26, 18, 0.05);
+      --shadow-hover: 0 16px 36px -12px rgba(30, 26, 18, 0.17), 0 4px 10px -2px rgba(30, 26, 18, 0.08);
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+    }
+
+    body {
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    /* 頂部列風格切換器 */
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--line-strong);
+      flex-shrink: 0;
+    }
+    .theme-switch.floating {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 80;
+      box-shadow: var(--shadow-card);
+    }
+    .theme-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .theme-switch button:hover {
+      color: var(--ink-1);
+    }
+    .theme-switch button.on {
+      background: var(--bg-surface);
+      color: var(--ink-1);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+    }
+    html[data-theme="dark"] .theme-switch button.on {
+      background: #e6ecf5;
+      color: #0f131a;
+    }
+
+    /* 統一頂部列與表單背景變數化 */
+    .topbar {
+      background: var(--topbar-bg) !important;
+      border-bottom-color: var(--line) !important;
+    }
+    .stat-box, .daily-section, .wl-section, .xref-section, .search-results,
+    .ind-card, .wl-list, .wl-row, .vz-col, .updates-box, .wl-xref-bar,
+    .wl-caliber, .xp, .chip, .wl-rm-btn, .wl-btn.secondary {
+      background: var(--bg-surface);
+    }
+    .search-input, .wl-input {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+    .search-input::placeholder, .wl-input::placeholder {
+      color: var(--ink-3);
+    }
+    .search-input:focus, .wl-input:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.16);
+    }
+
+    /* 深炭模式專屬微調（全站 index + 18 大產業頁共用） */
+    html[data-theme="dark"] .eyebrow {
+      color: #fb923c;
+      background: rgba(251, 146, 60, 0.14);
+    }
+    html[data-theme="dark"] .brand-dot {
+      box-shadow: 0 0 0 4px rgba(251, 146, 60, 0.18);
+    }
+    html[data-theme="dark"] .daily-badge {
+      background: rgba(251, 146, 60, 0.16);
+      color: #fdba74;
+    }
+    html[data-theme="dark"] .daily-badge.empty {
+      background: var(--bg-subtle);
+      color: var(--ink-3);
+    }
+    html[data-theme="dark"] .wl-badge {
+      background: rgba(96, 165, 250, 0.16);
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .xref-tab {
+      background: var(--bg-elevated);
+      color: var(--ink-2);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] .xref-tab:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-1);
+    }
+    html[data-theme="dark"] .xref-tab.on {
+      background: #e6ecf5;
+      color: #0f131a;
+      border-color: #e6ecf5;
+    }
+    html[data-theme="dark"] .xref-cnt {
+      background: var(--bg-subtle);
+      color: #e6ecf5;
+      border: 1px solid var(--line-strong);
+    }
+    html[data-theme="dark"] .xp,
+    html[data-theme="dark"] .chip {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] .xp:hover {
+      background: #e6ecf5;
+      color: #0f131a;
+      border-color: #e6ecf5;
+    }
+    html[data-theme="dark"] .chip:hover {
+      border-color: color-mix(in srgb, var(--card-accent, #60a5fa) 75%, #ffffff);
+      background: color-mix(in srgb, var(--card-accent, #60a5fa) 18%, var(--bg-elevated));
+    }
+    html[data-theme="dark"] .ind-badge {
+      color: color-mix(in srgb, var(--card-accent, #60a5fa) 66%, #ffffff);
+      background: color-mix(in srgb, var(--card-accent, #60a5fa) 20%, transparent);
+    }
+    html[data-theme="dark"] .chip b,
+    html[data-theme="dark"] .card-title a:hover {
+      color: color-mix(in srgb, var(--card-accent, #60a5fa) 64%, #ffffff);
+    }
+    html[data-theme="dark"] .open-btn {
+      background: color-mix(in srgb, var(--card-accent, #3b82f6) 86%, #1e293b);
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .daily-empty-btn,
+    html[data-theme="dark"] .wl-btn {
+      background: #e6ecf5;
+      border-color: #e6ecf5;
+      color: #0f131a;
+    }
+    html[data-theme="dark"] .wl-btn.secondary {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] .wl-btn.secondary:hover {
+      background: var(--bg-subtle);
+    }
+    html[data-theme="dark"] .wl-btn.accent {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .wl-btn.cloud {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border-color: transparent;
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .wl-cloud-rm {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.34);
+      color: #fda4af;
+    }
+    html[data-theme="dark"] .wl-cloud-rm:hover {
+      background: rgba(244, 63, 94, 0.24);
+    }
+    html[data-theme="dark"] .wl-rm-btn {
+      background: var(--bg-elevated);
+      color: var(--ink-2);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] .wl-rm-btn:hover {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.36);
+    }
+    html[data-theme="dark"] .wl-toast {
+      background: rgba(20, 184, 166, 0.18);
+      color: #5eead4;
+    }
+    html[data-theme="dark"] .wl-cmd-banner {
+      background: rgba(59, 130, 246, 0.13);
+      border-color: rgba(96, 165, 250, 0.28);
+      color: #dbeafe;
+    }
+    html[data-theme="dark"] .wl-cmd-banner div[style*="color:#334155"] {
+      color: #93c5fd !important;
+    }
+    html[data-theme="dark"] .wl-cmd-banner code,
+    html[data-theme="dark"] code {
+      background: var(--bg-elevated);
+      border-color: var(--line-strong);
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .wl-tag.theme {
+      background: rgba(96, 165, 250, 0.16);
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .wl-tag.ai {
+      background: rgba(167, 139, 250, 0.18);
+      color: #c4b5fd;
+    }
+    html[data-theme="dark"] .wl-tag.pending {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+    }
+    html[data-theme="dark"] .wl-tag.upd,
+    html[data-theme="dark"] .tag-upd {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.30);
+    }
+    html[data-theme="dark"] .wl-drawer-head b,
+    html[data-theme="dark"] .vz-col h4 {
+      color: color-mix(in srgb, var(--accent, #60a5fa) 66%, #ffffff);
+    }
+    html[data-theme="dark"] .vz-summary {
+      border-left-color: color-mix(in srgb, var(--accent, #60a5fa) 75%, #ffffff);
+    }
+    html[data-theme="dark"] .vz-ul li::before {
+      color: color-mix(in srgb, var(--accent, #60a5fa) 70%, #ffffff);
+    }
+    html[data-theme="dark"] .risk-box {
+      background: rgba(244, 63, 94, 0.09);
+      border-color: rgba(244, 63, 94, 0.26);
+    }
+    html[data-theme="dark"] .risk-box h5,
+    html[data-theme="dark"] .risk-ul li::before {
+      color: #fda4af;
+    }
+    html[data-theme="dark"] .risk-ul {
+      color: #fecdd3;
+    }
+    html[data-theme="dark"] .daily-src.tier-official,
+    html[data-theme="dark"] .upd-src.tier-official {
+      background: rgba(20, 184, 166, 0.18);
+      color: #5eead4;
+    }
+    html[data-theme="dark"] .daily-src.tier-broker,
+    html[data-theme="dark"] .upd-src.tier-broker {
+      background: rgba(59, 130, 246, 0.20);
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .daily-src.tier-rumor,
+    html[data-theme="dark"] .upd-src.tier-rumor {
+      background: rgba(245, 158, 11, 0.20);
+      color: #fcd34d;
+    }
+    html[data-theme="dark"] .daily-sent,
+    html[data-theme="dark"] .upd-sent {
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    html[data-theme="dark"] .daily-sent.pos,
+    html[data-theme="dark"] .upd-sent.pos {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+    }
+    html[data-theme="dark"] .daily-sent.neg,
+    html[data-theme="dark"] .upd-sent.neg {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+    }
+
+    /* 18 大產業頁專用深炭與 3D 舞台適配 */
+    html[data-theme="dark"] .tag-detail {
+      background: color-mix(in srgb, var(--accent, #38bdf8) 18%, transparent);
+      color: color-mix(in srgb, var(--accent, #38bdf8) 65%, #ffffff);
+    }
+    html[data-theme="dark"] .tag-pill {
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    html[data-theme="dark"] .rk-row:hover {
+      background: var(--bg-elevated);
+    }
+    html[data-theme="dark"] .rk-drawer {
+      background: var(--bg-body);
+    }
+    html[data-theme="dark"] .stage-card,
+    html[data-theme="dark"] .stage-wrap,
+    html[data-theme="dark"] .canvas-wrap,
+    html[data-theme="dark"] .stage,
+    html[data-theme="dark"] #stage,
+    html[data-theme="dark"] #viewport {
+      background: radial-gradient(circle at 50% 40%, #1c2434 0%, #10151f 100%);
+    }
+    html[data-theme="dark"] button.sys-btn,
+    html[data-theme="dark"] button.part-btn,
+    html[data-theme="dark"] button.ctrl-btn,
+    html[data-theme="dark"] button.tab-btn,
+    html[data-theme="dark"] button.pill-btn,
+    html[data-theme="dark"] .nav-btn,
+    html[data-theme="dark"] .back-link {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] button.sys-btn.on,
+    html[data-theme="dark"] button.part-btn.on,
+    html[data-theme="dark"] button.tab-btn.on,
+    html[data-theme="dark"] button.pill-btn.on {
+      background: var(--accent, #2563eb);
+      color: #f8fafc;
+      border-color: transparent;
+    }
+    html[data-theme="dark"] input[type="search"],
+    html[data-theme="dark"] input[type="text"],
+    html[data-theme="dark"] select {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+
+    /* 暖岩模式細微優化 */
+    html[data-theme="warm"] .daily-empty-btn,
+    html[data-theme="warm"] .xref-tab.on,
+    html[data-theme="warm"] .xref-cnt {
+      background: #2b2c28;
+      color: #f4f2ec;
+      border-color: #2b2c28;
+    }
+    html[data-theme="warm"] .stage-card,
+    html[data-theme="warm"] .stage-wrap,
+    html[data-theme="warm"] .canvas-wrap,
+    html[data-theme="warm"] .stage,
+    html[data-theme="warm"] #stage,
+    html[data-theme="warm"] #viewport {
+      background: radial-gradient(circle at 50% 40%, #dfdbd1 0%, #ccc7bc 100%);
+    }
+
+    /* 深色細捲軸 */
+    html[data-theme="dark"] ::-webkit-scrollbar { width: 9px; height: 9px; }
+    html[data-theme="dark"] ::-webkit-scrollbar-track { background: #0f131a; }
+    html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #2b3547; border-radius: 999px; }
+    html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #3b4961; }
+  </style>
+<!-- TECHMAP_THEME_HEAD_END -->
+</head>
+<body data-ind="mech">
+
+  <!-- 頂部懸浮膠囊導覽列 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+            <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>硬體結構與台股供應鏈</span>
+      </a>
+      <div class="ind-switch" role="navigation" aria-label="切換產業主題" style="overflow-x:auto;max-width:100%;">
+        <a class="pill-btn" href="index.html">總覽</a>
+        <a class="pill-btn" href="odm.html">伺服器整機 ODM</a>
+        <a class="pill-btn active" href="mech.html">機殼導軌機構</a>
+        <a class="pill-btn" href="net.html">網通與交換器</a>
+        <a class="pill-btn" href="fnd.html">晶圓代工</a>
+        <a class="pill-btn" href="psu.html">機櫃電源與 BBU</a>
+        <a class="pill-btn" href="pwr.html">重電電網與能源</a>
+        <a class="pill-btn" href="cpo.html">矽光子 / 光通訊</a>
+        <a class="pill-btn" href="bot.html">人形機器人</a>
+        <a class="pill-btn" href="fab.html">廠務設備</a>
+        <a class="pill-btn" href="sub.html">基板材料</a>
+        <a class="pill-btn" href="mem.html">記憶體</a>
+        <a class="pill-btn" href="leo.html">低軌衛星</a>
+        <a class="pill-btn" href="osat.html">封裝測試</a>
+        <a class="pill-btn" href="pas.html">被動元件</a>
+        <a class="pill-btn" href="thm.html">散熱</a>
+        <a class="pill-btn" href="icd.html">IC 設計</a>
+        <a class="pill-btn" href="mat.html">半導體材料</a>
+        <a class="pill-btn" href="waf.html">矽晶圓</a>
+        <a class="pill-btn" href="conn.html">高速連接線束</a>
+        <a class="pill-btn" href="def.html">無人機軍工</a>
+        <a class="pill-btn" href="edg.html">邊緣AI與資安</a>
+        <a class="pill-btn" href="ev.html">電動車與自駕</a>
+        <a class="pill-btn" href="bio.html">生技醫療</a>
+      </div>
+
+      <nav class="nav-links" aria-label="頁面章節">
+        <a href="#sec-stage" class="on">3D 結構</a>
+        <a href="#sec-arch">技術架構</a>
+        <a href="#sec-timeline">量產時程</a>
+        <a href="#sec-rank">台股純度</a>
+        <a href="#sec-debate">多空分歧</a>
+      </nav>
+    </div>
+    <div class="progress-bar" id="scrollProgress">
+      <!-- TECHMAP_THEME_SWITCH_START --><div class="theme-switch" id="themeSwitch" role="group" aria-label="切換介面風格"><button type="button" data-theme="dark" title="深炭終端（預設低眩光）">深炭</button><button type="button" data-theme="warm" title="護眼暖岩灰">暖岩</button><button type="button" data-theme="light" title="原版亮色">淺色</button></div><!-- TECHMAP_THEME_SWITCH_END --></div>
+  </header>
+
+  <main class="container">
+    <!-- Hero 標題區 -->
+    <section class="hero-head">
+      <div>
+        <div class="eyebrow" id="heroEyebrow">2026–2027 算力基礎設施</div>
+        <h1 class="hero-title" id="heroTitle">AI 伺服器：從機板到整櫃液冷</h1>
+      </div>
+      <p class="hero-desc" id="heroDesc">
+        單顆 GPU 功耗突破千瓦、整櫃功耗邁向 120 kW 以上，散熱從氣冷跨入水冷閉迴路，銅箔基板升級至 M8/M9。拖曳旋轉或點擊下方子系統按鈕，直接透視關鍵零件與台股受惠指標。
+      </p>
+    </section>
+
+    <!-- 3D 結構解剖主舞台 -->
+    <section class="stage-grid" id="sec-stage">
+      <div class="viewport-card">
+        <canvas id="stageCanvas"></canvas>
+        <div id="webglFallback"></div>
+        <div class="callout-layer" id="calloutLayer"></div>
+
+        <div class="vp-top">
+          <div class="vp-badge">
+            <small id="vpSubtitle">3D 結構即時檢視台</small>
+            <b id="vpModelName">NVL72 液冷運算托盤（Compute Tray）</b>
+          </div>
+          <div class="vp-actions">
+            <button type="button" class="ctrl-btn" id="btnAutoRotate">自動旋轉：關</button>
+            <button type="button" class="ctrl-btn" id="btnResetView">重置視角</button>
+          </div>
+        </div>
+
+        <div class="vp-bottom">
+          <div class="explode-box">
+            <label for="explodeRange">爆炸拆解</label>
+            <input type="range" id="explodeRange" min="0" max="100" value="0">
+            <span class="explode-val tnum" id="explodeVal">0%</span>
+          </div>
+          <div class="cam-presets" role="group" aria-label="視角預設">
+            <button type="button" class="preset-btn active" data-cam="overview">總覽</button>
+            <button type="button" class="preset-btn" data-cam="closeup">特寫</button>
+            <button type="button" class="preset-btn" data-cam="macro">微距</button>
+            <button type="button" class="preset-btn" data-cam="explode">全拆</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector-card">
+        <div>
+          <div class="subsys-tabs" id="subsysTabs"></div>
+          <div style="margin-top: 18px;">
+            <div class="station-eye">
+              <span id="stCode">模組 01</span>
+              <span id="stIndex">01 / 04</span>
+            </div>
+            <h2 class="station-title" id="stTitle">雙顆 GPU 封裝與 HBM 記憶體</h2>
+            <p class="station-desc" id="stDetail"></p>
+          </div>
+        </div>
+
+        <div class="kpi-box">
+          <b id="stMetric">高熱流密度封裝</b>
+          <span id="stMetricSub">CoWoS 先進封裝與多晶片互連</span>
+        </div>
+
+        <div>
+          <div style="font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.08em; margin-bottom: 8px;">台股關鍵供應鏈（點擊跳轉詳情）</div>
+          <div class="chip-row" id="stChips"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 四大關鍵數據指標列 -->
+    <section class="kpi-strip" id="kpiStrip"></section>
+
+    <!-- 技術架構與圖解 -->
+    <section id="sec-arch">
+      <div class="sec-head">
+        <h2>技術架構與規格演進</h2>
+        <p id="archSubtitle">從單點零組件升級到系統級整合，看清價值量往哪裡集中</p>
+      </div>
+      <div class="bento-2" id="archGrid"></div>
+    </section>
+
+    <!-- 量產時程 -->
+    <section id="sec-timeline">
+      <div class="sec-head">
+        <h2>2026 – 2028 量產與世代節奏</h2>
+        <p>決定零組件廠營收何時放量的關鍵時間點</p>
+      </div>
+      <div class="timeline-grid" id="timelineGrid"></div>
+    </section>
+
+    <!-- 台股純度排行榜 -->
+    <section id="sec-rank">
+      <div class="sec-head">
+        <h2>台股營收純度排行（核對 2026Q3 最新法說會）</h2>
+        <p>依「該產業相關營收占公司合併營收比重」排序，點擊任一列展開三欄式財務與產品細節卡</p>
+      </div>
+
+      <div class="rank-toolbar">
+        <div class="filter-pills" id="filterPills"></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="xref-toggle" id="btnOnlyXref">僅看跨產業重疊股</button>
+          <input type="search" class="search-box" id="searchInput" placeholder="搜尋公司、代號、產品或客戶">
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <span><i style="background:var(--accent)"></i>法說會或財報明確揭露比重</span>
+        <span><i style="background:repeating-linear-gradient(135deg,var(--accent) 0 5px,rgba(255,255,255,0.45) 5px 9px)"></i>未單獨拆出，依所屬部門比重推算</span>
+        <span>├─┤ 法說給出之區間範圍</span>
+      </div>
+
+      <div id="rankContainer"></div>
+    </section>
+
+    <!-- 市場多空分歧 -->
+    <section id="sec-debate">
+      <div class="sec-head">
+        <h2>市場看法分歧焦點</h2>
+        <p>同一項技術演進，樂觀與保守資金各自定價的關鍵</p>
+      </div>
+      <div class="debate-grid" id="debateGrid"></div>
+    </section>
+
+    <footer>
+      <span>數據口徑說明：核對各公司 2026 年第三季法說會簡報與財報公告；未單獨拆分之業務以所屬產品線比重推算並以斜紋標示。</span>
+      <span>3D 模型為工程結構示意，僅供產業研究參考，非投資建議。</span>
+    </footer>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    /* ================= 產業資料庫（核對 2026Q3 法說會數據） ================= */const CURRENT_IND = 'mech';
+    const DATA = {
+      mech: {"eyebrow": "2026–2028 高毛利精密結構紅利", "title": "機殼、高承重滑軌與液冷機櫃機構件", "desc": "單台 AI 液冷機櫃重量飆升至 1.3–1.8 公噸、且每層運算托盤須支援免工具熱插拔與液冷盲插對準，推升滑軌承重規格、客製機殼複雜度與毛利率大幅脫鉤低毛利組裝廠。", "vpSub": "3D 精密機構與滑軌檢視台", "vpModel": "三節高承重滑軌・2U/4U 客製機殼・ORv3 機櫃骨架與盲插沖壓件", "kpis": [{"label": "單層液冷托盤承重規格", "val": "100 – 150 kg+", "sub": "傳統伺服器 2–3 倍承重與專利壁壘"}, {"label": "滑軌龍頭毛利率水準", "val": "65% – 70%", "sub": "遠高於整機 ODM 之獨立高估值族群"}, {"label": "單座 AI 機櫃機構產值", "val": "跳升 2.5 – 3.5 倍", "sub": "液冷機殼＋Sidecar＋客製機架升級"}, {"label": "機構客製化週期", "val": "緊跟 GPU/ASIC 改版", "sub": "每代平台皆須重開模具與認證"}], "stations": [{"id": "rail", "code": "機構 01", "name": "高承重三節式伺服器滑軌（Rail Kit）", "detail": "支撐 100–150 公斤液冷 GPU 托盤抽拉維修的核心精密件，具嚴苛耐震、抗下垂變形與盲插精準對位專利門檻，毛利率高達 35%–70%。", "metric": "承重 150kg+", "metricSub": "全球寡佔高毛利專利護城河", "partKey": "rail", "cam": "closeup", "pin": [-1.25, 0.12, 0.55], "focus": {"target": [-0.95, 0.08, 0.3], "az": -0.52, "pol": 0.85, "dist": 4.2, "explode": 58}, "chips": ["2059", "6584", "6805"]}, {"id": "chassis", "code": "機構 02", "name": "客製化 AI 伺服器機殼（Chassis）", "detail": "針對不同 CSP 自研 ASIC 與 NVIDIA HGX/MGX 平台量身打造的 1U/2U/4U 高剛性機箱，整合水冷管走線槽、高速背板支撐與 EMI 屏蔽。", "metric": "毛利率 25%–32%", "metricSub": "ASP 較通用伺服器翻倍以上", "partKey": "chassis", "cam": "overview", "pin": [0.0, 0.28, 0.45], "focus": {"target": [0.0, 0.15, 0.25], "az": 0.48, "pol": 0.88, "dist": 4.5, "explode": 42}, "chips": ["8210", "3013", "6117", "3693"]}, {"id": "rack", "code": "機構 03", "name": "ORv3 液冷機櫃骨架與 Sidecar 結構", "detail": "承受逾 1.5 公噸整櫃重量的高強度鋼構機架，搭配水冷分歧管機箱、水對氣 Sidecar 側櫃外框與防震底座，是液冷時代新增產值主力。", "metric": "整櫃承重 1.8 噸", "metricSub": "從機殼延伸至整櫃與 Sidecar 整合", "partKey": "rack", "cam": "explode", "pin": [1.15, 0.52, -0.35], "focus": {"target": [0.8, 0.3, -0.2], "az": 0.92, "pol": 0.86, "dist": 5.0, "explode": 52}, "chips": ["3013", "8210", "3032", "2354"]}, {"id": "stamp", "code": "機構 04", "name": "盲插導引機構與精密鈑金沖壓件", "detail": "確保液冷快接頭（UQDB）與背板電源在抽屜推入瞬間零誤差對接的浮動導引銷、EMI 遮蔽罩與航太級精密鈑金結構件。", "metric": "微米級公差控制", "metricSub": "液冷防漏與高速訊號穩定關鍵", "partKey": "stamp", "cam": "macro", "pin": [0.05, -0.32, -0.85], "focus": {"target": [0.0, -0.22, -0.55], "az": 2.4, "pol": 0.84, "dist": 4.0, "explode": 65}, "chips": ["6805", "5284", "5215", "2354"]}], "archSubtitle": "為什麼機殼與導軌廠的毛利率能長期碾壓整機代工？看懂物理承重與客製開模壁壘", "arch": [{"title": "從傳統 1U 氣冷到 1.5 噸液冷機櫃的機構價值躍升", "lead": "液冷管線、重型銅冷板與密集 GPU 讓單層托盤重量暴增，滑軌與機殼不再是低價鐵件，而是攸關防漏與不斷電維護的關鍵精密零組件。", "svg": "<svg viewBox=\"0 0 420 190\" role=\"img\" aria-label=\"機構件升級對比\">\n  <rect width=\"420\" height=\"190\" fill=\"#11151c\"/>\n  <rect x=\"20\" y=\"38\" width=\"174\" height=\"114\" rx=\"10\" fill=\"#1e293b\" stroke=\"#64748b\"/>\n  <text x=\"107\" y=\"68\" fill=\"#94a3b8\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">傳統通用伺服器</text>\n  <text x=\"107\" y=\"96\" fill=\"#e2e8f0\" font-size=\"15.5\" font-weight=\"900\" text-anchor=\"middle\">25–40 kg / 層</text>\n  <text x=\"107\" y=\"122\" fill=\"#64748b\" font-size=\"10\" text-anchor=\"middle\">標準公版機殼・一般滑軌</text>\n  <rect x=\"226\" y=\"38\" width=\"174\" height=\"114\" rx=\"10\" fill=\"#0f2537\" stroke=\"#60a5fa\" stroke-width=\"2\"/>\n  <text x=\"313\" y=\"68\" fill=\"#93c5fd\" font-size=\"12\" font-weight=\"800\" text-anchor=\"middle\">AI 液冷整機櫃</text>\n  <text x=\"313\" y=\"96\" fill=\"#ffffff\" font-size=\"15.5\" font-weight=\"900\" text-anchor=\"middle\">100–150 kg / 層</text>\n  <text x=\"313\" y=\"122\" fill=\"#bae6fd\" font-size=\"10\" text-anchor=\"middle\">高承重專利滑軌＋盲插液冷機櫃</text>\n</svg>", "bars": [{"name": "高承重 AI 滑軌相較傳統伺服器滑軌單價倍數", "val": "2.5 – 4.0 倍", "pct": 86}, {"name": "AI 客製化機殼／Sidecar 機構毛利率區間", "val": "24% – 34%", "pct": 72, "alt": true}]}, {"title": "機構件廠估值邏輯：專利寡佔 vs. 客製專案放量", "lead": "滑軌廠（川湖、南俊）享有專利壁壘與高市占紅利；機殼廠（勤誠、晟銘電、迎廣）則吃足 CSP 自研 ASIC 與 Sidecar 機櫃多樣化開案潮。", "svg": "<svg viewBox=\"0 0 420 190\" role=\"img\" aria-label=\"滑軌與機殼定位\">\n  <rect width=\"420\" height=\"190\" fill=\"#11151c\"/>\n  <rect x=\"22\" y=\"42\" width=\"176\" height=\"106\" rx=\"10\" fill=\"#172554\" stroke=\"#60a5fa\" stroke-width=\"1.6\"/>\n  <text x=\"110\" y=\"72\" fill=\"#93c5fd\" font-size=\"12.5\" font-weight=\"800\" text-anchor=\"middle\">高承重滑軌雙雄</text>\n  <text x=\"110\" y=\"98\" fill=\"#ffffff\" font-size=\"14\" font-weight=\"900\" text-anchor=\"middle\">川湖・南俊・富世達</text>\n  <text x=\"110\" y=\"124\" fill=\"#cbd5e1\" font-size=\"10\" text-anchor=\"middle\">專利壁壘・毛利率 35–70%</text>\n  <rect x=\"222\" y=\"42\" width=\"176\" height=\"106\" rx=\"10\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"1.6\"/>\n  <text x=\"310\" y=\"72\" fill=\"#7dd3fc\" font-size=\"12.5\" font-weight=\"800\" text-anchor=\"middle\">客製機殼與液冷機櫃</text>\n  <text x=\"310\" y=\"98\" fill=\"#ffffff\" font-size=\"14\" font-weight=\"900\" text-anchor=\"middle\">勤誠・晟銘電・迎廣</text>\n  <text x=\"310\" y=\"124\" fill=\"#cbd5e1\" font-size=\"10\" text-anchor=\"middle\">CSP 客製開模＋Sidecar 放量</text>\n</svg>", "bars": [{"name": "川湖於高階 AI 伺服器滑軌全球市占率", "val": "約 60% – 70%", "pct": 70}, {"name": "東南亞／北美非中機構件產能占比（2027E）", "val": "突破 45%", "pct": 55, "alt": true}]}], "timeline": [{"time": "2026 Q4", "title": "GB300 滑軌與客製機箱量產高峰", "desc": "高單價 1U/2U 液冷滑軌與客製化機殼同步出貨，帶動龍頭廠毛利率創高。"}, {"time": "2027 H1", "title": "水對氣 Sidecar 與 ASIC 機殼多案齊發", "desc": "四大 CSP 自研晶片專案全面開案，勤誠、晟銘電、南俊迎二供與新機型紅利。"}, {"time": "2027 H2", "title": "Rubin 世代更高承重與盲插機構導入", "desc": "機櫃密度再升級，無工具快拆、盲插導引銷與防漏結構進入新規格週期。"}, {"time": "2028", "title": "北美與東南亞在地化機構產能開花", "desc": "美國、馬來西亞、泰國與越南新廠全面量產，就近配合 ODM L11 組裝廠。"}], "groups": {"all": "全部", "rail": "高承重滑軌", "chassis": "客製化機殼", "rack": "液冷機櫃骨架", "stamp": "精密沖壓與盲插"}, "debates": [["滑軌二供（南俊／富世達）崛起是否壓縮龍頭川湖的超高毛利", "AI 機櫃總量與單層規格同步放大，龍頭憑逾千件專利與全系列產品線仍握定價權，二供主要分食中階與增量份額。", "CSP 為分散單一供應商風險積極扶持二供，若 2027 下半年競爭加劇，滑軌族群毛利率高點恐受檢驗。"], ["機殼廠跨足水冷 Sidecar 與整櫃組裝的毛利取捨", "從單純機殼升級為含分歧管與機構的整櫃方案，單櫃營收貢獻直接翻數倍，放大獲利總額。", "過帳外購件增加會拉低帳面毛利率，且機構件重資產擴廠對折舊與稼動率更敏感。"], ["通用伺服器換機潮能否在 AI 之外提供底部支撐", "企業級通用伺服器經兩年遞延後重啟汰換，為機殼與滑軌廠提供穩健現金流基本盤。", "若雲端預算過度排擠通用機型，二線機殼廠稼動率回升速度可能不如預期。"], ["機構件體積大、運費高所帶來的在地設廠資本支出", "率先完成美國德州、泰國、馬來西亞或越南設廠的廠商可享有免關稅與低運費優勢。", "海外新廠初期學習曲線與人力成本較高，恐對單季營業費用造成短期干擾。"]], "companies": [{"c": "8210", "n": "勤誠", "m": "上市", "p": 92, "lo": 86, "hi": 96, "q": "b", "per": "2026Q3 法說揭露（客製化伺服器機殼與機櫃機構件占營收逾九成）", "grp": ["chassis", "rack"], "d": "AI 伺服器液冷機櫃系統（Rack）、浸沒式水冷機箱與高密度伺服器機殼", "cu": "美系四大 CSP、NVIDIA 生態系 ODM、美系雲端資料中心", "w": "全球伺服器機殼龍頭，深度參與美系 CSP 液冷機櫃與分歧管機構整合設計，由單純機殼升級為「機櫃＋液冷機構」高單價方案。", "tiles": [{"l": "散熱純度", "v": "34%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 伺服器液冷機櫃系統（R", "s": "美系四大 CSP"}, {"l": "純度區間／口徑", "v": "29% – 38%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 散熱"}], "mix": [["AI 與通用伺服器液冷／氣冷機殼與機櫃", 92], ["系統整合與其他", 8]], "next": ["GB300／Rubin 世代液冷機櫃整合方案單價倍增", "美系 CSP 自研 ASIC 客製化水冷機箱專案放量", "北美與馬來西亞新廠就近交付推升市占"], "xref": [{"k": "mech", "l": "機殼導軌機構", "color": "#334155", "p": 92, "d_short": "AI 伺服器液冷機櫃系統（Rack）"}, {"k": "thm", "l": "散熱", "color": "#dc2626", "p": 34, "d_short": "AI 伺服器液冷機櫃系統（Rack）"}], "moat": "在散熱屬於重要成長引擎（營收占比 20–49%），憑藉「AI 伺服器液冷機櫃系統（Rack）」切入 美系四大 CSP 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "散熱研發與核心製程立足台灣，搭配東南亞（越南／泰國）與墨西哥新廠就近供應北美資料中心與伺服器大廠。", "risk": ["液冷散熱轉換過程中，防漏水驗證與快接頭規格演進考驗量產良率", "美系大廠擴大分散散熱供應商名單，單一模組毛利率隨量產規模放大可能逐步常態化"], "updates": []}, {"c": "2059", "n": "川湖", "m": "上市", "p": 88, "lo": 82, "hi": 94, "q": "c", "per": "2026Q3 法說揭露（伺服器高承重導軌為營收與獲利核心，毛利率維持 65%–70% 高檔）", "grp": ["rail"], "d": "高承重伺服器滑軌（Rail Kit，承重達 100–150 公斤以上）", "cu": "全球所有主要伺服器品牌與 CSP", "w": "GB200/GB300 整櫃運算托盤重量倍增，高階滑軌專利壁壘極高，3Q26 毛利率維持在 70% 左右的超高水準。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "AI 滑軌推算", "v": "40–50%", "s": "高承重客製化滑軌"}, {"l": "單季毛利率", "v": "約 70%", "s": "專利與市占護城河"}, {"l": "純度區間／口徑", "v": "40% – 50%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「機殼導軌機構」"}], "mix": [["AI 伺服器滑軌（推算）", 45], ["一般伺服器滑軌", 38], ["廚具與其他", 17]], "next": ["ASIC 伺服器機櫃滑軌同步放量", "美國休士頓新廠自動化產線投產", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "mech", "l": "機殼導軌機構", "color": "#334155", "p": 88, "d_short": "高承重伺服器滑軌（Rail Kit，承重達 10"}], "moat": "在AI 伺服器屬於主要成長引擎（營收占比 20–49%），憑藉「高承重伺服器滑軌（Rail Kit，承重達 100–150 公斤以上）」切入 全球所有主要伺服器品牌與 CSP 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "製造與營運基地涵蓋 美國休士頓，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["GPU/ASIC 平台世代交替（GB200→GB300→Rubin）可能造成單季拉貨空窗與產品組合波動", "美系 CSP 擴大導入第二、第三供應商以壓低成本，標準化零組件面臨年度降價壓力"], "updates": []}, {"c": "3013", "n": "晟銘電", "m": "上市", "p": 82, "lo": 76, "hi": 88, "q": "c", "per": "2026Q3 法說揭露（伺服器機殼、水冷機櫃機構件與分歧管機箱為絕對主力）", "grp": ["chassis", "rack"], "d": "水冷 AI 伺服器機櫃（Rack）、水對氣 Sidecar 散熱機箱、分歧管機構件", "cu": "廣達、美系四大 CSP 與大型伺服器 ODM 廠", "w": "受惠 AI 伺服器由氣冷轉向水冷機櫃與 Sidecar 散熱架構，機構件單價倍增，泰國廠新產能開出支應 2027 年水冷機櫃放量。此外，公司同時橫跨AI 伺服器(44%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "AI 水冷機櫃機構", "v": "約 44%", "s": "Sidecar＋水冷機櫃主力"}, {"l": "擴產動能", "v": "泰國廠產能開出", "s": "直接對接北美伺服器客戶"}, {"l": "純度區間／口徑", "v": "40% – 48%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 散熱"}], "mix": [["AI 水冷機櫃與伺服器機殼", 44], ["一般伺服器與儲存機殼", 38], ["其他機構件", 18]], "next": ["GB300 與 ASIC 水冷機櫃機構件放量", "水對氣 Sidecar 散熱機箱出貨比重提升", "跨產業協同放量：同步追蹤AI 伺服器等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "mech", "l": "機殼導軌機構", "color": "#334155", "p": 82, "d_short": "水冷 AI 伺服器機櫃（Rack）"}, {"k": "thm", "l": "散熱", "color": "#dc2626", "p": 44, "d_short": "水冷 AI 伺服器機櫃（Rack）"}], "moat": "在散熱屬於主要成長引擎（營收占比 20–49%），憑藉「水冷 AI 伺服器機櫃（Rack）」切入 廣達 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨AI 伺服器等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "製造與營運基地涵蓋 泰國，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["水冷冷板與快接頭隨多家二供通過認證，2027 年標準規格料號可能面臨客戶年度砍價", "轉向 CDU 與整套液冷系統交付後，漏液保固責任與系統驗證成本同步提高"], "updates": []}, {"c": "6117", "n": "迎廣", "m": "上市", "p": 76, "lo": 70, "hi": 82, "q": "c", "per": "2026Q3 財報推估（高瓦數 AI 伺服器機殼與液冷機櫃組裝為核心成長動能）", "grp": ["chassis", "rack"], "d": "液冷 AI 伺服器機櫃系統組裝、高氣流散熱機殼、水冷排整合機構", "cu": "美系伺服器品牌廠、AI 算力中心與系統整合商", "w": "由高階伺服器機殼延伸至水冷整機櫃系統組裝，受惠企業級與區域型 AI 資料中心液冷機櫃需求升溫。此外，公司同時橫跨AI 伺服器(36%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "水冷機櫃與機殼", "v": "約 36%", "s": "系統級組裝推升客單價"}, {"l": "產品特色", "v": "液冷相容高 U 機櫃", "s": "客製化散熱機構能力強"}, {"l": "純度區間／口徑", "v": "32% – 40%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 散熱"}], "mix": [["AI 水冷與高階伺服器機櫃", 36], ["DIY 機殼與電源", 38], ["工業與其他", 26]], "next": ["2027 年液冷伺服器整機櫃出貨放大", "高毛利系統整合比重持續提升", "跨產業協同放量：同步追蹤AI 伺服器等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "mech", "l": "機殼導軌機構", "color": "#334155", "p": 76, "d_short": "液冷 AI 伺服器機櫃系統組裝"}, {"k": "thm", "l": "散熱", "color": "#dc2626", "p": 36, "d_short": "液冷 AI 伺服器機櫃系統組裝"}], "moat": "在散熱屬於主要成長引擎（營收占比 20–49%），憑藉「液冷 AI 伺服器機櫃系統組裝」切入 美系伺服器品牌廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨AI 伺服器等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["水冷冷板與快接頭隨多家二供通過認證，2027 年標準規格料號可能面臨客戶年度砍價", "轉向 CDU 與整套液冷系統交付後，漏液保固責任與系統驗證成本同步提高"], "updates": []}, {"c": "6584", "n": "南俊國際", "m": "上櫃", "p": 72, "lo": 66, "hi": 78, "q": "a", "per": "2026Q3 法說揭露（伺服器滑軌與 AI 機櫃高承重導軌已躍升為最大營運引擎，毛利率持續改寫新高）", "grp": ["rail"], "d": "AI 伺服器高承重滑軌（GB200／GB300／Rubin 世代 NVL72 推薦供應商 RVL）、通用伺服器導軌與雲端機櫃滑軌", "cu": "NVIDIA 生態系（RVL 推薦名單）、Microsoft、美系超大規模 CSP、Supermicro 及台灣一線伺服器 ODM", "w": "台灣伺服器導軌二哥，憑藉多項高承重專利與自動化產線打入 NVIDIA GB 系列推薦供應商名單並獲美系 CSP 擴大認證，隨 AI 伺服器 1U／2U 高單價液冷滑軌放量，產品組合質變推升毛利率站上三成以上。", "tiles": [{"l": "伺服器滑軌比重", "v": "約 72%", "s": "AI 高承重滑軌放量主力"}, {"l": "關鍵認證門檻", "v": "NVIDIA RVL 名單", "s": "切入美系 CSP 二供替代紅利"}, {"l": "純度區間／口徑", "v": "66% – 78%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「機殼導軌機構」"}], "mix": [["AI 與雲端伺服器高承重滑軌", 72], ["工控、辦公與家電精密鋼珠滑軌", 28]], "next": ["GB300 與次世代 Rubin 機櫃高單價液冷滑軌出貨份額持續拉升", "越南新廠與台灣中壢／雲林自動化產線擴充承接美系 CSP 轉單", "高毛利 AI 滑軌占比突破四成帶動整體獲利斜率上修"], "moat": "具備完整高承重鋼珠滑軌專利佈局與快速客製化打樣能力，為全球少數通過 NVIDIA RVL 與多家美系 CSP 嚴苛耐震承重認證之第二供應商，享有大客戶分散單一龍頭風險的結構性市占紅利。", "cap": "台灣中壢與雲林廠為主力自動化生產基地，並建置越南廠因應北美客戶非中產能與關稅調度需求。", "risk": ["面臨滑軌龍頭川湖（2059）之專利壁壘與高市占競爭，單價議價空間須持續追蹤", "若美系 CSP 新世代機櫃導入時程遞延，恐影響季度出貨與產能稼動率"], "updates": [], "xref": [{"k": "mech", "l": "機殼導軌機構", "color": "#334155", "p": 72, "d_short": "AI 伺服器高承重滑軌（GB200／GB300／"}]}, {"c": "3693", "n": "營邦", "m": "上櫃", "p": 68, "lo": 60, "hi": 74, "q": "b", "per": "2026Q3 財報推估（AI／儲存伺服器機箱與散熱機構占營收主體）", "grp": ["chassis"], "d": "AI 儲存伺服器機箱、浸沒式液冷（Immersion Cooling）機櫃與高階伺服器準系統", "cu": "美系雲端大廠、AI 算力中心、儲存伺服器品牌", "w": "專攻高階儲存與 AI 伺服器準系統，與散熱夥伴合作推出兩相浸沒式與直接液冷機箱，毛利率遠高於傳統機殼廠。", "tiles": [{"l": "散熱純度", "v": "32%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 儲存伺服器機箱", "s": "美系雲端大廠"}, {"l": "純度區間／口徑", "v": "27% – 36%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 伺服器整機 ODM、散熱"}], "mix": [["AI 伺服器準系統與液冷機箱", 68], ["高階企業級儲存伺服器", 32]], "next": ["美系客戶 AI 儲存與液冷伺服器準系統訂單放量", "浸沒式與水冷客製化機箱專案進入量產", "桃園新廠擴充高階液冷組裝產能"], "xref": [{"k": "mech", "l": "機殼導軌機構", "color": "#334155", "p": 68, "d_short": "AI 儲存伺服器機箱"}, {"k": "odm", "l": "伺服器整機 ODM", "color": "#e65100", "p": 68, "d_short": "高密度儲存伺服器"}, {"k": "thm", "l": "散熱", "color": "#dc2626", "p": 32, "d_short": "AI 儲存伺服器機箱"}], "moat": "在散熱屬於重要成長引擎（營收占比 20–49%），憑藉「AI 儲存伺服器機箱」切入 美系雲端大廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "散熱研發與核心製程立足台灣，搭配東南亞（越南／泰國）與墨西哥新廠就近供應北美資料中心與伺服器大廠。", "risk": ["液冷散熱轉換過程中，防漏水驗證與快接頭規格演進考驗量產良率", "美系大廠擴大分散散熱供應商名單，單一模組毛利率隨量產規模放大可能逐步常態化"], "updates": []}, {"c": "3032", "n": "偉訓", "m": "上市", "p": 54, "lo": 48, "hi": 60, "q": "b", "per": "2026Q3 財報推估（AI 伺服器機櫃機構與電競機殼合計逾半）", "grp": ["rack", "chassis"], "d": "AI 伺服器水冷機櫃（Rack）、高瓦數電源機構與電競水冷機殼", "cu": "美系雲端大廠、國際伺服器 ODM 與全球電競品牌", "w": "兼具機櫃機構件與高瓦數電源製造實力，AI 伺服器水冷機櫃與高功率電源成為 2026–2027 年核心成長引擎。", "tiles": [{"l": "散熱純度", "v": "26%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "AI 伺服器水冷機櫃（Rac", "s": "美系雲端大廠"}, {"l": "純度區間／口徑", "v": "22% – 29%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 機櫃電源與 BBU、散熱"}], "mix": [["AI 伺服器水冷機櫃與電源產品", 58], ["電競機殼、電源與車用機構", 42]], "next": ["美系 CSP 水冷機櫃與備援電源機構訂單持續成長", "高瓦數 ATX 3.1 電競電源與液冷機殼新品放量", "東南亞非中產能提升承接歐美大單"], "xref": [{"k": "mech", "l": "機殼導軌機構", "color": "#334155", "p": 54, "d_short": "AI 伺服器水冷機櫃（Rack）"}, {"k": "psu", "l": "機櫃電源與 BBU", "color": "#9333ea", "p": 54, "d_short": "AI 伺服器機櫃（Rack）機殼"}, {"k": "thm", "l": "散熱", "color": "#dc2626", "p": 26, "d_short": "AI 伺服器水冷機櫃（Rack）"}], "moat": "在散熱屬於重要成長引擎（營收占比 20–49%），憑藉「AI 伺服器水冷機櫃（Rack）」切入 美系雲端大廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "散熱研發與核心製程立足台灣，搭配東南亞（越南／泰國）與墨西哥新廠就近供應北美資料中心與伺服器大廠。", "risk": ["液冷散熱轉換過程中，防漏水驗證與快接頭規格演進考驗量產良率", "美系大廠擴大分散散熱供應商名單，單一模組毛利率隨量產規模放大可能逐步常態化"], "updates": []}, {"c": "5284", "n": "jpp-KY", "m": "上市", "p": 46, "lo": 40, "hi": 52, "q": "b", "per": "2026Q3 法說揭露（泰國廠 AI 伺服器機櫃、電源機箱與水冷機構件快速放大）", "grp": ["rack", "stamp"], "d": "歐美民航與軍用航太精密鈑金結構件、機艙電子機構盒（Avionics）與無人機結構件", "cu": "Airbus、Boeing 供應鏈、Thales、Safran 與法國航太軍工大廠", "w": "泰國最大航太精密鈑金與結構件廠，擁有多項歐美最高等級航太特殊製程（Nadcap）認證，同時掌握空中巴士長約與 AI 伺服器機櫃雙爆發引擎。", "tiles": [{"l": "無人機軍工純度", "v": "52%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "歐美民航與軍用航太精密鈑金結", "s": "Airbus"}, {"l": "純度區間／口徑", "v": "44% – 58%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 無人機軍工"}], "mix": [["AI 伺服器機櫃與通訊電源機構", 58], ["歐美航太與軍工精密結構件", 32], ["其他精密加工", 10]], "next": ["併購歐洲航太廠綜效發酵，切入更多 Airbus 機體結構件", "無人機與軍工精密機匣／電子盒訂單持續成長", "航太高毛利（40%+）與 AI 伺服器雙引擎創高"], "xref": [{"k": "def", "l": "無人機軍工", "color": "#3f6212", "p": 52, "d_short": "歐美民航與軍用航太精密鈑金結構件"}, {"k": "mech", "l": "機殼導軌機構", "color": "#334155", "p": 46, "d_short": "歐美民航與軍用航太精密鈑金結構件"}], "moat": "在無人機軍工屬於高純度核心指標（營收占比逾五成），憑藉「歐美民航與軍用航太精密鈑金結構件」切入 Airbus 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "航太精密加工、無人機系統與軍規製造產線全數落實非中供應鏈，深耕台灣並具備歐美航太品質認證。", "risk": ["國防與無人機標案高度連動年度預算審查與分期驗收，單季營收易呈現鋸齒狀起伏", "歐美非紅軍工供應鏈認證週期長，部分標案要求海外在地組裝增加營運成本"], "updates": []}, {"c": "6805", "n": "富世達", "m": "上市", "p": 42, "lo": 36, "hi": 48, "q": "c", "per": "2026Q3 法說推估（伺服器高承重滑軌、浮動盲插導引機構與 UQD 快接組件）", "grp": ["rail", "stamp"], "d": "UQD 無滴漏水冷快速接頭、伺服器導軌、折疊手機精密轉軸", "cu": "奇鋐集團、美系 CSP 大廠、非蘋折疊手機品牌", "w": "憑藉高精密金屬加工技術成功打入美系 AI 伺服器水冷快接頭供應鏈，單季水冷快接頭出貨倍增，成為高毛利第二成長曲線。此外，公司同時橫跨AI 伺服器(32%)、高速連接線束(26%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "伺服器水冷與滑軌", "v": "約 32%", "s": "UQD 快接頭大幅放量"}, {"l": "3Q26 營收動能", "v": "水冷比重躍升", "s": "高毛利零件優化產品組合"}, {"l": "純度區間／口徑", "v": "28% – 36%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 散熱、高速連接線束"}], "mix": [["折疊手機精密轉軸", 68], ["AI 伺服器快接頭與滑軌（推算）", 32]], "next": ["2027 年水冷快接頭出貨量再翻倍", "切入下一代機櫃分歧管與盲插接頭", "跨產業協同放量：同步追蹤AI 伺服器、高速連接線束等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "mech", "l": "機殼導軌機構", "color": "#334155", "p": 42, "d_short": "UQD 無滴漏水冷快速接頭"}, {"k": "thm", "l": "散熱", "color": "#dc2626", "p": 32, "d_short": "UQD 無滴漏水冷快速接頭"}, {"k": "conn", "l": "高速連接線束", "color": "#0891b2", "p": 26, "d_short": "AI 伺服器 UQD / UQDB 盲插式無滴漏"}], "moat": "在散熱屬於主要成長引擎（營收占比 20–49%），憑藉「UQD 無滴漏水冷快速接頭」切入 奇鋐集團 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨AI 伺服器、高速連接線束等 3 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["水冷冷板與快接頭隨多家二供通過認證，2027 年標準規格料號可能面臨客戶年度砍價", "轉向 CDU 與整套液冷系統交付後，漏液保固責任與系統驗證成本同步提高"], "updates": [{"date": "2026-12-18", "synced_date": "2026-12-18", "src": "券商報告", "by": "工商時報／TrendForce", "sent": "正向", "title": "受惠快接頭規格升級與用量增加，開放規格逐漸普及", "summary": "【展望】富世達受惠快接頭規格升級及用量增加，隨著開放規格逐步普及，產品可靠度、加工良率及成本控制將成競爭關鍵。隨著伺服器散熱全面轉向液冷架構，快接頭需求隨之噴發，推升相關供應鏈成長。"}, {"date": "2026-12-18", "synced_date": "2026-12-18", "src": "券商報告", "by": "工商時報／TrendForce", "sent": "正向", "title": "富世達受惠快接頭規格升級與用量增加，開放規格逐漸普及", "summary": "【展望】2027年散熱產業受惠伺服器與AI晶片平台升級，單櫃散熱價值持續爆發。【法說Q&A】富世達受惠快接頭規格升級及用量增加，惟開放規格逐漸普及，產品可靠性、加工良率及成本控制將成為未來競爭關鍵。"}]}, {"c": "2354", "n": "鴻準", "m": "上市", "p": 36, "lo": 30, "hi": 42, "q": "c", "per": "2026Q3 財報推估（高 U 數伺服器機櫃機構件、金屬機殼與液冷結構件）", "grp": ["chassis", "stamp"], "d": "AI 伺服器紫銅微水道冷板、鏟齒（Skiving）散熱片、水冷機櫃金屬機殼", "cu": "鴻海集團、NVIDIA 生態鏈、日系遊戲機大廠", "w": "具備大規模精密 CNC、沖壓與鏟齒散熱加工實力，配合鴻海集團搶攻 NVL72 與次世代 Rubin 水冷零組件與機殼大單。此外，公司同時橫跨AI 伺服器(18%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "AI 水冷與機殼", "v": "約 18%", "s": "鴻海集團散熱核心產能"}, {"l": "製造實力", "v": "大規模鏟齒與沖壓", "s": "帳上現金充沛支應擴產"}, {"l": "純度區間／口徑", "v": "14% – 22%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 散熱"}], "mix": [["遊戲機組裝與金屬機構", 58], ["筆電與 3C 機殼", 24], ["AI 伺服器散熱與機殼（推算）", 18]], "next": ["隨鴻海集團 2027 年 Rubin 機櫃同步放量", "東南亞水冷零組件產線認證進度", "跨產業協同放量：同步追蹤AI 伺服器等關聯業務對整體毛利率的疊加貢獻"], "xref": [{"k": "mech", "l": "機殼導軌機構", "color": "#334155", "p": 36, "d_short": "AI 伺服器紫銅微水道冷板"}, {"k": "thm", "l": "散熱", "color": "#dc2626", "p": 18, "d_short": "AI 伺服器紫銅微水道冷板"}], "moat": "在散熱屬於高壁壘關鍵卡位（放量初期），憑藉「AI 伺服器紫銅微水道冷板」切入 鴻海集團 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。同時橫跨AI 伺服器等 2 大產業，具備跨領域技術複用與大客戶整合議價優勢。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["水冷冷板與快接頭隨多家二供通過認證，2027 年標準規格料號可能面臨客戶年度砍價", "轉向 CDU 與整套液冷系統交付後，漏液保固責任與系統驗證成本同步提高"], "updates": []}, {"c": "5215", "n": "科嘉-KY", "m": "上市", "p": 24, "lo": 18, "hi": 30, "q": "c", "per": "2026Q3 財報推估（伺服器精密沖壓結構件與金屬機構延伸布局）", "grp": ["stamp"], "d": "伺服器精密沖壓與機構件、高階鍵盤模組與車用零件", "cu": "全球筆電與伺服器大廠、車用供應鏈", "w": "積極拓展非筆電精密機構件與伺服器相關零組件應用，透過自動化沖壓與越南/台灣產能配置提升營運彈性。隨著 2026–2027 年新世代規格升級與大客戶擴產推進，產品組合持續往高單價與高毛利區間移動，營運動能具中長線能見度。", "tiles": [{"l": "伺服器與新應用推算", "v": "約 16%", "s": "精密機構件多角化布局"}, {"l": "製造基地", "v": "台灣＋越南＋中國", "s": "分散單一地區製造風險"}, {"l": "純度區間／口徑", "v": "12% – 20%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「機殼導軌機構」"}], "mix": [["伺服器與新興機構件（推算）", 16], ["筆電鍵盤模組主力", 74], ["其他電子零件", 10]], "next": ["新接伺服器與機構件專案逐步放量", "AI PC 鍵盤背光與結構升級", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "mech", "l": "機殼導軌機構", "color": "#334155", "p": 24, "d_short": "伺服器精密沖壓與機構件"}], "moat": "在AI 伺服器屬於高壁壘關鍵卡位（放量初期），憑藉「伺服器精密沖壓與機構件」切入 全球筆電與伺服器大廠 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "製造與營運基地涵蓋 越南，2026–2027 年隨高階新產線投產擴大非中供應鏈承接量能。", "risk": ["GPU/ASIC 平台世代交替（GB200→GB300→Rubin）可能造成單季拉貨空窗與產品組合波動", "美系 CSP 擴大導入第二、第三供應商以壓低成本，標準化零組件面臨年度降價壓力"], "updates": []}]}
+    };
+
+    const MIX_PALETTE = ['#e65100', '#0284c7', '#475569', '#94a3b8', '#cbd5e1'];
+    const CPO_PALETTE = ['#c2185b', '#4338ca', '#0d9488', '#94a3b8', '#cbd5e1'];
+    const BOT_PALETTE = ['#0052cc', '#059669', '#d97706', '#64748b', '#cbd5e1'];
+    const FAB_PALETTE = ['#0d9488', '#0284c7', '#d97706', '#64748b', '#cbd5e1'];
+    const SUB_PALETTE = ['#d97706', '#0284c7', '#7c3aed', '#64748b', '#cbd5e1'];
+    const MEM_PALETTE = ['#6d28d9', '#2563eb', '#0d9488', '#64748b', '#cbd5e1'];
+    const LEO_PALETTE = ['#0e6e8c', '#d97706', '#2563eb', '#64748b', '#cbd5e1'];
+    const OSAT_PALETTE = ['#e11d48', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const OPT_PALETTE = ['#0284c7', '#4f46e5', '#0d9488', '#64748b', '#cbd5e1'];
+    const PAS_PALETTE = ['#b45309', '#047857', '#0284c7', '#64748b', '#cbd5e1'];
+    const THM_PALETTE = ['#dc2626', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const ICD_PALETTE = ['#4f46e5', '#0d9488', '#d97706', '#64748b', '#cbd5e1'];
+    const MAT_PALETTE = ['#059669', '#2563eb', '#d97706', '#64748b', '#cbd5e1'];
+    const WAF_PALETTE = ['#0369a1', '#0d9488', '#6366f1', '#64748b', '#cbd5e1'];
+    const PWR_PALETTE = ['#ca8a04', '#0f766e', '#0284c7', '#64748b', '#cbd5e1'];
+    const CON_PALETTE = ['#0891b2', '#d97706', '#4f46e5', '#64748b', '#cbd5e1'];
+    const DEF_PALETTE = ['#3f6212', '#475569', '#d97706', '#94a3b8', '#cbd5e1'];
+    const EDG_PALETTE = ['#7c3aed', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const EV_PALETTE  = ['#15803d', '#0284c7', '#d97706', '#64748b', '#cbd5e1'];
+
+    let state = {
+      ind: CURRENT_IND,
+      stationIdx: 0,
+      explode: 0,
+      autoRotate: false,
+      filter: 'all',
+      search: '',
+      onlyXref: false
+    };
+
+    /* ================= Three.js 3D 結構解剖引擎 ================= */
+    let glReady = false;
+    let scene, camera, renderer, rootGroup;
+    let animParts = [];
+    let fluidParticles = [];
+    let opticalPulses = [];
+    let motorCoils = [];
+    let handJoints = [];
+    let calloutPins = [];
+    let activePartKey = 'all';
+    const IND_ACCENT_HEX = { odm: 0xff7a29, mech: 0x60a5fa, net: 0x38bdf8, fnd: 0x3b82f6, psu: 0xc084fc, pwr: 0xfacc15, cpo: 0xff4db8, bot: 0x3b82f6, fab: 0x14b8a6, sub: 0xf59e0b, mem: 0x8b5cf6, leo: 0x38bdf8, osat: 0xfb7185, pas: 0xf59e0b, thm: 0xf87171, icd: 0x818cf8, mat: 0x34d399, waf: 0x38bdf8, conn: 0x22d3ee, def: 0x84cc16, edg: 0xa78bfa, ev: 0x4ade80, bio: 0x10b981 };
+    let keyLight, rimLight, focusSpotLight;
+    let curAz = 0.72, targetAz = 0.72;
+    let curPol = 1.02, targetPol = 1.02;
+    let curDist = 8.4, targetDist = 8.4;
+    let curPan = new THREE.Vector3(0, 0, 0), targetPan = new THREE.Vector3(0, 0, 0);
+    let curExplode = 0;
+
+    function makeTexture(w, h, drawFn) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      drawFn(c.getContext('2d'), w, h);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function showWebGLFallback(msg) {
+      const fb = $('#webglFallback');
+      fb.style.display = 'flex';
+      fb.innerHTML = `<div><strong style="font-size:16px;color:var(--ink-1);display:block;margin-bottom:6px;">3D 檢視台目前處於相容模式</strong><span>${esc(msg || '請確認瀏覽器已開啟硬體加速，或直接瀏覽下方完整技術架構與台股純度排行。')}</span></div>`;
+    }
+
+    function initThreeStage() {
+      const cvs = $('#stageCanvas');
+      if (!window.THREE || !cvs) {
+        showWebGLFallback('3D 引擎載入中或受網路限制。');
+        return;
+      }
+
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true, powerPreference: 'high-performance' });
+        if (!renderer.getContext()) throw new Error('無法取得 WebGL Context');
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(36, 1.4, 0.1, 100);
+
+        // 深色暗房 Studio 反射貼圖（高對比邊緣高光帶）
+        const envTex = makeTexture(1024, 512, (g, w, h) => {
+          const grad = g.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, '#334155');
+          grad.addColorStop(0.45, '#1e293b');
+          grad.addColorStop(0.55, '#0f172a');
+          grad.addColorStop(1, '#070b12');
+          g.fillStyle = grad;
+          g.fillRect(0, 0, w, h);
+
+          // 棚拍條形柔光箱反射，勾勒金屬稜角
+          g.fillStyle = 'rgba(255, 252, 245, 0.95)';
+          g.fillRect(w * 0.10, h * 0.08, w * 0.30, h * 0.10);
+          g.fillStyle = 'rgba(147, 197, 253, 0.85)';
+          g.fillRect(w * 0.60, h * 0.12, w * 0.28, h * 0.12);
+          g.fillStyle = 'rgba(255, 255, 255, 0.75)';
+          g.fillRect(0, h * 0.48, w, h * 0.025);
+        });
+        envTex.mapping = THREE.EquirectangularReflectionMapping;
+        scene.environment = envTex;
+
+        // 深色暗房三點布光＋動態聚光燈
+        const hemi = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.95);
+        scene.add(hemi);
+
+        keyLight = new THREE.DirectionalLight(0xfffaf0, 1.55);
+        keyLight.position.set(6, 10, 7);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(2048, 2048);
+        keyLight.shadow.camera.near = 1;
+        keyLight.shadow.camera.far = 30;
+        const d = 5.5;
+        keyLight.shadow.camera.left = -d;
+        keyLight.shadow.camera.right = d;
+        keyLight.shadow.camera.top = d;
+        keyLight.shadow.camera.bottom = -d;
+        keyLight.shadow.bias = -0.0005;
+        scene.add(keyLight);
+
+        rimLight = new THREE.DirectionalLight(0x60a5fa, 1.15);
+        rimLight.position.set(-7, 5, -6);
+        scene.add(rimLight);
+
+        focusSpotLight = new THREE.PointLight(0xff7a29, 0, 9);
+        focusSpotLight.position.set(0, 2.2, 0);
+        scene.add(focusSpotLight);
+
+        // 深色舞台地面軟陰影與發光精密工程網格
+        const shadowPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(24, 24),
+          new THREE.ShadowMaterial({ opacity: 0.45 })
+        );
+        shadowPlane.rotation.x = -Math.PI / 2;
+        shadowPlane.position.y = -1.18;
+        shadowPlane.receiveShadow = true;
+        scene.add(shadowPlane);
+
+        const gridHelper = new THREE.GridHelper(14, 28, 0x3b82f6, 0x1e293b);
+        gridHelper.position.y = -1.185;
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.55;
+        scene.add(gridHelper);
+
+        rootGroup = new THREE.Group();
+        scene.add(rootGroup);
+
+        glReady = true;
+        buildIndustrialModel(state.ind);
+        buildCalloutPins(state.ind);
+        bindStageInteractions(cvs);
+        requestAnimationFrame(animateStage);
+      } catch (err) {
+        console.error('3D Stage Error:', err);
+        showWebGLFallback('3D 渲染初始化異常：' + (err && err.message ? err.message : ''));
+      }
+    }
+
+    function registerPart(obj, explodeOffset, groupKey) {
+      obj.userData.basePos = obj.position.clone();
+      obj.userData.exOffset = explodeOffset.clone();
+      obj.userData.groupKey = groupKey;
+      obj.traverse(child => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          if (child.material && !child.userData.clonedMat) {
+            child.material = child.material.clone();
+            child.userData.clonedMat = true;
+          }
+          if (child.material) {
+            if (child.material.color && !child.userData.origColor) {
+              child.material.color = child.material.color.clone();
+              child.userData.origColor = child.material.color.clone();
+            }
+            child.userData.origOpacity = child.material.opacity !== undefined ? child.material.opacity : 1;
+            child.userData.origTransparent = Boolean(child.material.transparent);
+            child.userData.origEmissive = child.material.emissive ? child.material.emissive.clone() : null;
+            child.userData.origEmissiveIntensity = child.material.emissiveIntensity || 0;
+          }
+        }
+      });
+      rootGroup.add(obj);
+      animParts.push(obj);
+      return obj;
+    }
+
+    function buildCalloutPins(indKey) {
+      const layer = $('#calloutLayer');
+      const d = DATA[indKey];
+      layer.innerHTML = '';
+      calloutPins = d.stations.map((st, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'callout-pin' + (idx === state.stationIdx ? ' active' : '');
+        btn.innerHTML = `<i class="callout-dot" aria-hidden="true"></i><span class="callout-code">${esc(st.code)}</span><span>${esc(st.name.split('（')[0])}</span>`;
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          focusOnStation(idx);
+        });
+        layer.appendChild(btn);
+        return {
+          el: btn,
+          idx,
+          groupKey: st.partKey,
+          baseAnchor: new THREE.Vector3(...(st.pin || [0, 0.3, 0]))
+        };
+      });
+    }
+
+    function clearStageModels() {
+      while (rootGroup.children.length > 0) {
+        rootGroup.remove(rootGroup.children[0]);
+      }
+      animParts = [];
+      fluidParticles = [];
+      opticalPulses = [];
+      motorCoils = [];
+      handJoints = [];
+    }
+
+    function buildIndustrialModel(indKey) {
+  if (!glReady) return;
+  clearStageModels();
+
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.94, roughness: 0.14 });
+  const darkSteel = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.76, roughness: 0.32 });
+  const chassisMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.82, roughness: 0.26 });
+  const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97736, metalness: 0.92, roughness: 0.2 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xf4c44e, metalness: 0.95, roughness: 0.16 });
+  const latchBlue = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45, metalness: 0.5, roughness: 0.25 });
+
+  // 1. 高承重三節式精密滑軌 (rail)
+  const railGroup = new THREE.Group();
+  for (const side of [-1, 1]) {
+    const rx = side * 1.28;
+    const outerRail = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.26, 2.15), darkSteel);
+    outerRail.position.set(rx, 0.06, -0.05);
+    const midRail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.2, 1.95), steelMat);
+    midRail.position.set(rx - side * 0.07, 0.06, 0.22);
+    const innerRail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 1.75), steelMat);
+    innerRail.position.set(rx - side * 0.13, 0.06, 0.48);
+    const latch = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.12, 0.16), latchBlue);
+    latch.position.set(rx - side * 0.13, 0.06, 1.38);
+    railGroup.add(outerRail, midRail, innerRail, latch);
+    for (let b = 0; b < 7; b++) {
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 10), goldMat);
+      ball.position.set(rx - side * 0.04, 0.15, -0.65 + b * 0.26);
+      railGroup.add(ball);
+    }
+  }
+  registerPart(railGroup, new THREE.Vector3(-0.35, 0.08, 0.72), 'rail');
+
+  // 2. 客製化 2U/4U AI 伺服器機殼 (chassis)
+  const chassisGroup = new THREE.Group();
+  const bodyBox = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.44, 1.88), chassisMat);
+  bodyBox.position.set(0, 0.08, 0.08);
+  const topRib1 = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.05, 0.18), steelMat);
+  topRib1.position.set(0, 0.32, 0.42);
+  const topRib2 = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.05, 0.18), steelMat);
+  topRib2.position.set(0, 0.32, -0.36);
+  chassisGroup.add(bodyBox, topRib1, topRib2);
+  for (let v = 0; v < 8; v++) {
+    const bay = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.3, 0.06), darkSteel);
+    bay.position.set(-0.84 + v * 0.24, 0.08, 1.04);
+    const tab = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.03), latchBlue);
+    tab.position.set(-0.84 + v * 0.24, 0.08, 1.08);
+    chassisGroup.add(bay, tab);
+  }
+  registerPart(chassisGroup, new THREE.Vector3(0, 0.46, 0.25), 'chassis');
+
+  // 3. ORv3 液冷機櫃骨架與 Sidecar 鋼構 (rack)
+  const rackGroup = new THREE.Group();
+  for (const px of [-1.42, 1.42]) {
+    for (const pz of [-1.05, 0.85]) {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.05, 0.11), darkSteel);
+      col.position.set(px, 0.08, pz);
+      rackGroup.add(col);
+    }
+  }
+  const topFrame = new THREE.Mesh(new THREE.BoxGeometry(2.96, 0.1, 2.02), darkSteel);
+  topFrame.position.set(0, 1.12, -0.1);
+  const botFrame = new THREE.Mesh(new THREE.BoxGeometry(2.96, 0.12, 2.02), darkSteel);
+  botFrame.position.set(0, -0.96, -0.1);
+  const sidecar = new THREE.Mesh(new THREE.BoxGeometry(0.46, 1.92, 1.85), chassisMat);
+  sidecar.position.set(1.76, 0.08, -0.1);
+  rackGroup.add(topFrame, botFrame, sidecar);
+  for (let f = 0; f < 5; f++) {
+    const grille = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.26, 1.6), steelMat);
+    grille.position.set(2.0, -0.62 + f * 0.34, -0.1);
+    rackGroup.add(grille);
+  }
+  registerPart(rackGroup, new THREE.Vector3(0.55, 0.45, -0.45), 'rack');
+
+  // 4. 盲插導引銷、EMI 遮蔽罩與精密沖壓組件 (stamp)
+  const stampGroup = new THREE.Group();
+  const rearPlate = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.38, 0.08), steelMat);
+  rearPlate.position.set(0, -0.38, -0.92);
+  stampGroup.add(rearPlate);
+  for (let i = -2; i <= 2; i++) {
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.065, 0.36, 14), goldMat);
+    pin.rotation.x = Math.PI / 2;
+    pin.position.set(i * 0.38, -0.38, -1.08);
+    stampGroup.add(pin);
+  }
+  for (let c = 0; c < 3; c++) {
+    const cage = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.38), copperMat);
+    cage.position.set(-0.52 + c * 0.52, -0.58, -0.55);
+    stampGroup.add(cage);
+  }
+  registerPart(stampGroup, new THREE.Vector3(0, -0.48, -0.68), 'stamp');
+}
+    function bindStageInteractions(cvs) {
+      let dragging = false, prevX = 0, prevY = 0;
+
+      cvs.addEventListener('pointerdown', e => {
+        dragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        cvs.setPointerCapture(e.pointerId);
+      });
+
+      cvs.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        targetAz -= dx * 0.008;
+        targetPol = Math.max(0.25, Math.min(1.48, targetPol - dy * 0.007));
+      });
+
+      const stopDrag = e => {
+        dragging = false;
+        if (e.pointerId !== undefined && cvs.hasPointerCapture(e.pointerId)) {
+          cvs.releasePointerCapture(e.pointerId);
+        }
+      };
+      cvs.addEventListener('pointerup', stopDrag);
+      cvs.addEventListener('pointercancel', stopDrag);
+
+      cvs.addEventListener('wheel', e => {
+        e.preventDefault();
+        targetDist = Math.max(3.6, Math.min(14.5, targetDist + e.deltaY * 0.005));
+      }, { passive: false });
+    }
+
+    function applyCameraPreset(presetName) {
+      $$('.preset-btn[data-cam]').forEach(b => b.classList.toggle('active', b.dataset.cam === presetName));
+      const presets = {
+        overview: { az: 0.72, pol: 1.02, dist: 8.4, pan: [0, 0, 0] },
+        closeup: { az: 0.35, pol: 0.85, dist: 5.5, pan: [-0.3, -0.1, 0] },
+        macro: { az: -0.45, pol: 0.75, dist: 4.3, pan: [0.4, -0.1, 0.2] },
+        explode: { az: 0.88, pol: 0.96, dist: 9.6, pan: [0, 0.1, 0] }
+      };
+      const pr = presets[presetName] || presets.overview;
+      targetAz = pr.az;
+      targetPol = pr.pol;
+      targetDist = pr.dist;
+      targetPan.set(pr.pan[0], pr.pan[1], pr.pan[2]);
+
+      if (presetName === 'explode' && state.explode < 65) {
+        updateExplodeSlider(80);
+      } else if (presetName === 'overview') {
+        activePartKey = 'all';
+        if (state.explode > 0) updateExplodeSlider(0);
+      }
+    }
+
+    function focusOnStation(idx) {
+      const d = DATA[state.ind];
+      const st = d.stations[idx] || d.stations[0];
+      renderStation(idx);
+      activePartKey = st.partKey || 'all';
+      state.autoRotate = false;
+      const rotBtn = $('#btnAutoRotate');
+      if (rotBtn) {
+        rotBtn.classList.remove('active');
+        rotBtn.textContent = '自動旋轉：關';
+      }
+      if (st.focus) {
+        targetAz = st.focus.az;
+        targetPol = st.focus.pol;
+        targetDist = st.focus.dist;
+        targetPan.set(st.focus.target[0], st.focus.target[1], st.focus.target[2]);
+        if (typeof st.focus.explode === 'number') {
+          updateExplodeSlider(st.focus.explode);
+        }
+        $$('.preset-btn[data-cam]').forEach(b => b.classList.remove('active'));
+      } else if (st.cam) {
+        applyCameraPreset(st.cam);
+      }
+    }
+
+    function updateExplodeSlider(pct) {
+      state.explode = pct;
+      $('#explodeRange').value = pct;
+      $('#explodeVal').textContent = pct + '%';
+    }
+
+    let lastTime = performance.now();
+    let clock = 0;
+    const _projVec = new THREE.Vector3();
+
+    function animateStage(now) {
+      requestAnimationFrame(animateStage);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      clock += dt;
+
+      if (!glReady) return;
+
+      const box = renderer.domElement.parentElement;
+      const w = box.clientWidth;
+      const h = box.clientHeight;
+      if (renderer.domElement.width !== Math.round(w * renderer.getPixelRatio()) ||
+          renderer.domElement.height !== Math.round(h * renderer.getPixelRatio())) {
+        renderer.setSize(w, h, false);
+        camera.aspect = w / Math.max(1, h);
+        camera.updateProjectionMatrix();
+      }
+
+      if (state.autoRotate) {
+        targetAz += dt * 0.24;
+      }
+
+      const damp = 1 - Math.exp(-dt * 8);
+      curAz += (targetAz - curAz) * damp;
+      curPol += (targetPol - curPol) * damp;
+      curDist += (targetDist - curDist) * damp;
+      curPan.lerp(targetPan, damp);
+      curExplode += (state.explode / 100 - curExplode) * damp;
+
+      camera.position.set(
+        curPan.x + curDist * Math.sin(curPol) * Math.cos(curAz),
+        curPan.y + curDist * Math.cos(curPol),
+        curPan.z + curDist * Math.sin(curPol) * Math.sin(curAz)
+      );
+      camera.lookAt(curPan);
+
+      // 爆炸分解位移與深色暗房高對比部位突顯
+      const pulse = 0.5 + 0.5 * Math.sin(clock * 4.5);
+      const accentColor = new THREE.Color(IND_ACCENT_HEX[state.ind] || 0xff7a29);
+      let hasFocusedPart = false;
+      const focusCenter = new THREE.Vector3();
+      let focusCount = 0;
+
+      for (let i = 0; i < animParts.length; i++) {
+        const obj = animParts[i];
+        const bp = obj.userData.basePos;
+        const ex = obj.userData.exOffset;
+        const isAll = activePartKey === 'all';
+        const isSelected = isAll || obj.userData.groupKey === activePartKey;
+        const liftY = (!isAll && isSelected) ? 0.14 : 0;
+
+        obj.position.set(
+          bp.x + ex.x * curExplode,
+          bp.y + ex.y * curExplode + liftY,
+          bp.z + ex.z * curExplode
+        );
+
+        if (!isAll && isSelected) {
+          hasFocusedPart = true;
+          focusCenter.add(obj.position);
+          focusCount++;
+        }
+
+        obj.traverse(m => {
+          if (m.isMesh && m.material && m.userData.origColor) {
+            if (isAll) {
+              m.material.color.copy(m.userData.origColor);
+              m.material.opacity = m.userData.origOpacity;
+              m.material.transparent = m.userData.origTransparent;
+              m.material.depthWrite = true;
+              if (m.material.emissive && m.userData.origEmissive) {
+                m.material.emissive.copy(m.userData.origEmissive);
+                m.material.emissiveIntensity = m.userData.origEmissiveIntensity;
+              }
+            } else if (isSelected) {
+              // 深色暗房下選中部位：100% 實體不透明＋高亮度金屬提亮＋鮮明主題色自發光邊緣
+              m.material.color.copy(m.userData.origColor).lerp(new THREE.Color(0xffffff), 0.35);
+              m.material.opacity = 1.0;
+              m.material.transparent = false;
+              m.material.depthWrite = true;
+              if (m.material.emissive) {
+                m.material.emissive.copy(accentColor);
+                m.material.emissiveIntensity = Math.max(m.userData.origEmissiveIntensity, 0.45 + pulse * 0.35);
+              }
+            } else {
+              // 非選中部位：融入深色背景的低透明度暗影輪廓，完全不搶眼
+              m.material.color.copy(m.userData.origColor).multiplyScalar(0.28);
+              m.material.transparent = true;
+              m.material.opacity = 0.11;
+              m.material.depthWrite = false;
+              if (m.material.emissive && m.userData.origEmissive) {
+                m.material.emissive.copy(m.userData.origEmissive);
+                m.material.emissiveIntensity = 0;
+              }
+            }
+          }
+        });
+      }
+
+      if (focusSpotLight) {
+        if (hasFocusedPart && focusCount > 0) {
+          focusCenter.divideScalar(focusCount);
+          focusSpotLight.color.copy(accentColor);
+          focusSpotLight.position.set(curPan.x, curPan.y + 1.8, curPan.z);
+          focusSpotLight.intensity = 2.4 + pulse * 0.8;
+        } else {
+          focusSpotLight.intensity = 0;
+        }
+      }
+
+      // 動態粒子與機械運動
+      for (let i = 0; i < fluidParticles.length; i++) {
+        const fp = fluidParticles[i];
+        const t = (clock * 0.38 + fp.offset) % 1;
+        fp.mesh.position.copy(fp.curve.getPointAt(t));
+      }
+      for (let i = 0; i < opticalPulses.length; i++) {
+        const op = opticalPulses[i];
+        const t = (clock * 0.65 + op.offset) % 1;
+        op.mesh.position.copy(op.curve.getPointAt(t));
+      }
+      for (let i = 0; i < motorCoils.length; i++) {
+        const mc = motorCoils[i];
+        mc.mat.emissiveIntensity = 0.15 + Math.max(0, Math.sin(clock * 4 + mc.phase)) * 0.55;
+      }
+      for (let i = 0; i < handJoints.length; i++) {
+        const hj = handJoints[i];
+        const flex = 0.25 + 0.32 * Math.sin(clock * 1.8 - hj.delay);
+        hj.base.rotation.z = -flex;
+        if (hj.mid) hj.mid.rotation.z = -flex * 0.85;
+      }
+
+      // 3D 空間標註點即時投影對位
+      for (let i = 0; i < calloutPins.length; i++) {
+        const pin = calloutPins[i];
+        const targetPart = animParts.find(p => p.userData.groupKey === pin.groupKey);
+        _projVec.copy(pin.baseAnchor);
+        if (targetPart) {
+          _projVec.addScaledVector(targetPart.userData.exOffset, curExplode);
+          if (activePartKey !== 'all' && activePartKey === pin.groupKey) {
+            _projVec.y += 0.14;
+          }
+        }
+        _projVec.project(camera);
+        const visible = _projVec.z < 1 && _projVec.x > -1.05 && _projVec.x < 1.05 && _projVec.y > -1.05 && _projVec.y < 1.05;
+        pin.el.style.opacity = visible ? '1' : '0';
+        pin.el.style.pointerEvents = visible ? 'auto' : 'none';
+        if (visible) {
+          pin.el.style.left = ((_projVec.x * 0.5 + 0.5) * w).toFixed(1) + 'px';
+          pin.el.style.top = ((-_projVec.y * 0.5 + 0.5) * h).toFixed(1) + 'px';
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    /* ================= 頁面資料渲染邏輯 ================= */
+    function renderIndustry(indKey) {
+      const safeKey = (indKey && Object.prototype.hasOwnProperty.call(DATA, indKey)) ? indKey : CURRENT_IND;
+      state.ind = safeKey;
+      state.stationIdx = 0;
+      state.filter = 'all';
+      state.search = '';
+      state.onlyXref = false;
+      const xBtn = $('#btnOnlyXref'); if (xBtn) xBtn.classList.remove('on');
+      activePartKey = 'all';
+      $('#searchInput').value = '';
+      document.body.dataset.ind = safeKey;
+
+      $$('.pill-btn[data-ind]').forEach(btn => btn.classList.toggle('active', btn.dataset.ind === safeKey));
+
+      const d = DATA[safeKey] || DATA[CURRENT_IND];
+      $('#heroEyebrow').textContent = d.eyebrow;
+      $('#heroTitle').textContent = d.title;
+      $('#heroDesc').textContent = d.desc;
+      $('#vpSubtitle').textContent = d.vpSub;
+      $('#vpModelName').textContent = d.vpModel;
+
+      $('#subsysTabs').innerHTML = d.stations.map((s, i) => `
+        <button type="button" class="subsys-btn ${i === 0 ? 'active' : ''}" data-st="${i}">${esc(s.code)} ${esc(s.name.split('（')[0])}</button>
+      `).join('');
+
+      updateExplodeSlider(0);
+      renderStation(0);
+      applyCameraPreset('overview');
+      buildIndustrialModel(safeKey);
+      buildCalloutPins(safeKey);
+
+      $('#kpiStrip').innerHTML = d.kpis.map(k => `
+        <div class="kpi-card">
+          <small>${esc(k.label)}</small>
+          <b>${esc(k.val)}</b>
+          <span>${esc(k.sub)}</span>
+        </div>
+      `).join('');
+
+      $('#archSubtitle').textContent = d.archSubtitle;
+      $('#archGrid').innerHTML = d.arch.map(a => `
+        <article class="card">
+          <h3>${esc(a.title)}</h3>
+          <p class="lead">${esc(a.lead)}</p>
+          <div class="svg-box">${a.svg}</div>
+          <div class="bar-list">
+            ${a.bars.map(b => `
+              <div class="bar-item">
+                <div class="bar-top"><span>${esc(b.name)}</span><b>${esc(b.val)}</b></div>
+                <div class="bar-track"><div class="bar-fill ${b.alt ? 'alt' : ''}" style="width:${b.pct}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        </article>
+      `).join('');
+
+      $('#timelineGrid').innerHTML = d.timeline.map(t => `
+        <div class="tl-card">
+          <time>${esc(t.time)}</time>
+          <h4>${esc(t.title)}</h4>
+          <p>${esc(t.desc)}</p>
+        </div>
+      `).join('');
+
+      $('#filterPills').innerHTML = Object.entries(d.groups).map(([k, v]) => `
+        <button type="button" class="flt-btn ${k === 'all' ? 'on' : ''}" data-grp="${k}">${esc(v)}</button>
+      `).join('');
+
+      renderRanking();
+
+      $('#debateGrid').innerHTML = d.debates.map(([title, bull, bear]) => `
+        <article class="debate-card">
+          <h3>${esc(title)}</h3>
+          <div class="deb-row" style="margin-bottom:10px;">
+            <span class="deb-tag bull">多</span>
+            <span>${esc(bull)}</span>
+          </div>
+          <div class="deb-row">
+            <span class="deb-tag bear">空</span>
+            <span>${esc(bear)}</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderStation(idx) {
+      state.stationIdx = idx;
+      const d = DATA[state.ind];
+      const st = d.stations[idx] || d.stations[0];
+
+      $$('.subsys-btn').forEach(b => b.classList.toggle('active', +b.dataset.st === idx));
+      calloutPins.forEach(p => p.el.classList.toggle('active', p.idx === idx));
+
+      $('#stCode').textContent = st.code;
+      $('#stIndex').textContent = `${String(idx + 1).padStart(2, '0')} / ${String(d.stations.length).padStart(2, '0')}`;
+      $('#stTitle').textContent = st.name;
+      $('#stDetail').textContent = st.detail;
+      $('#stMetric').textContent = st.metric;
+      $('#stMetricSub').textContent = st.metricSub;
+
+      const byCode = Object.fromEntries(d.companies.map(c => [c.c, c]));
+      $('#stChips').innerHTML = st.chips.map(code => {
+        const co = byCode[code];
+        if (!co) return '';
+        return `<button type="button" class="chip" data-go="${co.c}">${esc(co.n)} <b>${co.p}%</b></button>`;
+      }).join('');
+    }
+
+    function renderRanking() {
+      const d = DATA[state.ind];
+      const q = state.search.trim().toLowerCase();
+      const paletteMap = { odm: ['#e65100', '#b45309', '#0d9488', '#64748b', '#cbd5e1'], mech: ['#334155', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'], net: ['#0284c7', '#4f46e5', '#0d9488', '#64748b', '#cbd5e1'], fnd: ['#1d4ed8', '#0d9488', '#0d9488', '#64748b', '#cbd5e1'], psu: ['#9333ea', '#ca8a04', '#0d9488', '#64748b', '#cbd5e1'], pwr: ['#ca8a04', '#0f766e', '#0d9488', '#64748b', '#cbd5e1'], cpo: ['#c2185b', '#4338ca', '#0d9488', '#64748b', '#cbd5e1'], bot: ['#0052cc', '#475569', '#0d9488', '#64748b', '#cbd5e1'], fab: ['#0d9488', '#0369a1', '#0d9488', '#64748b', '#cbd5e1'], sub: ['#d97706', '#92400e', '#0d9488', '#64748b', '#cbd5e1'], mem: ['#6d28d9', '#2563eb', '#0d9488', '#64748b', '#cbd5e1'], leo: ['#0e6e8c', '#d97706', '#0d9488', '#64748b', '#cbd5e1'], osat: ['#e11d48', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'], pas: ['#b45309', '#047857', '#0d9488', '#64748b', '#cbd5e1'], thm: ['#dc2626', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'], icd: ['#4f46e5', '#0d9488', '#0d9488', '#64748b', '#cbd5e1'], mat: ['#059669', '#2563eb', '#0d9488', '#64748b', '#cbd5e1'], waf: ['#0369a1', '#0d9488', '#0d9488', '#64748b', '#cbd5e1'], conn: ['#0891b2', '#d97706', '#0d9488', '#64748b', '#cbd5e1'], def: ['#3f6212', '#475569', '#0d9488', '#64748b', '#cbd5e1'], edg: ['#7c3aed', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'], ev: ['#15803d', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'], bio: ['#10b981', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'] };
+      const palette = paletteMap[state.ind] || MIX_PALETTE;
+
+      const filtered = d.companies
+        .filter(c => state.filter === 'all' || c.grp.includes(state.filter))
+        .filter(c => !state.onlyXref || (Array.isArray(c.xref) && c.xref.length >= 2))
+        .filter(c => !q || c.n.toLowerCase().includes(q) || c.c.includes(q) || (c.d && c.d.toLowerCase().includes(q)) || (c.cu && c.cu.toLowerCase().includes(q)) || (Array.isArray(c.updates) && c.updates.some(u => ((u.title || '') + (u.summary || '') + (u.by || '')).toLowerCase().includes(q))))
+        .sort((a, b) => b.p - a.p);
+
+      const tiers = [
+        { title: '高純度核心指標（占比 50% 以上）', sub: '該業務已是營收絕對主力，產業波動直接反映於財報', list: filtered.filter(c => c.p >= 50) },
+        { title: '主要成長引擎（占比 20% – 49%）', sub: '營收貢獻顯著，帶動整體毛利率與評價提升', list: filtered.filter(c => c.p >= 20 && c.p < 50) },
+        { title: '關鍵切入與放量初期（占比 20% 以下）', sub: '技術卡位關鍵環節，靜待下一世代放量放大比重', list: filtered.filter(c => c.p < 20) }
+      ];
+
+      let idx = 0;
+      const html = tiers.filter(t => t.list.length > 0).map(t => `
+        <div class="tier-block">
+          <h3 class="tier-title">${esc(t.title)}<small>${esc(t.sub)}・共 ${t.list.length} 家</small></h3>
+          ${t.list.map(c => {
+            idx++;
+            const isEst = c.q === 'c';
+            const rangeHtml = (c.hi - c.lo >= 2)
+              ? `<span class="rk-range" style="left:${c.lo}%;width:${c.hi - c.lo}%"></span>`
+              : '';
+            const mixSum = c.mix.reduce((acc, m) => acc + m[1], 0) || 1;
+            const xrefArr = Array.isArray(c.xref) ? c.xref : [];
+            const isXref = xrefArr.length >= 2;
+            const xrefBadge = isXref ? `<span class="tag-xref">跨 ${xrefArr.length} 產業</span>` : '';
+            const xrefBarHtml = isXref ? `
+              <div class="xref-bar">
+                <span class="xref-label">跨產業連動（點擊直達該產業法說卡）：</span>
+                ${xrefArr.map(xr => {
+                  const isCur = xr.k === state.ind;
+                  if (isCur) {
+                    return `<span class="xref-pill cur" style="background:${xr.color}">本頁：${esc(xr.l)} ${xr.p}%</span>`;
+                  }
+                  return `<a class="xref-pill" href="${xr.k}.html#stock=${encodeURIComponent(c.c)}"><i class="xref-dot" style="background:${xr.color}"></i>${esc(xr.l)} <b>${xr.p}%</b> ↗</a>`;
+                }).join('')}
+              </div>
+            ` : '';
+                        const updArr = Array.isArray(c.updates) ? c.updates : [];
+            const updBadge = updArr.length ? `<span class="tag-upd">動態 ${updArr.length}</span>` : '';
+            const updatesHtml = updArr.length ? `
+              <div class="updates-box">
+                <h4>最新情報與群組動態追蹤 <small style="font-weight:600;color:var(--ink-3);">（共 ${updArr.length} 筆・依時間由新到舊，與基本面架構獨立分層）</small></h4>
+                <ul class="updates-list">
+                  ${updArr.map(u => {
+                    const tCls = u.src === '法說／財報' ? 'tier-official' : (u.src === '券商報告' ? 'tier-broker' : 'tier-rumor');
+                    const sCls = u.sent === '正向' ? 'pos' : (u.sent === '留意風險' ? 'neg' : '');
+                    return `
+                      <li class="upd-item ${tCls}">
+                        <div class="upd-meta">
+                          <span class="upd-date">${esc(u.date || '')}</span>
+                          <span class="upd-src ${tCls}">${esc(u.src || '市場／群組傳聞')}</span>
+                          ${u.by ? `<span class="upd-by">${esc(u.by)}</span>` : ''}
+                          ${u.sent ? `<span class="upd-sent ${sCls}">${esc(u.sent)}</span>` : ''}
+                        </div>
+                        <div class="upd-title">${esc(u.title || '')}</div>
+                        <p class="upd-body">${esc(u.summary || '')}</p>
+                      </li>
+                    `;
+                  }).join('')}
+                </ul>
+              </div>
+            ` : '';
+            const riskHtml = (Array.isArray(c.risk) && c.risk.length) ? `
+              <div class="risk-box">
+                <h5>潛在風險與檢驗點</h5>
+                <ul class="risk-ul">
+                  ${c.risk.map(rk => `<li>${esc(rk)}</li>`).join('')}
+                </ul>
+              </div>
+            ` : '';
+            return `
+              <button type="button" class="rk-row" data-code="${c.c}" aria-expanded="false">
+                <span class="rk-no">${idx}</span>
+                <span class="rk-name">
+                  ${esc(c.n)}
+                  <small>${esc(c.c)}・${esc(c.m)}</small>
+                  <span class="tag-detail">深度細節</span>
+                  ${xrefBadge}
+                  ${updBadge}
+                  ${c.grp.map(g => `<span class="tag-pill">${esc(d.groups[g] || g)}</span>`).join('')}
+                </span>
+                <span class="rk-bar">
+                  <span class="rk-fill ${isEst ? 'est' : ''}" style="width:${Math.min(100, c.p)}%"></span>
+                  ${rangeHtml}
+                </span>
+                <span class="rk-pct">${c.p}%</span>
+              </button>
+              <div class="rk-drawer" hidden>
+                <div class="drawer-head">
+                  <b>${c.p}%</b>
+                  <span class="caliber-badge">${isEst ? '部門比重推算' : '法說揭露口徑'}</span>
+                  <span>${esc(c.per)}</span>
+                </div>
+                ${xrefBarHtml}
+                <div class="vz-grid">
+                  <div class="vz-col">
+                    <h4>產品定位、護城河與全球產能</h4>
+                    <ul class="vz-ul">
+                      <li><strong>關鍵產品與規格：</strong>${esc(c.d)}</li>
+                      <li><strong>核心客戶群：</strong>${esc(c.cu)}</li>
+                      ${c.moat ? `<li><strong>技術護城河：</strong>${esc(c.moat)}</li>` : ''}
+                      ${c.cap ? `<li><strong>產能與製造基地：</strong>${esc(c.cap)}</li>` : ''}
+                    </ul>
+                  </div>
+                  <div class="vz-col">
+                    <h4>2026Q3 法說深度解析與營收結構</h4>
+                    <div class="vz-tiles">
+                      ${c.tiles.map(tl => `
+                        <div class="vz-tile">
+                          <small>${esc(tl.l)}</small>
+                          <b>${esc(tl.v)}</b>
+                          <span>${esc(tl.s)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                    <p class="vz-summary"><strong>法說重點：</strong>${esc(c.w)}</p>
+                    <div>
+                      <div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:5px;">合併營收產品組合（%）</div>
+                      <div class="vz-mixbar">
+                        ${c.mix.map((m, mi) => `<i style="display:block;height:100%;width:${(m[1] / mixSum * 100).toFixed(1)}%;background:${palette[mi % palette.length]}"></i>`).join('')}
+                      </div>
+                      <ul class="vz-mixleg">
+                        ${c.mix.map((m, mi) => `<li><span><i style="background:${palette[mi % palette.length]}"></i>${esc(m[0])}</span><b class="tnum">${m[1]}%</b></li>`).join('')}
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="vz-col">
+                    <h4>2027–2028 催化劑與風險檢驗</h4>
+                    <ul class="vz-ul">
+                      ${c.next.map(nx => `<li>${esc(nx)}</li>`).join('')}
+                    </ul>
+                    ${riskHtml}
+                  </div>
+                </div>
+                ${updatesHtml}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+
+      $('#rankContainer').innerHTML = html || '<div class="card"><p class="lead">找不到符合篩選條件的公司，請嘗試清除搜尋關鍵字或取消「僅看跨產業股」篩選。</p></div>';
+    }
+
+    function jumpToCompany(code) {
+      state.filter = 'all';
+      state.onlyXref = false;
+      const xBtn = $('#btnOnlyXref'); if (xBtn) xBtn.classList.remove('on');
+      state.search = '';
+      $('#searchInput').value = '';
+      $$('.flt-btn').forEach(b => b.classList.toggle('on', b.dataset.grp === 'all'));
+      renderRanking();
+
+      const row = $(`.rk-row[data-code="${code}"]`);
+      if (!row) return;
+      const drawer = row.nextElementSibling;
+      drawer.hidden = false;
+      row.setAttribute('aria-expanded', 'true');
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      row.classList.add('hit');
+      setTimeout(() => row.classList.remove('hit'), 2200);
+    }
+
+    /* ================= 全域事件綁定 ================= */
+    document.addEventListener('click', e => {
+      const indBtn = e.target.closest('.pill-btn[data-ind]');
+      if (indBtn) {
+        renderIndustry(indBtn.dataset.ind);
+        return;
+      }
+
+      const subBtn = e.target.closest('.subsys-btn');
+      if (subBtn) {
+        const idx = +subBtn.dataset.st;
+        focusOnStation(idx);
+        return;
+      }
+
+      const camBtn = e.target.closest('.preset-btn[data-cam]');
+      if (camBtn) {
+        applyCameraPreset(camBtn.dataset.cam);
+        return;
+      }
+
+      const fltBtn = e.target.closest('.flt-btn[data-grp]');
+      if (fltBtn) {
+        state.filter = fltBtn.dataset.grp;
+        $$('.flt-btn').forEach(b => b.classList.toggle('on', b === fltBtn));
+        renderRanking();
+        return;
+      }
+
+      const goBtn = e.target.closest('[data-go]');
+      if (goBtn) {
+        jumpToCompany(goBtn.dataset.go);
+        return;
+      }
+
+      const rkRow = e.target.closest('.rk-row');
+      if (rkRow) {
+        const drawer = rkRow.nextElementSibling;
+        const willOpen = drawer.hidden;
+        drawer.hidden = !willOpen;
+        rkRow.setAttribute('aria-expanded', String(willOpen));
+      }
+    });
+
+    $('#explodeRange').addEventListener('input', e => {
+      updateExplodeSlider(+e.target.value);
+    });
+
+    $('#btnAutoRotate').addEventListener('click', e => {
+      state.autoRotate = !state.autoRotate;
+      e.currentTarget.classList.toggle('active', state.autoRotate);
+      e.currentTarget.textContent = `自動旋轉：${state.autoRotate ? '開' : '關'}`;
+    });
+
+    $('#btnResetView').addEventListener('click', () => {
+      activePartKey = 'all';
+      updateExplodeSlider(0);
+      applyCameraPreset('overview');
+    });
+
+    $('#btnOnlyXref').addEventListener('click', e => {
+      state.onlyXref = !state.onlyXref;
+      e.currentTarget.classList.toggle('on', state.onlyXref);
+      renderRanking();
+    });
+
+    $('#searchInput').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderRanking();
+    });
+
+    window.addEventListener('scroll', () => {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+      $('#scrollProgress').style.width = pct.toFixed(1) + '%';
+    }, { passive: true });
+
+    async function loadExternalIndustryData(indKey) {
+      const candidates = [
+        `./data/${indKey}.json?v=${Date.now()}`,
+        `./${indKey}.json?v=${Date.now()}`
+      ];
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const ext = await res.json();
+          if (ext && Array.isArray(ext.companies) && ext.companies.length > 0) {
+            DATA[indKey] = Object.assign({}, DATA[indKey], ext);
+            return true;
+          }
+        } catch (err) {
+          // 離線或檔案尚未上傳時，自動靜默退回內建備援資料，確保畫面永不損壞
+        }
+      }
+      return false;
+    }
+
+    window.addEventListener('load', async () => {
+      await loadExternalIndustryData(CURRENT_IND);
+      initThreeStage();
+      renderIndustry(CURRENT_IND);
+      const m = location.hash.match(/^#stock=([A-Za-z0-9-]+)$/);
+      if (m) {
+        setTimeout(() => jumpToCompany(m[1]), 120);
+      }
+    });
+  </script>
+<!-- TECHMAP_THEME_JS_START -->
+  <script>
+    (function () {
+      var KEY = 'techmap_theme_v1';
+      function applyTheme(t) {
+        if (t !== 'dark' && t !== 'warm' && t !== 'light') t = 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        try { localStorage.setItem(KEY, t); } catch (e) {}
+        document.querySelectorAll('#themeSwitch button').forEach(function (btn) {
+          btn.classList.toggle('on', btn.getAttribute('data-theme') === t);
+        });
+        window.dispatchEvent(new CustomEvent('techmap-theme-change', { detail: { theme: t } }));
+      }
+      var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      var sw = document.getElementById('themeSwitch');
+      if (!sw) {
+        sw = document.createElement('div');
+        sw.id = 'themeSwitch';
+        sw.className = 'theme-switch floating';
+        sw.setAttribute('role', 'group');
+        sw.setAttribute('aria-label', '切換介面風格');
+        sw.innerHTML = '<button type="button" data-theme="dark">深炭</button><button type="button" data-theme="warm">暖岩</button><button type="button" data-theme="light">淺色</button>';
+        document.body.appendChild(sw);
+      }
+      sw.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-theme]');
+        if (!btn) return;
+        applyTheme(btn.getAttribute('data-theme'));
+      });
+      applyTheme(cur);
+    })();
+  </script>
+<!-- TECHMAP_THEME_JS_END -->
+</body>
+</html>

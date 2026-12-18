@@ -66,7 +66,11 @@ DYNAMIC_IND_COLORS = [
 ]
 MAX_AUTO_ENLIST_PER_RUN = 8
 IND_META = {
-    "ai": {"l": "AI 伺服器", "color": "#e65100"},
+    "odm": {"l": "伺服器整機 ODM", "color": "#e65100"},
+    "mech": {"l": "機殼導軌機構", "color": "#334155"},
+    "net": {"l": "網通與交換器", "color": "#0284c7"},
+    "fnd": {"l": "晶圓代工", "color": "#1d4ed8"},
+    "psu": {"l": "機櫃電源與 BBU", "color": "#9333ea"},
     "cpo": {"l": "矽光子 / 光通訊", "color": "#c2185b"},
     "bot": {"l": "人形機器人", "color": "#0052cc"},
     "fab": {"l": "廠務設備", "color": "#0d9488"},
@@ -79,7 +83,7 @@ IND_META = {
     "icd": {"l": "IC 設計", "color": "#4f46e5"},
     "mat": {"l": "半導體材料", "color": "#059669"},
     "waf": {"l": "矽晶圓", "color": "#0369a1"},
-    "pwr": {"l": "AI 電力重電", "color": "#ca8a04"},
+    "pwr": {"l": "重電電網與能源", "color": "#ca8a04"},
     "conn": {"l": "高速連接線束", "color": "#0891b2"},
     "def": {"l": "無人機軍工", "color": "#3f6212"},
     "edg": {"l": "邊緣AI與資安", "color": "#7c3aed"},

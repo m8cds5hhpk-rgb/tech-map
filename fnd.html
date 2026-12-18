@@ -1,0 +1,2887 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>晶圓代工｜硬體結構與台股供應鏈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-body: #f4f4f2;
+      --bg-surface: #ffffff;
+      --bg-subtle: #ebebea;
+      --bg-pill: #e6e6e4;
+      --ink-1: #141518;
+      --ink-2: #4b4f58;
+      --ink-3: #838894;
+      --line: rgba(20, 21, 24, 0.08);
+      --line-strong: rgba(20, 21, 24, 0.16);
+      --accent: #e65100;
+      --accent-2: #b45309;
+      --accent-soft: rgba(230, 81, 0, 0.09);
+      --accent-glow: rgba(230, 81, 0, 0.25);
+      --shadow-card: 0 12px 36px -10px rgba(20, 21, 24, 0.06), 0 2px 6px -1px rgba(20, 21, 24, 0.04);
+      --shadow-float: 0 20px 50px -12px rgba(20, 21, 24, 0.12), 0 4px 12px -2px rgba(20, 21, 24, 0.05);
+      --sans: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      --serif: "Noto Serif TC", Georgia, serif;
+    }
+
+    body[data-ind="cpo"] {
+      --accent: #c2185b;
+      --accent-2: #4338ca;
+      --accent-soft: rgba(194, 24, 91, 0.09);
+      --accent-glow: rgba(194, 24, 91, 0.25);
+    }
+
+    body[data-ind="bot"] {
+      --accent: #0052cc;
+      --accent-2: #475569;
+      --accent-soft: rgba(0, 82, 204, 0.09);
+      --accent-glow: rgba(0, 82, 204, 0.24);
+    }
+
+    body[data-ind="fab"] {
+      --accent: #0d9488;
+      --accent-2: #0369a1;
+      --accent-soft: rgba(13, 148, 136, 0.09);
+      --accent-glow: rgba(13, 148, 136, 0.25);
+    }
+
+    body[data-ind="sub"] {
+      --accent: #d97706;
+      --accent-2: #92400e;
+      --accent-soft: rgba(217, 119, 6, 0.10);
+      --accent-glow: rgba(217, 119, 6, 0.26);
+    }
+
+    body[data-ind="mem"] {
+      --accent: #6d28d9;
+      --accent-2: #2563eb;
+      --accent-soft: rgba(109, 40, 217, 0.09);
+      --accent-glow: rgba(109, 40, 217, 0.25);
+    }
+
+    body[data-ind="leo"] {
+      --accent: #0e6e8c;
+      --accent-2: #d97706;
+      --accent-soft: rgba(14, 110, 140, 0.10);
+      --accent-glow: rgba(14, 110, 140, 0.28);
+    }
+
+    body[data-ind="osat"] {
+      --accent: #e11d48;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(225, 29, 72, 0.09);
+      --accent-glow: rgba(225, 29, 72, 0.26);
+    }
+
+    body[data-ind="opt"] {
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --accent-soft: rgba(2, 132, 199, 0.09);
+      --accent-glow: rgba(2, 132, 199, 0.26);
+    }
+
+    body[data-ind="pas"] {
+      --accent: #b45309;
+      --accent-2: #047857;
+      --accent-soft: rgba(180, 83, 9, 0.10);
+      --accent-glow: rgba(180, 83, 9, 0.26);
+    }
+
+    body[data-ind="thm"] {
+      --accent: #dc2626;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(220, 38, 38, 0.09);
+      --accent-glow: rgba(220, 38, 38, 0.26);
+    }
+
+    body[data-ind="icd"] {
+      --accent: #4f46e5;
+      --accent-2: #0d9488;
+      --accent-soft: rgba(79, 70, 229, 0.09);
+      --accent-glow: rgba(79, 70, 229, 0.26);
+    }
+
+    body[data-ind="mat"] {
+      --accent: #059669;
+      --accent-2: #2563eb;
+      --accent-soft: rgba(5, 150, 105, 0.09);
+      --accent-glow: rgba(5, 150, 105, 0.26);
+    }
+
+    body[data-ind="waf"] {
+      --accent: #0369a1;
+      --accent-2: #0d9488;
+      --accent-soft: rgba(3, 105, 161, 0.10);
+      --accent-glow: rgba(3, 105, 161, 0.26);
+    }
+
+    body[data-ind="pwr"] {
+      --accent: #ca8a04;
+      --accent-2: #0f766e;
+      --accent-soft: rgba(202, 138, 4, 0.10);
+      --accent-glow: rgba(202, 138, 4, 0.26);
+    }
+    body[data-ind="conn"] {
+      --accent: #0891b2;
+      --accent-2: #d97706;
+      --accent-soft: rgba(8, 145, 178, 0.10);
+      --accent-glow: rgba(8, 145, 178, 0.26);
+    }
+    body[data-ind="def"] {
+      --accent: #3f6212;
+      --accent-2: #475569;
+      --accent-soft: rgba(63, 98, 18, 0.10);
+      --accent-glow: rgba(63, 98, 18, 0.26);
+    }
+    body[data-ind="edg"] {
+      --accent: #7c3aed;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(124, 58, 237, 0.10);
+      --accent-glow: rgba(124, 58, 237, 0.26);
+    }
+    body[data-ind="ev"] {
+      --accent: #15803d;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(21, 128, 61, 0.10);
+      --accent-glow: rgba(21, 128, 61, 0.26);
+    }
+
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-body);
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.35s ease;
+    }
+
+    .num { font-family: var(--serif); font-weight: 900; font-variant-numeric: tabular-nums; }
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    /* 頂部懸浮膠囊導覽列 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; letter-spacing: -0.02em; color: var(--ink-1); }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      transition: background-color 0.3s, box-shadow 0.3s;
+    }
+
+    /* 產業切換膠囊控制器 */
+    .ind-switch {
+      display: inline-flex;
+      background: var(--bg-pill);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      gap: 2px;
+    }
+    a.brand { text-decoration: none; }
+    .pill-btn {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+    }
+    .pill-btn:hover { color: var(--ink-1); }
+    .pill-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(20, 21, 24, 0.08);
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.on {
+      color: var(--ink-1);
+      background: rgba(20, 21, 24, 0.05);
+    }
+
+    .progress-bar {
+      height: 2px;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear, background-color 0.3s;
+    }
+
+    /* 主容器 */
+    .container { max-width: 1360px; margin: 0 auto; padding: 28px 24px 96px; }
+
+    /* Hero 標題區 */
+    .hero-head {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: clamp(32px, 4vw, 52px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--ink-1);
+    }
+    .hero-desc {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 15.5px;
+      line-height: 1.75;
+    }
+
+    /* 3D 結構解剖主舞台 */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 44px;
+    }
+    .viewport-card {
+      position: relative;
+      background: radial-gradient(circle at 50% 42%, #192231 0%, #0d131d 68%, #070a10 100%);
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 22px 50px -12px rgba(7, 10, 16, 0.45);
+      min-height: 540px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #stageCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #stageCanvas:active { cursor: grabbing; }
+
+    .vp-top {
+      position: relative;
+      z-index: 10;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .vp-badge {
+      pointer-events: auto;
+      background: rgba(15, 21, 32, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 8px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .vp-badge small { display: block; font-size: 11px; font-weight: 700; color: #ff8a3d; letter-spacing: 0.08em; }
+    body[data-ind="cpo"] .vp-badge small { color: #ff6ec7; }
+    body[data-ind="bot"] .vp-badge small { color: #60a5fa; }
+    body[data-ind="fab"] .vp-badge small { color: #2dd4bf; }
+    body[data-ind="sub"] .vp-badge small { color: #fbbf24; }
+    body[data-ind="mem"] .vp-badge small { color: #a78bfa; }
+    body[data-ind="leo"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="osat"] .vp-badge small { color: #fb7185; }
+    body[data-ind="opt"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="pas"] .vp-badge small { color: #fbbf24; }
+    body[data-ind="thm"] .vp-badge small { color: #f87171; }
+    body[data-ind="icd"] .vp-badge small { color: #818cf8; }
+    body[data-ind="mat"] .vp-badge small { color: #34d399; }
+    body[data-ind="waf"] .vp-badge small { color: #38bdf8; }
+    body[data-ind="pwr"] .vp-badge small { color: #facc15; }
+    body[data-ind="conn"] .vp-badge small { color: #22d3ee; }
+    body[data-ind="def"] .vp-badge small { color: #a3e635; }
+    body[data-ind="edg"] .vp-badge small { color: #a78bfa; }
+    body[data-ind="ev"] .vp-badge small { color: #4ade80; }
+    .vp-badge b { font-size: 14px; font-weight: 700; color: #f8fafc; }
+
+    .vp-actions {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+    .ctrl-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 21, 32, 0.84);
+      backdrop-filter: blur(14px);
+      color: #e2e8f0;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+    .ctrl-btn:hover { background: rgba(30, 41, 59, 0.95); border-color: rgba(255, 255, 255, 0.35); color: #fff; transform: translateY(-1px); }
+    .ctrl-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* 3D 空間懸浮標註點（深色玻璃膠囊） */
+    .callout-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+      overflow: hidden;
+    }
+    .callout-pin {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: auto;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px 5px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(13, 19, 29, 0.84);
+      backdrop-filter: blur(12px);
+      color: #f1f5f9;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s;
+      white-space: nowrap;
+    }
+    .callout-pin:hover {
+      background: rgba(30, 41, 59, 0.96);
+      border-color: #ffffff;
+      color: #ffffff;
+      z-index: 12;
+    }
+    .callout-pin.active {
+      background: var(--accent);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 22px var(--accent-glow), 0 8px 20px rgba(0, 0, 0, 0.5);
+      z-index: 13;
+    }
+    .callout-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff8a3d;
+      box-shadow: 0 0 8px #ff8a3d;
+      flex: none;
+    }
+    body[data-ind="cpo"] .callout-dot { background: #ff6ec7; box-shadow: 0 0 8px #ff6ec7; }
+    body[data-ind="bot"] .callout-dot { background: #60a5fa; box-shadow: 0 0 8px #60a5fa; }
+    body[data-ind="fab"] .callout-dot { background: #2dd4bf; box-shadow: 0 0 8px #2dd4bf; }
+    body[data-ind="sub"] .callout-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+    body[data-ind="mem"] .callout-dot { background: #a78bfa; box-shadow: 0 0 8px #a78bfa; }
+    body[data-ind="leo"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="osat"] .callout-dot { background: #fb7185; box-shadow: 0 0 8px #fb7185; }
+    body[data-ind="opt"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="pas"] .callout-dot { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+    body[data-ind="thm"] .callout-dot { background: #f87171; box-shadow: 0 0 8px #f87171; }
+    body[data-ind="icd"] .callout-dot { background: #818cf8; box-shadow: 0 0 8px #818cf8; }
+    body[data-ind="mat"] .callout-dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
+    body[data-ind="waf"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    body[data-ind="pwr"] .callout-dot { background: #facc15; box-shadow: 0 0 8px #facc15; }
+    body[data-ind="conn"] .callout-dot { background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
+    body[data-ind="def"] .callout-dot { background: #a3e635; box-shadow: 0 0 8px #a3e635; }
+    body[data-ind="edg"] .callout-dot { background: #a78bfa; box-shadow: 0 0 8px #a78bfa; }
+    body[data-ind="ev"] .callout-dot { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+    .callout-pin.active .callout-dot { background: var(--bg-surface); box-shadow: 0 0 8px #ffffff; }
+    .callout-code { opacity: 0.78; font-weight: 600; font-size: 11px; }
+
+    /* 底部爆炸拆解與鏡位控制條（深色系） */
+    .vp-bottom {
+      position: relative;
+      z-index: 10;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .explode-box {
+      pointer-events: auto;
+      background: rgba(15, 21, 32, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 7px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .explode-box label { font-size: 12.5px; font-weight: 700; color: #e2e8f0; white-space: nowrap; }
+    .explode-box input[type="range"] {
+      width: 130px;
+      accent-color: #ff8a3d;
+      cursor: pointer;
+    }
+    body[data-ind="cpo"] .explode-box input[type="range"] { accent-color: #ff6ec7; }
+    body[data-ind="bot"] .explode-box input[type="range"] { accent-color: #60a5fa; }
+    body[data-ind="fab"] .explode-box input[type="range"] { accent-color: #2dd4bf; }
+    body[data-ind="sub"] .explode-box input[type="range"] { accent-color: #fbbf24; }
+    body[data-ind="mem"] .explode-box input[type="range"] { accent-color: #a78bfa; }
+    body[data-ind="leo"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="osat"] .explode-box input[type="range"] { accent-color: #fb7185; }
+    body[data-ind="opt"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="pas"] .explode-box input[type="range"] { accent-color: #fbbf24; }
+    body[data-ind="thm"] .explode-box input[type="range"] { accent-color: #f87171; }
+    body[data-ind="icd"] .explode-box input[type="range"] { accent-color: #818cf8; }
+    body[data-ind="mat"] .explode-box input[type="range"] { accent-color: #34d399; }
+    body[data-ind="waf"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+    body[data-ind="pwr"] .explode-box input[type="range"] { accent-color: #facc15; }
+    body[data-ind="conn"] .explode-box input[type="range"] { accent-color: #22d3ee; }
+    body[data-ind="def"] .explode-box input[type="range"] { accent-color: #a3e635; }
+    body[data-ind="edg"] .explode-box input[type="range"] { accent-color: #a78bfa; }
+    body[data-ind="ev"] .explode-box input[type="range"] { accent-color: #4ade80; }
+    .explode-val { font-size: 12.5px; font-weight: 700; color: #ff8a3d; min-width: 38px; text-align: right; }
+    body[data-ind="cpo"] .explode-val { color: #ff6ec7; }
+    body[data-ind="bot"] .explode-val { color: #60a5fa; }
+    body[data-ind="fab"] .explode-val { color: #2dd4bf; }
+    body[data-ind="sub"] .explode-val { color: #fbbf24; }
+    body[data-ind="mem"] .explode-val { color: #a78bfa; }
+    body[data-ind="leo"] .explode-val { color: #38bdf8; }
+    body[data-ind="osat"] .explode-val { color: #fb7185; }
+    body[data-ind="opt"] .explode-val { color: #38bdf8; }
+    body[data-ind="pas"] .explode-val { color: #fbbf24; }
+    body[data-ind="thm"] .explode-val { color: #f87171; }
+    body[data-ind="icd"] .explode-val { color: #818cf8; }
+    body[data-ind="mat"] .explode-val { color: #34d399; }
+    body[data-ind="waf"] .explode-val { color: #38bdf8; }
+    body[data-ind="pwr"] .explode-val { color: #facc15; }
+    body[data-ind="conn"] .explode-val { color: #22d3ee; }
+    body[data-ind="def"] .explode-val { color: #a3e635; }
+    body[data-ind="edg"] .explode-val { color: #a78bfa; }
+    body[data-ind="ev"] .explode-val { color: #4ade80; }
+    .cam-presets {
+      pointer-events: auto;
+      display: inline-flex;
+      background: rgba(15, 21, 32, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .preset-btn {
+      border: 0;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-btn.active, .preset-btn:hover { background: var(--accent); color: #fff; }
+
+    /* 右側說明卡片 */
+    .inspector-card {
+      background: var(--bg-surface);
+      border-radius: 26px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-card);
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .subsys-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .subsys-btn {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--bg-body);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+      transition: all 0.2s;
+      line-height: 1.35;
+    }
+    .subsys-btn:hover { border-color: var(--line-strong); color: var(--ink-1); background: var(--bg-surface); }
+    .subsys-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .station-eye {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .station-title {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 900;
+      margin: 0 0 10px;
+      line-height: 1.3;
+      color: var(--ink-1);
+    }
+    .station-desc {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 14.5px;
+      line-height: 1.7;
+    }
+    .kpi-box {
+      background: var(--bg-body);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--line);
+    }
+    .kpi-box b { font-family: var(--serif); font-size: 22px; font-weight: 900; color: var(--accent); white-space: nowrap; }
+    .kpi-box span { font-size: 13px; color: var(--ink-2); text-align: right; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-surface);
+      color: var(--ink-1);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+    .chip b { color: var(--accent); font-weight: 800; }
+    .chip.dev { color: var(--ink-3); border-style: dashed; }
+    .chip.dev b { color: var(--ink-3); font-weight: 600; }
+
+    /* 關鍵指標列 */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-card small { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-3); margin-bottom: 6px; }
+    .kpi-card b { display: block; font-family: var(--serif); font-size: 28px; font-weight: 900; color: var(--ink-1); line-height: 1.15; }
+    .kpi-card span { display: block; font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+
+    /* 章節標題 */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 48px 0 18px;
+    }
+    .sec-head h2 {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 900;
+      margin: 0;
+      color: var(--ink-1);
+    }
+    .sec-head p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+
+    /* 技術圖解與 Bento 卡片 */
+    .bento-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .bento-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+    }
+    .card h3 { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: var(--ink-1); }
+    .card p.lead { margin: 0 0 14px; font-size: 14.5px; color: var(--ink-2); line-height: 1.7; }
+
+    .svg-box {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #11151c;
+      margin-bottom: 14px;
+    }
+    .svg-box svg { display: block; width: 100%; height: auto; }
+    @keyframes dashFlow { to { stroke-dashoffset: -28; } }
+    .flow-line { animation: dashFlow 1.4s linear infinite; }
+
+    /* 水平比較長條 */
+    .bar-list { display: grid; gap: 12px; margin-top: 10px; }
+    .bar-item { display: grid; gap: 5px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 600; color: var(--ink-1); }
+    .bar-top b { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .bar-track { height: 10px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.5s ease; }
+    .bar-fill.alt { background: var(--accent-2); }
+
+    /* 時程時間軸 */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .tl-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      position: relative;
+    }
+    .tl-card time {
+      display: inline-block;
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .tl-card h4 { margin: 0 0 6px; font-size: 15.5px; font-weight: 800; }
+    .tl-card p { margin: 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+
+    /* 台股純度排行榜 */
+    .rank-toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .flt-btn {
+      border: 1px solid var(--line);
+      background: var(--bg-body);
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .flt-btn:hover { color: var(--ink-1); border-color: var(--line-strong); }
+    .flt-btn.on { background: var(--ink-1); color: #fff; border-color: var(--ink-1); }
+
+    .search-box {
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      color: var(--ink-1);
+      width: 240px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); background: var(--bg-surface); }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      font-size: 13px;
+      color: var(--ink-2);
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+    .legend-bar i {
+      display: inline-block;
+      width: 22px;
+      height: 10px;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .tier-block {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .tier-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line-strong);
+      padding-bottom: 10px;
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .tier-title small { font-weight: 500; color: var(--ink-3); font-size: 13.5px; }
+
+    .rk-row {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      padding: 12px 6px;
+      display: grid;
+      grid-template-columns: 32px 280px 1fr 84px;
+      gap: 12px;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--sans);
+      color: var(--ink-1);
+      transition: background-color 0.15s;
+    }
+    .rk-row:last-of-type { border-bottom: 0; }
+    .rk-row:hover { background: var(--bg-body); border-radius: 10px; }
+    .rk-row.hit { background: var(--accent-soft); transition: background 1.5s; }
+    .rk-no { font-family: var(--serif); font-weight: 700; color: var(--ink-3); text-align: right; font-size: 14px; }
+    .rk-name { font-weight: 800; font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rk-name small { font-weight: 500; color: var(--ink-3); font-size: 13px; }
+    .tag-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    .tag-detail {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .rk-bar {
+      position: relative;
+      height: 14px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .rk-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: var(--accent);
+      border-radius: 999px;
+      min-width: 4px;
+    }
+    .rk-fill.est {
+      background: repeating-linear-gradient(135deg, var(--accent) 0 5px, rgba(255,255,255,0.45) 5px 9px);
+    }
+    .rk-range {
+      position: absolute;
+      top: 50%;
+      height: 2px;
+      background: var(--ink-1);
+      transform: translateY(-50%);
+    }
+    .rk-pct {
+      font-family: var(--serif);
+      font-weight: 900;
+      font-size: 18px;
+      text-align: right;
+      color: var(--ink-1);
+      font-variant-numeric: tabular-nums;
+    }
+    .rk-pct.sm { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+
+    /* 展開三欄式視覺化細節卡 */
+    .rk-drawer {
+      background: var(--bg-body);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      margin: 6px 0 12px;
+    }
+    .drawer-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px 16px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-head b { font-family: var(--serif); font-size: 22px; color: var(--accent); }
+    .drawer-head span { font-size: 13.5px; color: var(--ink-2); }
+    .caliber-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink-1);
+    }
+
+    .vz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1fr;
+      gap: 16px;
+    }
+    .vz-col {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .vz-col h4 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+    .vz-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .vz-tile { background: var(--bg-body); border-radius: 10px; padding: 9px 11px; }
+    .vz-tile small { display: block; font-size: 12px; color: var(--ink-3); }
+    .vz-tile b { display: block; font-family: var(--serif); font-size: 17px; color: var(--ink-1); margin: 2px 0; }
+    .vz-tile span { display: block; font-size: 12px; color: var(--ink-2); line-height: 1.4; }
+
+    .vz-mixbar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--bg-subtle); }
+    .vz-mixleg { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; }
+    .vz-mixleg li { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--ink-2); }
+    .vz-mixleg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
+
+    .vz-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 13.5px; color: var(--ink-2); }
+    .vz-ul li { position: relative; padding-left: 14px; line-height: 1.55; }
+    .vz-ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.58em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* 多空分歧 */
+    .debate-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .debate-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .debate-card h3 { margin: 0 0 12px; font-size: 17px; font-weight: 800; }
+    .deb-row { display: grid; grid-template-columns: 24px 1fr; gap: 8px 10px; align-items: start; font-size: 14px; color: var(--ink-2); }
+    .deb-tag {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 12px; font-weight: 800; color: #fff;
+    }
+    .deb-tag.bull { background: #0e7490; }
+    .deb-tag.bear { background: #be123c; }
+
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line-strong);
+      color: var(--ink-3);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    #webglFallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      z-index: 20;
+    }
+
+
+    /* 跨產業重疊與深度研究卡片增強樣式 */
+    .tag-xref {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #141518;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+    .xref-toggle {
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .xref-toggle:hover { background: var(--accent); color: #fff; }
+    .xref-toggle.on { background: var(--accent); color: #fff; box-shadow: 0 4px 12px var(--accent-glow); }
+
+    .xref-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+    }
+    .xref-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-2);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .xref-pill {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg-body);
+      color: var(--ink-1);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .xref-pill:hover {
+      background: #141518;
+      color: #fff;
+      border-color: #141518;
+      transform: translateY(-1px);
+    }
+    .xref-pill.cur {
+      color: #fff;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+    .xref-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: none;
+    }
+    .vz-summary {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.65;
+      margin: 0;
+      padding: 10px 12px;
+      background: var(--bg-body);
+      border-radius: 10px;
+      border-left: 3px solid var(--accent);
+    }
+        /* 最新情報與群組動態追蹤樣式 */
+    .tag-upd {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid rgba(3, 105, 161, 0.22);
+      letter-spacing: 0.02em;
+    }
+    .updates-box {
+      margin-top: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .updates-box h4 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-1);
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .updates-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .upd-item {
+      background: var(--bg-body);
+      border-radius: 10px;
+      padding: 10px 12px;
+      border-left: 3px solid #94a3b8;
+    }
+    .upd-item.tier-official { border-left-color: #0d9488; }
+    .upd-item.tier-broker { border-left-color: #2563eb; }
+    .upd-item.tier-rumor { border-left-color: #d97706; }
+    .upd-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 11.5px;
+    }
+    .upd-date {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+    .upd-src {
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .upd-src.tier-official { background: #ccfbf1; color: #0f766e; }
+    .upd-src.tier-broker { background: #dbeafe; color: #1d4ed8; }
+    .upd-src.tier-rumor { background: #fef3c7; color: #b45309; }
+    .upd-sent {
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .upd-sent.pos { background: #dcfce7; color: #15803d; }
+    .upd-sent.neg { background: #fee2e2; color: #b91c1c; }
+    .upd-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink-1);
+      margin-bottom: 3px;
+    }
+    .upd-body {
+      font-size: 12.8px;
+      color: var(--ink-2);
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .risk-box {
+      margin-top: 6px;
+      background: #fff5f5;
+      border: 1px solid rgba(190, 18, 60, 0.16);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .risk-box h5 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #be123c;
+      letter-spacing: 0.06em;
+    }
+    .risk-ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 5px;
+      font-size: 12.8px;
+      color: #7f1d1d;
+    }
+    .risk-ul li {
+      position: relative;
+      padding-left: 12px;
+      line-height: 1.5;
+    }
+    .risk-ul li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.56em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #be123c;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-head, .stage-grid, .vz-grid { grid-template-columns: 1fr; }
+      .kpi-strip, .timeline-grid { grid-template-columns: repeat(2, 1fr); }
+      .bento-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .kpi-strip, .bento-2, .timeline-grid, .debate-grid, .subsys-tabs { grid-template-columns: 1fr; }
+      .rk-row { grid-template-columns: 26px 1fr 72px; }
+      .rk-bar { grid-column: 2 / 4; }
+      .viewport-card { min-height: 440px; }
+    }
+      .daily-by, .upd-by { font-weight: 800; padding: 1px 8px; border-radius: 999px; font-size: 11px; background: #ede9fe; color: #6d28d9; border: 1px solid rgba(109, 40, 217, 0.18); }
+    html[data-theme="dark"] .daily-by, html[data-theme="dark"] .upd-by { background: rgba(167, 139, 250, 0.20); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.34); }
+  
+body[data-ind="odm"] {
+  --accent: #e65100;
+  --accent-2: #b45309;
+  --accent-soft: rgba(230, 81, 0, 0.10);
+  --accent-glow: rgba(230, 81, 0, 0.26);
+}
+body[data-ind="odm"] .vp-badge small, body[data-ind="odm"] .explode-val { color: #ff8a3d; }
+body[data-ind="odm"] .callout-dot { background: #ff8a3d; box-shadow: 0 0 8px #ff8a3d; }
+body[data-ind="odm"] .explode-box input[type="range"] { accent-color: #ff8a3d; }
+body[data-ind="mech"] {
+  --accent: #334155;
+  --accent-2: #0284c7;
+  --accent-soft: rgba(51, 65, 85, 0.10);
+  --accent-glow: rgba(51, 65, 85, 0.26);
+}
+body[data-ind="mech"] .vp-badge small, body[data-ind="mech"] .explode-val { color: #60a5fa; }
+body[data-ind="mech"] .callout-dot { background: #60a5fa; box-shadow: 0 0 8px #60a5fa; }
+body[data-ind="mech"] .explode-box input[type="range"] { accent-color: #60a5fa; }
+body[data-ind="net"] {
+  --accent: #0284c7;
+  --accent-2: #4f46e5;
+  --accent-soft: rgba(2, 132, 199, 0.10);
+  --accent-glow: rgba(2, 132, 199, 0.26);
+}
+body[data-ind="net"] .vp-badge small, body[data-ind="net"] .explode-val { color: #38bdf8; }
+body[data-ind="net"] .callout-dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+body[data-ind="net"] .explode-box input[type="range"] { accent-color: #38bdf8; }
+body[data-ind="fnd"] {
+  --accent: #1d4ed8;
+  --accent-2: #0d9488;
+  --accent-soft: rgba(29, 78, 216, 0.10);
+  --accent-glow: rgba(29, 78, 216, 0.26);
+}
+body[data-ind="fnd"] .vp-badge small, body[data-ind="fnd"] .explode-val { color: #60a5fa; }
+body[data-ind="fnd"] .callout-dot { background: #60a5fa; box-shadow: 0 0 8px #60a5fa; }
+body[data-ind="fnd"] .explode-box input[type="range"] { accent-color: #60a5fa; }
+body[data-ind="psu"] {
+  --accent: #9333ea;
+  --accent-2: #ca8a04;
+  --accent-soft: rgba(147, 51, 234, 0.10);
+  --accent-glow: rgba(147, 51, 234, 0.26);
+}
+body[data-ind="psu"] .vp-badge small, body[data-ind="psu"] .explode-val { color: #c084fc; }
+body[data-ind="psu"] .callout-dot { background: #c084fc; box-shadow: 0 0 8px #c084fc; }
+body[data-ind="psu"] .explode-box input[type="range"] { accent-color: #c084fc; }
+body[data-ind="bio"] {
+  --accent: #10b981;
+  --accent-2: #0284c7;
+  --accent-soft: rgba(16, 185, 129, 0.10);
+  --accent-glow: rgba(16, 185, 129, 0.26);
+}
+body[data-ind="bio"] .vp-badge small, body[data-ind="bio"] .explode-val { color: #34d399; }
+body[data-ind="bio"] .callout-dot { background: #34d399; box-shadow: 0 0 8px #34d399; }
+body[data-ind="bio"] .explode-box input[type="range"] { accent-color: #34d399; }
+  </style>
+<!-- TECHMAP_THEME_HEAD_START -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('techmap_theme_v1') || 'dark';
+        if (t !== 'dark' && t !== 'warm' && t !== 'light') t = 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+      window.__tmGetTheme = function () {
+        return document.documentElement.getAttribute('data-theme') || 'dark';
+      };
+      window.__tmStageHex = function (lightHex) {
+        var t = window.__tmGetTheme();
+        if (t === 'dark') return 0x111722;
+        if (t === 'warm') return 0xd5d1c7;
+        return lightHex;
+      };
+    })();
+  </script>
+  <style id="techmap-theme-css">
+    :root {
+      --bg-elevated: #ffffff;
+      --topbar-bg: rgba(244, 244, 242, 0.86);
+    }
+
+    /* 預設：深炭金融終端（低眩光、無純白刺眼反差） */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-body: #0f131a;
+      --bg-surface: #171d27;
+      --bg-elevated: #1f2735;
+      --bg-subtle: #263042;
+      --ink-1: #e6ecf5;
+      --ink-2: #a4b1c6;
+      --ink-3: #75839c;
+      --line: rgba(226, 232, 240, 0.08);
+      --line-strong: rgba(226, 232, 240, 0.16);
+      --topbar-bg: rgba(15, 19, 26, 0.86);
+      --accent-soft: color-mix(in srgb, var(--accent, #38bdf8) 18%, transparent);
+      --shadow-card: 0 12px 34px -10px rgba(0, 0, 0, 0.52), 0 2px 6px -1px rgba(0, 0, 0, 0.30);
+      --shadow-hover: 0 20px 44px -12px rgba(0, 0, 0, 0.68), 0 4px 12px -2px rgba(0, 0, 0, 0.40);
+    }
+
+    /* 護眼暖岩灰（日間低亮度、零亮白眩光） */
+    html[data-theme="warm"] {
+      color-scheme: light;
+      --bg-body: #d5d1c7;
+      --bg-surface: #e3dfd6;
+      --bg-elevated: #ece8e0;
+      --bg-subtle: #c8c3b7;
+      --ink-1: #1f201d;
+      --ink-2: #4b4c46;
+      --ink-3: #6c6e66;
+      --line: rgba(31, 32, 29, 0.10);
+      --line-strong: rgba(31, 32, 29, 0.20);
+      --topbar-bg: rgba(213, 209, 199, 0.88);
+      --shadow-card: 0 10px 28px -10px rgba(30, 26, 18, 0.11), 0 2px 6px -1px rgba(30, 26, 18, 0.05);
+      --shadow-hover: 0 16px 36px -12px rgba(30, 26, 18, 0.17), 0 4px 10px -2px rgba(30, 26, 18, 0.08);
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+    }
+
+    body {
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    /* 頂部列風格切換器 */
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--line-strong);
+      flex-shrink: 0;
+    }
+    .theme-switch.floating {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 80;
+      box-shadow: var(--shadow-card);
+    }
+    .theme-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .theme-switch button:hover {
+      color: var(--ink-1);
+    }
+    .theme-switch button.on {
+      background: var(--bg-surface);
+      color: var(--ink-1);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+    }
+    html[data-theme="dark"] .theme-switch button.on {
+      background: #e6ecf5;
+      color: #0f131a;
+    }
+
+    /* 統一頂部列與表單背景變數化 */
+    .topbar {
+      background: var(--topbar-bg) !important;
+      border-bottom-color: var(--line) !important;
+    }
+    .stat-box, .daily-section, .wl-section, .xref-section, .search-results,
+    .ind-card, .wl-list, .wl-row, .vz-col, .updates-box, .wl-xref-bar,
+    .wl-caliber, .xp, .chip, .wl-rm-btn, .wl-btn.secondary {
+      background: var(--bg-surface);
+    }
+    .search-input, .wl-input {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+    .search-input::placeholder, .wl-input::placeholder {
+      color: var(--ink-3);
+    }
+    .search-input:focus, .wl-input:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.16);
+    }
+
+    /* 深炭模式專屬微調（全站 index + 18 大產業頁共用） */
+    html[data-theme="dark"] .eyebrow {
+      color: #fb923c;
+      background: rgba(251, 146, 60, 0.14);
+    }
+    html[data-theme="dark"] .brand-dot {
+      box-shadow: 0 0 0 4px rgba(251, 146, 60, 0.18);
+    }
+    html[data-theme="dark"] .daily-badge {
+      background: rgba(251, 146, 60, 0.16);
+      color: #fdba74;
+    }
+    html[data-theme="dark"] .daily-badge.empty {
+      background: var(--bg-subtle);
+      color: var(--ink-3);
+    }
+    html[data-theme="dark"] .wl-badge {
+      background: rgba(96, 165, 250, 0.16);
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .xref-tab {
+      background: var(--bg-elevated);
+      color: var(--ink-2);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] .xref-tab:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-1);
+    }
+    html[data-theme="dark"] .xref-tab.on {
+      background: #e6ecf5;
+      color: #0f131a;
+      border-color: #e6ecf5;
+    }
+    html[data-theme="dark"] .xref-cnt {
+      background: var(--bg-subtle);
+      color: #e6ecf5;
+      border: 1px solid var(--line-strong);
+    }
+    html[data-theme="dark"] .xp,
+    html[data-theme="dark"] .chip {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] .xp:hover {
+      background: #e6ecf5;
+      color: #0f131a;
+      border-color: #e6ecf5;
+    }
+    html[data-theme="dark"] .chip:hover {
+      border-color: color-mix(in srgb, var(--card-accent, #60a5fa) 75%, #ffffff);
+      background: color-mix(in srgb, var(--card-accent, #60a5fa) 18%, var(--bg-elevated));
+    }
+    html[data-theme="dark"] .ind-badge {
+      color: color-mix(in srgb, var(--card-accent, #60a5fa) 66%, #ffffff);
+      background: color-mix(in srgb, var(--card-accent, #60a5fa) 20%, transparent);
+    }
+    html[data-theme="dark"] .chip b,
+    html[data-theme="dark"] .card-title a:hover {
+      color: color-mix(in srgb, var(--card-accent, #60a5fa) 64%, #ffffff);
+    }
+    html[data-theme="dark"] .open-btn {
+      background: color-mix(in srgb, var(--card-accent, #3b82f6) 86%, #1e293b);
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .daily-empty-btn,
+    html[data-theme="dark"] .wl-btn {
+      background: #e6ecf5;
+      border-color: #e6ecf5;
+      color: #0f131a;
+    }
+    html[data-theme="dark"] .wl-btn.secondary {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] .wl-btn.secondary:hover {
+      background: var(--bg-subtle);
+    }
+    html[data-theme="dark"] .wl-btn.accent {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .wl-btn.cloud {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border-color: transparent;
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .wl-cloud-rm {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.34);
+      color: #fda4af;
+    }
+    html[data-theme="dark"] .wl-cloud-rm:hover {
+      background: rgba(244, 63, 94, 0.24);
+    }
+    html[data-theme="dark"] .wl-rm-btn {
+      background: var(--bg-elevated);
+      color: var(--ink-2);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] .wl-rm-btn:hover {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.36);
+    }
+    html[data-theme="dark"] .wl-toast {
+      background: rgba(20, 184, 166, 0.18);
+      color: #5eead4;
+    }
+    html[data-theme="dark"] .wl-cmd-banner {
+      background: rgba(59, 130, 246, 0.13);
+      border-color: rgba(96, 165, 250, 0.28);
+      color: #dbeafe;
+    }
+    html[data-theme="dark"] .wl-cmd-banner div[style*="color:#334155"] {
+      color: #93c5fd !important;
+    }
+    html[data-theme="dark"] .wl-cmd-banner code,
+    html[data-theme="dark"] code {
+      background: var(--bg-elevated);
+      border-color: var(--line-strong);
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .wl-tag.theme {
+      background: rgba(96, 165, 250, 0.16);
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .wl-tag.ai {
+      background: rgba(167, 139, 250, 0.18);
+      color: #c4b5fd;
+    }
+    html[data-theme="dark"] .wl-tag.pending {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+    }
+    html[data-theme="dark"] .wl-tag.upd,
+    html[data-theme="dark"] .tag-upd {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.30);
+    }
+    html[data-theme="dark"] .wl-drawer-head b,
+    html[data-theme="dark"] .vz-col h4 {
+      color: color-mix(in srgb, var(--accent, #60a5fa) 66%, #ffffff);
+    }
+    html[data-theme="dark"] .vz-summary {
+      border-left-color: color-mix(in srgb, var(--accent, #60a5fa) 75%, #ffffff);
+    }
+    html[data-theme="dark"] .vz-ul li::before {
+      color: color-mix(in srgb, var(--accent, #60a5fa) 70%, #ffffff);
+    }
+    html[data-theme="dark"] .risk-box {
+      background: rgba(244, 63, 94, 0.09);
+      border-color: rgba(244, 63, 94, 0.26);
+    }
+    html[data-theme="dark"] .risk-box h5,
+    html[data-theme="dark"] .risk-ul li::before {
+      color: #fda4af;
+    }
+    html[data-theme="dark"] .risk-ul {
+      color: #fecdd3;
+    }
+    html[data-theme="dark"] .daily-src.tier-official,
+    html[data-theme="dark"] .upd-src.tier-official {
+      background: rgba(20, 184, 166, 0.18);
+      color: #5eead4;
+    }
+    html[data-theme="dark"] .daily-src.tier-broker,
+    html[data-theme="dark"] .upd-src.tier-broker {
+      background: rgba(59, 130, 246, 0.20);
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .daily-src.tier-rumor,
+    html[data-theme="dark"] .upd-src.tier-rumor {
+      background: rgba(245, 158, 11, 0.20);
+      color: #fcd34d;
+    }
+    html[data-theme="dark"] .daily-sent,
+    html[data-theme="dark"] .upd-sent {
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    html[data-theme="dark"] .daily-sent.pos,
+    html[data-theme="dark"] .upd-sent.pos {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+    }
+    html[data-theme="dark"] .daily-sent.neg,
+    html[data-theme="dark"] .upd-sent.neg {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+    }
+
+    /* 18 大產業頁專用深炭與 3D 舞台適配 */
+    html[data-theme="dark"] .tag-detail {
+      background: color-mix(in srgb, var(--accent, #38bdf8) 18%, transparent);
+      color: color-mix(in srgb, var(--accent, #38bdf8) 65%, #ffffff);
+    }
+    html[data-theme="dark"] .tag-pill {
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    html[data-theme="dark"] .rk-row:hover {
+      background: var(--bg-elevated);
+    }
+    html[data-theme="dark"] .rk-drawer {
+      background: var(--bg-body);
+    }
+    html[data-theme="dark"] .stage-card,
+    html[data-theme="dark"] .stage-wrap,
+    html[data-theme="dark"] .canvas-wrap,
+    html[data-theme="dark"] .stage,
+    html[data-theme="dark"] #stage,
+    html[data-theme="dark"] #viewport {
+      background: radial-gradient(circle at 50% 40%, #1c2434 0%, #10151f 100%);
+    }
+    html[data-theme="dark"] button.sys-btn,
+    html[data-theme="dark"] button.part-btn,
+    html[data-theme="dark"] button.ctrl-btn,
+    html[data-theme="dark"] button.tab-btn,
+    html[data-theme="dark"] button.pill-btn,
+    html[data-theme="dark"] .nav-btn,
+    html[data-theme="dark"] .back-link {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+    html[data-theme="dark"] button.sys-btn.on,
+    html[data-theme="dark"] button.part-btn.on,
+    html[data-theme="dark"] button.tab-btn.on,
+    html[data-theme="dark"] button.pill-btn.on {
+      background: var(--accent, #2563eb);
+      color: #f8fafc;
+      border-color: transparent;
+    }
+    html[data-theme="dark"] input[type="search"],
+    html[data-theme="dark"] input[type="text"],
+    html[data-theme="dark"] select {
+      background: var(--bg-elevated);
+      color: var(--ink-1);
+      border-color: var(--line-strong);
+    }
+
+    /* 暖岩模式細微優化 */
+    html[data-theme="warm"] .daily-empty-btn,
+    html[data-theme="warm"] .xref-tab.on,
+    html[data-theme="warm"] .xref-cnt {
+      background: #2b2c28;
+      color: #f4f2ec;
+      border-color: #2b2c28;
+    }
+    html[data-theme="warm"] .stage-card,
+    html[data-theme="warm"] .stage-wrap,
+    html[data-theme="warm"] .canvas-wrap,
+    html[data-theme="warm"] .stage,
+    html[data-theme="warm"] #stage,
+    html[data-theme="warm"] #viewport {
+      background: radial-gradient(circle at 50% 40%, #dfdbd1 0%, #ccc7bc 100%);
+    }
+
+    /* 深色細捲軸 */
+    html[data-theme="dark"] ::-webkit-scrollbar { width: 9px; height: 9px; }
+    html[data-theme="dark"] ::-webkit-scrollbar-track { background: #0f131a; }
+    html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #2b3547; border-radius: 999px; }
+    html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #3b4961; }
+  </style>
+<!-- TECHMAP_THEME_HEAD_END -->
+</head>
+<body data-ind="fnd">
+
+  <!-- 頂部懸浮膠囊導覽列 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+            <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>硬體結構與台股供應鏈</span>
+      </a>
+      <div class="ind-switch" role="navigation" aria-label="切換產業主題" style="overflow-x:auto;max-width:100%;">
+        <a class="pill-btn" href="index.html">總覽</a>
+        <a class="pill-btn" href="odm.html">伺服器整機 ODM</a>
+        <a class="pill-btn" href="mech.html">機殼導軌機構</a>
+        <a class="pill-btn" href="net.html">網通與交換器</a>
+        <a class="pill-btn active" href="fnd.html">晶圓代工</a>
+        <a class="pill-btn" href="psu.html">機櫃電源與 BBU</a>
+        <a class="pill-btn" href="pwr.html">重電電網與能源</a>
+        <a class="pill-btn" href="cpo.html">矽光子 / 光通訊</a>
+        <a class="pill-btn" href="bot.html">人形機器人</a>
+        <a class="pill-btn" href="fab.html">廠務設備</a>
+        <a class="pill-btn" href="sub.html">基板材料</a>
+        <a class="pill-btn" href="mem.html">記憶體</a>
+        <a class="pill-btn" href="leo.html">低軌衛星</a>
+        <a class="pill-btn" href="osat.html">封裝測試</a>
+        <a class="pill-btn" href="pas.html">被動元件</a>
+        <a class="pill-btn" href="thm.html">散熱</a>
+        <a class="pill-btn" href="icd.html">IC 設計</a>
+        <a class="pill-btn" href="mat.html">半導體材料</a>
+        <a class="pill-btn" href="waf.html">矽晶圓</a>
+        <a class="pill-btn" href="conn.html">高速連接線束</a>
+        <a class="pill-btn" href="def.html">無人機軍工</a>
+        <a class="pill-btn" href="edg.html">邊緣AI與資安</a>
+        <a class="pill-btn" href="ev.html">電動車與自駕</a>
+        <a class="pill-btn" href="bio.html">生技醫療</a>
+      </div>
+
+      <nav class="nav-links" aria-label="頁面章節">
+        <a href="#sec-stage" class="on">3D 結構</a>
+        <a href="#sec-arch">技術架構</a>
+        <a href="#sec-timeline">量產時程</a>
+        <a href="#sec-rank">台股純度</a>
+        <a href="#sec-debate">多空分歧</a>
+      </nav>
+    </div>
+    <div class="progress-bar" id="scrollProgress">
+      <!-- TECHMAP_THEME_SWITCH_START --><div class="theme-switch" id="themeSwitch" role="group" aria-label="切換介面風格"><button type="button" data-theme="dark" title="深炭終端（預設低眩光）">深炭</button><button type="button" data-theme="warm" title="護眼暖岩灰">暖岩</button><button type="button" data-theme="light" title="原版亮色">淺色</button></div><!-- TECHMAP_THEME_SWITCH_END --></div>
+  </header>
+
+  <main class="container">
+    <!-- Hero 標題區 -->
+    <section class="hero-head">
+      <div>
+        <div class="eyebrow" id="heroEyebrow">2026–2027 算力基礎設施</div>
+        <h1 class="hero-title" id="heroTitle">AI 伺服器：從機板到整櫃液冷</h1>
+      </div>
+      <p class="hero-desc" id="heroDesc">
+        單顆 GPU 功耗突破千瓦、整櫃功耗邁向 120 kW 以上，散熱從氣冷跨入水冷閉迴路，銅箔基板升級至 M8/M9。拖曳旋轉或點擊下方子系統按鈕，直接透視關鍵零件與台股受惠指標。
+      </p>
+    </section>
+
+    <!-- 3D 結構解剖主舞台 -->
+    <section class="stage-grid" id="sec-stage">
+      <div class="viewport-card">
+        <canvas id="stageCanvas"></canvas>
+        <div id="webglFallback"></div>
+        <div class="callout-layer" id="calloutLayer"></div>
+
+        <div class="vp-top">
+          <div class="vp-badge">
+            <small id="vpSubtitle">3D 結構即時檢視台</small>
+            <b id="vpModelName">NVL72 液冷運算托盤（Compute Tray）</b>
+          </div>
+          <div class="vp-actions">
+            <button type="button" class="ctrl-btn" id="btnAutoRotate">自動旋轉：關</button>
+            <button type="button" class="ctrl-btn" id="btnResetView">重置視角</button>
+          </div>
+        </div>
+
+        <div class="vp-bottom">
+          <div class="explode-box">
+            <label for="explodeRange">爆炸拆解</label>
+            <input type="range" id="explodeRange" min="0" max="100" value="0">
+            <span class="explode-val tnum" id="explodeVal">0%</span>
+          </div>
+          <div class="cam-presets" role="group" aria-label="視角預設">
+            <button type="button" class="preset-btn active" data-cam="overview">總覽</button>
+            <button type="button" class="preset-btn" data-cam="closeup">特寫</button>
+            <button type="button" class="preset-btn" data-cam="macro">微距</button>
+            <button type="button" class="preset-btn" data-cam="explode">全拆</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector-card">
+        <div>
+          <div class="subsys-tabs" id="subsysTabs"></div>
+          <div style="margin-top: 18px;">
+            <div class="station-eye">
+              <span id="stCode">模組 01</span>
+              <span id="stIndex">01 / 04</span>
+            </div>
+            <h2 class="station-title" id="stTitle">雙顆 GPU 封裝與 HBM 記憶體</h2>
+            <p class="station-desc" id="stDetail"></p>
+          </div>
+        </div>
+
+        <div class="kpi-box">
+          <b id="stMetric">高熱流密度封裝</b>
+          <span id="stMetricSub">CoWoS 先進封裝與多晶片互連</span>
+        </div>
+
+        <div>
+          <div style="font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.08em; margin-bottom: 8px;">台股關鍵供應鏈（點擊跳轉詳情）</div>
+          <div class="chip-row" id="stChips"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 四大關鍵數據指標列 -->
+    <section class="kpi-strip" id="kpiStrip"></section>
+
+    <!-- 技術架構與圖解 -->
+    <section id="sec-arch">
+      <div class="sec-head">
+        <h2>技術架構與規格演進</h2>
+        <p id="archSubtitle">從單點零組件升級到系統級整合，看清價值量往哪裡集中</p>
+      </div>
+      <div class="bento-2" id="archGrid"></div>
+    </section>
+
+    <!-- 量產時程 -->
+    <section id="sec-timeline">
+      <div class="sec-head">
+        <h2>2026 – 2028 量產與世代節奏</h2>
+        <p>決定零組件廠營收何時放量的關鍵時間點</p>
+      </div>
+      <div class="timeline-grid" id="timelineGrid"></div>
+    </section>
+
+    <!-- 台股純度排行榜 -->
+    <section id="sec-rank">
+      <div class="sec-head">
+        <h2>台股營收純度排行（核對 2026Q3 最新法說會）</h2>
+        <p>依「該產業相關營收占公司合併營收比重」排序，點擊任一列展開三欄式財務與產品細節卡</p>
+      </div>
+
+      <div class="rank-toolbar">
+        <div class="filter-pills" id="filterPills"></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="xref-toggle" id="btnOnlyXref">僅看跨產業重疊股</button>
+          <input type="search" class="search-box" id="searchInput" placeholder="搜尋公司、代號、產品或客戶">
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <span><i style="background:var(--accent)"></i>法說會或財報明確揭露比重</span>
+        <span><i style="background:repeating-linear-gradient(135deg,var(--accent) 0 5px,rgba(255,255,255,0.45) 5px 9px)"></i>未單獨拆出，依所屬部門比重推算</span>
+        <span>├─┤ 法說給出之區間範圍</span>
+      </div>
+
+      <div id="rankContainer"></div>
+    </section>
+
+    <!-- 市場多空分歧 -->
+    <section id="sec-debate">
+      <div class="sec-head">
+        <h2>市場看法分歧焦點</h2>
+        <p>同一項技術演進，樂觀與保守資金各自定價的關鍵</p>
+      </div>
+      <div class="debate-grid" id="debateGrid"></div>
+    </section>
+
+    <footer>
+      <span>數據口徑說明：核對各公司 2026 年第三季法說會簡報與財報公告；未單獨拆分之業務以所屬產品線比重推算並以斜紋標示。</span>
+      <span>3D 模型為工程結構示意，僅供產業研究參考，非投資建議。</span>
+    </footer>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    /* ================= 產業資料庫（核對 2026Q3 法說會數據） ================= */const CURRENT_IND = 'fnd';
+    const DATA = {
+      fnd: {"eyebrow": "2026–2028 全球半導體製造心臟", "title": "晶圓代工：2nm GAA 先進邏輯、特殊製程與化合物代工", "desc": "補齊台灣半導體供應鏈（矽晶圓 → 材料 → 設備 → 晶圓代工 → 封測）最關鍵的核心中樞。先進製程跨入 2nm GAA 與背面供電持續享有絕對定價權；成熟與特殊製程則以車用高壓、PMIC 與矽光子中介層走出差異化，化合物代工同步卡位高速光通訊與 800V 電源。", "vpSub": "3D 晶圓微影與 GAA 電晶體檢視台", "vpModel": "EUV 微影光學柱・12 吋邏輯晶圓・2nm GAA 奈米片與化合物製程載台", "kpis": [{"label": "先進製程微縮節點", "val": "2nm GAA → A16", "sub": "單片晶圓代工報價突破 3 萬美元"}, {"label": "台灣先進代工全球市占", "val": "逾 90%", "sub": "包辦全球頂尖 AI GPU 與雲端 ASIC"}, {"label": "特殊製程差異化核心", "val": "HV / PMIC / 矽光子", "sub": "避開中國成熟製程標準品殺價"}, {"label": "化合物代工新動能", "val": "InP / GaAs / SiC / GaN", "sub": "800G 光通訊、低軌衛星與 800V 電源"}], "stations": [{"id": "euv", "code": "代工 01", "name": "2nm / A16 EUV 極紫外光微影曝光系統", "detail": "波長 13.5nm 極紫外光透過多層膜反射鏡將奈米級電路投射至光阻層，是決定先進邏輯製程電晶體密度、功耗與良率的終極門檻。", "metric": "2nm 量產・A16 接棒", "metricSub": "先進製程獨佔定價權", "partKey": "euv", "cam": "closeup", "pin": [0.0, 1.05, 0.0], "focus": {"target": [0.0, 0.72, 0.0], "az": 0.58, "pol": 0.86, "dist": 4.5, "explode": 48}, "chips": ["2330"]}, {"id": "wafer", "code": "代工 02", "name": "12 吋先進邏輯與特殊製程矽晶圓", "detail": "300mm 晶圓依製程分為 2nm/3nm AI 運算旗艦晶片，以及 22/28nm OLED 驅動、高壓 BCD、AI 伺服器 PMIC 與矽光子中介層等特殊製程。", "metric": "300mm 全產線覆蓋", "metricSub": "先進滿載・特殊製程差異化突圍", "partKey": "wafer", "cam": "overview", "pin": [0.0, -0.02, 0.55], "focus": {"target": [0.0, -0.05, 0.15], "az": 0.72, "pol": 0.78, "dist": 4.2, "explode": 35}, "chips": ["2330", "2303", "5347", "6770"]}, {"id": "gaa", "code": "代工 03", "name": "GAA 奈米片電晶體與晶圓級光學加工", "detail": "由 FinFET 跨入環繞式閘極（GAA Nanosheet）與背面供電（Super Power Rail），同步延伸至晶圓級微透鏡（CIS／超穎透鏡）與 3D WoW 堆疊。", "metric": "功耗再降 25–30%", "metricSub": "2nm 電晶體架構歷史性大改版", "partKey": "gaa", "cam": "macro", "pin": [1.35, 0.28, 0.25], "focus": {"target": [1.05, 0.22, 0.18], "az": 0.42, "pol": 0.82, "dist": 3.8, "explode": 62}, "chips": ["2330", "6789", "6770"]}, {"id": "compound", "code": "代工 04", "name": "三五族化合物與寬能隙功率代工載台", "detail": "針對矽材料無法勝任的高頻高速與超高耐壓場景，提供 GaAs／InP 光通訊與衛星射頻代工，以及 SiC／GaN AI 800V 電源與車用功率代工。", "metric": "InP / GaN / SiC", "metricSub": "光通訊 PD、低軌衛星與 800V 電源剛需", "partKey": "compound", "cam": "explode", "pin": [-1.35, -0.25, 0.25], "focus": {"target": [-1.05, -0.18, 0.18], "az": -0.65, "pol": 0.88, "dist": 4.3, "explode": 52}, "chips": ["3105", "8086", "3707", "4991", "2342"]}], "archSubtitle": "先進邏輯、特殊成熟製程與三五族化合物三軌並進，看懂各晶圓代工廠的獲利護城河", "arch": [{"title": "晶圓代工三層金字塔：定價權與毛利率結構對比", "lead": "先進製程（2nm/3nm）由台積電獨霸並持續調價；成熟製程轉向車用高壓、PMIC、矽光子與非中轉單；化合物代工則受惠光通訊與 AI 高壓電源回溫。", "svg": "<svg viewBox=\"0 0 420 190\" role=\"img\" aria-label=\"晶圓代工三層結構\">\n  <rect width=\"420\" height=\"190\" fill=\"#11151c\"/>\n  <rect x=\"16\" y=\"46\" width=\"118\" height=\"96\" rx=\"10\" fill=\"#172554\" stroke=\"#3b82f6\" stroke-width=\"1.8\"/>\n  <text x=\"75\" y=\"80\" fill=\"#93c5fd\" font-size=\"12\" font-weight=\"800\" text-anchor=\"middle\">先進邏輯代工</text>\n  <text x=\"75\" y=\"102\" fill=\"#ffffff\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">2nm / 3nm / A16</text>\n  <text x=\"75\" y=\"124\" fill=\"#60a5fa\" font-size=\"10\" text-anchor=\"middle\">毛利率 53%–58%+</text>\n  <rect x=\"151\" y=\"46\" width=\"118\" height=\"96\" rx=\"10\" fill=\"#0d2e2a\" stroke=\"#14b8a6\" stroke-width=\"1.6\"/>\n  <text x=\"210\" y=\"80\" fill=\"#5eead4\" font-size=\"12\" font-weight=\"800\" text-anchor=\"middle\">特殊與成熟製程</text>\n  <text x=\"210\" y=\"102\" fill=\"#ffffff\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">聯電・世界・力積電</text>\n  <text x=\"210\" y=\"124\" fill=\"#2dd4bf\" font-size=\"10\" text-anchor=\"middle\">PMIC / BCD / 矽光子</text>\n  <rect x=\"286\" y=\"46\" width=\"118\" height=\"96\" rx=\"10\" fill=\"#2e1065\" stroke=\"#a855f7\" stroke-width=\"1.6\"/>\n  <text x=\"345\" y=\"80\" fill=\"#d8b4fe\" font-size=\"12\" font-weight=\"800\" text-anchor=\"middle\">化合物半導體代工</text>\n  <text x=\"345\" y=\"102\" fill=\"#ffffff\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\">穩懋・宏捷科・漢磊</text>\n  <text x=\"345\" y=\"124\" fill=\"#c084fc\" font-size=\"10\" text-anchor=\"middle\">InP / GaAs / SiC / GaN</text>\n</svg>", "bars": [{"name": "台積電先進製程（7nm 以下）占晶圓營收比重", "val": "逾 74%", "pct": 78}, {"name": "歐美 IDM 客戶「非中成熟／功率代工」轉單趨勢", "val": "2027 新加坡／台灣新廠承接", "pct": 68, "alt": true}]}, {"title": "從 FinFET 跨向 2nm GAA 與背面供電（BSPDN）", "lead": "2nm 導入全環繞閘極（GAA）讓單片晶圓售價再創新高，同時帶動前段材料、特氣、鑽石碟與先進封裝（CoWoS／SoIC）全面升級。", "svg": "<svg viewBox=\"0 0 420 190\" role=\"img\" aria-label=\"FinFET與GAA演進\">\n  <rect width=\"420\" height=\"190\" fill=\"#11151c\"/>\n  <rect x=\"22\" y=\"40\" width=\"174\" height=\"110\" rx=\"10\" fill=\"#1e293b\" stroke=\"#64748b\"/>\n  <text x=\"109\" y=\"70\" fill=\"#94a3b8\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">3nm FinFET 鰭式結構</text>\n  <text x=\"109\" y=\"96\" fill=\"#e2e8f0\" font-size=\"14.5\" font-weight=\"900\" text-anchor=\"middle\">三面閘極控制</text>\n  <text x=\"109\" y=\"122\" fill=\"#64748b\" font-size=\"10\" text-anchor=\"middle\">AI GPU 與手機旗艦主力</text>\n  <rect x=\"224\" y=\"40\" width=\"174\" height=\"110\" rx=\"10\" fill=\"#172554\" stroke=\"#60a5fa\" stroke-width=\"2\"/>\n  <text x=\"311\" y=\"70\" fill=\"#93c5fd\" font-size=\"12\" font-weight=\"800\" text-anchor=\"middle\">2nm GAA＋A16 背面供電</text>\n  <text x=\"311\" y=\"96\" fill=\"#ffffff\" font-size=\"14.5\" font-weight=\"900\" text-anchor=\"middle\">四面環繞奈米片</text>\n  <text x=\"311\" y=\"122\" fill=\"#bae6fd\" font-size=\"10\" text-anchor=\"middle\">單片晶圓破 3 萬鎂・良率獨霸</text>\n</svg>", "bars": [{"name": "2nm 較 3nm 同效能下功耗降幅", "val": "25% – 30%", "pct": 80}, {"name": "AI 加速器晶圓代工營收 2025–2029 年複合成長", "val": "逾 40%", "pct": 90, "alt": true}]}], "timeline": [{"time": "2026 Q4", "title": "2nm 新竹寶山與高雄廠正式量產放量", "desc": "旗艦手機與 HPC 客戶首批 2nm 晶圓出貨，先進製程報價與毛利率維持高檔。"}, {"time": "2027 H1", "title": "新加坡 12 吋新廠與非中轉單認列", "desc": "世界先進 VSMC 12 吋廠與聯電 12nm 合作案推進，強化車用與電源管理代工布局。"}, {"time": "2027 H2", "title": "A16 背面供電與矽光子晶圓代工試產", "desc": "針對超大型 AI 晶片設計的 A16 節點與 COUPE／iSiPP300 矽光子晶圓導入。"}, {"time": "2028", "title": "美日德海外先進廠量產與化合物放量", "desc": "海外廠折舊逐步被規模消化，800V 電源 GaN/SiC 與光通訊 InP 代工同步放量。"}], "groups": {"all": "全部", "adv": "先進邏輯製程", "mature": "成熟與特殊製程", "compound": "化合物半導體代工"}, "debates": [["海外建廠（美／日／德）折舊是否長期稀釋先進代工毛利率", "海外廠具備定價溢價與各國政府補貼，加上台灣 2nm 與先進封裝滿載，長期毛利率仍穩守 53% 以上。", "美國廠建置與營運成本高出台灣數倍，2027–2028 年多座新廠進入折舊高峰，仍須檢驗實際轉嫁能力。"], ["中國成熟製程大規模擴產對台系 8 吋／12 吋成熟廠的壓力", "歐美車用 IDM 與 AI 電源管理晶片基於地緣風險加速轉單「非中產能」，聯電與世界先進聚焦高壓特殊製程具防禦力。", "消費性驅動 IC 與標準邏輯製程報價競爭激烈，若終端復甦偏緩，成熟製程稼動率與 ASP 難大幅彈升。"], ["化合物半導體（GaAs／SiC／GaN）能否擺脫消費循環迎來結構反轉", "AI 資料中心 800G 光通訊 PD／雷射、低軌衛星 PA 與 800V 電源 GaN 創造高毛利新出海口。", "車用 SiC 與中國本土 PA 供給擴張快速，二線化合物代工廠須靠高階光電與車規認證突圍。"], ["Intel Foundry 與 Samsung 追趕 2nm 良率的競爭變數", "台積電在 2nm GAA 良率、PDK 生態系與 CoWoS 一條龍整合上領先幅度仍達 1.5–2 年以上。", "美系大客戶基於供應鏈備援考量仍會小量驗證第二代工廠，市場對轉單傳聞情緒敏感。"]], "companies": [{"c": "2303", "n": "聯電", "m": "上市", "p": 94, "lo": 90, "hi": 98, "q": "b", "per": "2026Q3 法說揭露（12 吋／8 吋特殊與成熟製程晶圓代工占營收逾九成，涵蓋 22/28nm 與矽光子中介層）", "grp": ["mature"], "d": "12 吋／8 吋特殊製程晶圓代工（22nm／28nm OLED DDI、高壓、RF-SOI 與矽光子中介層）", "cu": "高通、聯發科、Intel、聯詠、英飛凌及全球 IC 設計大廠", "w": "全球前四大晶圓代工廠，與 Intel 攜手開發 12nm 美國在地製程，並憑藉 22／28nm 特殊製程與矽光子中介層卡位非中成熟製程轉單。", "tiles": [{"l": "矽晶圓純度", "v": "88%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "12 吋／8 吋特殊製程晶圓", "s": "高通"}, {"l": "純度區間／口徑", "v": "75% – 99%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 4 大產業", "s": "並涉足 矽晶圓、電動車與自駕 等"}], "mix": [["22nm／28nm 特殊製程晶圓代工", 36], ["40nm 及以上成熟與車用特殊製程", 64]], "next": ["與 Intel 合作之 12nm 製程於 2027 年進入量產貢獻", "歐美客戶去中化轉單帶動新加坡新廠 22nm 稼動率攀升", "矽光子矽中介層與高壓特殊製程推升平均售價"], "xref": [{"k": "fnd", "l": "晶圓代工", "color": "#1d4ed8", "p": 94, "d_short": "12 吋／8 吋特殊製程晶圓代工（22nm／28"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 88, "d_short": "12 吋／8 吋特殊製程晶圓代工（22nm／28"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 20, "d_short": "車規 22nm／28nm OLED 顯示驅動"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 14, "d_short": "12 吋矽光子晶圓製程代工（imec iSiPP"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「12 吋／8 吋特殊製程晶圓代工（22nm／28nm OLED DDI」切入 高通 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "晶圓製造與磊晶產線深耕台灣並具美日歐跨區佈局，強化對全球半導體大廠在地化供應能力。", "risk": ["晶圓代工與矽晶圓長約（LTA）議價受成熟製程供給過剩與客戶庫存調整影響", "化合物半導體（SiC／GaN）價格近年快速修正，考驗良率與成本控制能力"], "updates": []}, {"c": "5347", "n": "世界", "m": "上櫃", "p": 94, "lo": 90, "hi": 98, "q": "b", "per": "2026Q3 法說揭露（8 吋特殊製程晶圓代工與新加坡 12 吋 VSMC 新廠，主力為 PMIC、車用 BCD 與 GaN）", "grp": ["mature"], "d": "8 吋特殊製程晶圓代工（PMIC 電源管理、車用高壓 BCD、氮化鎵 GaN）與新加坡 12 吋新廠", "cu": "台積電生態系、歐美功率與車用 IDM 大廠（NXP 等）、台灣 PMIC 廠", "w": "台積電轉投資特殊製程代工旗艦，與恩智浦（NXP）合資興建新加坡 VSMC 12 吋晶圓廠將於 2027 年量產，鎖定車用與 AI 電源管理晶片。", "tiles": [{"l": "矽晶圓純度", "v": "94%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "8 吋特殊製程晶圓代工（PM", "s": "台積電生態系"}, {"l": "純度區間／口徑", "v": "80% – 100%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 4 大產業", "s": "並涉足 矽晶圓、電動車與自駕 等"}], "mix": [["電源管理 IC（PMIC）與車用 BCD 晶圓代工", 72], ["大中小尺寸驅動 IC 與 GaN 特殊代工", 28]], "next": ["新加坡 12 吋合資晶圓廠（VSMC）2027 年正式量產挹注長線動能", "AI 伺服器 PMIC 與氮化鎵（GaN）代工需求加速放量", "歐美客戶非中產能轉單推升 8 吋廠稼動率"], "xref": [{"k": "fnd", "l": "晶圓代工", "color": "#1d4ed8", "p": 94, "d_short": "8 吋特殊製程晶圓代工（PMIC 電源管理"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 94, "d_short": "8 吋特殊製程晶圓代工（PMIC 電源管理"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 26, "d_short": "車用高壓 BCD 電源管理晶片"}, {"k": "psu", "l": "機櫃電源與 BBU", "color": "#9333ea", "p": 26, "d_short": "車用高壓 BCD 電源管理晶片"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「8 吋特殊製程晶圓代工（PMIC 電源管理」切入 台積電生態系 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "晶圓製造與磊晶產線深耕台灣並具美日歐跨區佈局，強化對全球半導體大廠在地化供應能力。", "risk": ["晶圓代工與矽晶圓長約（LTA）議價受成熟製程供給過剩與客戶庫存調整影響", "化合物半導體（SiC／GaN）價格近年快速修正，考驗良率與成本控制能力"], "updates": []}, {"c": "3105", "n": "穩懋", "m": "上櫃", "p": 92, "lo": 86, "hi": 96, "q": "b", "per": "2026Q3 法說揭露（全球最大砷化鎵 GaAs 與磷化銦 InP 化合物半導體晶圓代工廠）", "grp": ["compound"], "d": "全球最大砷化鎵（GaAs）與磷化銦（InP）化合物半導體晶圓代工廠", "cu": "美系射頻大廠（Skyworks／Qorvo）、美系 3D 感測與光通訊雷射大廠", "w": "穩居全球三五族化合物半導體代工霸主，通吃 5G／Wi-Fi 7 PA、低軌衛星射頻與 AI 光通訊高速雷射代工。", "tiles": [{"l": "矽晶圓純度", "v": "76%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "全球最大砷化鎵（GaAs）與", "s": "美系射頻大廠（Skyworks／Qo"}, {"l": "純度區間／口徑", "v": "65% – 85%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 4 大產業", "s": "並涉足 矽晶圓、矽光子 / 光通訊 等"}], "mix": [["5G／Wi-Fi 7 射頻與衛星化合物晶圓代工", 78], ["光通訊與 3D 感測雷射晶圓代工", 22]], "next": ["AI 光通訊雷射與低軌衛星射頻晶圓代工雙線增長", "AI 手機 Wi-Fi 7 PA 升級推升稼動率回升", "磷化銦（InP）高頻光電製程拉高毛利率"], "xref": [{"k": "fnd", "l": "晶圓代工", "color": "#1d4ed8", "p": 92, "d_short": "全球最大砷化鎵（GaAs）與磷化銦（InP）化合"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 76, "d_short": "全球最大砷化鎵（GaAs）與磷化銦（InP）化合"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 14, "d_short": "AI 資料中心高速光偵測器（PD）"}, {"k": "leo", "l": "低軌衛星", "color": "#0e6e8c", "p": 12, "d_short": "相位陣列天線用砷化鎵／氮化鎵功率放大器（PA）與"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「全球最大砷化鎵（GaAs）與磷化銦（InP）化合物半導體晶圓代工廠」切入 美系射頻大廠（Skyworks／Qorvo） 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "晶圓製造與磊晶產線深耕台灣並具美日歐跨區佈局，強化對全球半導體大廠在地化供應能力。", "risk": ["晶圓代工與矽晶圓長約（LTA）議價受成熟製程供給過剩與客戶庫存調整影響", "化合物半導體（SiC／GaN）價格近年快速修正，考驗良率與成本控制能力"], "updates": [{"date": "2026-12-18", "synced_date": "2026-12-18", "src": "券商報告", "by": "中信報告", "sent": "正向", "title": "穩懋：低軌衛星升級與光通訊PD放量，2027E EPS 15.8元", "summary": "【展望】低軌衛星規格升級以及光通訊PD放量，帶動營收、毛利、獲利均創近年新高，波段逆勢易漲抗跌，漲停鎖死挑戰前高壓力。【EPS與估值】中信預估2027年EPS為15.8元，預估本益比約37倍，支撐價550元，壓力價650元。"}]}, {"c": "6770", "n": "力積電", "m": "上市", "p": 90, "lo": 85, "hi": 95, "q": "b", "per": "2026Q3 法說揭露（12 吋邏輯／記憶體晶圓代工與 3D WoW／矽中介層先進封裝代工）", "grp": ["mature"], "d": "12 吋邏輯／記憶體晶圓代工、3D AI 先進封裝（WoW 晶圓堆疊中介層）與銅鑼新廠", "cu": "全球顯示驅動／感測器 IC 廠、記憶體設計商與 AI 3D 堆疊新創", "w": "同時具備邏輯與 DRAM 晶圓製造能力之獨特代工廠，積極開發 3D WoW（Wafer-on-Wafer）異質晶圓堆疊與矽中介層，轉型切入 AI 邊緣運算。", "tiles": [{"l": "矽晶圓純度", "v": "84%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "12 吋邏輯／記憶體晶圓代工", "s": "全球顯示驅動／感測器 IC 廠"}, {"l": "純度區間／口徑", "v": "71% – 94%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 4 大產業", "s": "並涉足 矽晶圓、記憶體 等"}], "mix": [["邏輯與高壓／感測器晶圓代工", 62], ["DRAM／Flash 記憶體晶圓代工與中介層", 38]], "next": ["AI 矽中介層與 3D WoW 晶圓堆疊專案獲國際大廠認證推進", "銅鑼 12 吋新廠承接非中供應鏈成熟與車用製程轉單", "記憶體代工景氣回溫帶動稼動率改善"], "xref": [{"k": "fnd", "l": "晶圓代工", "color": "#1d4ed8", "p": 90, "d_short": "12 吋邏輯／記憶體晶圓代工"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 84, "d_short": "12 吋邏輯／記憶體晶圓代工"}, {"k": "mem", "l": "記憶體", "color": "#6d28d9", "p": 38, "d_short": "利基型 DRAM／Flash 晶圓代工"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 18, "d_short": "2.5D 矽中介層（Silicon Interp"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「12 吋邏輯／記憶體晶圓代工」切入 全球顯示驅動／感測器 IC 廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "晶圓製造與磊晶產線深耕台灣並具美日歐跨區佈局，強化對全球半導體大廠在地化供應能力。", "risk": ["晶圓代工與矽晶圓長約（LTA）議價受成熟製程供給過剩與客戶庫存調整影響", "化合物半導體（SiC／GaN）價格近年快速修正，考驗良率與成本控制能力"], "updates": []}, {"c": "8086", "n": "宏捷科", "m": "上櫃", "p": 90, "lo": 84, "hi": 95, "q": "b", "per": "2026Q3 法說揭露（砷化鎵 GaAs 功率放大器 PA、Wi-Fi 7 與短距光通訊 VCSEL 晶圓代工）", "grp": ["compound"], "d": "砷化鎵（GaAs）化合物半導體晶圓代工（PA 功率放大器、Wi-Fi 7 與光通訊感測）", "cu": "立積、唯捷創芯、美系與亞洲射頻 IC 設計大廠", "w": "中美晶集團旗下砷化鎵代工二哥，與聯發科／立積深度合作 Wi-Fi 7 與 5G PA，並跨入低軌衛星與光通訊感測代工。", "tiles": [{"l": "矽晶圓純度", "v": "84%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "砷化鎵（GaAs）化合物半導", "s": "立積"}, {"l": "純度區間／口徑", "v": "71% – 94%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 矽晶圓、矽光子 / 光通訊"}], "mix": [["手機與 Wi-Fi 7 砷化鎵 PA 晶圓代工", 86], ["光通訊、感測與車用雷達代工", 14]], "next": ["Wi-Fi 7 路由器與手機滲透率大增帶動代工產能滿載", "車用 LiDAR 與光通訊 VCSEL 新案陸續導入", "與母集團中美晶在三五族材料端深度協同"], "xref": [{"k": "fnd", "l": "晶圓代工", "color": "#1d4ed8", "p": 90, "d_short": "砷化鎵（GaAs）化合物半導體晶圓代工（PA 功"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 84, "d_short": "砷化鎵（GaAs）化合物半導體晶圓代工（PA 功"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 12, "d_short": "資料中心短距光通訊 VCSEL 陣列代工"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「砷化鎵（GaAs）化合物半導體晶圓代工（PA 功率放大器」切入 立積 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "晶圓製造與磊晶產線深耕台灣並具美日歐跨區佈局，強化對全球半導體大廠在地化供應能力。", "risk": ["晶圓代工與矽晶圓長約（LTA）議價受成熟製程供給過剩與客戶庫存調整影響", "化合物半導體（SiC／GaN）價格近年快速修正，考驗良率與成本控制能力"], "updates": []}, {"c": "2330", "n": "台積電", "m": "上市", "p": 88, "lo": 84, "hi": 92, "q": "c", "per": "2026Q3 法說揭露（3nm／2nm／5nm 先進邏輯晶圓代工為絕對營收與獲利主體，全球市占逾六成）", "grp": ["adv"], "d": "CoWoS-S / CoWoS-L 2.5D 封裝、SoIC 3D 無凸塊混合鍵合、COUPE 矽光子異質封裝", "cu": "NVIDIA、AMD、Broadcom、Apple、Marvell", "w": "定義全球 AI 晶片先進封裝技術標準，CoWoS 月產能突破 10 萬片仍供不應求，積極在嘉義與南科擴建先進封裝廠，並將部分後段 oS 與測試外溢給專業 OSAT 夥伴。此外，公司同時橫跨AI 伺服器(51%)、矽光子 / CPO(6%)、記憶體(5%)，多重成長曲線有助於平滑單一產業景氣循環並放大研發與客戶綜效。", "tiles": [{"l": "先進封裝占比", "v": "約 10–12%", "s": "毛利率已追近公司平均水準"}, {"l": "CoWoS 月產能", "v": "逾 10 萬片", "s": "CoWoS-L 成為旗艦 AI 標配"}, {"l": "純度區間／口徑", "v": "9% – 13%", "s": "所屬部門比重推算"}, {"l": "跨產業版圖", "v": "橫跨 4 大產業", "s": "並涉足 封裝測試、矽光子 / 光通訊 等"}], "mix": [["先進邏輯晶圓代工（2/3/5nm）", 75], ["先進封裝與測試（CoWoS/SoIC）", 11], ["成熟與特殊製程代工", 14]], "next": ["嘉義與南科先進封裝新廠 2027 年全面投產", "SoIC 3D 堆疊擴大導入 AI CPU/GPU 與 HBM4 異質整合", "COUPE 矽光子與 CoWoS 整合進入商業量產"], "xref": [{"k": "fnd", "l": "晶圓代工", "color": "#1d4ed8", "p": 88, "d_short": "CoWoS-S / CoWoS-L 2.5D 封"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 11, "d_short": "CoWoS-S / CoWoS-L 2.5D 封"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 6, "d_short": "COUPE（緊湊型通用光子引擎）3D 異質整合平"}, {"k": "mem", "l": "記憶體", "color": "#6d28d9", "p": 5, "d_short": "HBM4 先進邏輯基底裸晶（12nm / 5nm"}], "moat": "全球 2nm / 3nm 先進邏輯製程市占逾九成，獨創 CoWoS-L、SoIC 與 COUPE 矽光子異質整合平台，客戶轉換成本幾乎無限大。", "cap": "台灣新竹寶山/高雄 2nm、南科/嘉義先進封裝擴廠；美國亞利桑那 3 座晶圓廠、日本熊本 2 座與德國德勒斯登廠同步推進。", "risk": ["海外晶圓廠（美/日/歐）初期折舊與營運成本拉升對毛利率稀釋壓力", "地緣政治與美國晶片出口管制政策變動對特定區域客戶投片影響"], "updates": [{"date": "2026-12-18", "synced_date": "2026-12-18", "src": "法說／財報", "by": "公司法說會 Q&A", "sent": "正向", "title": "台積電德州新廠投資226億美元 鎖定2奈米先進製程", "summary": "【展望】台積電拍板前往德州布拉索斯郡設廠，預計投資約226億美元，初期導入2奈米及以下先進製程，預計2031年啟用，主力鎖定蘋果、輝達等美系客戶。"}, {"date": "2026-12-18", "synced_date": "2026-12-18", "src": "券商報告", "by": "經濟日報報導／台積電德州廠概況", "sent": "正向", "title": "台積電德州廠擴大投資226億美元，預計2031年營用", "summary": "【展望】台積電拍板在亞利桑那州鳳凰城再擴建廠，預計投資額達226億美元，初期的2奈期以及先進製程預計將於2031年全面啟用；主要美系客戶為主力的先進製程佈局積極推進，並獲得美國商務部及在地客戶強力支持。"}, {"date": "2026-12-17", "synced_date": "2026-12-18", "src": "券商報告", "by": "國泰證期研究部", "sent": "正向", "title": "台積電德州砸226億美元建2奈米廠，26/27E強勁增長", "summary": "【展望】台積電宣布斥資226億美元於美國德州興建2奈米晶圓廠，預計2031年啟用。資本支出主要集中於2029至2031年，27年資本支出成長主軸仍以台灣N2、N3及先進封裝產能擴充為主。【EPS】考量AI由Generative AI邁向Agentic AI，Token數量暴增帶動運算需求大幅提升，預估2026E/2027E EPS分別為110.83元及151.11元，維持強力買進建議。"}, {"date": "2026-12-16", "synced_date": "2026-12-18", "src": "券商報告", "by": "美系券商", "sent": "正向", "title": "美系券商上修台積電2027-2028年EPS與目標價", "summary": "【展望】預估2029年資本支出達1230億美元；至2029年1至3奈米製程佔營收比為74%、先進封裝佔20%；2025至2029年整體晶圓ASP以20%年複合成長率成長。【EPS／目標價】美系券商上修2027至2028年EPS至150.8元及199.98元，毛利率微調0.1個百分點，以明年23.2x PE評價，重申正向評等。"}]}, {"c": "2342", "n": "茂矽", "m": "上市", "p": 88, "lo": 82, "hi": 94, "q": "b", "per": "2026Q3 財報揭露（6 吋功率半導體晶圓代工，聚焦 IGBT、SiC 與車用二極體）", "grp": ["mature"], "d": "6 吋功率半導體晶圓代工（IGBT、FS-IGBT、SiC 碳化矽元件與車用二極體代工）", "cu": "朋程、強茂、台半及亞洲功率半導體設計大廠", "w": "朋程入股結盟之專業功率晶圓代工廠，專攻高耐壓 IGBT 與車用二極體／SiC 晶圓製造，避開一般邏輯代工紅海。", "tiles": [{"l": "矽晶圓純度", "v": "88%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "6 吋功率半導體晶圓代工（I", "s": "朋程"}, {"l": "純度區間／口徑", "v": "75% – 99%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 矽晶圓、電動車與自駕"}], "mix": [["IGBT 與高壓功率 MOSFET 晶圓代工", 68], ["車用二極體與 SiC 碳化矽代工", 32]], "next": ["車用高壓 IGBT 與溝槽式功率元件代工比重持續拉升", "與大股東朋程在車用功率半導體生態系深度整合", "SiC 碳化矽與新能源儲能功率元件代工逐步放量"], "xref": [{"k": "fnd", "l": "晶圓代工", "color": "#1d4ed8", "p": 88, "d_short": "6 吋功率半導體晶圓代工（IGBT"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 88, "d_short": "6 吋功率半導體晶圓代工（IGBT"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 42, "d_short": "車用高壓 IGBT"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「6 吋功率半導體晶圓代工（IGBT」切入 朋程 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "晶圓製造與磊晶產線深耕台灣並具美日歐跨區佈局，強化對全球半導體大廠在地化供應能力。", "risk": ["晶圓代工與矽晶圓長約（LTA）議價受成熟製程供給過剩與客戶庫存調整影響", "化合物半導體（SiC／GaN）價格近年快速修正，考驗良率與成本控制能力"], "updates": []}, {"c": "6789", "n": "采鈺", "m": "上市", "p": 84, "lo": 78, "hi": 90, "q": "b", "per": "2026Q3 法說揭露（12 吋晶圓級彩色濾光膜、微透鏡光學代工與矽光子超穎透鏡）", "grp": ["mature"], "d": "12 吋晶圓級微光學元件代工（CIS 濾光膜／微透鏡）與矽光子超穎透鏡加工", "cu": "台積電生態系、全球高階影像感測器與車用感測大廠", "w": "台積電轉投資晶圓級光學加工旗艦，專精 12 吋晶圓後段光學薄膜與微影加工。", "tiles": [{"l": "矽晶圓純度", "v": "54%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "12 吋晶圓級微光學元件代工", "s": "台積電生態系"}, {"l": "純度區間／口徑", "v": "46% – 60%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 4 大產業", "s": "並涉足 封裝測試、矽晶圓 等"}], "mix": [["12 吋 CIS 晶圓級微光學加工", 74], ["超穎透鏡與矽光子光學加工", 26]], "next": ["高階手機與車用感測器微光學加工規格升級", "超穎透鏡（MetaLens）與矽光子耦合元件研發推進", "12 吋晶圓級加工稼動率穩健攀升"], "xref": [{"k": "fnd", "l": "晶圓代工", "color": "#1d4ed8", "p": 84, "d_short": "12 吋晶圓級微光學元件代工（CIS 濾光膜／微"}, {"k": "osat", "l": "封裝測試", "color": "#e11d48", "p": 58, "d_short": "晶圓級彩色濾光膜"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 54, "d_short": "12 吋晶圓級微光學元件代工（CIS 濾光膜／微"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 26, "d_short": "矽光子微光學元件"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「12 吋晶圓級微光學元件代工（CIS 濾光膜／微透鏡）與矽光子超穎透鏡加工」切入 台積電生態系 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "晶圓製造與磊晶產線深耕台灣並具美日歐跨區佈局，強化對全球半導體大廠在地化供應能力。", "risk": ["晶圓代工與矽晶圓長約（LTA）議價受成熟製程供給過剩與客戶庫存調整影響", "化合物半導體（SiC／GaN）價格近年快速修正，考驗良率與成本控制能力"], "updates": []}, {"c": "4991", "n": "環宇-KY", "m": "上櫃", "p": 82, "lo": 76, "hi": 88, "q": "b", "per": "2026Q3 法說揭露（北美在地三五族化合物半導體晶圓代工與 800G/1.6T 高速光通訊 PD）", "grp": ["compound"], "d": "北美在地三五族化合物半導體（InP／GaAs）晶圓代工與高速光通訊 PD 磊晶元件", "cu": "美系光通訊大廠、國防航太與射頻晶片設計商", "w": "擁有美國加州稀缺化合物晶圓廠，受惠美國非紅供應鏈政策與 800G／1.6T 光電磊晶爆發。", "tiles": [{"l": "矽晶圓純度", "v": "78%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "北美在地三五族化合物半導體（", "s": "美系光通訊大廠"}, {"l": "純度區間／口徑", "v": "66% – 87%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 3 大產業", "s": "並涉足 矽晶圓、矽光子 / 光通訊"}], "mix": [["光通訊高速光電晶圓與 KGD 元件", 62], ["RF 射頻與國防化合物晶圓代工", 38]], "next": ["800G／1.6T 光偵測器與 CW 雷射晶圓需求強勁", "美國在地製造享有國防與美系 CSP 採購優先權", "高毛利光電晶圓比重提高帶動獲利改善"], "xref": [{"k": "fnd", "l": "晶圓代工", "color": "#1d4ed8", "p": 82, "d_short": "北美在地三五族化合物半導體（InP／GaAs）晶"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 78, "d_short": "北美在地三五族化合物半導體（InP／GaAs）晶"}, {"k": "cpo", "l": "矽光子 / 光通訊", "color": "#c2185b", "p": 62, "d_short": "800G／1.6T 光通訊用高速 PD 光偵測器"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「北美在地三五族化合物半導體（InP／GaAs）晶圓代工與高速光通訊 PD 磊晶元件」切入 美系光通訊大廠 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "晶圓製造與磊晶產線深耕台灣並具美日歐跨區佈局，強化對全球半導體大廠在地化供應能力。", "risk": ["晶圓代工與矽晶圓長約（LTA）議價受成熟製程供給過剩與客戶庫存調整影響", "化合物半導體（SiC／GaN）價格近年快速修正，考驗良率與成本控制能力"], "updates": []}, {"c": "3707", "n": "漢磊", "m": "上櫃", "p": 76, "lo": 70, "hi": 82, "q": "a", "per": "2026Q3 法說揭露（碳化矽 SiC 與氮化鎵 GaN 寬能隙功率半導體晶圓代工與磊晶）", "grp": ["compound"], "d": "矽與 SiC／GaN 磊晶圓（併表嘉晶）、碳化矽與氮化鎵功率半導體晶圓代工", "cu": "AI 伺服器電源、工業控制、新能源車與消費性快充功率元件廠", "w": "世界先進持股 12.61% 之策略夥伴。2026 前三季合併營收 53.0 億元（年增 26.2%），Q3 毛利率季增 2.11 個百分點升至 13.41%；法說指出 GaN 產能已滿載，SiC 呈 V 型反彈、Q4 利用率力拚衝上 80%。", "tiles": [{"l": "2026Q3 毛利率走勢", "v": "回升至 13.41%", "s": "季增 211 bps，虧損持續收斂"}, {"l": "化合物產能稼動", "v": "GaN 滿載／SiC 80%", "s": "AI 電源與快充驅動稼動率反彈"}, {"l": "純度區間／口徑", "v": "56% – 64%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "橫跨 4 大產業", "s": "並涉足 矽晶圓、電動車與自駕 等"}], "mix": [["矽與化合物磊晶圓（嘉晶）", 60], ["功率與 SiC／GaN 晶圓代工", 40]], "next": ["SiC 代工利用率站穩 80% 帶動單季獲利力拚轉盈", "攜手世界先進推進 8 吋 SiC 功率晶圓代工平台", "追蹤 2027 年高階新品滲透率、毛利率結構變化與非中產能稼動率爬坡進度"], "xref": [{"k": "fnd", "l": "晶圓代工", "color": "#1d4ed8", "p": 76, "d_short": "矽與 SiC／GaN 磊晶圓（併表嘉晶）"}, {"k": "waf", "l": "矽晶圓", "color": "#0369a1", "p": 60, "d_short": "矽與 SiC／GaN 磊晶圓（併表嘉晶）"}, {"k": "ev", "l": "電動車與自駕", "color": "#15803d", "p": 42, "d_short": "電動車 800V 平台專用碳化矽（SiC）與氮化"}, {"k": "psu", "l": "機櫃電源與 BBU", "color": "#9333ea", "p": 42, "d_short": "電動車 800V 平台專用碳化矽（SiC）與氮化"}], "moat": "在矽晶圓屬於高純度核心指標（營收占比逾五成），憑藉「矽與 SiC／GaN 磊晶圓（併表嘉晶）」切入 AI 伺服器電源 等國際一線供應鏈，具備嚴苛認證門檻與客戶高轉換成本。", "cap": "以台灣核心精密製造基地為主軸，搭配東南亞或海外備援產能彈性調度，滿足國際大廠高可靠度交貨需求。", "risk": ["新擴建 12 吋廠區初期折舊費用龐大，若 2027 年長約調價幅度不如預期將壓抑 EPS 修復", "成熟製程 8 吋晶圓與中國大陸 6/8 吋 SiC 基板產能競爭仍對中階產品報價形成壓力"], "updates": []}]}
+    };
+
+    const MIX_PALETTE = ['#e65100', '#0284c7', '#475569', '#94a3b8', '#cbd5e1'];
+    const CPO_PALETTE = ['#c2185b', '#4338ca', '#0d9488', '#94a3b8', '#cbd5e1'];
+    const BOT_PALETTE = ['#0052cc', '#059669', '#d97706', '#64748b', '#cbd5e1'];
+    const FAB_PALETTE = ['#0d9488', '#0284c7', '#d97706', '#64748b', '#cbd5e1'];
+    const SUB_PALETTE = ['#d97706', '#0284c7', '#7c3aed', '#64748b', '#cbd5e1'];
+    const MEM_PALETTE = ['#6d28d9', '#2563eb', '#0d9488', '#64748b', '#cbd5e1'];
+    const LEO_PALETTE = ['#0e6e8c', '#d97706', '#2563eb', '#64748b', '#cbd5e1'];
+    const OSAT_PALETTE = ['#e11d48', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const OPT_PALETTE = ['#0284c7', '#4f46e5', '#0d9488', '#64748b', '#cbd5e1'];
+    const PAS_PALETTE = ['#b45309', '#047857', '#0284c7', '#64748b', '#cbd5e1'];
+    const THM_PALETTE = ['#dc2626', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const ICD_PALETTE = ['#4f46e5', '#0d9488', '#d97706', '#64748b', '#cbd5e1'];
+    const MAT_PALETTE = ['#059669', '#2563eb', '#d97706', '#64748b', '#cbd5e1'];
+    const WAF_PALETTE = ['#0369a1', '#0d9488', '#6366f1', '#64748b', '#cbd5e1'];
+    const PWR_PALETTE = ['#ca8a04', '#0f766e', '#0284c7', '#64748b', '#cbd5e1'];
+    const CON_PALETTE = ['#0891b2', '#d97706', '#4f46e5', '#64748b', '#cbd5e1'];
+    const DEF_PALETTE = ['#3f6212', '#475569', '#d97706', '#94a3b8', '#cbd5e1'];
+    const EDG_PALETTE = ['#7c3aed', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'];
+    const EV_PALETTE  = ['#15803d', '#0284c7', '#d97706', '#64748b', '#cbd5e1'];
+
+    let state = {
+      ind: CURRENT_IND,
+      stationIdx: 0,
+      explode: 0,
+      autoRotate: false,
+      filter: 'all',
+      search: '',
+      onlyXref: false
+    };
+
+    /* ================= Three.js 3D 結構解剖引擎 ================= */
+    let glReady = false;
+    let scene, camera, renderer, rootGroup;
+    let animParts = [];
+    let fluidParticles = [];
+    let opticalPulses = [];
+    let motorCoils = [];
+    let handJoints = [];
+    let calloutPins = [];
+    let activePartKey = 'all';
+    const IND_ACCENT_HEX = { odm: 0xff7a29, mech: 0x60a5fa, net: 0x38bdf8, fnd: 0x3b82f6, psu: 0xc084fc, pwr: 0xfacc15, cpo: 0xff4db8, bot: 0x3b82f6, fab: 0x14b8a6, sub: 0xf59e0b, mem: 0x8b5cf6, leo: 0x38bdf8, osat: 0xfb7185, pas: 0xf59e0b, thm: 0xf87171, icd: 0x818cf8, mat: 0x34d399, waf: 0x38bdf8, conn: 0x22d3ee, def: 0x84cc16, edg: 0xa78bfa, ev: 0x4ade80, bio: 0x10b981 };
+    let keyLight, rimLight, focusSpotLight;
+    let curAz = 0.72, targetAz = 0.72;
+    let curPol = 1.02, targetPol = 1.02;
+    let curDist = 8.4, targetDist = 8.4;
+    let curPan = new THREE.Vector3(0, 0, 0), targetPan = new THREE.Vector3(0, 0, 0);
+    let curExplode = 0;
+
+    function makeTexture(w, h, drawFn) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      drawFn(c.getContext('2d'), w, h);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function showWebGLFallback(msg) {
+      const fb = $('#webglFallback');
+      fb.style.display = 'flex';
+      fb.innerHTML = `<div><strong style="font-size:16px;color:var(--ink-1);display:block;margin-bottom:6px;">3D 檢視台目前處於相容模式</strong><span>${esc(msg || '請確認瀏覽器已開啟硬體加速，或直接瀏覽下方完整技術架構與台股純度排行。')}</span></div>`;
+    }
+
+    function initThreeStage() {
+      const cvs = $('#stageCanvas');
+      if (!window.THREE || !cvs) {
+        showWebGLFallback('3D 引擎載入中或受網路限制。');
+        return;
+      }
+
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true, powerPreference: 'high-performance' });
+        if (!renderer.getContext()) throw new Error('無法取得 WebGL Context');
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(36, 1.4, 0.1, 100);
+
+        // 深色暗房 Studio 反射貼圖（高對比邊緣高光帶）
+        const envTex = makeTexture(1024, 512, (g, w, h) => {
+          const grad = g.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, '#334155');
+          grad.addColorStop(0.45, '#1e293b');
+          grad.addColorStop(0.55, '#0f172a');
+          grad.addColorStop(1, '#070b12');
+          g.fillStyle = grad;
+          g.fillRect(0, 0, w, h);
+
+          // 棚拍條形柔光箱反射，勾勒金屬稜角
+          g.fillStyle = 'rgba(255, 252, 245, 0.95)';
+          g.fillRect(w * 0.10, h * 0.08, w * 0.30, h * 0.10);
+          g.fillStyle = 'rgba(147, 197, 253, 0.85)';
+          g.fillRect(w * 0.60, h * 0.12, w * 0.28, h * 0.12);
+          g.fillStyle = 'rgba(255, 255, 255, 0.75)';
+          g.fillRect(0, h * 0.48, w, h * 0.025);
+        });
+        envTex.mapping = THREE.EquirectangularReflectionMapping;
+        scene.environment = envTex;
+
+        // 深色暗房三點布光＋動態聚光燈
+        const hemi = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.95);
+        scene.add(hemi);
+
+        keyLight = new THREE.DirectionalLight(0xfffaf0, 1.55);
+        keyLight.position.set(6, 10, 7);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(2048, 2048);
+        keyLight.shadow.camera.near = 1;
+        keyLight.shadow.camera.far = 30;
+        const d = 5.5;
+        keyLight.shadow.camera.left = -d;
+        keyLight.shadow.camera.right = d;
+        keyLight.shadow.camera.top = d;
+        keyLight.shadow.camera.bottom = -d;
+        keyLight.shadow.bias = -0.0005;
+        scene.add(keyLight);
+
+        rimLight = new THREE.DirectionalLight(0x60a5fa, 1.15);
+        rimLight.position.set(-7, 5, -6);
+        scene.add(rimLight);
+
+        focusSpotLight = new THREE.PointLight(0xff7a29, 0, 9);
+        focusSpotLight.position.set(0, 2.2, 0);
+        scene.add(focusSpotLight);
+
+        // 深色舞台地面軟陰影與發光精密工程網格
+        const shadowPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(24, 24),
+          new THREE.ShadowMaterial({ opacity: 0.45 })
+        );
+        shadowPlane.rotation.x = -Math.PI / 2;
+        shadowPlane.position.y = -1.18;
+        shadowPlane.receiveShadow = true;
+        scene.add(shadowPlane);
+
+        const gridHelper = new THREE.GridHelper(14, 28, 0x3b82f6, 0x1e293b);
+        gridHelper.position.y = -1.185;
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.55;
+        scene.add(gridHelper);
+
+        rootGroup = new THREE.Group();
+        scene.add(rootGroup);
+
+        glReady = true;
+        buildIndustrialModel(state.ind);
+        buildCalloutPins(state.ind);
+        bindStageInteractions(cvs);
+        requestAnimationFrame(animateStage);
+      } catch (err) {
+        console.error('3D Stage Error:', err);
+        showWebGLFallback('3D 渲染初始化異常：' + (err && err.message ? err.message : ''));
+      }
+    }
+
+    function registerPart(obj, explodeOffset, groupKey) {
+      obj.userData.basePos = obj.position.clone();
+      obj.userData.exOffset = explodeOffset.clone();
+      obj.userData.groupKey = groupKey;
+      obj.traverse(child => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          if (child.material && !child.userData.clonedMat) {
+            child.material = child.material.clone();
+            child.userData.clonedMat = true;
+          }
+          if (child.material) {
+            if (child.material.color && !child.userData.origColor) {
+              child.material.color = child.material.color.clone();
+              child.userData.origColor = child.material.color.clone();
+            }
+            child.userData.origOpacity = child.material.opacity !== undefined ? child.material.opacity : 1;
+            child.userData.origTransparent = Boolean(child.material.transparent);
+            child.userData.origEmissive = child.material.emissive ? child.material.emissive.clone() : null;
+            child.userData.origEmissiveIntensity = child.material.emissiveIntensity || 0;
+          }
+        }
+      });
+      rootGroup.add(obj);
+      animParts.push(obj);
+      return obj;
+    }
+
+    function buildCalloutPins(indKey) {
+      const layer = $('#calloutLayer');
+      const d = DATA[indKey];
+      layer.innerHTML = '';
+      calloutPins = d.stations.map((st, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'callout-pin' + (idx === state.stationIdx ? ' active' : '');
+        btn.innerHTML = `<i class="callout-dot" aria-hidden="true"></i><span class="callout-code">${esc(st.code)}</span><span>${esc(st.name.split('（')[0])}</span>`;
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          focusOnStation(idx);
+        });
+        layer.appendChild(btn);
+        return {
+          el: btn,
+          idx,
+          groupKey: st.partKey,
+          baseAnchor: new THREE.Vector3(...(st.pin || [0, 0.3, 0]))
+        };
+      });
+    }
+
+    function clearStageModels() {
+      while (rootGroup.children.length > 0) {
+        rootGroup.remove(rootGroup.children[0]);
+      }
+      animParts = [];
+      fluidParticles = [];
+      opticalPulses = [];
+      motorCoils = [];
+      handJoints = [];
+    }
+
+    function buildIndustrialModel(indKey) {
+  if (!glReady) return;
+  clearStageModels();
+
+  const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe8edf5, metalness: 0.95, roughness: 0.12 });
+  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1b2333, metalness: 0.78, roughness: 0.32 });
+  const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97736, metalness: 0.92, roughness: 0.2 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xf4c44e, metalness: 0.95, roughness: 0.16 });
+  const tealMat = new THREE.MeshStandardMaterial({ color: 0x14b8a6, metalness: 0.72, roughness: 0.24 });
+  const euvBeamMat = new THREE.MeshStandardMaterial({ color: 0x60a5fa, emissive: 0x3b82f6, emissiveIntensity: 0.85, transparent: true, opacity: 0.38, roughness: 0.1 });
+
+  // 1. EUV 極紫外光投影物鏡與光學柱 (euv)
+  const euvGroup = new THREE.Group();
+  const upperCol = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.62, 0.56, 28), chromeMat);
+  upperCol.position.set(0, 1.18, 0);
+  const midRing = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.16, 28), darkMetal);
+  midRing.position.set(0, 0.86, 0);
+  const lowerLens = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.28, 0.34, 24), chromeMat);
+  lowerLens.position.set(0, 0.62, 0);
+  const beamCone = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.58, 24, 1, true), euvBeamMat);
+  beamCone.position.set(0, 0.22, 0);
+  euvGroup.add(upperCol, midRing, lowerLens, beamCone);
+  registerPart(euvGroup, new THREE.Vector3(0, 0.72, 0), 'euv');
+
+  // 2. 300mm 12 吋矽晶圓與微影 Die 陣列 (wafer)
+  const waferGroup = new THREE.Group();
+  const waferTex = makeTexture(512, 512, (g, w, h) => {
+    const gr = g.createRadialGradient(w * 0.4, h * 0.35, 20, w * 0.5, h * 0.5, w * 0.52);
+    gr.addColorStop(0, '#60a5fa');
+    gr.addColorStop(0.55, '#1d4ed8');
+    gr.addColorStop(1, '#0f172a');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(248, 250, 252, 0.38)';
+    g.lineWidth = 2;
+    for (let x = 0; x <= w; x += 28) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+    for (let y = 0; y <= h; y += 28) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    g.fillStyle = 'rgba(250, 204, 21, 0.32)';
+    for (let x = 84; x < w - 84; x += 56) {
+      for (let y = 84; y < h - 84; y += 56) {
+        g.fillRect(x + 3, y + 3, 22, 22);
+      }
+    }
+  });
+  const waferTopMat = new THREE.MeshStandardMaterial({ map: waferTex, metalness: 0.88, roughness: 0.14 });
+  const waferDisk = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.055, 48), [chromeMat, waferTopMat, chromeMat]);
+  waferDisk.position.set(0, -0.08, 0);
+  const chuck = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.24, 0.18, 40), darkMetal);
+  chuck.position.set(0, -0.22, 0);
+  waferGroup.add(waferDisk, chuck);
+  registerPart(waferGroup, new THREE.Vector3(0, 0.05, 0.42), 'wafer');
+
+  // 3. 2nm GAA 環繞式閘極奈米片微結構模型 (gaa)
+  const gaaGroup = new THREE.Group();
+  const baseSub = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.16, 0.85), darkMetal);
+  baseSub.position.set(1.58, -0.22, 0.25);
+  gaaGroup.add(baseSub);
+  for (let n = 0; n < 3; n++) {
+    const sheet = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.075, 0.34), tealMat);
+    sheet.position.set(1.58, -0.02 + n * 0.16, 0.25);
+    gaaGroup.add(sheet);
+  }
+  const gateWrap = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.62, 0.52), goldMat);
+  gateWrap.position.set(1.58, 0.18, 0.25);
+  const contactL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.56, 0.44), copperMat);
+  contactL.position.set(1.18, 0.14, 0.25);
+  const contactR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.56, 0.44), copperMat);
+  contactR.position.set(1.98, 0.14, 0.25);
+  gaaGroup.add(gateWrap, contactL, contactR);
+  registerPart(gaaGroup, new THREE.Vector3(0.68, 0.35, 0.25), 'gaa');
+
+  // 4. 化合物半導體代工載台與雙軸掃描底座 (compound)
+  const compGroup = new THREE.Group();
+  const stageBase = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.22, 2.35), darkMetal);
+  stageBase.position.set(0, -0.58, 0);
+  compGroup.add(stageBase);
+  for (let c = 0; c < 3; c++) {
+    const subWafer = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.045, 32), c === 1 ? goldMat : copperMat);
+    subWafer.position.set(-1.48, -0.34 + c * 0.14, 0.22);
+    compGroup.add(subWafer);
+  }
+  const foupFrame = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.56, 0.95), new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, metalness: 0.3, roughness: 0.15 }));
+  foupFrame.position.set(-1.48, -0.2, 0.22);
+  compGroup.add(foupFrame);
+  registerPart(compGroup, new THREE.Vector3(-0.62, -0.32, 0.22), 'compound');
+}
+    function bindStageInteractions(cvs) {
+      let dragging = false, prevX = 0, prevY = 0;
+
+      cvs.addEventListener('pointerdown', e => {
+        dragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        cvs.setPointerCapture(e.pointerId);
+      });
+
+      cvs.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        targetAz -= dx * 0.008;
+        targetPol = Math.max(0.25, Math.min(1.48, targetPol - dy * 0.007));
+      });
+
+      const stopDrag = e => {
+        dragging = false;
+        if (e.pointerId !== undefined && cvs.hasPointerCapture(e.pointerId)) {
+          cvs.releasePointerCapture(e.pointerId);
+        }
+      };
+      cvs.addEventListener('pointerup', stopDrag);
+      cvs.addEventListener('pointercancel', stopDrag);
+
+      cvs.addEventListener('wheel', e => {
+        e.preventDefault();
+        targetDist = Math.max(3.6, Math.min(14.5, targetDist + e.deltaY * 0.005));
+      }, { passive: false });
+    }
+
+    function applyCameraPreset(presetName) {
+      $$('.preset-btn[data-cam]').forEach(b => b.classList.toggle('active', b.dataset.cam === presetName));
+      const presets = {
+        overview: { az: 0.72, pol: 1.02, dist: 8.4, pan: [0, 0, 0] },
+        closeup: { az: 0.35, pol: 0.85, dist: 5.5, pan: [-0.3, -0.1, 0] },
+        macro: { az: -0.45, pol: 0.75, dist: 4.3, pan: [0.4, -0.1, 0.2] },
+        explode: { az: 0.88, pol: 0.96, dist: 9.6, pan: [0, 0.1, 0] }
+      };
+      const pr = presets[presetName] || presets.overview;
+      targetAz = pr.az;
+      targetPol = pr.pol;
+      targetDist = pr.dist;
+      targetPan.set(pr.pan[0], pr.pan[1], pr.pan[2]);
+
+      if (presetName === 'explode' && state.explode < 65) {
+        updateExplodeSlider(80);
+      } else if (presetName === 'overview') {
+        activePartKey = 'all';
+        if (state.explode > 0) updateExplodeSlider(0);
+      }
+    }
+
+    function focusOnStation(idx) {
+      const d = DATA[state.ind];
+      const st = d.stations[idx] || d.stations[0];
+      renderStation(idx);
+      activePartKey = st.partKey || 'all';
+      state.autoRotate = false;
+      const rotBtn = $('#btnAutoRotate');
+      if (rotBtn) {
+        rotBtn.classList.remove('active');
+        rotBtn.textContent = '自動旋轉：關';
+      }
+      if (st.focus) {
+        targetAz = st.focus.az;
+        targetPol = st.focus.pol;
+        targetDist = st.focus.dist;
+        targetPan.set(st.focus.target[0], st.focus.target[1], st.focus.target[2]);
+        if (typeof st.focus.explode === 'number') {
+          updateExplodeSlider(st.focus.explode);
+        }
+        $$('.preset-btn[data-cam]').forEach(b => b.classList.remove('active'));
+      } else if (st.cam) {
+        applyCameraPreset(st.cam);
+      }
+    }
+
+    function updateExplodeSlider(pct) {
+      state.explode = pct;
+      $('#explodeRange').value = pct;
+      $('#explodeVal').textContent = pct + '%';
+    }
+
+    let lastTime = performance.now();
+    let clock = 0;
+    const _projVec = new THREE.Vector3();
+
+    function animateStage(now) {
+      requestAnimationFrame(animateStage);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      clock += dt;
+
+      if (!glReady) return;
+
+      const box = renderer.domElement.parentElement;
+      const w = box.clientWidth;
+      const h = box.clientHeight;
+      if (renderer.domElement.width !== Math.round(w * renderer.getPixelRatio()) ||
+          renderer.domElement.height !== Math.round(h * renderer.getPixelRatio())) {
+        renderer.setSize(w, h, false);
+        camera.aspect = w / Math.max(1, h);
+        camera.updateProjectionMatrix();
+      }
+
+      if (state.autoRotate) {
+        targetAz += dt * 0.24;
+      }
+
+      const damp = 1 - Math.exp(-dt * 8);
+      curAz += (targetAz - curAz) * damp;
+      curPol += (targetPol - curPol) * damp;
+      curDist += (targetDist - curDist) * damp;
+      curPan.lerp(targetPan, damp);
+      curExplode += (state.explode / 100 - curExplode) * damp;
+
+      camera.position.set(
+        curPan.x + curDist * Math.sin(curPol) * Math.cos(curAz),
+        curPan.y + curDist * Math.cos(curPol),
+        curPan.z + curDist * Math.sin(curPol) * Math.sin(curAz)
+      );
+      camera.lookAt(curPan);
+
+      // 爆炸分解位移與深色暗房高對比部位突顯
+      const pulse = 0.5 + 0.5 * Math.sin(clock * 4.5);
+      const accentColor = new THREE.Color(IND_ACCENT_HEX[state.ind] || 0xff7a29);
+      let hasFocusedPart = false;
+      const focusCenter = new THREE.Vector3();
+      let focusCount = 0;
+
+      for (let i = 0; i < animParts.length; i++) {
+        const obj = animParts[i];
+        const bp = obj.userData.basePos;
+        const ex = obj.userData.exOffset;
+        const isAll = activePartKey === 'all';
+        const isSelected = isAll || obj.userData.groupKey === activePartKey;
+        const liftY = (!isAll && isSelected) ? 0.14 : 0;
+
+        obj.position.set(
+          bp.x + ex.x * curExplode,
+          bp.y + ex.y * curExplode + liftY,
+          bp.z + ex.z * curExplode
+        );
+
+        if (!isAll && isSelected) {
+          hasFocusedPart = true;
+          focusCenter.add(obj.position);
+          focusCount++;
+        }
+
+        obj.traverse(m => {
+          if (m.isMesh && m.material && m.userData.origColor) {
+            if (isAll) {
+              m.material.color.copy(m.userData.origColor);
+              m.material.opacity = m.userData.origOpacity;
+              m.material.transparent = m.userData.origTransparent;
+              m.material.depthWrite = true;
+              if (m.material.emissive && m.userData.origEmissive) {
+                m.material.emissive.copy(m.userData.origEmissive);
+                m.material.emissiveIntensity = m.userData.origEmissiveIntensity;
+              }
+            } else if (isSelected) {
+              // 深色暗房下選中部位：100% 實體不透明＋高亮度金屬提亮＋鮮明主題色自發光邊緣
+              m.material.color.copy(m.userData.origColor).lerp(new THREE.Color(0xffffff), 0.35);
+              m.material.opacity = 1.0;
+              m.material.transparent = false;
+              m.material.depthWrite = true;
+              if (m.material.emissive) {
+                m.material.emissive.copy(accentColor);
+                m.material.emissiveIntensity = Math.max(m.userData.origEmissiveIntensity, 0.45 + pulse * 0.35);
+              }
+            } else {
+              // 非選中部位：融入深色背景的低透明度暗影輪廓，完全不搶眼
+              m.material.color.copy(m.userData.origColor).multiplyScalar(0.28);
+              m.material.transparent = true;
+              m.material.opacity = 0.11;
+              m.material.depthWrite = false;
+              if (m.material.emissive && m.userData.origEmissive) {
+                m.material.emissive.copy(m.userData.origEmissive);
+                m.material.emissiveIntensity = 0;
+              }
+            }
+          }
+        });
+      }
+
+      if (focusSpotLight) {
+        if (hasFocusedPart && focusCount > 0) {
+          focusCenter.divideScalar(focusCount);
+          focusSpotLight.color.copy(accentColor);
+          focusSpotLight.position.set(curPan.x, curPan.y + 1.8, curPan.z);
+          focusSpotLight.intensity = 2.4 + pulse * 0.8;
+        } else {
+          focusSpotLight.intensity = 0;
+        }
+      }
+
+      // 動態粒子與機械運動
+      for (let i = 0; i < fluidParticles.length; i++) {
+        const fp = fluidParticles[i];
+        const t = (clock * 0.38 + fp.offset) % 1;
+        fp.mesh.position.copy(fp.curve.getPointAt(t));
+      }
+      for (let i = 0; i < opticalPulses.length; i++) {
+        const op = opticalPulses[i];
+        const t = (clock * 0.65 + op.offset) % 1;
+        op.mesh.position.copy(op.curve.getPointAt(t));
+      }
+      for (let i = 0; i < motorCoils.length; i++) {
+        const mc = motorCoils[i];
+        mc.mat.emissiveIntensity = 0.15 + Math.max(0, Math.sin(clock * 4 + mc.phase)) * 0.55;
+      }
+      for (let i = 0; i < handJoints.length; i++) {
+        const hj = handJoints[i];
+        const flex = 0.25 + 0.32 * Math.sin(clock * 1.8 - hj.delay);
+        hj.base.rotation.z = -flex;
+        if (hj.mid) hj.mid.rotation.z = -flex * 0.85;
+      }
+
+      // 3D 空間標註點即時投影對位
+      for (let i = 0; i < calloutPins.length; i++) {
+        const pin = calloutPins[i];
+        const targetPart = animParts.find(p => p.userData.groupKey === pin.groupKey);
+        _projVec.copy(pin.baseAnchor);
+        if (targetPart) {
+          _projVec.addScaledVector(targetPart.userData.exOffset, curExplode);
+          if (activePartKey !== 'all' && activePartKey === pin.groupKey) {
+            _projVec.y += 0.14;
+          }
+        }
+        _projVec.project(camera);
+        const visible = _projVec.z < 1 && _projVec.x > -1.05 && _projVec.x < 1.05 && _projVec.y > -1.05 && _projVec.y < 1.05;
+        pin.el.style.opacity = visible ? '1' : '0';
+        pin.el.style.pointerEvents = visible ? 'auto' : 'none';
+        if (visible) {
+          pin.el.style.left = ((_projVec.x * 0.5 + 0.5) * w).toFixed(1) + 'px';
+          pin.el.style.top = ((-_projVec.y * 0.5 + 0.5) * h).toFixed(1) + 'px';
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    /* ================= 頁面資料渲染邏輯 ================= */
+    function renderIndustry(indKey) {
+      const safeKey = (indKey && Object.prototype.hasOwnProperty.call(DATA, indKey)) ? indKey : CURRENT_IND;
+      state.ind = safeKey;
+      state.stationIdx = 0;
+      state.filter = 'all';
+      state.search = '';
+      state.onlyXref = false;
+      const xBtn = $('#btnOnlyXref'); if (xBtn) xBtn.classList.remove('on');
+      activePartKey = 'all';
+      $('#searchInput').value = '';
+      document.body.dataset.ind = safeKey;
+
+      $$('.pill-btn[data-ind]').forEach(btn => btn.classList.toggle('active', btn.dataset.ind === safeKey));
+
+      const d = DATA[safeKey] || DATA[CURRENT_IND];
+      $('#heroEyebrow').textContent = d.eyebrow;
+      $('#heroTitle').textContent = d.title;
+      $('#heroDesc').textContent = d.desc;
+      $('#vpSubtitle').textContent = d.vpSub;
+      $('#vpModelName').textContent = d.vpModel;
+
+      $('#subsysTabs').innerHTML = d.stations.map((s, i) => `
+        <button type="button" class="subsys-btn ${i === 0 ? 'active' : ''}" data-st="${i}">${esc(s.code)} ${esc(s.name.split('（')[0])}</button>
+      `).join('');
+
+      updateExplodeSlider(0);
+      renderStation(0);
+      applyCameraPreset('overview');
+      buildIndustrialModel(safeKey);
+      buildCalloutPins(safeKey);
+
+      $('#kpiStrip').innerHTML = d.kpis.map(k => `
+        <div class="kpi-card">
+          <small>${esc(k.label)}</small>
+          <b>${esc(k.val)}</b>
+          <span>${esc(k.sub)}</span>
+        </div>
+      `).join('');
+
+      $('#archSubtitle').textContent = d.archSubtitle;
+      $('#archGrid').innerHTML = d.arch.map(a => `
+        <article class="card">
+          <h3>${esc(a.title)}</h3>
+          <p class="lead">${esc(a.lead)}</p>
+          <div class="svg-box">${a.svg}</div>
+          <div class="bar-list">
+            ${a.bars.map(b => `
+              <div class="bar-item">
+                <div class="bar-top"><span>${esc(b.name)}</span><b>${esc(b.val)}</b></div>
+                <div class="bar-track"><div class="bar-fill ${b.alt ? 'alt' : ''}" style="width:${b.pct}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+        </article>
+      `).join('');
+
+      $('#timelineGrid').innerHTML = d.timeline.map(t => `
+        <div class="tl-card">
+          <time>${esc(t.time)}</time>
+          <h4>${esc(t.title)}</h4>
+          <p>${esc(t.desc)}</p>
+        </div>
+      `).join('');
+
+      $('#filterPills').innerHTML = Object.entries(d.groups).map(([k, v]) => `
+        <button type="button" class="flt-btn ${k === 'all' ? 'on' : ''}" data-grp="${k}">${esc(v)}</button>
+      `).join('');
+
+      renderRanking();
+
+      $('#debateGrid').innerHTML = d.debates.map(([title, bull, bear]) => `
+        <article class="debate-card">
+          <h3>${esc(title)}</h3>
+          <div class="deb-row" style="margin-bottom:10px;">
+            <span class="deb-tag bull">多</span>
+            <span>${esc(bull)}</span>
+          </div>
+          <div class="deb-row">
+            <span class="deb-tag bear">空</span>
+            <span>${esc(bear)}</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderStation(idx) {
+      state.stationIdx = idx;
+      const d = DATA[state.ind];
+      const st = d.stations[idx] || d.stations[0];
+
+      $$('.subsys-btn').forEach(b => b.classList.toggle('active', +b.dataset.st === idx));
+      calloutPins.forEach(p => p.el.classList.toggle('active', p.idx === idx));
+
+      $('#stCode').textContent = st.code;
+      $('#stIndex').textContent = `${String(idx + 1).padStart(2, '0')} / ${String(d.stations.length).padStart(2, '0')}`;
+      $('#stTitle').textContent = st.name;
+      $('#stDetail').textContent = st.detail;
+      $('#stMetric').textContent = st.metric;
+      $('#stMetricSub').textContent = st.metricSub;
+
+      const byCode = Object.fromEntries(d.companies.map(c => [c.c, c]));
+      $('#stChips').innerHTML = st.chips.map(code => {
+        const co = byCode[code];
+        if (!co) return '';
+        return `<button type="button" class="chip" data-go="${co.c}">${esc(co.n)} <b>${co.p}%</b></button>`;
+      }).join('');
+    }
+
+    function renderRanking() {
+      const d = DATA[state.ind];
+      const q = state.search.trim().toLowerCase();
+      const paletteMap = { odm: ['#e65100', '#b45309', '#0d9488', '#64748b', '#cbd5e1'], mech: ['#334155', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'], net: ['#0284c7', '#4f46e5', '#0d9488', '#64748b', '#cbd5e1'], fnd: ['#1d4ed8', '#0d9488', '#0d9488', '#64748b', '#cbd5e1'], psu: ['#9333ea', '#ca8a04', '#0d9488', '#64748b', '#cbd5e1'], pwr: ['#ca8a04', '#0f766e', '#0d9488', '#64748b', '#cbd5e1'], cpo: ['#c2185b', '#4338ca', '#0d9488', '#64748b', '#cbd5e1'], bot: ['#0052cc', '#475569', '#0d9488', '#64748b', '#cbd5e1'], fab: ['#0d9488', '#0369a1', '#0d9488', '#64748b', '#cbd5e1'], sub: ['#d97706', '#92400e', '#0d9488', '#64748b', '#cbd5e1'], mem: ['#6d28d9', '#2563eb', '#0d9488', '#64748b', '#cbd5e1'], leo: ['#0e6e8c', '#d97706', '#0d9488', '#64748b', '#cbd5e1'], osat: ['#e11d48', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'], pas: ['#b45309', '#047857', '#0d9488', '#64748b', '#cbd5e1'], thm: ['#dc2626', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'], icd: ['#4f46e5', '#0d9488', '#0d9488', '#64748b', '#cbd5e1'], mat: ['#059669', '#2563eb', '#0d9488', '#64748b', '#cbd5e1'], waf: ['#0369a1', '#0d9488', '#0d9488', '#64748b', '#cbd5e1'], conn: ['#0891b2', '#d97706', '#0d9488', '#64748b', '#cbd5e1'], def: ['#3f6212', '#475569', '#0d9488', '#64748b', '#cbd5e1'], edg: ['#7c3aed', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'], ev: ['#15803d', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'], bio: ['#10b981', '#0284c7', '#0d9488', '#64748b', '#cbd5e1'] };
+      const palette = paletteMap[state.ind] || MIX_PALETTE;
+
+      const filtered = d.companies
+        .filter(c => state.filter === 'all' || c.grp.includes(state.filter))
+        .filter(c => !state.onlyXref || (Array.isArray(c.xref) && c.xref.length >= 2))
+        .filter(c => !q || c.n.toLowerCase().includes(q) || c.c.includes(q) || (c.d && c.d.toLowerCase().includes(q)) || (c.cu && c.cu.toLowerCase().includes(q)) || (Array.isArray(c.updates) && c.updates.some(u => ((u.title || '') + (u.summary || '') + (u.by || '')).toLowerCase().includes(q))))
+        .sort((a, b) => b.p - a.p);
+
+      const tiers = [
+        { title: '高純度核心指標（占比 50% 以上）', sub: '該業務已是營收絕對主力，產業波動直接反映於財報', list: filtered.filter(c => c.p >= 50) },
+        { title: '主要成長引擎（占比 20% – 49%）', sub: '營收貢獻顯著，帶動整體毛利率與評價提升', list: filtered.filter(c => c.p >= 20 && c.p < 50) },
+        { title: '關鍵切入與放量初期（占比 20% 以下）', sub: '技術卡位關鍵環節，靜待下一世代放量放大比重', list: filtered.filter(c => c.p < 20) }
+      ];
+
+      let idx = 0;
+      const html = tiers.filter(t => t.list.length > 0).map(t => `
+        <div class="tier-block">
+          <h3 class="tier-title">${esc(t.title)}<small>${esc(t.sub)}・共 ${t.list.length} 家</small></h3>
+          ${t.list.map(c => {
+            idx++;
+            const isEst = c.q === 'c';
+            const rangeHtml = (c.hi - c.lo >= 2)
+              ? `<span class="rk-range" style="left:${c.lo}%;width:${c.hi - c.lo}%"></span>`
+              : '';
+            const mixSum = c.mix.reduce((acc, m) => acc + m[1], 0) || 1;
+            const xrefArr = Array.isArray(c.xref) ? c.xref : [];
+            const isXref = xrefArr.length >= 2;
+            const xrefBadge = isXref ? `<span class="tag-xref">跨 ${xrefArr.length} 產業</span>` : '';
+            const xrefBarHtml = isXref ? `
+              <div class="xref-bar">
+                <span class="xref-label">跨產業連動（點擊直達該產業法說卡）：</span>
+                ${xrefArr.map(xr => {
+                  const isCur = xr.k === state.ind;
+                  if (isCur) {
+                    return `<span class="xref-pill cur" style="background:${xr.color}">本頁：${esc(xr.l)} ${xr.p}%</span>`;
+                  }
+                  return `<a class="xref-pill" href="${xr.k}.html#stock=${encodeURIComponent(c.c)}"><i class="xref-dot" style="background:${xr.color}"></i>${esc(xr.l)} <b>${xr.p}%</b> ↗</a>`;
+                }).join('')}
+              </div>
+            ` : '';
+                        const updArr = Array.isArray(c.updates) ? c.updates : [];
+            const updBadge = updArr.length ? `<span class="tag-upd">動態 ${updArr.length}</span>` : '';
+            const updatesHtml = updArr.length ? `
+              <div class="updates-box">
+                <h4>最新情報與群組動態追蹤 <small style="font-weight:600;color:var(--ink-3);">（共 ${updArr.length} 筆・依時間由新到舊，與基本面架構獨立分層）</small></h4>
+                <ul class="updates-list">
+                  ${updArr.map(u => {
+                    const tCls = u.src === '法說／財報' ? 'tier-official' : (u.src === '券商報告' ? 'tier-broker' : 'tier-rumor');
+                    const sCls = u.sent === '正向' ? 'pos' : (u.sent === '留意風險' ? 'neg' : '');
+                    return `
+                      <li class="upd-item ${tCls}">
+                        <div class="upd-meta">
+                          <span class="upd-date">${esc(u.date || '')}</span>
+                          <span class="upd-src ${tCls}">${esc(u.src || '市場／群組傳聞')}</span>
+                          ${u.by ? `<span class="upd-by">${esc(u.by)}</span>` : ''}
+                          ${u.sent ? `<span class="upd-sent ${sCls}">${esc(u.sent)}</span>` : ''}
+                        </div>
+                        <div class="upd-title">${esc(u.title || '')}</div>
+                        <p class="upd-body">${esc(u.summary || '')}</p>
+                      </li>
+                    `;
+                  }).join('')}
+                </ul>
+              </div>
+            ` : '';
+            const riskHtml = (Array.isArray(c.risk) && c.risk.length) ? `
+              <div class="risk-box">
+                <h5>潛在風險與檢驗點</h5>
+                <ul class="risk-ul">
+                  ${c.risk.map(rk => `<li>${esc(rk)}</li>`).join('')}
+                </ul>
+              </div>
+            ` : '';
+            return `
+              <button type="button" class="rk-row" data-code="${c.c}" aria-expanded="false">
+                <span class="rk-no">${idx}</span>
+                <span class="rk-name">
+                  ${esc(c.n)}
+                  <small>${esc(c.c)}・${esc(c.m)}</small>
+                  <span class="tag-detail">深度細節</span>
+                  ${xrefBadge}
+                  ${updBadge}
+                  ${c.grp.map(g => `<span class="tag-pill">${esc(d.groups[g] || g)}</span>`).join('')}
+                </span>
+                <span class="rk-bar">
+                  <span class="rk-fill ${isEst ? 'est' : ''}" style="width:${Math.min(100, c.p)}%"></span>
+                  ${rangeHtml}
+                </span>
+                <span class="rk-pct">${c.p}%</span>
+              </button>
+              <div class="rk-drawer" hidden>
+                <div class="drawer-head">
+                  <b>${c.p}%</b>
+                  <span class="caliber-badge">${isEst ? '部門比重推算' : '法說揭露口徑'}</span>
+                  <span>${esc(c.per)}</span>
+                </div>
+                ${xrefBarHtml}
+                <div class="vz-grid">
+                  <div class="vz-col">
+                    <h4>產品定位、護城河與全球產能</h4>
+                    <ul class="vz-ul">
+                      <li><strong>關鍵產品與規格：</strong>${esc(c.d)}</li>
+                      <li><strong>核心客戶群：</strong>${esc(c.cu)}</li>
+                      ${c.moat ? `<li><strong>技術護城河：</strong>${esc(c.moat)}</li>` : ''}
+                      ${c.cap ? `<li><strong>產能與製造基地：</strong>${esc(c.cap)}</li>` : ''}
+                    </ul>
+                  </div>
+                  <div class="vz-col">
+                    <h4>2026Q3 法說深度解析與營收結構</h4>
+                    <div class="vz-tiles">
+                      ${c.tiles.map(tl => `
+                        <div class="vz-tile">
+                          <small>${esc(tl.l)}</small>
+                          <b>${esc(tl.v)}</b>
+                          <span>${esc(tl.s)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                    <p class="vz-summary"><strong>法說重點：</strong>${esc(c.w)}</p>
+                    <div>
+                      <div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:5px;">合併營收產品組合（%）</div>
+                      <div class="vz-mixbar">
+                        ${c.mix.map((m, mi) => `<i style="display:block;height:100%;width:${(m[1] / mixSum * 100).toFixed(1)}%;background:${palette[mi % palette.length]}"></i>`).join('')}
+                      </div>
+                      <ul class="vz-mixleg">
+                        ${c.mix.map((m, mi) => `<li><span><i style="background:${palette[mi % palette.length]}"></i>${esc(m[0])}</span><b class="tnum">${m[1]}%</b></li>`).join('')}
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="vz-col">
+                    <h4>2027–2028 催化劑與風險檢驗</h4>
+                    <ul class="vz-ul">
+                      ${c.next.map(nx => `<li>${esc(nx)}</li>`).join('')}
+                    </ul>
+                    ${riskHtml}
+                  </div>
+                </div>
+                ${updatesHtml}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+
+      $('#rankContainer').innerHTML = html || '<div class="card"><p class="lead">找不到符合篩選條件的公司，請嘗試清除搜尋關鍵字或取消「僅看跨產業股」篩選。</p></div>';
+    }
+
+    function jumpToCompany(code) {
+      state.filter = 'all';
+      state.onlyXref = false;
+      const xBtn = $('#btnOnlyXref'); if (xBtn) xBtn.classList.remove('on');
+      state.search = '';
+      $('#searchInput').value = '';
+      $$('.flt-btn').forEach(b => b.classList.toggle('on', b.dataset.grp === 'all'));
+      renderRanking();
+
+      const row = $(`.rk-row[data-code="${code}"]`);
+      if (!row) return;
+      const drawer = row.nextElementSibling;
+      drawer.hidden = false;
+      row.setAttribute('aria-expanded', 'true');
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      row.classList.add('hit');
+      setTimeout(() => row.classList.remove('hit'), 2200);
+    }
+
+    /* ================= 全域事件綁定 ================= */
+    document.addEventListener('click', e => {
+      const indBtn = e.target.closest('.pill-btn[data-ind]');
+      if (indBtn) {
+        renderIndustry(indBtn.dataset.ind);
+        return;
+      }
+
+      const subBtn = e.target.closest('.subsys-btn');
+      if (subBtn) {
+        const idx = +subBtn.dataset.st;
+        focusOnStation(idx);
+        return;
+      }
+
+      const camBtn = e.target.closest('.preset-btn[data-cam]');
+      if (camBtn) {
+        applyCameraPreset(camBtn.dataset.cam);
+        return;
+      }
+
+      const fltBtn = e.target.closest('.flt-btn[data-grp]');
+      if (fltBtn) {
+        state.filter = fltBtn.dataset.grp;
+        $$('.flt-btn').forEach(b => b.classList.toggle('on', b === fltBtn));
+        renderRanking();
+        return;
+      }
+
+      const goBtn = e.target.closest('[data-go]');
+      if (goBtn) {
+        jumpToCompany(goBtn.dataset.go);
+        return;
+      }
+
+      const rkRow = e.target.closest('.rk-row');
+      if (rkRow) {
+        const drawer = rkRow.nextElementSibling;
+        const willOpen = drawer.hidden;
+        drawer.hidden = !willOpen;
+        rkRow.setAttribute('aria-expanded', String(willOpen));
+      }
+    });
+
+    $('#explodeRange').addEventListener('input', e => {
+      updateExplodeSlider(+e.target.value);
+    });
+
+    $('#btnAutoRotate').addEventListener('click', e => {
+      state.autoRotate = !state.autoRotate;
+      e.currentTarget.classList.toggle('active', state.autoRotate);
+      e.currentTarget.textContent = `自動旋轉：${state.autoRotate ? '開' : '關'}`;
+    });
+
+    $('#btnResetView').addEventListener('click', () => {
+      activePartKey = 'all';
+      updateExplodeSlider(0);
+      applyCameraPreset('overview');
+    });
+
+    $('#btnOnlyXref').addEventListener('click', e => {
+      state.onlyXref = !state.onlyXref;
+      e.currentTarget.classList.toggle('on', state.onlyXref);
+      renderRanking();
+    });
+
+    $('#searchInput').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderRanking();
+    });
+
+    window.addEventListener('scroll', () => {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+      $('#scrollProgress').style.width = pct.toFixed(1) + '%';
+    }, { passive: true });
+
+    async function loadExternalIndustryData(indKey) {
+      const candidates = [
+        `./data/${indKey}.json?v=${Date.now()}`,
+        `./${indKey}.json?v=${Date.now()}`
+      ];
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const ext = await res.json();
+          if (ext && Array.isArray(ext.companies) && ext.companies.length > 0) {
+            DATA[indKey] = Object.assign({}, DATA[indKey], ext);
+            return true;
+          }
+        } catch (err) {
+          // 離線或檔案尚未上傳時，自動靜默退回內建備援資料，確保畫面永不損壞
+        }
+      }
+      return false;
+    }
+
+    window.addEventListener('load', async () => {
+      await loadExternalIndustryData(CURRENT_IND);
+      initThreeStage();
+      renderIndustry(CURRENT_IND);
+      const m = location.hash.match(/^#stock=([A-Za-z0-9-]+)$/);
+      if (m) {
+        setTimeout(() => jumpToCompany(m[1]), 120);
+      }
+    });
+  </script>
+<!-- TECHMAP_THEME_JS_START -->
+  <script>
+    (function () {
+      var KEY = 'techmap_theme_v1';
+      function applyTheme(t) {
+        if (t !== 'dark' && t !== 'warm' && t !== 'light') t = 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        try { localStorage.setItem(KEY, t); } catch (e) {}
+        document.querySelectorAll('#themeSwitch button').forEach(function (btn) {
+          btn.classList.toggle('on', btn.getAttribute('data-theme') === t);
+        });
+        window.dispatchEvent(new CustomEvent('techmap-theme-change', { detail: { theme: t } }));
+      }
+      var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      var sw = document.getElementById('themeSwitch');
+      if (!sw) {
+        sw = document.createElement('div');
+        sw.id = 'themeSwitch';
+        sw.className = 'theme-switch floating';
+        sw.setAttribute('role', 'group');
+        sw.setAttribute('aria-label', '切換介面風格');
+        sw.innerHTML = '<button type="button" data-theme="dark">深炭</button><button type="button" data-theme="warm">暖岩</button><button type="button" data-theme="light">淺色</button>';
+        document.body.appendChild(sw);
+      }
+      sw.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-theme]');
+        if (!btn) return;
+        applyTheme(btn.getAttribute('data-theme'));
+      });
+      applyTheme(cur);
+    })();
+  </script>
+<!-- TECHMAP_THEME_JS_END -->
+</body>
+</html>
