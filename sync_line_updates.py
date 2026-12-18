@@ -263,6 +263,450 @@ def upgrade_source_badge_in_html(html_path: Path) -> bool:
     return False
 
 
+
+
+DAILY_GROUPED_STYLE_BLOCK = """<!-- TECHMAP_DAILY_GROUPED_CSS_START -->
+  <style id="techmap-daily-grouped-css">
+    /* 今日更新資訊：同股歸類＋單欄單行精簡列 */
+    .daily-list {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--bg-surface);
+    }
+    .daily-row {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-left: 4px solid #94a3b8;
+      background: var(--bg-surface);
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--sans);
+      color: var(--ink-1);
+      transition: background-color 0.15s;
+    }
+    .daily-row:last-child { border-bottom: 0; }
+    .daily-row:hover { background: var(--bg-body); }
+    html[data-theme="dark"] .daily-row:hover { background: var(--bg-elevated); }
+    .daily-row.tier-official { border-left-color: #0d9488; }
+    .daily-row.tier-broker { border-left-color: #2563eb; }
+    .daily-row.tier-rumor { border-left-color: #d97706; }
+
+    .daily-row-stock {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      min-width: 148px;
+    }
+    .daily-row-stock strong {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-1);
+    }
+    .daily-row-stock small {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-3);
+    }
+    .daily-cnt {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(230, 81, 0, 0.12);
+      color: #c2410c;
+    }
+    html[data-theme="dark"] .daily-cnt {
+      background: rgba(251, 146, 60, 0.18);
+      color: #fdba74;
+    }
+
+    .daily-row-preview {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .daily-row-preview > span {
+      flex-shrink: 0;
+    }
+    .daily-row-title {
+      flex: 1 1 auto !important;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-1);
+    }
+    .daily-row-right {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .daily-chevron {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-3);
+      min-width: 48px;
+      text-align: right;
+    }
+
+    /* 展開後的單欄同股明細抽屜 */
+    .daily-drawer {
+      background: var(--bg-body);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .daily-drawer-inds {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .daily-sublist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .daily-subitem {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-left: 3px solid #94a3b8;
+      border-radius: 12px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .daily-subitem.tier-official { border-left-color: #0d9488; }
+    .daily-subitem.tier-broker { border-left-color: #2563eb; }
+    .daily-subitem.tier-rumor { border-left-color: #d97706; }
+    .daily-submeta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .daily-kw {
+      font-weight: 800;
+      color: #0052cc;
+    }
+    html[data-theme="dark"] .daily-kw {
+      color: #7dd3fc;
+    }
+    .daily-more-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    @media (max-width: 780px) {
+      .daily-row { padding: 10px 12px; gap: 8px; }
+      .daily-row-stock { min-width: 0; }
+      .daily-row-ind { display: none; }
+    }
+  </style>
+<!-- TECHMAP_DAILY_GROUPED_CSS_END -->"""
+
+DAILY_GROUPED_JS_BLOCK = """/* TECHMAP_DAILY_GROUPED_JS_START */
+    let dailyExpandAll = false;
+    const dailyOpenCodes = new Set();
+
+    function groupUpdatesByStock(items) {
+      const map = new Map();
+      items.forEach(u => {
+        const code = String(u.code || '').trim() || String(u.name || '');
+        if (!map.has(code)) {
+          map.set(code, {
+            code,
+            name: u.name || code,
+            items: [],
+            indsMap: new Map(),
+            sources: [],
+            latestDate: '',
+            latestSynced: '',
+            topTier: 'tier-rumor',
+            sent: ''
+          });
+        }
+        const g = map.get(code);
+        g.items.push(u);
+        const dt = String(u.date || '');
+        const sd = String(u.synced_date || dt);
+        if (dt > g.latestDate) g.latestDate = dt;
+        if (sd > g.latestSynced) g.latestSynced = sd;
+        const tCls = u.src === '法說／財報' ? 'tier-official' : (u.src === '券商報告' ? 'tier-broker' : 'tier-rumor');
+        if (tCls === 'tier-official' || (tCls === 'tier-broker' && g.topTier !== 'tier-official')) {
+          g.topTier = tCls;
+        }
+        const srcLabel = String(u.by || '').trim() || String(u.src || '').trim();
+        if (srcLabel && !g.sources.includes(srcLabel)) g.sources.push(srcLabel);
+        if (!g.sent && u.sent) g.sent = u.sent;
+        (Array.isArray(u.inds) ? u.inds : []).forEach(x => {
+          if (x && x.k && !g.indsMap.has(x.k)) g.indsMap.set(x.k, x);
+        });
+      });
+
+      const groups = [...map.values()].map(g => {
+        g.items.sort((a, b) =>
+          String(b.date || '').localeCompare(String(a.date || '')) ||
+          String(b.synced_date || '').localeCompare(String(a.synced_date || ''))
+        );
+        g.inds = [...g.indsMap.values()].sort((a, b) => (b.p || 0) - (a.p || 0));
+        return g;
+      });
+
+      groups.sort((a, b) =>
+        b.latestSynced.localeCompare(a.latestSynced) ||
+        b.latestDate.localeCompare(a.latestDate) ||
+        b.items.length - a.items.length ||
+        a.code.localeCompare(b.code)
+      );
+      return groups;
+    }
+
+    function formatSummaryHighlight(text) {
+      return esc(text || '').replace(/(【[^】]{1,12}】)/g, '<span class="daily-kw">$1</span>');
+    }
+
+    function ensureDailyExpandTab() {
+      const tabs = document.getElementById('dailyTabs');
+      if (!tabs || tabs.querySelector('[data-scope="toggle-expand"]')) return;
+      const hideBtn = tabs.querySelector('[data-scope="hide"]');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'xref-tab';
+      btn.dataset.scope = 'toggle-expand';
+      btn.textContent = '展開明細';
+      if (hideBtn) tabs.insertBefore(btn, hideBtn);
+      else tabs.appendChild(btn);
+    }
+
+    function renderDailyUpdates() {
+      ensureDailyExpandTab();
+      const section = document.getElementById('dailySection');
+      const body = document.getElementById('dailyBody');
+      const badge = document.getElementById('dailyBadge');
+      const sub = document.getElementById('dailySubtitle');
+      const todayStr = getLocalTodayStr();
+      const weekCut = getDaysAgoStr(6);
+
+      const allItems = Array.isArray(LATEST_UPDATES) ? LATEST_UPDATES : [];
+      const todayItems = allItems.filter(u => u.date === todayStr || u.synced_date === todayStr);
+      const weekItems = allItems.filter(u => (u.date && u.date >= weekCut) || (u.synced_date && u.synced_date >= weekCut));
+
+      const todayGroups = groupUpdatesByStock(todayItems);
+      const weekGroups = groupUpdatesByStock(weekItems);
+      const allGroups = groupUpdatesByStock(allItems);
+
+      badge.textContent = todayItems.length ? `今日 ${todayGroups.length} 檔・${todayItems.length} 筆` : '今日 0 筆';
+      badge.classList.toggle('empty', todayItems.length === 0);
+
+      const syncNote = LAST_SYNC_TIME ? `最後同步：${LAST_SYNC_TIME}｜` : '';
+      sub.textContent = `${todayStr}｜${syncNote}同一檔股票自動歸類成單行，點擊任一檔展開完整法說 Q&A／毛利率／EPS 明細`;
+
+      document.querySelectorAll('#dailyTabs .xref-tab').forEach(btn => {
+        const sc = btn.dataset.scope;
+        if (sc === 'today') btn.textContent = `今日更新 (${todayGroups.length}檔)`;
+        if (sc === 'week') btn.textContent = `近 7 日 (${weekGroups.length}檔)`;
+        if (sc === 'all') btn.textContent = `全部最新 (${allGroups.length}檔)`;
+        if (sc === 'toggle-expand') {
+          btn.textContent = dailyExpandAll ? '收合明細' : '展開明細';
+          btn.classList.toggle('on', dailyExpandAll && currentDailyScope !== 'hide');
+          return;
+        }
+        if (sc === 'hide') btn.textContent = currentDailyScope === 'hide' ? '已收合' : '收合';
+        btn.classList.toggle('on', sc === currentDailyScope);
+      });
+
+      if (currentDailyScope === 'hide') {
+        section.classList.add('collapsed');
+        body.hidden = true;
+        return;
+      }
+
+      section.classList.remove('collapsed');
+      body.hidden = false;
+
+      const groups = currentDailyScope === 'today' ? todayGroups : (currentDailyScope === 'week' ? weekGroups : allGroups);
+
+      if (!groups.length) {
+        const hasOlder = allGroups.length > 0 && currentDailyScope !== 'all';
+        body.innerHTML = `
+          <div class="daily-empty">
+            <span>今日（${esc(todayStr)}）尚無新同步的情報。將 LINE 聊天紀錄 .txt、券商 PDF、Excel、Word 或截圖放入 <code>inbox/</code> 並執行同步，今日更新就會自動顯示在這裡。</span>
+            ${hasOlder ? `<button type="button" class="daily-empty-btn" id="btnShowRecentUpdates">查看最近動態（共 ${allGroups.length} 檔・${allItems.length} 筆）→</button>` : ''}
+          </div>
+        `;
+        const quickBtn = document.getElementById('btnShowRecentUpdates');
+        if (quickBtn) {
+          quickBtn.addEventListener('click', () => {
+            currentDailyScope = 'all';
+            renderDailyUpdates();
+          });
+        }
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="daily-list">
+          ${groups.slice(0, 80).map(g => {
+            const isOpen = dailyExpandAll || dailyOpenCodes.has(g.code);
+            const first = g.items[0];
+            const shortDate = (g.latestDate || '').length >= 10 ? g.latestDate.slice(5) : (g.latestDate || '');
+            const shownSrcs = g.sources.slice(0, 2);
+            const extraSrcCnt = g.sources.length - shownSrcs.length;
+            const topInd = g.inds[0];
+
+            return `
+              <div class="daily-row ${g.topTier}" role="button" tabindex="0" data-daily-code="${esc(g.code)}" aria-expanded="${isOpen}">
+                <span class="daily-row-stock">
+                  <strong>${esc(g.name)}</strong>
+                  <small>${esc(g.code)}</small>
+                  ${g.items.length > 1 ? `<span class="daily-cnt">${g.items.length} 筆</span>` : ''}
+                </span>
+                <span class="daily-row-preview">
+                  ${shortDate ? `<span class="daily-date">${esc(shortDate)}</span>` : ''}
+                  ${shownSrcs.map(s => `<span class="daily-by">${esc(s)}</span>`).join('')}
+                  ${extraSrcCnt > 0 ? `<span class="daily-more-pill">+${extraSrcCnt}</span>` : ''}
+                  <span class="daily-row-title">${esc(first.title || '')}</span>
+                </span>
+                <span class="daily-row-right">
+                  ${topInd ? `<a class="xp daily-row-ind" href="${topInd.k}.html#stock=${encodeURIComponent(g.code)}" onclick="event.stopPropagation()"><i style="background:${topInd.color}"></i>${esc(topInd.l)} ↗</a>` : ''}
+                  <span class="daily-chevron">${isOpen ? '收合 ▴' : '展開 ▾'}</span>
+                </span>
+              </div>
+              <div class="daily-drawer" ${isOpen ? '' : 'hidden'}>
+                ${g.inds.length ? `
+                  <div class="daily-drawer-inds">
+                    <strong>所屬產業頁面：</strong>
+                    ${g.inds.map(x => `<a class="xp" href="${x.k}.html#stock=${encodeURIComponent(g.code)}"><i style="background:${x.color}"></i>${esc(x.l)} <b>${x.p}%</b> ↗</a>`).join('')}
+                  </div>
+                ` : ''}
+                <div class="daily-sublist">
+                  ${g.items.map(u => {
+                    const tCls = u.src === '法說／財報' ? 'tier-official' : (u.src === '券商報告' ? 'tier-broker' : 'tier-rumor');
+                    const sCls = u.sent === '正向' ? 'pos' : (u.sent === '留意風險' ? 'neg' : '');
+                    const dateLabel = (u.synced_date && u.synced_date !== u.date)
+                      ? `${u.date}（${u.synced_date} 同步）`
+                      : (u.date || '');
+                    return `
+                      <div class="daily-subitem ${tCls}">
+                        <div class="daily-submeta">
+                          <span class="daily-date">${esc(dateLabel)}</span>
+                          <span class="daily-src ${tCls}">${esc(u.src || '市場／群組傳聞')}</span>
+                          ${u.by ? `<span class="daily-by">${esc(u.by)}</span>` : ''}
+                          ${u.sent ? `<span class="daily-sent ${sCls}">${esc(u.sent)}</span>` : ''}
+                        </div>
+                        <div class="daily-card-title">${esc(u.title || '')}</div>
+                        <p class="daily-card-body">${formatSummaryHighlight(u.summary || '')}</p>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    document.getElementById('dailyTabs').addEventListener('click', e => {
+      const btn = e.target.closest('.xref-tab');
+      if (!btn) return;
+      const next = btn.dataset.scope;
+      if (next === 'toggle-expand') {
+        if (currentDailyScope === 'hide') currentDailyScope = 'today';
+        dailyExpandAll = !dailyExpandAll;
+        if (!dailyExpandAll) dailyOpenCodes.clear();
+        renderDailyUpdates();
+        return;
+      }
+      currentDailyScope = (currentDailyScope === next && next !== 'hide') ? 'hide' : next;
+      renderDailyUpdates();
+    });
+
+    document.getElementById('dailyBody').addEventListener('click', e => {
+      if (e.target.closest('a')) return;
+      const row = e.target.closest('.daily-row[data-daily-code]');
+      if (!row) return;
+      const code = row.dataset.dailyCode;
+      const drawer = row.nextElementSibling;
+      if (!drawer || !drawer.classList.contains('daily-drawer')) return;
+      const willOpen = drawer.hidden;
+      drawer.hidden = !willOpen;
+      row.setAttribute('aria-expanded', String(willOpen));
+      const chev = row.querySelector('.daily-chevron');
+      if (chev) chev.textContent = willOpen ? '收合 ▴' : '展開 ▾';
+      if (willOpen) dailyOpenCodes.add(code);
+      else dailyOpenCodes.delete(code);
+    });
+
+    document.getElementById('dailyBody').addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const row = e.target.closest('.daily-row[data-daily-code]');
+      if (!row) return;
+      e.preventDefault();
+      row.click();
+    });
+/* TECHMAP_DAILY_GROUPED_JS_END */"""
+
+
+def upgrade_daily_grouped_ui_in_index(idx_path: Path) -> bool:
+    """將 index.html 的「今日更新資訊」升級為「同股歸類＋單欄單行精簡列（點擊展開明細）」，保留所有既有資料與主題。"""
+    if not idx_path.is_file():
+        return False
+    orig = idx_path.read_text(encoding="utf-8")
+    txt = orig
+
+    # 1. 植入或更新單欄單行樣式
+    pat_css = re.compile(r"<!-- TECHMAP_DAILY_GROUPED_CSS_START -->.*?<!-- TECHMAP_DAILY_GROUPED_CSS_END -->", re.DOTALL)
+    if pat_css.search(txt):
+        txt = pat_css.sub(lambda _: DAILY_GROUPED_STYLE_BLOCK, txt, count=1)
+    elif "</head>" in txt:
+        txt = txt.replace("</head>", DAILY_GROUPED_STYLE_BLOCK + "\n</head>", 1)
+
+    # 2. 替換或更新 renderDailyUpdates() 與事件監聽區塊
+    pat_js_marked = re.compile(r"/\* TECHMAP_DAILY_GROUPED_JS_START \*/.*?/\* TECHMAP_DAILY_GROUPED_JS_END \*/", re.DOTALL)
+    if pat_js_marked.search(txt):
+        txt = pat_js_marked.sub(lambda _: DAILY_GROUPED_JS_BLOCK, txt, count=1)
+    else:
+        pat_js_orig = re.compile(
+            r"function renderDailyUpdates\(\)\s*\{.*?document\.getElementById\('dailyTabs'\)\.addEventListener\('click',\s*e\s*=>\s*\{.*?\}\);",
+            re.DOTALL,
+        )
+        if pat_js_orig.search(txt):
+            txt = pat_js_orig.sub(lambda _: DAILY_GROUPED_JS_BLOCK, txt, count=1)
+
+    if txt != orig:
+        idx_path.write_text(txt, encoding="utf-8")
+        return True
+    return False
+
+
 def upgrade_html_template(html_path: Path) -> bool:
     """為產業 HTML 補上最新動態追蹤（updates）與具體來源標籤（u.by）的 CSS 與渲染程式碼（具備冪等性）。"""
     txt = html_path.read_text(encoding="utf-8")
@@ -983,7 +1427,7 @@ def sync_index_html(jsons: dict, watchlist_obj: dict = None) -> int:
     for item in feed:
         item["inds"].sort(key=lambda x: x["p"], reverse=True)
     feed.sort(key=lambda x: (x.get("synced_date") or x.get("date") or "", x.get("date") or "", x.get("code") or ""), reverse=True)
-    feed = feed[:60]
+    feed = feed[:200]
 
     sync_ts = now_tw().strftime("%Y-%m-%d %H:%M")
     payload = {
@@ -996,6 +1440,7 @@ def sync_index_html(jsons: dict, watchlist_obj: dict = None) -> int:
     idx_path = ROOT_DIR / "index.html"
     if idx_path.is_file():
         upgrade_source_badge_in_html(idx_path)
+        upgrade_daily_grouped_ui_in_index(idx_path)
         htxt = idx_path.read_text(encoding="utf-8")
         pat_upd = re.compile(r"(/\*LATEST_UPDATES_START\*/)(.*?)(/\*LATEST_UPDATES_END\*/)", re.DOTALL)
         pat_ts = re.compile(r"(/\*LAST_SYNC_START\*/)(.*?)(/\*LAST_SYNC_END\*/)", re.DOTALL)
@@ -2505,11 +2950,19 @@ def main():
         return
 
     if args.sync_index_only:
+        if args.push:
+            git_pull_latest()
+        upgrade_all_htmls()
         jsons, _, _ = load_roster()
         wl_obj = load_watchlist_json()
         save_watchlist_and_inject_index(wl_obj)
         cnt = sync_index_html(jsons, wl_obj)
-        print(f"已重新彙整首頁今日更新看板（{cnt} 筆動態）與自選股看板（{len(wl_obj.get('companies', []))} 檔）。")
+        print(f"已重新彙整首頁今日更新看板（同股歸類單行版，共 {cnt} 筆動態）與自選股看板（{len(wl_obj.get('companies', []))} 檔）。")
+        if args.push:
+            today_str = now_tw().strftime("%Y-%m-%d")
+            print("\n開始推送新版首頁至 GitHub Pages...")
+            git_push_updates(today_str, max(cnt, 1))
+            print("部署指令完成！約 1～2 分鐘後重新整理網站即可看到同股歸類單行版面。")
         return
 
     if args.apply_theme:
