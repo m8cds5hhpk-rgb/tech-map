@@ -57,7 +57,7 @@ LATEST_UPDATES_JSON = DATA_DIR / "latest_updates.json"
 WATCHLIST_TXT = ROOT_DIR / "my_watchlist.txt"
 WATCHLIST_JSON = DATA_DIR / "watchlist.json"
 INDUSTRIES_META_JSON = DATA_DIR / "industries_meta.json"
-NON_INDUSTRY_JSONS = {"latest_updates.json", "watchlist.json", "industries_meta.json", "ecosystems.json"}
+NON_INDUSTRY_JSONS = {"latest_updates.json", "watchlist.json", "industries_meta.json", "ecosystems.json", "market_calendar.json"}
 RESERVED_IND_KEYS = {"index", "watchlist", "latest_updates", "industries_meta", "data", "inbox", "new", "other"}
 DYNAMIC_IND_COLORS = [
     "#0284c7", "#db2777", "#ea580c", "#16a34a", "#9333ea",
