@@ -988,6 +988,68 @@
 }
 /* === WL_OPTION1_CSS_END === */
 
+  
+/* === ECO_ENTRY_CSS_START === */
+.eco-entry-bar {
+  margin: 14px auto 18px;
+  padding: 15px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--border, var(--line, rgba(148, 163, 184, 0.22)));
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.10), rgba(139, 92, 246, 0.08));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.eco-entry-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.eco-entry-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.eco-entry-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  background: #38bdf8;
+  color: #091018 !important;
+  text-decoration: none;
+}
+.eco-entry-cta:hover { opacity: 0.9; }
+.eco-quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.eco-qpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--surface, var(--card, rgba(23, 29, 39, 0.85)));
+  border: 1px solid var(--border, var(--line, rgba(148, 163, 184, 0.24)));
+  color: var(--text, var(--ink, #e2e8f0));
+  text-decoration: none;
+  transition: 0.14s;
+}
+.eco-qpill:hover { border-color: #38bdf8; color: #38bdf8; }
+/* === ECO_ENTRY_CSS_END === */
+
   </style>
 <!-- TECHMAP_THEME_HEAD_START -->
   <script>
@@ -1614,6 +1676,15 @@
     </section>
 
     <!-- 我的自選股追蹤 -->
+    <!-- ECO_ENTRY_START -->
+<section class="eco-entry-bar" id="ecoEntrySection">
+  <div class="eco-entry-top">
+    <div class="eco-entry-title">🔗 供應鏈 × 集團母子公司關係圖譜 <span style="font-size:12px;font-weight:600;opacity:.75;">（12 大巨頭供應鏈・20 大科技集團・支援個股反查）</span></div>
+    <a class="eco-entry-cta" href="ecosystems.html">進入完整關係圖譜 →</a>
+  </div>
+  <div class="eco-quick-pills"><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=nv">🌐 NVIDIA</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=aws">🌐 AWS</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=meta">🌐 Meta</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=google">🌐 Google</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=msft">🌐 Microsoft</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=stargate">🌐 OpenAI/Stargate</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=apple">🌐 Apple</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=tesla">🌐 Tesla/Optimus</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=spacex">🌐 SpaceX</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=tsmc_alliance">🌐 CoWoS/CPO聯盟</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=foxconn">🏛 鴻海集團</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=tsmc">🏛 台積電體系</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=umc">🏛 聯電集團</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=mtk">🏛 聯發科集團</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=wistron">🏛 緯創集團</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=quanta">🏛 廣達集團</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=qisda_auo">🏛 佳世達友達</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=walsin">🏛 華新華邦電</a></div>
+</section>
+<!-- ECO_ENTRY_END -->
     <section class="wl-section" id="watchlistSection">
       <div class="wl-head">
         <div>
