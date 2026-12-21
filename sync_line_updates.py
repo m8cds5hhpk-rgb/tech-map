@@ -94,7 +94,8 @@ IND_META = {
 TEXT_EXTS = {".txt", ".md", ".csv"}
 PDF_EXTS = {".pdf"}
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
-MEDIA_EXTS = PDF_EXTS | IMAGE_EXTS
+AUDIO_EXTS = {".mp3", ".m4a", ".wav", ".aac", ".ogg", ".flac", ".opus", ".webm", ".amr", ".3gp"}
+MEDIA_EXTS = PDF_EXTS | IMAGE_EXTS | AUDIO_EXTS
 IMAGE_BATCH_SIZE = 6
 IMAGE_BATCH_MAX_BYTES = 12 * 1024 * 1024
 API_PACE_SECONDS = 1.5
@@ -3733,6 +3734,412 @@ def extract_with_gemini(client, model_name: str, roster_text: str, today_str: st
 
 # ================= 合併、去重、寫回與歸檔 =================
 
+
+# === AUDIO_INBOX_SUPPORT_START ===
+AUDIO_INLINE_MAX_BYTES = 15 * 1024 * 1024  # 超過 15MB 自動改用 Gemini Files API
+
+AUDIO_MIME_MAP = {
+    ".mp3": "audio/mpeg",
+    ".m4a": "audio/mp4",
+    ".wav": "audio/wav",
+    ".aac": "audio/aac",
+    ".ogg": "audio/ogg",
+    ".opus": "audio/ogg",
+    ".flac": "audio/flac",
+    ".webm": "audio/webm",
+    ".amr": "audio/amr",
+    ".3gp": "audio/3gpp",
+}
+
+AUDIO_SYSTEM_INSTRUCTION = (
+    "你是專業台股產業與法說會研究分析師，負責聆聽投資語音檔（法說會錄音、研討會、LINE 語音或券商電話會議）"
+    "並精準整理結構化情報。\n\n"
+    "【嚴格防錯與防幻覺規則】\n"
+    "1. 全面使用「繁體中文」，絕對不可出現簡體字。\n"
+    "2. 嚴格校對台股簡稱與專業術語：請優先對照提供的「現有 tech-map 個股清單」與「音檔檔名線索」，"
+    "避免同音異字誤判（例如世芯/視訊、奇鋐/氣紅、川湖/穿褲、上詮/上全、台燿/台耀、智邦/治邦）；"
+    "常用術語包含 CoWoS、SoIC、CPO、HVDC、BBU、CCL、ABF、ASIC、GB200/GB300、Rubin、EPS、YoY、QoQ、毛利率、營益率。\n"
+    "3. 聽不清楚絕不瞎猜：凡遇到雜訊、口音重、斷訊或講者含糊帶過，導致「數字（營收/毛利率/EPS/產能/目標價）」、"
+    "「公司名稱」或「客戶名稱」無法 100% 確認時：\n"
+    "   - 絕對禁止憑空補齊或猜測數字！\n"
+    "   - 必須在文中直接標註 `[待確認／模糊 @ mm:ss]`（填入實際時間點）。\n"
+    "   - 必須把該片段完整填入 `unclear_segments` 陣列。\n"
+    "   - 若該則更新包含模糊數字或關鍵資訊不確定，必須將 `has_unclear_numbers` 設為 true，或將 `confidence` 設為「低」。\n"
+    "4. 只有清晰可驗證的實質基本面情報（法說展望、財報數據、產能擴充、訂單與客戶認證、重要 Q&A），"
+    "才將 `confidence` 設為「高」或「中」且 `has_unclear_numbers` 設為 false。\n"
+    "5. `transcript_summary` 請按時間順序整理附時間戳（如 `[03:15]`）的重點紀要與 Q&A，方便使用者日後回查。\n"
+    "6. 必須輸出嚴格合法的單一 JSON 物件，完全符合指定 schema。"
+)
+
+AUDIO_RESPONSE_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "audio_title": {"type": "STRING", "description": "一句話概括此音檔主題（例如：5403 中菲 Q3 法說會錄音）"},
+        "transcript_summary": {"type": "STRING", "description": "附時間戳（如 [02:10]）的繁體中文重點摘要與核心 Q&A，模糊處標註 [待確認／模糊 @ mm:ss]"},
+        "unclear_segments": {
+            "type": "ARRAY",
+            "description": "音檔中聽不清楚、雜訊大或數字模糊的片段清單（若全程清晰則回傳空陣列）",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "timestamp": {"type": "STRING", "description": "時間點，格式 mm:ss"},
+                    "topic": {"type": "STRING", "description": "該段正在討論的公司或主題"},
+                    "heard_text": {"type": "STRING", "description": "疑似聽到的原話（不確定處以 [...] 標記）"},
+                    "reason": {"type": "STRING", "description": "不確定原因（例如：背景雜音、數字含糊、同音公司名難辨）"},
+                },
+                "required": ["timestamp", "topic", "heard_text", "reason"],
+            },
+        },
+        "updates": {
+            "type": "ARRAY",
+            "description": "從音檔擷取之具備實質基本面價值的個股動態",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "code": {"type": "STRING", "description": "4~6 碼台股代號"},
+                    "name": {"type": "STRING", "description": "台股官方簡稱"},
+                    "date": {"type": "STRING", "description": "事件或法說日期 YYYY-MM-DD（未提及則填今日日期）"},
+                    "source_tier": {"type": "STRING", "description": "法說／財報、券商報告、產業訪查、媒體新聞、市場／群組傳聞"},
+                    "source_name": {"type": "STRING", "description": "來源名稱（如：法說會錄音、券商電話會議、LINE語音）"},
+                    "sentiment": {"type": "STRING", "description": "正向、中性、負向"},
+                    "title": {"type": "STRING", "description": "18~35字精準標題"},
+                    "summary": {"type": "STRING", "description": "60~180字完整摘要，涵蓋具體數據與展望；模糊處標註 [待確認／模糊 @ mm:ss]"},
+                    "confidence": {"type": "STRING", "description": "辨識信心度：高、中、低（若數字或標的聽不清楚請填低）"},
+                    "has_unclear_numbers": {"type": "BOOLEAN", "description": "此則更新的關鍵數字（營收/毛利/EPS/目標價）或標的是否有聽不清楚處"},
+                    "timestamps": {"type": "STRING", "description": "對應音檔時間點（如 04:20, 18:15）"},
+                },
+                "required": ["code", "name", "date", "source_tier", "sentiment", "title", "summary", "confidence", "has_unclear_numbers"],
+            },
+        },
+        "candidates": {
+            "type": "ARRAY",
+            "description": "清單外但音檔深度討論的高價值個股",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "code": {"type": "STRING"},
+                    "name": {"type": "STRING"},
+                    "suggested_industry": {"type": "STRING"},
+                    "new_industry_key": {"type": "STRING"},
+                    "new_industry_label": {"type": "STRING"},
+                    "date": {"type": "STRING"},
+                    "source_tier": {"type": "STRING"},
+                    "source_name": {"type": "STRING"},
+                    "sentiment": {"type": "STRING"},
+                    "title": {"type": "STRING"},
+                    "summary": {"type": "STRING"},
+                    "reason": {"type": "STRING"},
+                    "confidence": {"type": "STRING", "description": "高、中、低"},
+                },
+                "required": ["code", "name", "suggested_industry", "title", "summary", "confidence"],
+            },
+        },
+    },
+    "required": ["audio_title", "transcript_summary", "unclear_segments", "updates", "candidates"],
+}
+
+
+def _guess_audio_mime(audio_path: Path) -> str:
+    ext = audio_path.suffix.lower()
+    if ext in AUDIO_MIME_MAP:
+        return AUDIO_MIME_MAP[ext]
+    mime, _ = mimetypes.guess_type(str(audio_path))
+    return mime or "audio/mpeg"
+
+
+def _upload_audio_for_gemini(client, audio_path: Path, mime: str):
+    # 大於 15MB 音檔改走 Gemini Files API 上傳並輪詢至 ACTIVE
+    size_mb = audio_path.stat().st_size / (1024 * 1024)
+    print(f"    [Files API] 音檔 {audio_path.name}（{size_mb:.1f} MB > 15 MB），上傳至 Gemini 雲端暫存解析...")
+    try:
+        uploaded = client.files.upload(file=str(audio_path), config={"mime_type": mime})
+    except TypeError:
+        uploaded = client.files.upload(file=str(audio_path))
+
+    for _ in range(30):
+        state = str(getattr(uploaded, "state", "") or "")
+        if "PROCESSING" not in state.upper():
+            break
+        time.sleep(2)
+        try:
+            uploaded = client.files.get(name=uploaded.name)
+        except Exception:
+            break
+    if "FAILED" in str(getattr(uploaded, "state", "") or "").upper():
+        raise RuntimeError(f"Gemini Files API 處理音檔失敗：{audio_path.name}")
+    return uploaded
+
+
+def _save_audio_transcript_and_review(
+    audio_path: Path,
+    today_str: str,
+    audio_title: str,
+    transcript_summary: str,
+    accepted_updates: list,
+    held_updates: list,
+    unclear_segments: list,
+    dry_run: bool = False,
+):
+    # 留存逐字稿重點備查檔於 inbox_done/YYYY-MM-DD/，並把模糊／低信心項目寫入 audio_review.md
+    if dry_run:
+        return None, None
+
+    done_base = globals().get("INBOX_DONE_DIR") or (ROOT_DIR / "inbox_done")
+    done_dir = Path(done_base) / today_str
+    done_dir.mkdir(parents=True, exist_ok=True)
+    ts_path = done_dir / f"{audio_path.stem}_transcript.md"
+
+    lines = [
+        f"# 音檔重點紀要：{audio_title or audio_path.name}",
+        "",
+        f"- **原始檔名**：`{audio_path.name}`",
+        f"- **同步時間**：{now_tw().strftime('%Y-%m-%d %H:%M')}",
+        f"- **自動入庫更新**：{len(accepted_updates)} 筆｜**攔截待複核**：{len(held_updates)} 筆｜**模糊片段標記**：{len(unclear_segments)} 處",
+        "",
+        "## 時間軸重點摘要與 Q&A",
+        "",
+        (transcript_summary or "（無摘要內容）").strip(),
+        "",
+    ]
+
+    if accepted_updates:
+        lines.append("## 已自動入庫之高信心更新")
+        lines.append("")
+        for u in accepted_updates:
+            ts_tag = f"（@{u.get('timestamps')}）" if u.get("timestamps") else ""
+            lines.append(f"- **{u.get('code')} {u.get('name')}** [{u.get('date')}] {u.get('title')}{ts_tag}")
+            lines.append(f"  - {u.get('summary')}")
+        lines.append("")
+
+    if held_updates:
+        lines.append("## ⚠ 已攔截待人工複核（未自動寫入網站，避免模糊數字污染）")
+        lines.append("")
+        for u in held_updates:
+            ts_tag = f"@{u.get('timestamps')}" if u.get("timestamps") else "未標時間"
+            lines.append(
+                f"- **{u.get('code')} {u.get('name')}**（信心：{u.get('confidence')}｜含模糊數字：{u.get('has_unclear_numbers')}｜{ts_tag}）"
+            )
+            lines.append(f"  - 標題：{u.get('title')}")
+            lines.append(f"  - 內容：{u.get('summary')}")
+        lines.append("")
+
+    if unclear_segments:
+        lines.append("## 🎧 聽不清楚片段時間軸清單（拉進度條回聽對照）")
+        lines.append("")
+        for seg in unclear_segments:
+            lines.append(f"- **`@{seg.get('timestamp', '??:??')}`**｜主題：{seg.get('topic', '')}")
+            lines.append(f"  - 疑似原話：{seg.get('heard_text', '')}")
+            lines.append(f"  - 卡關原因：{seg.get('reason', '')}")
+        lines.append("")
+
+    ts_path.write_text("\n".join(lines), encoding="utf-8")
+
+    review_path = None
+    if held_updates or unclear_segments:
+        review_path = ROOT_DIR / "audio_review.md"
+        header = ""
+        if not review_path.is_file():
+            header = (
+                "# 音檔模糊片段與低信心情報待複核清單\n\n"
+                "> 系統遇到雜訊、模糊數字或低信心辨識時，會自動攔截不直接寫入正式資料庫，方便你拉進度條核對。\n\n"
+            )
+        block = [
+            f"## [{today_str}] `{audio_path.name}` — {audio_title or '音檔紀錄'}",
+            f"- 完整重點備查檔：`inbox_done/{today_str}/{ts_path.name}`",
+            "",
+        ]
+        if held_updates:
+            block.append("### 攔截未入庫之個股更新")
+            for u in held_updates:
+                ts_tag = f"@{u.get('timestamps')}" if u.get("timestamps") else "未標時間"
+                block.append(
+                    f"- [ ] **{u.get('code')} {u.get('name')}**（{ts_tag}｜信心：{u.get('confidence')}）：{u.get('title')}"
+                )
+                block.append(f"  - {u.get('summary')}")
+            block.append("")
+        if unclear_segments:
+            block.append("### 聽不清楚片段（對照時間點）")
+            for seg in unclear_segments:
+                block.append(
+                    f"- [ ] **`@{seg.get('timestamp', '??:??')}`** {seg.get('topic', '')} — 疑似：「{seg.get('heard_text', '')}」（原因：{seg.get('reason', '')}）"
+                )
+            block.append("")
+        block.append("---\n")
+        with review_path.open("a", encoding="utf-8") as fh:
+            if header:
+                fh.write(header)
+            fh.write("\n".join(block))
+
+    return ts_path, review_path
+
+
+def extract_audio_with_gemini(
+    client,
+    model_name: str,
+    roster_text: str,
+    today_str: str,
+    audio_path: Path,
+    industries_guide: str = "",
+    dry_run: bool = False,
+) -> dict:
+    # 解析 inbox/ 內的音檔：自動處理大小檔分流、時間軸摘要、模糊標註與低信心分流
+    from google.genai import types
+
+    mime = _guess_audio_mime(audio_path)
+    file_size = audio_path.stat().st_size
+    uploaded_handle = None
+
+    ind_section = (
+        f"=== 現有產業分類清單（若候選股不屬於以下任一分類，suggested_industry 請填 NEW）===\n{industries_guide}\n\n"
+        if industries_guide else ""
+    )
+    prompt_text = (
+        f"今日日期：{today_str}\n"
+        f"音檔名稱線索：{audio_path.name}（若檔名含公司代號或簡稱，請優先作為標的校對依據）\n\n"
+        f"{ind_section}"
+        f"=== 現有 tech-map 個股清單（代號 名稱 [產業]，請用來修正語音同音異字）===\n{roster_text}\n\n"
+        "=== 任務 ===\n"
+        "請仔細聆聽附檔音訊，產出時間軸重點摘要，並抽取具備實質基本面／法說／產能／訂單價值的個股更新與候選股。"
+        "若遇到任何聽不清楚的數字、公司名或客戶名，絕對不可猜測，必須標註 [待確認／模糊 @ mm:ss] 並填入 unclear_segments。"
+    )
+
+    try:
+        if file_size > AUDIO_INLINE_MAX_BYTES:
+            uploaded_handle = _upload_audio_for_gemini(client, audio_path, mime)
+            contents = [prompt_text, uploaded_handle]
+        else:
+            contents = [
+                prompt_text,
+                types.Part.from_bytes(data=audio_path.read_bytes(), mime_type=mime),
+            ]
+
+        config = types.GenerateContentConfig(
+            system_instruction=AUDIO_SYSTEM_INSTRUCTION,
+            temperature=0.1,
+            response_mime_type="application/json",
+            response_schema=AUDIO_RESPONSE_SCHEMA,
+        )
+
+        global _STICKY_MODEL
+        fallback_model = os.environ.get("GEMINI_FALLBACK_MODEL", "").strip()
+        base_models = [model_name]
+        for fb in (fallback_model, "gemini-4-hydrogen", "gemini-3.5-flash-lite"):
+            if fb and fb not in base_models:
+                base_models.append(fb)
+        if _STICKY_MODEL and _STICKY_MODEL in base_models:
+            candidate_models = [_STICKY_MODEL] + [m for m in base_models if m != _STICKY_MODEL]
+        else:
+            candidate_models = base_models
+
+        last_err = None
+        cooldown_sec = int(os.environ.get("GEMINI_RPM_COOLDOWN", "35"))
+        parsed = None
+
+        for round_idx in range(2):
+            saw_transient = False
+            for m_idx, cur_model in enumerate(candidate_models):
+                retry_waits = [3, 6, 0] if (round_idx == 0 and m_idx == 0) else [4, 0]
+                for attempt, wait_sec in enumerate(retry_waits, 1):
+                    try:
+                        resp = client.models.generate_content(
+                            model=cur_model,
+                            contents=contents,
+                            config=config,
+                        )
+                        raw_json = (resp.text or "").strip()
+                        if raw_json.startswith("```"):
+                            raw_json = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_json, flags=re.S)
+                        parsed = json.loads(raw_json)
+                        if cur_model != candidate_models[0]:
+                            _STICKY_MODEL = cur_model
+                            print(f"    [鎖定順暢模型] 後續段落將優先使用 {cur_model} 以加速執行")
+                        break
+                    except Exception as e:
+                        last_err = e
+                        err_s = str(e).lower()
+                        if "404" in err_s or "not_found" in err_s:
+                            print(f"    [切換備援] 模型 {cur_model} 不可用（404），改試下一個模型...")
+                            break
+                        if "429" in err_s or "resource_exhausted" in err_s:
+                            saw_transient = True
+                            print(f"    [切換備援] 模型 {cur_model} 觸及頻率或額度限制（429），改試下一個模型...")
+                            break
+                        saw_transient = True
+                        if wait_sec > 0:
+                            print(f"    [重試 {attempt}/{len(retry_waits)}] 模型 {cur_model} 暫時壅塞（503/連線異常），{wait_sec} 秒後重試...")
+                            time.sleep(wait_sec)
+                if parsed is not None:
+                    break
+            if parsed is not None:
+                break
+            if round_idx == 0 and saw_transient and cooldown_sec > 0:
+                print(f"    [頻率冷卻] 所有可用模型暫時限流或滿載，等待 {cooldown_sec} 秒後再試一次...")
+                time.sleep(cooldown_sec)
+            else:
+                break
+
+        if parsed is None:
+            raise RuntimeError(f"Gemini API 解析音檔連續失敗：{last_err}")
+
+        accepted_updates = []
+        held_updates = []
+        for u in parsed.get("updates", []):
+            conf = str(u.get("confidence", "中")).strip()
+            has_unclear = bool(u.get("has_unclear_numbers", False))
+            txt_blob = f"{u.get('title', '')} {u.get('summary', '')}"
+            if conf == "低" or has_unclear or "待確認／模糊" in txt_blob or "聽不清楚" in txt_blob:
+                held_updates.append(u)
+            else:
+                u_clean = dict(u)
+                if not u_clean.get("source_name"):
+                    u_clean["source_name"] = f"音檔：{audio_path.stem[:14]}"
+                accepted_updates.append(u_clean)
+
+        accepted_candidates = []
+        for c in parsed.get("candidates", []):
+            if str(c.get("confidence", "中")).strip() != "低":
+                accepted_candidates.append(c)
+
+        unclear_segments = parsed.get("unclear_segments", [])
+        audio_title = str(parsed.get("audio_title", "")).strip()
+        transcript_summary = str(parsed.get("transcript_summary", "")).strip()
+
+        ts_path, review_path = _save_audio_transcript_and_review(
+            audio_path=audio_path,
+            today_str=today_str,
+            audio_title=audio_title,
+            transcript_summary=transcript_summary,
+            accepted_updates=accepted_updates,
+            held_updates=held_updates,
+            unclear_segments=unclear_segments,
+            dry_run=dry_run,
+        )
+
+        print(
+            f"  [音檔解析完成] 主題：{audio_title or audio_path.name}｜"
+            f"清晰入庫 {len(accepted_updates)} 筆、候選 {len(accepted_candidates)} 檔｜"
+            f"攔截模糊 {len(held_updates)} 筆、標記雜訊段 {len(unclear_segments)} 處"
+        )
+        if ts_path:
+            print(f"  [逐字重點備查] 已存檔：{ts_path}")
+        if review_path:
+            print(f"  [⚠ 待人工複核] 含模糊片段已寫入：{review_path}（可直接依 @mm:ss 回聽確認）")
+
+        return {
+            "updates": accepted_updates,
+            "candidates": accepted_candidates,
+            "held_updates": held_updates,
+            "unclear_segments": unclear_segments,
+        }
+    finally:
+        if uploaded_handle is not None:
+            try:
+                client.files.delete(name=uploaded_handle.name)
+                print(f"    [Files API] 已自動清理雲端暫存音檔：{uploaded_handle.name}")
+            except Exception:
+                pass
+# === AUDIO_INBOX_SUPPORT_END ===
+
 def normalize_date(d: str, fallback: str) -> str:
     m = re.search(r"(20\d{2})[/\-.](\d{1,2})[/\-.](\d{1,2})", str(d or ""))
     if m:
@@ -4791,8 +5198,8 @@ def main():
             if args.push:
                 git_push_updates(today_str, len(unmatched_wl))
             return
-        print("inbox/ 資料夾目前沒有待處理檔案（支援 .txt / .md / .csv / .xlsx / .docx / .pptx / .pdf / .png / .jpg / .webp）。")
-        print(f"請將 LINE 聊天紀錄、券商 PDF、Excel、Word 或截圖放進：{INBOX_DIR}")
+        print("inbox/ 資料夾目前沒有待處理檔案（支援 .txt / .md / .csv / .xlsx / .docx / .pptx / .pdf / .mp3 / .m4a / .wav / .png / .jpg / .webp）。")
+        print(f"請將 LINE 聊天紀錄、券商 PDF、法說錄音檔、Excel、Word 或截圖放進：{INBOX_DIR}")
         return
 
     client = _make_gemini_client()
@@ -4817,7 +5224,9 @@ def main():
             return (1, p.name)
         if e in PDF_EXTS:
             return (2, p.name)
-        return (3, p.name)
+        if e in AUDIO_EXTS:
+            return (3, p.name)
+        return (4, p.name)
 
     inbox_files = sorted(inbox_files, key=_file_priority)
     non_image_files = [f for f in inbox_files if f.suffix.lower() not in IMAGE_EXTS]
@@ -4827,7 +5236,7 @@ def main():
 
     if image_files:
         print(
-            f"處理順序：優先解析 {len(non_image_files)} 份文字／Office／PDF，再將 {len(image_files)} 張圖片合併為 {len(image_batches)} 批（每批最多 {img_batch_size} 張）分析"
+            f"處理順序：優先解析 {len(non_image_files)} 份文字／Office／PDF／音檔，再將 {len(image_files)} 張圖片合併為 {len(image_batches)} 批（每批最多 {img_batch_size} 張）分析"
         )
 
     all_updates = []
@@ -4895,6 +5304,15 @@ def main():
                     print(f"  [第 {idx}/{len(chunks)} 段] 抽取出 {len(res['updates'])} 筆動態、{len(res['candidates'])} 檔候選股")
                     all_updates.extend(res["updates"])
                     all_candidates.extend(res["candidates"])
+                processed_files.append(f)
+            elif ext in AUDIO_EXTS:
+                _pace_api()
+                res = extract_audio_with_gemini(
+                    client, model_name, roster_text, today_str,
+                    audio_path=f, industries_guide=industries_guide, dry_run=args.dry_run,
+                )
+                all_updates.extend(res["updates"])
+                all_candidates.extend(res["candidates"])
                 processed_files.append(f)
             else:
                 _pace_api()
