@@ -4071,24 +4071,7 @@ def auto_enlist_candidates(candidates: list, jsons: dict, code_to_info: dict, na
         code_to_info[code] = {"name": card["n"], "industries": [target_ind]}
         name_to_code[card["n"]] = code
 
-        # 同步自動加入「我的自選股追蹤」
-        wl_card = dict(card)
-        wl_card["theme"] = target_meta["l"]
-        wl_card["xref"] = [{"k": target_ind, "l": target_meta["l"], "color": target_meta["color"], "p": card.get("p", 0)}]
-        wl_card["updates"] = list(stock_updates)
-        wl_card["source"] = "ai_researched"
-        if code not in wl_existing_codes:
-            wl_obj.setdefault("companies", []).append(wl_card)
-            wl_existing_codes.add(code)
-        else:
-            for idx_w, cp in enumerate(wl_obj.get("companies", [])):
-                if str(cp.get("c", "")).strip() == code:
-                    wl_obj["companies"][idx_w] = wl_card
-                    break
-        if code not in wl_codes:
-            wl_codes.append(code)
-        wl_name_map[code] = card["n"]
-        touched_inds.add("watchlist")
+        # 已停用自動加入自選股（自選追蹤僅保留手動輸入）
 
         for u in stock_updates:
             enlisted_updates_log.append({
@@ -4106,11 +4089,8 @@ def auto_enlist_candidates(candidates: list, jsons: dict, code_to_info: dict, na
             "updates_count": len(stock_updates),
         })
         enlisted_count += 1
-        print(f"    ✓ 完成收編：{code} {card['n']} → 已寫入【{target_meta['l']}】＋【我的自選股】＋【首頁今日更新（{len(stock_updates)} 筆）】")
+        print(f"    ✓ 完成收編：{code} {card['n']} → 已寫入【{target_meta['l']}】＋【首頁今日更新（{len(stock_updates)} 筆）】")
 
-    if enlisted_stocks_log:
-        save_watchlist_txt(wl_codes, wl_name_map)
-        save_watchlist_and_inject_index(wl_obj)
 
     return touched_inds, enlisted_updates_log, enlisted_stocks_log, leftover_candidates
 
