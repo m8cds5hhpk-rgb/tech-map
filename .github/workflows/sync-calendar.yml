@@ -1,0 +1,50 @@
+﻿name: 每日自動同步官方財經行事曆
+
+on:
+  schedule:
+    # 每天台灣時間早上 08:30 自動執行（UTC 00:30）
+    - cron: "30 0 * * *"
+  workflow_dispatch: # 允許在 GitHub 網頁點按鈕手動立即執行
+
+permissions:
+  contents: write
+
+jobs:
+  sync-calendar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 下載專案程式碼
+        uses: actions/checkout@v4
+
+      - name: 設定 Python 環境
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安裝 Gemini SDK
+        run: pip install --quiet google-genai
+
+      - name: 抓取並更新 BLS 官方行事曆（.ics）
+        run: |
+          if [ -f "scripts/sync_calendar.py" ]; then
+            python scripts/sync_calendar.py
+          else
+            echo "未找到 scripts/sync_calendar.py，略過 BLS .ics 同步。"
+          fi
+
+      - name: 搜尋新聞與官方公告檢查改期差異（寫入 calendar_diff.md）
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/check_calendar_news.py
+
+      - name: 有變動才自動推送回 main
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/market_calendar.json index.html calendar_diff.md 2>/dev/null || true
+            git commit -m "chore: auto-sync calendar and news diff check"
+            git push
+          else
+            echo "行事曆與新聞檢查皆無變動，略過推送。"
+          fi
