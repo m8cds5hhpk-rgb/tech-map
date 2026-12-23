@@ -1849,6 +1849,26 @@
   .xref-tab, .chip, .eco-qpill { flex: 0 0 auto; }
 }
 </style>
+
+<style id="techmap-color-tune-20261223">
+/* 2026-12-23 配色微調：降低飽和藍/橘、拉開層次、三主題一致 */
+:root{--bg-body:#f5f6f7;--bg-surface:#ffffff;--bg-elevated:#ffffff;--bg-subtle:#eceff2;--ink-1:#171b21;--ink-2:#475260;--ink-3:#5d6d80;--line:rgba(23,27,33,.09);--line-strong:rgba(23,27,33,.18);--topbar-bg:rgba(245,246,247,.88);--accent:#2f7fa8;--accent-soft:rgba(47,127,168,.12)}
+html[data-theme="dark"]{--bg-body:#101418;--bg-surface:#171c22;--bg-elevated:#1f262f;--bg-subtle:#28313c;--ink-1:#e8edf3;--ink-2:#aeb9c6;--ink-3:#8d99a9;--line:rgba(232,237,243,.09);--line-strong:rgba(232,237,243,.18);--topbar-bg:rgba(16,20,24,.88);--accent:#5eb1d6;--accent-soft:rgba(94,177,214,.16)}
+html[data-theme="warm"]{--bg-body:#e7e1d4;--bg-surface:#f1ebdf;--bg-elevated:#f8f3e8;--bg-subtle:#dbd2bf;--ink-1:#24231f;--ink-2:#514e45;--ink-3:#665f52;--line:rgba(36,35,31,.11);--line-strong:rgba(36,35,31,.22);--topbar-bg:rgba(231,225,212,.9);--accent:#2f728f;--accent-soft:rgba(47,114,143,.13)}
+.brand-dot{background:#c65a2e;box-shadow:0 0 0 4px rgba(198,90,46,.13)}
+.eyebrow{color:#b44f24;background:rgba(198,90,46,.1)}
+html[data-theme="dark"] .eyebrow{color:#e79a6b;background:rgba(231,154,107,.13)}
+html[data-theme="dark"] .brand-dot{box-shadow:0 0 0 4px rgba(231,154,107,.16)}
+.ind-card::before{background:color-mix(in srgb,var(--card-accent) 72%,#7c8794)}
+html[data-theme="dark"] .ind-card::before{background:color-mix(in srgb,var(--card-accent,#5eb1d6) 58%,#c7d2de)}
+.open-btn{background:color-mix(in srgb,var(--card-accent) 76%,#2e3a46)}
+html[data-theme="dark"] .open-btn{background:color-mix(in srgb,var(--card-accent,#5eb1d6) 62%,#22303d);color:#f2f6fa}
+.ind-badge{color:color-mix(in srgb,var(--card-accent) 72%,var(--ink-1));background:color-mix(in srgb,var(--card-accent) 11%,transparent)}
+html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5eb1d6) 55%,#ffffff);background:color-mix(in srgb,var(--card-accent,#5eb1d6) 16%,transparent)}
+.chip:hover{border-color:color-mix(in srgb,var(--card-accent) 65%,#7c8794);background:color-mix(in srgb,var(--card-accent) 7%,var(--bg-surface))}
+.viewport-card{background:radial-gradient(circle at 50% 40%,#1c242e 0%,#12181f 62%,#0c1015 100%);border-color:rgba(255,255,255,.09)}
+::selection{background:rgba(94,177,214,.32)}
+</style>
 </head>
 <body>
   <header class="topbar">
