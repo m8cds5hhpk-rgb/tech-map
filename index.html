@@ -1670,7 +1670,6 @@
       width: 100%;
       border: 0;
       border-bottom: 1px solid var(--line);
-      border-left: 4px solid #94a3b8;
       background: var(--bg-surface);
       padding: 11px 16px;
       display: flex;
@@ -1686,9 +1685,6 @@
     .daily-row:last-child { border-bottom: 0; }
     .daily-row:hover { background: var(--bg-body); }
     html[data-theme="dark"] .daily-row:hover { background: var(--bg-elevated); }
-    .daily-row.tier-official { border-left-color: #0d9488; }
-    .daily-row.tier-broker { border-left-color: #2563eb; }
-    .daily-row.tier-rumor { border-left-color: #d97706; }
 
     .daily-row-stock {
       flex-shrink: 0;
@@ -1783,16 +1779,12 @@
     .daily-subitem {
       background: var(--bg-surface);
       border: 1px solid var(--line);
-      border-left: 3px solid #94a3b8;
       border-radius: 12px;
       padding: 11px 14px;
       display: flex;
       flex-direction: column;
       gap: 5px;
     }
-    .daily-subitem.tier-official { border-left-color: #0d9488; }
-    .daily-subitem.tier-broker { border-left-color: #2563eb; }
-    .daily-subitem.tier-rumor { border-left-color: #d97706; }
     .daily-submeta {
       display: flex;
       flex-wrap: wrap;
@@ -2451,7 +2443,7 @@
                   <span class="daily-row-title">${esc(first.title || '')}</span>
                 </span>
                 <span class="daily-row-right">
-                  ${topInd ? `<a class="xp daily-row-ind" href="${topInd.k}.html#stock=${encodeURIComponent(g.code)}" onclick="event.stopPropagation()"><i style="background:${topInd.color}"></i>${esc(topInd.l)} ↗</a>` : ''}
+                  ${topInd ? `<a class="xp daily-row-ind" href="${topInd.k}.html#stock=${encodeURIComponent(g.code)}" onclick="event.stopPropagation()">${esc(topInd.l)} ↗</a>` : ''}
                   <span class="daily-chevron">${isOpen ? '收合 ▴' : '展開 ▾'}</span>
                 </span>
               </div>
@@ -2459,7 +2451,7 @@
                 ${g.inds.length ? `
                   <div class="daily-drawer-inds">
                     <strong>所屬產業頁面：</strong>
-                    ${g.inds.map(x => `<a class="xp" href="${x.k}.html#stock=${encodeURIComponent(g.code)}"><i style="background:${x.color}"></i>${esc(x.l)} <b>${x.p}%</b> ↗</a>`).join('')}
+                    ${g.inds.map(x => `<a class="xp" href="${x.k}.html#stock=${encodeURIComponent(g.code)}">${esc(x.l)} <b>${x.p}%</b> ↗</a>`).join('')}
                   </div>
                 ` : ''}
                 <div class="daily-sublist">
