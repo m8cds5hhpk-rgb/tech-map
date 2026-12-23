@@ -3133,19 +3133,13 @@
       const matrix = buildStockMatrix();
       const hits = matrix.filter(st =>
         st.c.toLowerCase().includes(q) ||
-        st.n.toLowerCase().includes(q) ||
-        st.inds.some(x => x.d.toLowerCase().includes(q) || x.cu.toLowerCase().includes(q) || x.l.toLowerCase().includes(q))
+        st.n.toLowerCase().includes(q)
       ).sort((a, b) => b.inds.length - a.inds.length || b.inds[0].p - a.inds[0].p);
 
       const hitIndKeys = new Set();
       hits.forEach(h => h.inds.forEach(x => hitIndKeys.add(x.k)));
 
-      const matchedInds = INDUSTRIES.filter(ind =>
-        ind.label.toLowerCase().includes(q) ||
-        ind.title.toLowerCase().includes(q) ||
-        ind.desc.toLowerCase().includes(q) ||
-        hitIndKeys.has(ind.key)
-      );
+      const matchedInds = INDUSTRIES.filter(ind => hitIndKeys.has(ind.key));
       renderCards(matchedInds.length ? matchedInds : INDUSTRIES);
 
       box.hidden = false;
