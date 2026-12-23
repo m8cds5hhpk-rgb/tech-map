@@ -2076,18 +2076,31 @@ body[data-ind="bio"] .explode-box input[type="range"] { accent-color: #34d399; }
           child.castShadow = true;
           child.receiveShadow = true;
           if (child.material && !child.userData.clonedMat) {
-            child.material = child.material.clone();
+            // material may be an array (multi-material mesh, e.g. wafer disk) or undefined
+            if (Array.isArray(child.material)) {
+              child.material = child.material.map(m => (m && typeof m.clone === 'function') ? m.clone() : m);
+            } else if (typeof child.material.clone === 'function') {
+              child.material = child.material.clone();
+            }
             child.userData.clonedMat = true;
           }
           if (child.material) {
-            if (child.material.color && !child.userData.origColor) {
-              child.material.color = child.material.color.clone();
-              child.userData.origColor = child.material.color.clone();
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            child.userData.origMats = mats.map(m => m ? {
+              color: (m.color && typeof m.color.clone === 'function') ? m.color.clone() : null,
+              opacity: m.opacity !== undefined ? m.opacity : 1,
+              transparent: Boolean(m.transparent),
+              emissive: (m.emissive && typeof m.emissive.clone === 'function') ? m.emissive.clone() : null,
+              emissiveIntensity: m.emissiveIntensity || 0
+            } : null);
+            const first = child.userData.origMats.find(Boolean);
+            if (first) {
+              child.userData.origColor = first.color;
+              child.userData.origOpacity = first.opacity;
+              child.userData.origTransparent = first.transparent;
+              child.userData.origEmissive = first.emissive;
+              child.userData.origEmissiveIntensity = first.emissiveIntensity;
             }
-            child.userData.origOpacity = child.material.opacity !== undefined ? child.material.opacity : 1;
-            child.userData.origTransparent = Boolean(child.material.transparent);
-            child.userData.origEmissive = child.material.emissive ? child.material.emissive.clone() : null;
-            child.userData.origEmissiveIntensity = child.material.emissiveIntensity || 0;
           }
         }
       });
@@ -2372,37 +2385,42 @@ body[data-ind="bio"] .explode-box input[type="range"] { accent-color: #34d399; }
         }
 
         obj.traverse(m => {
-          if (m.isMesh && m.material && m.userData.origColor) {
-            if (isAll) {
-              m.material.color.copy(m.userData.origColor);
-              m.material.opacity = m.userData.origOpacity;
-              m.material.transparent = m.userData.origTransparent;
-              m.material.depthWrite = true;
-              if (m.material.emissive && m.userData.origEmissive) {
-                m.material.emissive.copy(m.userData.origEmissive);
-                m.material.emissiveIntensity = m.userData.origEmissiveIntensity;
+          if (m.isMesh && m.material && m.userData.origMats) {
+            const mats = Array.isArray(m.material) ? m.material : [m.material];
+            mats.forEach((mat, mi) => {
+              const orig = m.userData.origMats[mi];
+              if (!mat || !orig || !orig.color || !mat.color) return;
+              if (isAll) {
+              mat.color.copy(orig.color);
+              mat.opacity = orig.opacity;
+              mat.transparent = orig.transparent;
+              mat.depthWrite = true;
+              if (mat.emissive && orig.emissive) {
+                mat.emissive.copy(orig.emissive);
+                mat.emissiveIntensity = orig.emissiveIntensity;
               }
             } else if (isSelected) {
               // 深色暗房下選中部位：100% 實體不透明＋高亮度金屬提亮＋鮮明主題色自發光邊緣
-              m.material.color.copy(m.userData.origColor).lerp(new THREE.Color(0xffffff), 0.35);
-              m.material.opacity = 1.0;
-              m.material.transparent = false;
-              m.material.depthWrite = true;
-              if (m.material.emissive) {
-                m.material.emissive.copy(accentColor);
-                m.material.emissiveIntensity = Math.max(m.userData.origEmissiveIntensity, 0.45 + pulse * 0.35);
+              mat.color.copy(orig.color).lerp(new THREE.Color(0xffffff), 0.35);
+              mat.opacity = 1.0;
+              mat.transparent = false;
+              mat.depthWrite = true;
+              if (mat.emissive) {
+                mat.emissive.copy(accentColor);
+                mat.emissiveIntensity = Math.max(orig.emissiveIntensity, 0.45 + pulse * 0.35);
               }
             } else {
               // 非選中部位：融入深色背景的低透明度暗影輪廓，完全不搶眼
-              m.material.color.copy(m.userData.origColor).multiplyScalar(0.28);
-              m.material.transparent = true;
-              m.material.opacity = 0.11;
-              m.material.depthWrite = false;
-              if (m.material.emissive && m.userData.origEmissive) {
-                m.material.emissive.copy(m.userData.origEmissive);
-                m.material.emissiveIntensity = 0;
+              mat.color.copy(orig.color).multiplyScalar(0.28);
+              mat.transparent = true;
+              mat.opacity = 0.11;
+              mat.depthWrite = false;
+              if (mat.emissive && orig.emissive) {
+                mat.emissive.copy(orig.emissive);
+                mat.emissiveIntensity = 0;
               }
-            }
+              }
+            });
           }
         });
       }
