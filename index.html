@@ -2261,15 +2261,22 @@ html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5e
       var meta=document.getElementById('rdbMeta');
       if(meta)meta.textContent='資料更新：'+D.generated_at+'｜月營收 '+D.rev_month+'｜財報 '+D.fin_period;
 
+      function pinNew(rows){return rows.filter(function(x){return x.is_new;}).concat(rows.filter(function(x){return !x.is_new;}));}
+      function pinnedDefault(all,top,limit){
+        var out=all.filter(function(x){return x.is_new;}), seen={};
+        out.forEach(function(x){seen[x.code]=1;});
+        top.forEach(function(x){if(!seen[x.code]&&out.length<limit){seen[x.code]=1;out.push(x);}});
+        return out;
+      }
       function render(){
         var q=search.value.trim(), h='';
         if(cur==='rev'){
-          var rows=q?D.rev_all.filter(function(x){return match(q,x.code,x.name);}):D.rev_top;
-          h='<p class="rdb-meta">'+esc(D.rev_month)+'月營收，依年增排序'+(q?'':'（前30，搜尋查全部'+D.rev_all.length+'檔）')+'</p><div class="rdb-scroll"><table><tr><th>公司</th><th>營收</th><th>年增</th><th>月增</th><th>累計年增</th><th style="text-align:left">重點</th></tr>'+rows.map(function(x){
+          var rows=q?pinNew(D.rev_all.filter(function(x){return match(q,x.code,x.name);})).slice(0,100):pinnedDefault(D.rev_all,D.rev_top,30);
+          h='<p class="rdb-meta">'+esc(D.rev_month)+'月營收，🔴今日變化置頂，其餘依年增排序'+(q?'':'（前30，搜尋查全部'+D.rev_all.length+'檔）')+'</p><div class="rdb-scroll"><table><tr><th>公司</th><th>營收</th><th>年增</th><th>月增</th><th>累計年增</th><th style="text-align:left">重點</th></tr>'+rows.map(function(x){
             return '<tr><td>'+(x.is_new?'<span class="rdb-new">':'')+esc(x.code)+' '+esc(x.name)+(x.is_new?' 🔴</span>':'')+'</td><td>'+yi(x.revenue_k)+'</td><td>'+pct(x.yoy_pct)+'</td><td>'+pct(x.mom_pct)+'</td><td>'+pct(x.cum_yoy_pct)+'</td><td style="text-align:left;white-space:normal;min-width:180px">'+esc((x.note||'').slice(0,90))+'</td></tr>';}).join('')+'</table></div>';
         }else{
-          var rows2=(D.fin_all||[]).filter(function(x){return match(q,x.code,x.name);}).slice(0,q?100:30);
-          h='<p class="rdb-meta">'+esc(D.fin_period)+'累計'+(q?'':'，預設前30檔，搜尋查全部'+D.fin_all.length+'檔')+'</p><div class="rdb-scroll"><table><tr><th>公司</th><th>EPS(元)</th><th>毛利率</th><th>營益率</th><th>累計營收</th></tr>'+rows2.map(function(x){
+          var rows2=q?pinNew((D.fin_all||[]).filter(function(x){return match(q,x.code,x.name);})).slice(0,100):pinnedDefault(D.fin_all||[],D.fin_all||[],30);
+          h='<p class="rdb-meta">'+esc(D.fin_period)+'累計，🔴今日變化置頂'+(q?'':'，預設前30檔，搜尋查全部'+D.fin_all.length+'檔')+'</p><div class="rdb-scroll"><table><tr><th>公司</th><th>EPS(元)</th><th>毛利率</th><th>營益率</th><th>累計營收</th></tr>'+rows2.map(function(x){
             return '<tr><td>'+(x.is_new?'<span class="rdb-new">':'')+esc(x.code)+' '+esc(x.name)+(x.is_new?' 🔴</span>':'')+'</td><td>'+(x.eps==null?'—':x.eps)+'</td><td>'+(x.gross_margin_pct==null?'—':x.gross_margin_pct+'%')+'</td><td>'+(x.op_margin_pct==null?'—':x.op_margin_pct+'%')+'</td><td>'+yi(x.revenue_k)+'</td></tr>';}).join('')+'</table></div>';
         }
         body.innerHTML=h||'<p>查無資料</p>';
