@@ -20,6 +20,7 @@ tech-map LINE 群組情報一鍵同步工具（方案二）
 """
 
 import argparse
+import difflib
 import hashlib
 import json
 import mimetypes
@@ -65,6 +66,9 @@ DYNAMIC_IND_COLORS = [
     "#65a30d", "#c026d3",
 ]
 MAX_AUTO_ENLIST_PER_RUN = 8
+# Wu 2026-12-24 指示：不要自己加產業，他說才加。False 時同步腳本禁止自動建立新產業，
+# 不屬於現有產業的個股只留在候選名單（candidates_review）供人工審核，不建產業、不收編。
+ALLOW_AUTO_CREATE_INDUSTRY = False
 IND_META = {
     "odm": {"l": "伺服器整機 ODM", "color": "#e65100"},
     "mech": {"l": "機殼導軌機構", "color": "#334155"},
@@ -2352,7 +2356,7 @@ def sync_index_html(jsons: dict, watchlist_obj: dict = None) -> int:
                 summary = str(u.get("summary", "")).strip()
                 if not title or not summary:
                     continue
-                dedup_id = f"{code}|{make_dedup_key(dt, title, u.get('by', ''))}"
+                dedup_id = f"{code}|{_norm_content(title)}|{_norm_content(summary)[:60]}"
                 if dedup_id not in merged:
                     merged[dedup_id] = {
                         "code": code,
@@ -2388,7 +2392,7 @@ def sync_index_html(jsons: dict, watchlist_obj: dict = None) -> int:
                 summary = str(u.get("summary", "")).strip()
                 if not title or not summary:
                     continue
-                dedup_id = f"{code}|{make_dedup_key(dt, title, u.get('by', ''))}"
+                dedup_id = f"{code}|{_norm_content(title)}|{_norm_content(summary)[:60]}"
                 if dedup_id not in merged:
                     merged[dedup_id] = {
                         "code": code,
@@ -3463,7 +3467,7 @@ def clean_line_text(raw: str) -> str:
             continue
         # 去除完全相同的重複轉貼（保留日期與有意義長文一次）
         if len(msg_body) >= 12:
-            h = hashlib.md5(msg_body.encode("utf-8")).hexdigest()
+            h = hashlib.md5(re.sub(r"[\s\W_]+", "", msg_body).lower().encode("utf-8")).hexdigest()
             if h in seen_recent:
                 continue
             seen_recent.add(h)
@@ -4153,12 +4157,75 @@ def make_dedup_key(date_str: str, title: str, source_name: str = "") -> str:
     return f"{date_str}|{norm_by}|{norm_t}" if norm_by else f"{date_str}|{norm_t}"
 
 
+# Wu 2026-12-24 指示：以後丟入 LINE 對話紀錄，重複的不要收錄。
+# 去重不看日期/來源（同一則轉貼換天重丟、換人轉貼都算重複），
+# 以「相同公司 + 相同標題/內容」比對既有歷史（各產業 data/*.json、
+# watchlist、data/latest_updates.json）與本次批次，命中就跳過不收錄。
+def _norm_content(text: str) -> str:
+    return re.sub(r"[\s\W_]+", "", str(text or "")).lower()
+
+
+def _history_entry(title: str, summary: str) -> dict:
+    return {"t": _norm_content(title), "s": _norm_content(summary)}
+
+
+def build_update_history(jsons: dict, watchlist_obj: dict = None) -> dict:
+    """彙整全站既有 updates 歷史，code -> [{t, s}]，供重複比對。"""
+    history = {}
+    def _add(code, title, summary):
+        code = str(code or "").strip()
+        if code and (title or summary):
+            history.setdefault(code, []).append(_history_entry(title, summary))
+    for obj in (jsons or {}).values():
+        for cp in obj.get("companies", []) if isinstance(obj, dict) else []:
+            for u in cp.get("updates", []) or []:
+                _add(cp.get("c"), u.get("title", ""), u.get("summary", ""))
+    if watchlist_obj and isinstance(watchlist_obj.get("companies"), list):
+        for cp in watchlist_obj["companies"]:
+            for u in cp.get("updates", []) or []:
+                _add(cp.get("c"), u.get("title", ""), u.get("summary", ""))
+    try:
+        if LATEST_UPDATES_JSON.is_file():
+            payload = json.loads(LATEST_UPDATES_JSON.read_text(encoding="utf-8"))
+            for u in payload.get("updates", []) if isinstance(payload, dict) else []:
+                _add(u.get("code"), u.get("title", ""), u.get("summary", ""))
+    except Exception:
+        pass
+    return history
+
+
+def is_duplicate_update(code: str, title: str, summary: str, history: dict) -> bool:
+    """相同公司且標題/內容與歷史重複（完全相同或高度相似）即判定重複。"""
+    nt, ns = _norm_content(title), _norm_content(summary)
+    if not nt and not ns:
+        return True
+    for h in history.get(str(code or "").strip(), []):
+        ht, hs = h["t"], h["s"]
+        if ns and len(ns) >= 20 and ns == hs:
+            return True
+        if nt and nt == ht and ns[:40] == hs[:40]:
+            return True
+        if nt and ht and ns and hs:
+            t_ratio = difflib.SequenceMatcher(None, nt, ht).ratio()
+            if t_ratio >= 0.90:
+                s_ratio = difflib.SequenceMatcher(None, ns, hs).ratio()
+                if s_ratio >= 0.75:
+                    return True
+            elif t_ratio >= 0.75:
+                c_ratio = difflib.SequenceMatcher(None, nt + ns, ht + hs).ratio()
+                if c_ratio >= 0.88:
+                    return True
+    return False
+
+
 def merge_updates_into_jsons(jsons: dict, code_to_info: dict, name_to_code: dict,
                              extracted_updates: list, today_str: str, watchlist_obj: dict = None):
     """將擷取結果合併寫入對應的各產業公司 updates 陣列；若 AI 把清單外個股放進 updates，亦完整轉回 unlisted_updates 供全自動收編。"""
     touched_industries = set()
     applied_log = []
     unlisted_updates = []
+    history = build_update_history(jsons, watchlist_obj)
+    skipped_duplicates = 0
 
     for item in extracted_updates:
         code = re.sub(r"\.(?:TW|TE)$", "", str(item.get("code", "")).strip(), flags=re.I)
@@ -4166,6 +4233,14 @@ def merge_updates_into_jsons(jsons: dict, code_to_info: dict, name_to_code: dict
         if code not in code_to_info and name in name_to_code:
             code = name_to_code[name]
         if code not in code_to_info:
+            _t = str(item.get("title", "")).strip()
+            _s = str(item.get("summary", "")).strip()
+            if (_t or _s) and is_duplicate_update(code, _t, _s, history):
+                skipped_duplicates += 1
+                print(f"  [重複跳過] {code} {name}：{_t[:40]}（與既有紀錄重複，不收錄）")
+                continue
+            if _t or _s:
+                history.setdefault(code, []).append(_history_entry(_t, _s))
             unlisted_updates.append({
                 "code": code,
                 "name": name,
@@ -4194,6 +4269,12 @@ def merge_updates_into_jsons(jsons: dict, code_to_info: dict, name_to_code: dict
         summary = str(item.get("summary", "")).strip()
         if not title or not summary:
             continue
+
+        if is_duplicate_update(code, title, summary, history):
+            skipped_duplicates += 1
+            print(f"  [重複跳過] {code} {name}：{title[:40]}（與既有紀錄重複，不收錄）")
+            continue
+        history.setdefault(code, []).append(_history_entry(title, summary))
 
         entry = {
             "date": date_str,
@@ -4240,6 +4321,8 @@ def merge_updates_into_jsons(jsons: dict, code_to_info: dict, name_to_code: dict
                 **entry,
             })
 
+    if skipped_duplicates:
+        print(f"  [去重] 本次跳過重複收錄 {skipped_duplicates} 筆")
     return touched_industries, applied_log, unlisted_updates
 
 
@@ -4360,7 +4443,7 @@ def auto_enlist_candidates(candidates: list, jsons: dict, code_to_info: dict, na
                 title = summary[:24]
             if not title or not summary:
                 continue
-            dk = make_dedup_key(dt, title, src_name)
+            dk = _norm_content(title) + "|" + _norm_content(summary)[:60]
             if dk in seen_keys:
                 continue
             seen_keys.add(dk)
@@ -4441,6 +4524,11 @@ def auto_enlist_candidates(candidates: list, jsons: dict, code_to_info: dict, na
                 target_meta = IND_META[target_ind]
                 grp_key = (jsons[target_ind].get("groups") or [{"k": "core"}])[0].get("k", "core")
                 print(f"    → 自動對應至既有產業：【{target_meta['l']}（{target_ind}）】")
+            elif not ALLOW_AUTO_CREATE_INDUSTRY:
+                # Wu 2026-12-24：禁止自動新增產業，保留候選供人工決定
+                print(f"    → 不屬於現有產業（建議新產業：{new_lbl}），依設定不自動建立，保留於候選名單。")
+                leftover_candidates.extend(rows)
+                continue
             else:
                 target_ind = sanitize_industry_key(raw_new_key, new_lbl)
                 while target_ind in jsons or target_ind in RESERVED_IND_KEYS:
