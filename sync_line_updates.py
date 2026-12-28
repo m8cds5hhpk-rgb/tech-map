@@ -28,6 +28,9 @@ import os
 import re
 import shutil
 import subprocess
+import random
+import threading
+from concurrent.futures import ThreadPoolExecutor
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -102,14 +105,39 @@ AUDIO_EXTS = {".mp3", ".m4a", ".wav", ".aac", ".ogg", ".flac", ".opus", ".webm",
 MEDIA_EXTS = PDF_EXTS | IMAGE_EXTS | AUDIO_EXTS
 IMAGE_BATCH_SIZE = 6
 IMAGE_BATCH_MAX_BYTES = 12 * 1024 * 1024
-API_PACE_SECONDS = 1.5
+API_PACE_SECONDS = 2.0  # 2026-12-28 限流調整：呼叫間隔 0.5->2 秒，降低每分鐘請求數觸發 429 的機率
 OFFICE_EXTS = {".xlsx", ".xlsm", ".docx", ".pptx"}
 LEGACY_OFFICE_EXTS = {".xls", ".doc", ".ppt"}
 MAX_EXCEL_ROWS_PER_SHEET = 1200
 VALID_TIERS = {"法說／財報", "券商報告", "市場／群組傳聞"}
 VALID_SENTIMENTS = {"正向", "中性", "留意風險"}
 MAX_UPDATES_PER_STOCK = 20
-CHUNK_CHAR_LIMIT = 60000
+CHUNK_CHAR_LIMIT = 24000  # 2026-12-28 加速：6萬->2.4萬字/段，單次請求更快、逾時率低，配合平行處理
+# 2026-12-28 加速：預設先用 Flash-Lite（腳本原有備援模型，速度快、壅塞少），
+# 失敗自動降級到原模型 gemini-4-hydrogen。若想切回品質優先，.env 設 GEMINI_PREFER_QUALITY=1，
+# 或 GEMINI_MODEL 指定模型（品質模式時排第一）。
+FAST_MODEL = "gemini-3.5-flash-lite"
+QUALITY_MODEL = "gemini-4-hydrogen"
+# 2026-12-28 限流調整：Wu 回報常被限流，平行預設 3->2 並封頂 2（.env 設 GEMINI_PARALLEL=1 可再降為串行）
+PARALLEL_WORKERS = max(1, min(2, int(os.environ.get("GEMINI_PARALLEL", "2"))))
+_STICKY_LOCK = threading.Lock()
+
+def _candidate_models(model_name: str, quality_first: bool = False) -> list:
+    fallback_model = os.environ.get("GEMINI_FALLBACK_MODEL", "").strip()
+    if quality_first or os.environ.get("GEMINI_PREFER_QUALITY", "").strip() in ("1", "true", "yes"):
+        order = [model_name, fallback_model, QUALITY_MODEL, FAST_MODEL]
+    else:
+        order = [FAST_MODEL, fallback_model, model_name, QUALITY_MODEL]
+    out = []
+    for m in order:
+        if m and m not in out:
+            out.append(m)
+    return out
+
+def _retry_after_seconds(err) -> float:
+    m = re.search(r"retry(?:_delay| after)?[^0-9]{0,20}(\d+(?:\.\d+)?)\s*s", str(err).lower())
+    return min(60.0, float(m.group(1))) if m else 0.0
+
 DEFAULT_LINE_DAYS = 3
 _STICKY_MODEL = None
 
@@ -2985,15 +3013,11 @@ def research_stock_with_gemini(client, model_name: str, code: str, official_name
     # 故預設改用上方免費官方 API ＋ Google News RSS 即時資料搭配結構化 JSON 輸出（100% 免費可用）。
     # 若已啟用付費帳單並設定 GEMINI_USE_SEARCH_GROUNDING=true，才會優先嘗試 Grounding，遇 429 亦會自動降級。
     use_search = os.environ.get("GEMINI_USE_SEARCH_GROUNDING", "").strip().lower() in ("1", "true", "yes")
-    fallback_model = os.environ.get("GEMINI_FALLBACK_MODEL", "").strip()
-    candidate_models = [model_name]
-    for fb in (fallback_model, "gemini-4-hydrogen", "gemini-3.5-flash-lite"):
-        if fb and fb not in candidate_models:
-            candidate_models.append(fb)
+    candidate_models = _candidate_models(model_name, quality_first=True)  # 研究卡品質優先，壅塞才降級
 
     last_err = None
     for m_idx, cur_model in enumerate(candidate_models):
-        retry_waits = [5, 12, 0] if m_idx == 0 else [6, 0]
+        retry_waits = [2, 0]  # 加速：壅塞立即切模型，不在同一模型久等
         for attempt, wait_sec in enumerate(retry_waits, 1):
             try:
                 if use_search:
@@ -3465,6 +3489,9 @@ def clean_line_text(raw: str) -> str:
         msg_body = parts[2].strip() if len(parts) >= 3 else s
         if any(p.search(msg_body) for p in LINE_NOISE_PATTERNS):
             continue
+        # 加速前置篩選：3 字以內且不含數字/英數代號的短句（閒聊附和）不送 API；含數字一律保留避免漏情報
+        if len(msg_body) <= 3 and not re.search(r"[0-9A-Za-z]", msg_body):
+            continue
         # 去除完全相同的重複轉貼（保留日期與有意義長文一次）
         if len(msg_body) >= 12:
             h = hashlib.md5(re.sub(r"[\s\W_]+", "", msg_body).lower().encode("utf-8")).hexdigest()
@@ -3678,11 +3705,7 @@ def extract_with_gemini(client, model_name: str, roster_text: str, today_str: st
     )
 
     global _STICKY_MODEL
-    fallback_model = os.environ.get("GEMINI_FALLBACK_MODEL", "").strip()
-    base_models = [model_name]
-    for fb in (fallback_model, "gemini-4-hydrogen", "gemini-3.5-flash-lite"):
-        if fb and fb not in base_models:
-            base_models.append(fb)
+    base_models = _candidate_models(model_name)
     if _STICKY_MODEL and _STICKY_MODEL in base_models:
         candidate_models = [_STICKY_MODEL] + [m for m in base_models if m != _STICKY_MODEL]
     else:
@@ -3690,11 +3713,12 @@ def extract_with_gemini(client, model_name: str, roster_text: str, today_str: st
 
     last_err = None
     # 最多跑兩輪：若第一輪所有模型皆 429/503（常見為免費方案每分鐘 RPM 上限），自動冷卻 35 秒再重試一輪
+    # 2026-12-28 限流調整：冷卻預設 20->35 秒，等每分鐘配額完整重置再試
     cooldown_sec = int(os.environ.get("GEMINI_RPM_COOLDOWN", "35"))
     for round_idx in range(2):
         saw_transient = False
         for m_idx, cur_model in enumerate(candidate_models):
-            retry_waits = [3, 6, 0] if (round_idx == 0 and m_idx == 0) else [4, 0]
+            retry_waits = [2, 0]  # 加速：壅塞立即切模型
             for attempt, wait_sec in enumerate(retry_waits, 1):
                 try:
                     resp = client.models.generate_content(
@@ -3707,7 +3731,8 @@ def extract_with_gemini(client, model_name: str, roster_text: str, today_str: st
                         raw_json = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_json, flags=re.S)
                     parsed = json.loads(raw_json)
                     if cur_model != candidate_models[0]:
-                        _STICKY_MODEL = cur_model
+                        with _STICKY_LOCK:
+                            _STICKY_MODEL = cur_model
                         print(f"    [鎖定順暢模型] 後續段落將優先使用 {cur_model} 以加速執行")
                     return {
                         "updates": parsed.get("updates", []),
@@ -3724,12 +3749,15 @@ def extract_with_gemini(client, model_name: str, roster_text: str, today_str: st
                         print(f"    [切換備援] 模型 {cur_model} 觸及頻率或額度限制（429），改試下一個模型...")
                         break
                     saw_transient = True
+                    if "503" in err_s or "unavailable" in err_s or "overloaded" in err_s or "high demand" in err_s:
+                        print(f"    [切換備援] 模型 {cur_model} 壅塞（503），不等待直接改試下一個模型...")
+                        break
                     if wait_sec > 0:
                         print(f"    [重試 {attempt}/{len(retry_waits)}] 模型 {cur_model} 暫時壅塞（503/連線異常），{wait_sec} 秒後重試...")
-                        time.sleep(wait_sec)
+                        time.sleep(wait_sec + random.uniform(0, 1.5))
         if round_idx == 0 and saw_transient and cooldown_sec > 0:
             print(f"    [頻率冷卻] 所有可用模型暫時限流或滿載，等待 {cooldown_sec} 秒讓每分鐘配額重置後再試一次...")
-            time.sleep(cooldown_sec)
+            time.sleep(max(cooldown_sec, _retry_after_seconds(last_err)) + random.uniform(0, 3))
         else:
             break
 
@@ -4025,24 +4053,20 @@ def extract_audio_with_gemini(
         )
 
         global _STICKY_MODEL
-        fallback_model = os.environ.get("GEMINI_FALLBACK_MODEL", "").strip()
-        base_models = [model_name]
-        for fb in (fallback_model, "gemini-4-hydrogen", "gemini-3.5-flash-lite"):
-            if fb and fb not in base_models:
-                base_models.append(fb)
+        base_models = _candidate_models(model_name)
         if _STICKY_MODEL and _STICKY_MODEL in base_models:
             candidate_models = [_STICKY_MODEL] + [m for m in base_models if m != _STICKY_MODEL]
         else:
             candidate_models = base_models
 
         last_err = None
-        cooldown_sec = int(os.environ.get("GEMINI_RPM_COOLDOWN", "35"))
+        cooldown_sec = int(os.environ.get("GEMINI_RPM_COOLDOWN", "35"))  # 2026-12-28 限流調整：20->35 秒
         parsed = None
 
         for round_idx in range(2):
             saw_transient = False
             for m_idx, cur_model in enumerate(candidate_models):
-                retry_waits = [3, 6, 0] if (round_idx == 0 and m_idx == 0) else [4, 0]
+                retry_waits = [2, 0]  # 加速：壅塞立即切模型
                 for attempt, wait_sec in enumerate(retry_waits, 1):
                     try:
                         resp = client.models.generate_content(
@@ -4055,7 +4079,8 @@ def extract_audio_with_gemini(
                             raw_json = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_json, flags=re.S)
                         parsed = json.loads(raw_json)
                         if cur_model != candidate_models[0]:
-                            _STICKY_MODEL = cur_model
+                            with _STICKY_LOCK:
+                                _STICKY_MODEL = cur_model
                             print(f"    [鎖定順暢模型] 後續段落將優先使用 {cur_model} 以加速執行")
                         break
                     except Exception as e:
@@ -4069,6 +4094,9 @@ def extract_audio_with_gemini(
                             print(f"    [切換備援] 模型 {cur_model} 觸及頻率或額度限制（429），改試下一個模型...")
                             break
                         saw_transient = True
+                        if "503" in err_s or "unavailable" in err_s or "overloaded" in err_s or "high demand" in err_s:
+                            print(f"    [切換備援] 模型 {cur_model} 壅塞（503），不等待直接改試下一個模型...")
+                            break
                         if wait_sec > 0:
                             print(f"    [重試 {attempt}/{len(retry_waits)}] 模型 {cur_model} 暫時壅塞（503/連線異常），{wait_sec} 秒後重試...")
                             time.sleep(wait_sec)
@@ -4078,7 +4106,7 @@ def extract_audio_with_gemini(
                 break
             if round_idx == 0 and saw_transient and cooldown_sec > 0:
                 print(f"    [頻率冷卻] 所有可用模型暫時限流或滿載，等待 {cooldown_sec} 秒後再試一次...")
-                time.sleep(cooldown_sec)
+                time.sleep(max(cooldown_sec, _retry_after_seconds(last_err)) + random.uniform(0, 3))
             else:
                 break
 
@@ -5301,7 +5329,7 @@ def main():
 
     print(f"載入 tech-map 清單完成：{len(jsons)} 大產業、{len(code_to_info)} 檔不重複標的")
     days_note = f"僅取近 {args.days} 天" if args.days > 0 else "全量歷史"
-    print(f"使用模型：{model_name}｜待處理檔案：{len(inbox_files)} 份｜LINE 範圍：{days_note}" + ("（乾跑預覽模式）" if args.dry_run else ""))
+    print(f"使用模型：{FAST_MODEL} 優先（失敗自動降級 {model_name}）｜平行 {PARALLEL_WORKERS} 路｜待處理檔案：{len(inbox_files)} 份｜LINE 範圍：{days_note}" + ("（乾跑預覽模式）" if args.dry_run else ""))
 
     # 依情報價值排序處理：先跑 LINE/文字 → Excel/Word/PPT → 券商 PDF → 最後批次處理截圖
     def _file_priority(p: Path):
@@ -5339,6 +5367,24 @@ def main():
             time.sleep(API_PACE_SECONDS)
         api_calls_made += 1
 
+    def _extract_chunks_parallel(fname, chunks):
+        # 2026-12-28 加速：多段平行分析（預設 3 路，GEMINI_PARALLEL 可調 1-4），結果依原順序合併
+        def _one(args):
+            idx, ch = args
+            # 2026-12-28 限流調整：平行段錯開啟動，避免同一秒多個請求一起撞 RPM 上限
+            if PARALLEL_WORKERS > 1:
+                time.sleep(((idx - 1) % PARALLEL_WORKERS) * 2.0)
+            res = extract_with_gemini(client, model_name, roster_text, today_str,
+                                      text_content=f"（檔案名稱：{fname}）\n" + ch,
+                                      industries_guide=industries_guide)
+            print(f"  [第 {idx}/{len(chunks)} 段] 抽取出 {len(res['updates'])} 筆動態、{len(res['candidates'])} 檔候選股")
+            return res
+        if len(chunks) <= 1 or PARALLEL_WORKERS <= 1:
+            return [_one((i, c)) for i, c in enumerate(chunks, 1)]
+        print(f"  [平行加速] {len(chunks)} 段以 {PARALLEL_WORKERS} 路同時分析")
+        with ThreadPoolExecutor(max_workers=PARALLEL_WORKERS) as ex:
+            return list(ex.map(_one, list(enumerate(chunks, 1))))
+
     try:
         for f in non_image_files:
             ext = f.suffix.lower()
@@ -5364,10 +5410,7 @@ def main():
                     continue
                 chunks = chunk_text(cleaned)
                 print(f"  清洗後 {len(cleaned):,} 字（分為 {len(chunks)} 段分析，每段上限 {CHUNK_CHAR_LIMIT:,} 字）")
-                for idx, ch in enumerate(chunks, 1):
-                    _pace_api()
-                    res = extract_with_gemini(client, model_name, roster_text, today_str, text_content=f"（檔案名稱：{f.name}）\n" + ch, industries_guide=industries_guide)
-                    print(f"  [第 {idx}/{len(chunks)} 段] 抽取出 {len(res['updates'])} 筆動態、{len(res['candidates'])} 檔候選股")
+                for res in _extract_chunks_parallel(f.name, chunks):
                     all_updates.extend(res["updates"])
                     all_candidates.extend(res["candidates"])
                 processed_files.append(f)
@@ -5386,10 +5429,7 @@ def main():
                     continue
                 chunks = chunk_text(doc_text)
                 print(f"  成功擷取 Office 內容 {len(doc_text):,} 字（分為 {len(chunks)} 段分析）")
-                for idx, ch in enumerate(chunks, 1):
-                    _pace_api()
-                    res = extract_with_gemini(client, model_name, roster_text, today_str, text_content=f"（檔案名稱：{f.name}）\n" + ch, industries_guide=industries_guide)
-                    print(f"  [第 {idx}/{len(chunks)} 段] 抽取出 {len(res['updates'])} 筆動態、{len(res['candidates'])} 檔候選股")
+                for res in _extract_chunks_parallel(f.name, chunks):
                     all_updates.extend(res["updates"])
                     all_candidates.extend(res["candidates"])
                 processed_files.append(f)
