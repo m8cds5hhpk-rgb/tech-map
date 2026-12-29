@@ -181,8 +181,10 @@
     .hero > div { flex: 1 1 100%; min-width: 0; }
     .hero-calls { width: 100%; max-width: none !important; margin: 14px 0 0 !important; box-sizing: border-box; }
     .hero-calls > summary, .daily-details > summary { box-sizing: border-box; min-height: 58px; }
-    .daily-section { background: transparent; border: none; box-shadow: none; padding: 0; border-radius: 0; overflow: visible; }
-    .daily-section::before { display: none; }
+    /* 今日更新外層白框徹底移除：原 .daily-section 定義在後面，同權重會覆蓋，必須高權重+!important（Wu 2026-12-29 截圖確認） */
+    section#dailySection.daily-section { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; overflow: visible !important; }
+    section#dailySection.daily-section::before { display: none !important; content: none !important; }
+    .daily-details { width: 100%; box-sizing: border-box; margin: 0; }
     .daily-details > summary { margin: 0; }
     .daily-details[open] > summary { margin: 0 0 14px; }
     .daily-details[open] > .daily-head, .daily-details[open] > #dailyBody { background: var(--bg-surface); border-left: 1px solid var(--line-strong); border-right: 1px solid var(--line-strong); padding-left: 24px; padding-right: 24px; }
