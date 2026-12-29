@@ -1733,7 +1733,6 @@ body[data-ind="bio"] .explode-box input[type="range"] { accent-color: #34d399; }
         <a class="pill-btn" href="net.html">網通與交換器</a>
         <a class="pill-btn" href="fnd.html">晶圓代工</a>
         <a class="pill-btn" href="psu.html">機櫃電源與 BBU</a>
-        <a class="pill-btn active" href="pwr.html">重電電網與能源</a>
         <a class="pill-btn" href="cpo.html">矽光子 / 光通訊</a>
         <a class="pill-btn" href="bot.html">人形機器人</a>
         <a class="pill-btn" href="fab.html">廠務設備</a>
@@ -1746,11 +1745,19 @@ body[data-ind="bio"] .explode-box input[type="range"] { accent-color: #34d399; }
         <a class="pill-btn" href="icd.html">IC 設計</a>
         <a class="pill-btn" href="mat.html">半導體材料</a>
         <a class="pill-btn" href="waf.html">矽晶圓</a>
+        <a class="pill-btn active" href="pwr.html">重電電網與能源</a>
         <a class="pill-btn" href="conn.html">高速連接線束</a>
         <a class="pill-btn" href="def.html">無人機軍工</a>
         <a class="pill-btn" href="edg.html">邊緣AI與資安</a>
         <a class="pill-btn" href="ev.html">電動車與自駕</a>
         <a class="pill-btn" href="bio.html">生技醫療</a>
+        <a class="pill-btn" href="ship.html">航運海運</a>
+        <a class="pill-btn" href="cements.html">水泥建材</a>
+        <a class="pill-btn" href="chem.html">塑膠石化工業</a>
+        <a class="pill-btn" href="prop.html">建材營造房地產</a>
+        <a class="pill-btn" href="sport.html">運動休閒服務</a>
+        <a class="pill-btn" href="mach.html">電機機械設備</a>
+        <a class="pill-btn" href="diag.html">醫療檢測／疫情</a>
       </div>
 
       <nav class="nav-links" aria-label="頁面章節">
@@ -2633,7 +2640,7 @@ body[data-ind="bio"] .explode-box input[type="range"] { accent-color: #34d399; }
               <div class="risk-box">
                 <h5>潛在風險與檢驗點</h5>
                 <ul class="risk-ul">
-                  ${c.risk.map(rk => `<li>${esc(rk)}</li>`).join('')}
+                  ${(Array.isArray(c.risk)?c.risk:(c.risk?[c.risk]:[])).map(rk => `<li>${esc(rk)}</li>`).join('')}
                 </ul>
               </div>
             ` : '';
@@ -2696,7 +2703,7 @@ body[data-ind="bio"] .explode-box input[type="range"] { accent-color: #34d399; }
                   <div class="vz-col">
                     <h4>2027–2028 催化劑與風險檢驗</h4>
                     <ul class="vz-ul">
-                      ${c.next.map(nx => `<li>${esc(nx)}</li>`).join('')}
+                      ${(Array.isArray(c.next)?c.next:(c.next?[c.next]:[])).map(nx => `<li>${esc(nx)}</li>`).join('')}
                     </ul>
                     ${riskHtml}
                   </div>
