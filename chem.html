@@ -354,15 +354,6 @@
     .vz-ul li { position: relative; padding-left: 13px; line-height: 1.55; }
     .vz-ul li::before { content: "•"; position: absolute; left: 0; color: var(--accent); font-weight: 900; }
     .vz-ul strong { color: var(--ink-1); }
-    .tag-upd {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid rgba(3, 105, 161, 0.22);
-    }
     .updates-box {
       margin-top: 14px;
       background: var(--bg-surface);
@@ -701,11 +692,6 @@
       color: #fcd34d;
     }
     html[data-theme="dark"] .wl-tag.upd,
-    html[data-theme="dark"] .tag-upd {
-      background: rgba(56, 189, 248, 0.16);
-      color: #7dd3fc;
-      border-color: rgba(56, 189, 248, 0.30);
-    }
     html[data-theme="dark"] .wl-drawer-head b,
     html[data-theme="dark"] .vz-col h4 {
       color: color-mix(in srgb, var(--accent, #60a5fa) 66%, #ffffff);
@@ -997,7 +983,7 @@
         const xrefArr = Array.isArray(c.xref) ? c.xref : [];
         const xrefBadge = xrefArr.length > 1 ? `<span class="tag-detail">跨 ${xrefArr.length} 產業</span>` : '';
         const updArr = Array.isArray(c.updates) ? c.updates : [];
-        const updBadge = updArr.length ? `<span class="tag-upd">動態 ${updArr.length}</span>` : '';
+        const updBadge = '';
         const mixArr = Array.isArray(c.mix) ? c.mix : [];
         const mixSum = mixArr.reduce((acc, m) => acc + (Number(m[1]) || 0), 0) || 1;
         const tilesArr = Array.isArray(c.tiles) ? c.tiles : [];
