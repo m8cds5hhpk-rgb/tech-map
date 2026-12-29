@@ -2671,7 +2671,7 @@ body[data-ind="bio"] .explode-box input[type="range"] { accent-color: #34d399; }
                   <span class="tag-detail">深度細節</span>
                   ${xrefBadge}
                   ${updBadge}
-                  ${c.grp.map(g => `<span class="tag-pill">${esc(d.groups[g] || g)}</span>`).join('')}
+                  ${c.grp.filter(g => d.groups[g]).map(g => `<span class="tag-pill">${esc(d.groups[g])}</span>`).join('')}
                 </span>
                 <span class="rk-bar">
                   <span class="rk-fill ${isEst ? 'est' : ''}" style="width:${Math.min(100, c.p)}%"></span>
