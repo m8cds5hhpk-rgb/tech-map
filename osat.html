@@ -1091,16 +1091,6 @@
       border-left: 3px solid var(--accent);
     }
         /* 最新情報與群組動態追蹤樣式 */
-    .tag-upd {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid rgba(3, 105, 161, 0.22);
-      letter-spacing: 0.02em;
-    }
     .updates-box {
       margin-top: 14px;
       background: var(--bg-surface);
@@ -1564,11 +1554,6 @@ body[data-ind="bio"] .explode-box input[type="range"] { accent-color: #34d399; }
       color: #fcd34d;
     }
     html[data-theme="dark"] .wl-tag.upd,
-    html[data-theme="dark"] .tag-upd {
-      background: rgba(56, 189, 248, 0.16);
-      color: #7dd3fc;
-      border-color: rgba(56, 189, 248, 0.30);
-    }
     html[data-theme="dark"] .wl-drawer-head b,
     html[data-theme="dark"] .vz-col h4 {
       color: color-mix(in srgb, var(--accent, #60a5fa) 66%, #ffffff);
@@ -2628,7 +2613,7 @@ body[data-ind="bio"] .explode-box input[type="range"] { accent-color: #34d399; }
               </div>
             ` : '';
                         const updArr = Array.isArray(c.updates) ? c.updates : [];
-            const updBadge = updArr.length ? `<span class="tag-upd">動態 ${updArr.length}</span>` : '';
+            const updBadge = '';
             const updatesHtml = updArr.length ? `
               <div class="updates-box">
                 <h4>最新情報與群組動態追蹤 <small style="font-weight:600;color:var(--ink-3);">（共 ${updArr.length} 筆・依時間由新到舊，與基本面架構獨立分層）</small></h4>
