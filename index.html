@@ -130,7 +130,7 @@
     }
 
     /* 法說會下拉：明顯按鈕樣式 */
-    .hero-calls > summary {
+    .hero-calls > summary, .daily-details > summary {
       display: flex;
       align-items: center;
       gap: 10px;
@@ -147,13 +147,13 @@
       box-shadow: 0 4px 14px -4px rgba(230, 81, 0, 0.35);
       transition: background 0.18s, box-shadow 0.18s, transform 0.18s;
     }
-    .hero-calls > summary::-webkit-details-marker { display: none; }
-    .hero-calls > summary:hover {
+    .hero-calls > summary::-webkit-details-marker, .daily-details > summary::-webkit-details-marker { display: none; }
+    .hero-calls > summary:hover, .daily-details > summary:hover {
       background: rgba(230, 81, 0, 0.18);
       box-shadow: 0 8px 20px -6px rgba(230, 81, 0, 0.45);
     }
-    .hero-calls > summary:active { transform: scale(0.99); }
-    .hero-calls > summary::after {
+    .hero-calls > summary:active, .daily-details > summary:active { transform: scale(0.99); }
+    .hero-calls > summary::after, .daily-details > summary::after {
       content: "▾";
       margin-left: auto;
       flex: 0 0 auto;
@@ -168,13 +168,14 @@
       border-radius: 50%;
       transition: transform 0.22s;
     }
-    .hero-calls[open] > summary::after { transform: rotate(180deg); }
-    .hero-calls > summary .calls-hint {
+    .hero-calls[open] > summary::after, .daily-details[open] > summary::after { transform: rotate(180deg); }
+    .hero-calls > summary .calls-hint, .daily-details > summary .calls-hint {
       font-size: 12.5px;
       font-weight: 700;
       color: #e65100;
       white-space: nowrap;
     }
+    .daily-details[open] > summary { margin-bottom: 14px; }
     .stats-pill {
       display: flex;
       gap: 10px;
@@ -1959,12 +1960,10 @@ html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5e
 
     <!-- 今日與最新情報更新 -->
     <section class="daily-section" id="dailySection">
+      <details class="daily-details">
+        <summary>📰 今日更新資訊<span class="daily-badge empty" id="dailyBadge">今日更新（0）</span><span class="calls-hint">點開看</span></summary>
       <div class="daily-head">
         <div>
-          <div class="daily-title-row">
-            <h2>今日更新資訊</h2>
-            <span class="daily-badge empty" id="dailyBadge">今日更新（0）</span>
-          </div>
           <p id="dailySubtitle">彙整 LINE 群組、券商報告與法說動態，點擊下方產業標籤即可直達展開該股研究卡</p>
         </div>
         <div class="xref-tabs" id="dailyTabs">
@@ -1975,6 +1974,7 @@ html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5e
         </div>
       </div>
       <div id="dailyBody"></div>
+      </details>
     </section>
 
     <!-- 我的自選股追蹤 -->
