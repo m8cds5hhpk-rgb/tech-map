@@ -176,6 +176,18 @@
       white-space: nowrap;
     }
     .daily-details[open] > summary { margin-bottom: 14px; }
+    /* 兩個下拉按鈕上下兩行同寬齊頭（Wu 2026-12-29） */
+    .container > .hero { margin-bottom: 14px; }
+    .hero > div { flex: 1 1 100%; min-width: 0; }
+    .hero-calls { width: 100%; max-width: none !important; margin: 14px 0 0 !important; box-sizing: border-box; }
+    .hero-calls > summary, .daily-details > summary { box-sizing: border-box; min-height: 58px; }
+    .daily-section { background: transparent; border: none; box-shadow: none; padding: 0; border-radius: 0; overflow: visible; }
+    .daily-section::before { display: none; }
+    .daily-details > summary { margin: 0; }
+    .daily-details[open] > summary { margin: 0 0 14px; }
+    .daily-details[open] > .daily-head, .daily-details[open] > #dailyBody { background: var(--bg-surface); border-left: 1px solid var(--line-strong); border-right: 1px solid var(--line-strong); padding-left: 24px; padding-right: 24px; }
+    .daily-details[open] > .daily-head { border-top: 1px solid var(--line-strong); border-radius: 14px 14px 0 0; padding-top: 18px; margin-bottom: 0; }
+    .daily-details[open] > #dailyBody { border-bottom: 1px solid var(--line-strong); border-radius: 0 0 14px 14px; padding-top: 14px; padding-bottom: 20px; }
     .stats-pill {
       display: flex;
       gap: 10px;
