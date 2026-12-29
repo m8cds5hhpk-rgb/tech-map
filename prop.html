@@ -975,7 +975,7 @@
       }
 
       container.innerHTML = list.map((c, idx) => {
-        const grpBadges = (c.grp || []).map(gk => `<span class="tag-pill">${esc(grpNameMap[gk] || gk)}</span>`).join('');
+        const grpBadges = (c.grp || []).filter(gk => grpNameMap[gk]).map(gk => `<span class="tag-pill">${esc(grpNameMap[gk])}</span>`).join('');
         const xrefArr = Array.isArray(c.xref) ? c.xref : [];
         const xrefBadge = xrefArr.length > 1 ? `<span class="tag-detail">跨 ${xrefArr.length} 產業</span>` : '';
         const updArr = Array.isArray(c.updates) ? c.updates : [];
