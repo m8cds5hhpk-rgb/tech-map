@@ -2644,7 +2644,7 @@ body[data-ind="bio"] .explode-box input[type="range"] { accent-color: #34d399; }
                           ${u.by ? `<span class="upd-by">${esc(u.by)}</span>` : ''}
                           ${u.sent ? `<span class="upd-sent ${sCls}">${esc(u.sent)}</span>` : ''}
                         </div>
-                        <div class="upd-title">${esc(u.title || '')}</div>
+                        <div class="upd-title"${u.date && u.date===window.__TM_LATEST_DATE ? ' style="color:#dc2626"' : ''}>${esc(u.title || '')}</div>
                         <p class="upd-body">${esc(u.summary || '')}</p>
                       </li>
                     `;
@@ -2894,5 +2894,66 @@ body[data-ind="bio"] .explode-box input[type="range"] { accent-color: #34d399; }
     })();
   </script>
 <!-- TECHMAP_THEME_JS_END -->
+<!-- TM_DAILY_UPDATES_MERGE_START -->
+  <script>
+    /* 每日更新併入產業頁（Wu 2026-12-29）：即時讀 data/latest_updates.json，
+       依代號併入公司卡「最新情報」，去重、依日期新到舊；最新日期標題紅字。
+       每日 08:00 更新／手機批次／桌面同步只要更新 latest_updates.json 就自動帶入。 */
+    (function () {
+      function tmKey() {
+        try { if (typeof CURRENT_IND !== 'undefined' && CURRENT_IND) return CURRENT_IND; } catch (e) {}
+        try { if (typeof IND_KEY !== 'undefined' && IND_KEY) return IND_KEY; } catch (e) {}
+        return null;
+      }
+      function tmNorm(s) { return String(s || '').replace(/🔴/g, '').replace(/\s+/g, '').trim(); }
+      async function tmMergeDaily() {
+        try {
+          var key = tmKey();
+          if (!key || typeof DATA === 'undefined' || !DATA[key] || !Array.isArray(DATA[key].companies)) return;
+          var res = await fetch('./data/latest_updates.json?v=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) return;
+          var j = await res.json();
+          var items = Array.isArray(j) ? j : (j.updates || []);
+          if (!items.length) return;
+          var maxDate = items.reduce(function (a, x) { return (x.date && x.date > a) ? x.date : a; }, '');
+          var first = !window.__TM_LATEST_DATE;
+          window.__TM_LATEST_DATE = maxDate;
+          var byCode = {};
+          items.forEach(function (x) { if (x.code) (byCode[x.code] = byCode[x.code] || []).push(x); });
+          var changed = 0;
+          DATA[key].companies.forEach(function (c) {
+            var add = byCode[c.c];
+            if (!add) return;
+            if (!Array.isArray(c.updates)) c.updates = [];
+            var seen = {};
+            c.updates.forEach(function (u) { seen[tmNorm(u.title)] = 1; });
+            add.forEach(function (x) {
+              if (!seen[tmNorm(x.title)]) {
+                c.updates.push({ date: x.date, synced_date: x.synced_date || x.date, src: x.src, by: x.by, sent: x.sent, title: x.title, summary: x.summary });
+                seen[tmNorm(x.title)] = 1;
+                changed++;
+              }
+            });
+            c.updates.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+          });
+          if (!changed && !first) return;
+          if (!document.querySelector('.rk-row')) return;
+          if (typeof renderRanking === 'function') renderRanking();
+          else if (typeof renderList === 'function') renderList();
+          var m = (window.location.hash || '').match(/stock=([0-9A-Za-z_-]+)/);
+          if (m) {
+            if (typeof jumpToCompany === 'function') jumpToCompany(decodeURIComponent(m[1]));
+            else if (typeof openStockFromHash === 'function') openStockFromHash();
+          }
+        } catch (e) { /* 離線或檔案未上傳時靜默退回內嵌情報 */ }
+      }
+      tmMergeDaily();
+      window.addEventListener('load', function () {
+        setTimeout(tmMergeDaily, 400);
+        setTimeout(tmMergeDaily, 2500);
+      });
+    })();
+  </script>
+<!-- TM_DAILY_UPDATES_MERGE_END -->
 </body>
 </html>
