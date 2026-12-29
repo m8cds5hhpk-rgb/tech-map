@@ -2228,22 +2228,6 @@ html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5e
       </div>
     </section>
 
-    <!-- 跨產業重疊核心股矩陣（預設縮合） -->
-    <section class="xref-section collapsed" id="xrefSection">
-      <div class="xref-head">
-        <div>
-          <h2>跨產業重疊核心股矩陣（橫跨 2–5 大趨勢）</h2>
-          <p>預設已收合以節省版面；點選右側任一分層按鈕即可展開，點擊產業標籤直達該股研究卡</p>
-        </div>
-        <div class="xref-tabs" id="xrefTabs">
-          <button type="button" class="xref-tab" data-tier="4">跨 4–5 產業</button>
-          <button type="button" class="xref-tab" data-tier="3">跨 3 產業</button>
-          <button type="button" class="xref-tab" data-tier="2">跨 2 產業</button>
-          <button type="button" class="xref-tab on" data-tier="0">已收合</button>
-        </div>
-      </div>
-      <div class="xref-grid" id="xrefGrid" hidden></div>
-    </section>
 
     <!-- PURITY_ENHANCE_START -->
     <section id="puritySection" style="margin:24px 0">
@@ -3087,6 +3071,7 @@ html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5e
     function renderXrefGrid(t4, t3, t2) {
       const grid = document.getElementById('xrefGrid');
       const sec = document.getElementById('xrefSection');
+      if (!grid || !sec) return; // 矩陣欄位已移除（Wu 2026-12-29），資料保留不顯示
       const zeroBtn = document.querySelector('#xrefTabs .xref-tab[data-tier="0"]');
       if (zeroBtn) zeroBtn.textContent = currentXrefTier === 0 ? '已收合' : '收合矩陣';
       if (currentXrefTier === 0) {
@@ -3112,7 +3097,7 @@ html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5e
       `).join('');
     }
 
-    document.getElementById('xrefTabs').addEventListener('click', e => {
+    document.getElementById('xrefTabs')?.addEventListener('click', e => {
       const btn = e.target.closest('.xref-tab');
       if (!btn) return;
       const picked = +btn.dataset.tier;
