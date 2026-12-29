@@ -118,9 +118,33 @@ CHUNK_CHAR_LIMIT = 24000  # 2026-12-28 加速：6萬->2.4萬字/段，單次請�
 # 或 GEMINI_MODEL 指定模型（品質模式時排第一）。
 FAST_MODEL = "gemini-3.5-flash-lite"
 QUALITY_MODEL = "gemini-4-hydrogen"
-# 2026-12-28 限流調整：Wu 回報常被限流，平行預設 3->2 並封頂 2（.env 設 GEMINI_PARALLEL=1 可再降為串行）
-PARALLEL_WORKERS = max(1, min(2, int(os.environ.get("GEMINI_PARALLEL", "2"))))
+# 2026-12-29 加速2：檔案／圖片批次／收編改任務池平行，預設 3 路、封頂 4。
+# 全域節流閘門控制「請求啟動間隔」與共同冷卻，避免平行造成 429 風暴；
+# 若仍常被限流，.env 設 GEMINI_PARALLEL=2 回到舊節奏，=1 完全串行。
+PARALLEL_WORKERS = max(1, min(4, int(os.environ.get("GEMINI_PARALLEL", "3"))))
+API_MIN_INTERVAL = max(0.0, float(os.environ.get("GEMINI_MIN_INTERVAL", "1.5")))
 _STICKY_LOCK = threading.Lock()
+_API_GATE_LOCK = threading.Lock()
+_API_LAST_START = 0.0
+_API_COOLDOWN_UNTIL = 0.0
+
+def _api_gate():
+    """全域節流：任一執行緒啟動 Gemini 請求前呼叫，確保啟動間隔與共同冷卻。"""
+    global _API_LAST_START
+    while True:
+        with _API_GATE_LOCK:
+            now = time.monotonic()
+            wait = max(_API_COOLDOWN_UNTIL - now, _API_LAST_START + API_MIN_INTERVAL - now, 0.0)
+            if wait <= 0:
+                _API_LAST_START = now
+                return
+        time.sleep(min(wait, 5.0))
+
+def _api_cooldown(seconds: float):
+    """所有模型皆限流／壅塞時設定共同冷卻，其他平行任務一併等待，不各自敲門。"""
+    global _API_COOLDOWN_UNTIL
+    with _API_GATE_LOCK:
+        _API_COOLDOWN_UNTIL = max(_API_COOLDOWN_UNTIL, time.monotonic() + max(0.0, seconds))
 
 def _candidate_models(model_name: str, quality_first: bool = False) -> list:
     fallback_model = os.environ.get("GEMINI_FALLBACK_MODEL", "").strip()
@@ -245,7 +269,7 @@ UPDATES_CSS = """
 
 UPDATES_JS_SNIPPET = """
             const updArr = Array.isArray(c.updates) ? c.updates : [];
-            const updBadge = updArr.length ? `<span class="tag-upd">動態 ${updArr.length}</span>` : '';
+            const updBadge = '';
             const updatesHtml = updArr.length ? `
               <div class="updates-box">
                 <h4>最新情報與群組動態追蹤 <small style="font-weight:600;color:var(--ink-3);">（共 ${updArr.length} 筆・依時間由新到舊，與基本面架構獨立分層）</small></h4>
@@ -797,9 +821,7 @@ def upgrade_html_template(html_path: Path) -> bool:
     if "const updatesHtml =" not in txt and anchor_risk in txt:
         txt = txt.replace(anchor_risk, UPDATES_JS_SNIPPET.lstrip("\n") + "            " + anchor_risk, 1)
 
-    # 4. 在列表列加上「動態 N」標籤
-    if "${updBadge}" not in txt and "${xrefBadge}" in txt:
-        txt = txt.replace("${xrefBadge}", "${xrefBadge}\n                  ${updBadge}", 1)
+    # 4. 「動態 N」標籤已依 Wu 2026-12-29 要求移除，不再注入
 
     # 5. 在 .rk-drawer 底部（.vz-grid 下方）插入 ${updatesHtml}
     drawer_end_old = "${riskHtml}\n                  </div>\n                </div>\n              </div>"
@@ -2025,7 +2047,7 @@ def generate_industry_html(ind_key: str, data_obj: dict) -> Path:
         const xrefArr = Array.isArray(c.xref) ? c.xref : [];
         const xrefBadge = xrefArr.length > 1 ? `<span class="tag-detail">跨 ${{xrefArr.length}} 產業</span>` : '';
         const updArr = Array.isArray(c.updates) ? c.updates : [];
-        const updBadge = updArr.length ? `<span class="tag-upd">動態 ${{updArr.length}}</span>` : '';
+        const updBadge = '';
         const mixArr = Array.isArray(c.mix) ? c.mix : [];
         const mixSum = mixArr.reduce((acc, m) => acc + (Number(m[1]) || 0), 0) || 1;
         const tilesArr = Array.isArray(c.tiles) ? c.tiles : [];
@@ -2439,11 +2461,27 @@ def sync_index_html(jsons: dict, watchlist_obj: dict = None) -> int:
                     if sd > merged[dedup_id]["synced_date"]:
                         merged[dedup_id]["synced_date"] = sd
 
+    # 2026-12-29: 保留既有 latest_updates 筆（手機批次等不在產業 JSON 的資料），避免重建時消失
+    if LATEST_UPDATES_JSON.is_file():
+        try:
+            _prev = json.loads(LATEST_UPDATES_JSON.read_text(encoding="utf-8"))
+            for _u in _prev.get("updates", []):
+                _code = str(_u.get("code", "")).strip()
+                _title = str(_u.get("title", "")).strip()
+                _summary = str(_u.get("summary", "")).strip()
+                if not _title or not _summary:
+                    continue
+                _dedup_id = f"{_code}|{_norm_content(_title)}|{_norm_content(_summary)[:60]}"
+                if _dedup_id not in merged:
+                    merged[_dedup_id] = _u
+        except Exception:
+            pass
+
     feed = list(merged.values())
     for item in feed:
         item["inds"].sort(key=lambda x: x["p"], reverse=True)
     feed.sort(key=lambda x: (x.get("synced_date") or x.get("date") or "", x.get("date") or "", x.get("code") or ""), reverse=True)
-    feed = feed[:200]
+    # 2026-12-29 Wu: 最新資料全部保留，不截斷（原 feed[:200] 會丟掉舊筆）
 
     sync_ts = now_tw().strftime("%Y-%m-%d %H:%M")
     payload = {
@@ -2852,113 +2890,111 @@ def _http_get_text(url: str, timeout: int = 12, encoding: str = "utf-8") -> str:
 
 
 def fetch_free_live_stock_context(code: str, official_name: str, official_mkt: str) -> str:
-    """完全免費、免 API Key：直接向證交所／櫃買中心公開 API 與 Google 新聞台灣繁中 RSS 抓取最新月營收與近期法說新聞。"""
-    sections = []
+    """完全免費、免 API Key：向證交所／櫃買中心公開 API 與 Google 新聞 RSS 抓最新月營收與法說新聞。
+    2026-12-29 加速2：月營收／基本資料／新聞三路平行抓取（原本逐路串行、每路逾時 12 秒）。"""
 
-    # 1. 證交所／櫃買中心公開 API：最新月營收
-    rev_urls = []
-    if official_mkt == "上櫃":
-        rev_urls = [("上櫃", "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O")]
-    elif official_mkt == "上市":
-        rev_urls = [("上市", "https://openapi.twse.com.tw/v1/opendata/t187ap05_L")]
-    else:
-        rev_urls = [
-            ("上市", "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"),
-            ("上櫃", "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"),
-        ]
+    def _revenue_section():
+        if official_mkt == "上櫃":
+            rev_urls = [("上櫃", "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O")]
+        elif official_mkt == "上市":
+            rev_urls = [("上市", "https://openapi.twse.com.tw/v1/opendata/t187ap05_L")]
+        else:
+            rev_urls = [
+                ("上市", "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"),
+                ("上櫃", "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"),
+            ]
+        for mkt_lbl, url in rev_urls:
+            try:
+                data = json.loads(_http_get_text(url, timeout=8))
+                if isinstance(data, list):
+                    for row in data:
+                        row_code = str(row.get("公司代號") or row.get("SecuritiesCompanyCode") or "").strip()
+                        if row_code == code:
+                            ym = row.get("資料年月") or row.get("Date") or ""
+                            rev_cur = row.get("營業收入-當月營收") or row.get("MonthlyRevenue") or ""
+                            yoy = row.get("營業收入-去年同月增減(%)") or row.get("YoY") or ""
+                            mom = row.get("營業收入-上月比較增減(%)") or row.get("MoM") or ""
+                            cum_rev = row.get("累計營業收入-當月累計營收") or ""
+                            cum_yoy = row.get("累計營業收入-前期比較增減(%)") or ""
+                            ind_cat = row.get("產業別") or ""
+                            note = row.get("備註") or ""
+                            out = [
+                                f"【證交所／櫃買官方最新月營收（{mkt_lbl}）】",
+                                f"- 資料年月：{ym}｜產業別：{ind_cat}",
+                                f"- 當月營收（千元）：{rev_cur}｜月增：{mom}%｜年增：{yoy}%",
+                                f"- 累計營收（千元）：{cum_rev}｜累計年增：{cum_yoy}%",
+                            ]
+                            if note and note != "-":
+                                out.append(f"- 官方營收變動說明：{note}")
+                            return "\n".join(out)
+            except Exception:
+                continue
+        return ""
 
-    for mkt_lbl, url in rev_urls:
-        try:
-            data = json.loads(_http_get_text(url, timeout=12))
-            if isinstance(data, list):
-                for row in data:
-                    row_code = str(row.get("公司代號") or row.get("SecuritiesCompanyCode") or "").strip()
-                    if row_code == code:
-                        ym = row.get("資料年月") or row.get("Date") or ""
-                        rev_cur = row.get("營業收入-當月營收") or row.get("MonthlyRevenue") or ""
-                        yoy = row.get("營業收入-去年同月增減(%)") or row.get("YoY") or ""
-                        mom = row.get("營業收入-上月比較增減(%)") or row.get("MoM") or ""
-                        cum_rev = row.get("累計營業收入-當月累計營收") or ""
-                        cum_yoy = row.get("累計營業收入-前期比較增減(%)") or ""
-                        ind_cat = row.get("產業別") or ""
-                        note = row.get("備註") or ""
-                        lines = [
-                            f"【證交所／櫃買官方最新月營收（{mkt_lbl}）】",
-                            f"- 資料年月：{ym}｜產業別：{ind_cat}",
-                            f"- 當月營收（千元）：{rev_cur}｜月增：{mom}%｜年增：{yoy}%",
-                            f"- 累計營收（千元）：{cum_rev}｜累計年增：{cum_yoy}%",
-                        ]
-                        if note and note != "-":
-                            lines.append(f"- 官方營收變動說明：{note}")
-                        sections.append("\n".join(lines))
-                        break
-            if sections:
+    def _info_section():
+        if official_mkt == "上櫃":
+            info_urls = ["https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O"]
+        elif official_mkt == "上市":
+            info_urls = ["https://openapi.twse.com.tw/v1/opendata/t187ap03_L"]
+        else:
+            info_urls = [
+                "https://openapi.twse.com.tw/v1/opendata/t187ap03_L",
+                "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O",
+            ]
+        for url in info_urls:
+            try:
+                data = json.loads(_http_get_text(url, timeout=8))
+                if isinstance(data, list):
+                    for row in data:
+                        row_code = str(row.get("公司代號") or row.get("SecuritiesCompanyCode") or "").strip()
+                        if row_code == code:
+                            cname = row.get("公司名稱") or ""
+                            biz = row.get("主要經營業務") or ""
+                            cap = row.get("實收資本額") or ""
+                            addr = row.get("住址") or ""
+                            return (
+                                f"【官方公司基本資料】\n- 全稱：{cname}｜實收資本額：{cap}\n- 地址：{addr}"
+                                + (f"\n- 主要業務：{biz}" if biz else "")
+                            )
+            except Exception:
+                continue
+        return ""
+
+    def _news_section():
+        clean_name = re.sub(r"[\*\-創]+$", "", official_name or "").strip()
+        queries = [f"{code} {clean_name} 法說 營收 產品", f"{code} {clean_name}"] if clean_name else [f"{code} 台股"]
+        seen_titles = set()
+        news_items = []
+        for q in queries:
+            if len(news_items) >= 14:
                 break
-        except Exception:
-            continue
-
-    # 2. 證交所／櫃買公開 API：公司基本資料
-    info_urls = []
-    if official_mkt == "上櫃":
-        info_urls = ["https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O"]
-    elif official_mkt == "上市":
-        info_urls = ["https://openapi.twse.com.tw/v1/opendata/t187ap03_L"]
-    else:
-        info_urls = [
-            "https://openapi.twse.com.tw/v1/opendata/t187ap03_L",
-            "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O",
-        ]
-    for url in info_urls:
-        try:
-            data = json.loads(_http_get_text(url, timeout=12))
-            if isinstance(data, list):
-                for row in data:
-                    row_code = str(row.get("公司代號") or row.get("SecuritiesCompanyCode") or "").strip()
-                    if row_code == code:
-                        cname = row.get("公司名稱") or ""
-                        biz = row.get("主要經營業務") or ""
-                        cap = row.get("實收資本額") or ""
-                        addr = row.get("住址") or ""
-                        sections.append(
-                            f"【官方公司基本資料】\n- 全稱：{cname}｜實收資本額：{cap}\n- 地址：{addr}"
-                            + (f"\n- 主要業務：{biz}" if biz else "")
-                        )
+            try:
+                rss_url = (
+                    "https://news.google.com/rss/search?q="
+                    + urllib.parse.quote(q)
+                    + "&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
+                )
+                xml_raw = _http_get_text(rss_url, timeout=8)
+                root = ET.fromstring(xml_raw)
+                for item in root.iter("item"):
+                    title = (item.findtext("title") or "").strip()
+                    pub = (item.findtext("pubDate") or "").strip()
+                    if not title or title in seen_titles:
+                        continue
+                    seen_titles.add(title)
+                    news_items.append(f"- [{pub[:16]}] {title}")
+                    if len(news_items) >= 14:
                         break
-        except Exception:
-            continue
+            except Exception:
+                continue
+        if news_items:
+            return "【最新台灣財經新聞與法說動態（Google News 即時擷取）】\n" + "\n".join(news_items)
+        return ""
 
-    # 3. Google News 台灣繁中 RSS：抓取最新 14 則財經新聞、法說會、新產品與券商動態
-    clean_name = re.sub(r"[\*\-創]+$", "", official_name or "").strip()
-    queries = [f"{code} {clean_name} 法說 營收 產品", f"{code} {clean_name}"] if clean_name else [f"{code} 台股"]
-    seen_titles = set()
-    news_items = []
-    for q in queries:
-        if len(news_items) >= 14:
-            break
-        try:
-            rss_url = (
-                "https://news.google.com/rss/search?q="
-                + urllib.parse.quote(q)
-                + "&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
-            )
-            xml_raw = _http_get_text(rss_url, timeout=12)
-            root = ET.fromstring(xml_raw)
-            for item in root.iter("item"):
-                title = (item.findtext("title") or "").strip()
-                pub = (item.findtext("pubDate") or "").strip()
-                if not title or title in seen_titles:
-                    continue
-                seen_titles.add(title)
-                news_items.append(f"- [{pub[:16]}] {title}")
-                if len(news_items) >= 14:
-                    break
-        except Exception:
-            continue
-
-    if news_items:
-        sections.append("【最新台灣財經新聞與法說動態（Google News 即時擷取）】\n" + "\n".join(news_items))
-
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        sections = [s for s in ex.map(lambda fn: fn(), [_revenue_section, _info_section, _news_section]) if s]
     return "\n\n".join(sections)
+
 
 
 def research_stock_with_gemini(client, model_name: str, code: str, official_name: str, official_mkt: str,
@@ -3033,6 +3069,7 @@ def research_stock_with_gemini(client, model_name: str, code: str, official_name
                         response_mime_type="application/json",
                         response_schema=WATCHLIST_CARD_SCHEMA,
                     )
+                _api_gate()
                 resp = client.models.generate_content(
                     model=cur_model,
                     contents=prompt,
@@ -3049,6 +3086,9 @@ def research_stock_with_gemini(client, model_name: str, code: str, official_name
                     continue
                 if "404" in err_s or "not_found" in err_s or "429" in err_s or "resource_exhausted" in err_s:
                     print(f"    [切換備援] 模型 {cur_model} 額度受限或不可用，改試下一個模型...")
+                    break
+                if "503" in err_s or "unavailable" in err_s or "overloaded" in err_s or "high demand" in err_s:
+                    print(f"    [切換備援] 模型 {cur_model} 壅塞（503），不等待直接改試下一個模型...")
                     break
                 if wait_sec > 0:
                     print(f"    [重試 {attempt}/{len(retry_waits)}] 模型 {cur_model} 暫時異常：{e}，{wait_sec} 秒後重試...")
@@ -3721,6 +3761,7 @@ def extract_with_gemini(client, model_name: str, roster_text: str, today_str: st
             retry_waits = [2, 0]  # 加速：壅塞立即切模型
             for attempt, wait_sec in enumerate(retry_waits, 1):
                 try:
+                    _api_gate()
                     resp = client.models.generate_content(
                         model=cur_model,
                         contents=contents,
@@ -3756,8 +3797,8 @@ def extract_with_gemini(client, model_name: str, roster_text: str, today_str: st
                         print(f"    [重試 {attempt}/{len(retry_waits)}] 模型 {cur_model} 暫時壅塞（503/連線異常），{wait_sec} 秒後重試...")
                         time.sleep(wait_sec + random.uniform(0, 1.5))
         if round_idx == 0 and saw_transient and cooldown_sec > 0:
-            print(f"    [頻率冷卻] 所有可用模型暫時限流或滿載，等待 {cooldown_sec} 秒讓每分鐘配額重置後再試一次...")
-            time.sleep(max(cooldown_sec, _retry_after_seconds(last_err)) + random.uniform(0, 3))
+            print(f"    [頻率冷卻] 所有可用模型暫時限流或滿載，共同冷卻 {cooldown_sec} 秒讓每分鐘配額重置後再試一次...")
+            _api_cooldown(max(cooldown_sec, _retry_after_seconds(last_err)) + random.uniform(0, 3))
         else:
             break
 
@@ -4069,6 +4110,7 @@ def extract_audio_with_gemini(
                 retry_waits = [2, 0]  # 加速：壅塞立即切模型
                 for attempt, wait_sec in enumerate(retry_waits, 1):
                     try:
+                        _api_gate()
                         resp = client.models.generate_content(
                             model=cur_model,
                             contents=contents,
@@ -4105,8 +4147,8 @@ def extract_audio_with_gemini(
             if parsed is not None:
                 break
             if round_idx == 0 and saw_transient and cooldown_sec > 0:
-                print(f"    [頻率冷卻] 所有可用模型暫時限流或滿載，等待 {cooldown_sec} 秒後再試一次...")
-                time.sleep(max(cooldown_sec, _retry_after_seconds(last_err)) + random.uniform(0, 3))
+                print(f"    [頻率冷卻] 所有可用模型暫時限流或滿載，共同冷卻 {cooldown_sec} 秒後再試一次...")
+                _api_cooldown(max(cooldown_sec, _retry_after_seconds(last_err)) + random.uniform(0, 3))
             else:
                 break
 
@@ -4440,6 +4482,74 @@ def auto_enlist_candidates(candidates: list, jsons: dict, code_to_info: dict, na
     wl_name_map = {str(cp.get("c", "")).strip(): str(cp.get("n", "")).strip() for cp in wl_obj.get("companies", [])}
 
     enlisted_count = 0
+
+    # 2026-12-29 加速2：收編研究卡平行預抓（原本逐檔串行等 Gemini，是收編最慢的一段）。
+    # 先平行研究前 max_enlist+4 檔候選（預留不合產業分類的名額），主迴圈再依原順序
+    # 串行套用分類／寫入，入庫規則與不自動建產業設定完全不變。
+    _prefetched_cards = {}
+    def _prefetch_card(code_rows):
+        code, rows = code_rows
+        off_name, off_mkt = lookup_twse_official(code)
+        if _TWSE_MASTER_CACHE and not off_name:
+            return code, None
+        # 整理本次報告抽出來的全部 updates
+        stock_updates = []
+        seen_keys = set()
+        report_snippets = []
+        for r in rows:
+            dt = normalize_date(r.get("date"), today_str)
+            src = r.get("source_tier", "市場／群組傳聞")
+            if src not in VALID_TIERS:
+                src = "市場／群組傳聞"
+            src_name = str(r.get("source_name") or "").strip()
+            sent = r.get("sentiment", "中性")
+            if sent not in VALID_SENTIMENTS:
+                sent = "中性"
+            title = str(r.get("title") or "").strip()
+            summary = str(r.get("summary") or r.get("reason") or "").strip()
+            if not title and summary:
+                title = summary[:24]
+            if not title or not summary:
+                continue
+            dk = _norm_content(title) + "|" + _norm_content(summary)[:60]
+            if dk in seen_keys:
+                continue
+            seen_keys.add(dk)
+            stock_updates.append({
+                "date": dt,
+                "synced_date": today_str,
+                "src": src,
+                "by": src_name,
+                "sent": sent,
+                "title": title,
+                "summary": summary,
+            })
+            report_snippets.append(f"[{dt} {src_name or src}] {title}：{summary}")
+
+        if not stock_updates:
+            return code, None
+        stock_updates.sort(key=lambda u: u.get("date", ""), reverse=True)
+        try:
+            card = research_stock_with_gemini(
+                client, model_name, code,
+                off_name or str(rows[0].get("name") or "").strip(),
+                off_mkt or "上市", today_str,
+                existing_updates=stock_updates,
+                extra_context="\n".join(report_snippets),
+                available_industries_text=format_existing_industries_guide(jsons),
+            )
+            return code, card
+        except Exception as e:
+            return code, e
+
+    _prefetch_targets = ordered[: (max_enlist + 4) if max_enlist > 0 else 12]
+    if len(_prefetch_targets) > 1 and PARALLEL_WORKERS > 1:
+        print(f"  [平行加速] 收編研究卡預抓 {len(_prefetch_targets)} 檔，以 {PARALLEL_WORKERS} 路同時研究")
+        with ThreadPoolExecutor(max_workers=PARALLEL_WORKERS) as _ex:
+            for _code, _card in _ex.map(_prefetch_card, _prefetch_targets):
+                if _card is not None:
+                    _prefetched_cards[_code] = _card
+
     for code, rows in ordered:
         if max_enlist > 0 and enlisted_count >= max_enlist:
             leftover_candidates.extend(rows)
@@ -4496,19 +4606,22 @@ def auto_enlist_candidates(candidates: list, jsons: dict, code_to_info: dict, na
 
         ind_guide = format_existing_industries_guide(jsons)
         try:
-            if enlisted_count > 0 and API_PACE_SECONDS > 0:
-                time.sleep(API_PACE_SECONDS)
-            card = research_stock_with_gemini(
-                client,
-                model_name,
-                code,
-                off_name or str(rows[0].get("name") or "").strip(),
-                off_mkt or "上市",
-                today_str,
-                existing_updates=stock_updates,
-                extra_context="\n".join(report_snippets),
-                available_industries_text=ind_guide,
-            )
+            if code in _prefetched_cards:
+                card = _prefetched_cards.pop(code)
+                if isinstance(card, Exception):
+                    raise card
+            else:
+                card = research_stock_with_gemini(
+                    client,
+                    model_name,
+                    code,
+                    off_name or str(rows[0].get("name") or "").strip(),
+                    off_mkt or "上市",
+                    today_str,
+                    existing_updates=stock_updates,
+                    extra_context="\n".join(report_snippets),
+                    available_industries_text=ind_guide,
+                )
         except Exception as e:
             print(f"    [收編中斷保護] {label_txt} 連網研究暫時失敗：{e}，已保留於候選名單。")
             leftover_candidates.extend(rows)
@@ -5359,110 +5472,136 @@ def main():
     all_candidates = []
     processed_files = []
     interrupted_reason = None
-    api_calls_made = 0
 
-    def _pace_api():
-        nonlocal api_calls_made
-        if api_calls_made > 0 and API_PACE_SECONDS > 0:
-            time.sleep(API_PACE_SECONDS)
-        api_calls_made += 1
+    # 2026-12-29 加速2：解析前先以內容 hash 去重，完全相同的檔案（重複下載／轉傳）
+    # 只解析一次，其餘直接歸檔，不浪費 API 額度與時間。
+    _seen_hashes = {}
+    _unique_files = []
+    for _f in non_image_files + image_files:
+        try:
+            _h = hashlib.sha256(_f.read_bytes()).hexdigest()
+        except Exception:
+            _h = None
+        if _h and _h in _seen_hashes:
+            print(f"  [重複跳過] {_f.name} 與 {_seen_hashes[_h]} 內容完全相同，不重複解析")
+            processed_files.append(_f)
+            continue
+        if _h:
+            _seen_hashes[_h] = _f.name
+        _unique_files.append(_f)
+    non_image_files = [f for f in _unique_files if f.suffix.lower() not in IMAGE_EXTS]
+    image_files = [f for f in _unique_files if f.suffix.lower() in IMAGE_EXTS]
+    image_batches = batch_image_files(image_files, max_count=img_batch_size)
 
-    def _extract_chunks_parallel(fname, chunks):
-        # 2026-12-28 加速：多段平行分析（預設 3 路，GEMINI_PARALLEL 可調 1-4），結果依原順序合併
-        def _one(args):
-            idx, ch = args
-            # 2026-12-28 限流調整：平行段錯開啟動，避免同一秒多個請求一起撞 RPM 上限
-            if PARALLEL_WORKERS > 1:
-                time.sleep(((idx - 1) % PARALLEL_WORKERS) * 2.0)
-            res = extract_with_gemini(client, model_name, roster_text, today_str,
-                                      text_content=f"（檔案名稱：{fname}）\n" + ch,
-                                      industries_guide=industries_guide)
-            print(f"  [第 {idx}/{len(chunks)} 段] 抽取出 {len(res['updates'])} 筆動態、{len(res['candidates'])} 檔候選股")
-            return res
-        if len(chunks) <= 1 or PARALLEL_WORKERS <= 1:
-            return [_one((i, c)) for i, c in enumerate(chunks, 1)]
-        print(f"  [平行加速] {len(chunks)} 段以 {PARALLEL_WORKERS} 路同時分析")
-        with ThreadPoolExecutor(max_workers=PARALLEL_WORKERS) as ex:
-            return list(ex.map(_one, list(enumerate(chunks, 1))))
-
-    try:
-        for f in non_image_files:
-            ext = f.suffix.lower()
-            print(f"\n→ 解析：{f.name}")
-            if ext in TEXT_EXTS:
-                raw = read_text_auto(f)
-                scoped_raw, fmeta = filter_line_recent_days(raw, args.days, today_str)
-                if fmeta.get("filtered"):
-                    print(
-                        f"  [智慧日期過濾] 偵測到 LINE 歷史紀錄（涵蓋 {fmeta['earliest_in_file']} ～ {fmeta['latest_in_file']}，共 {fmeta['total_days_in_file']} 天）"
-                    )
-                    print(
-                        f"  [智慧日期過濾] 自動僅擷取近 {fmeta['days']} 天（{fmeta['cutoff']} 起，實際有對話 {fmeta['kept_days']} 天）：原文 {len(raw):,} 字 → 篩選後 {len(scoped_raw):,} 字"
-                    )
-                    if not scoped_raw.strip():
-                        print(f"  （近 {fmeta['days']} 天內無新對話；若要回溯較早紀錄可改執行：python sync_line_updates.py --days 30）")
-                        processed_files.append(f)
-                        continue
-                cleaned = clean_line_text(scoped_raw)
-                if not cleaned.strip():
-                    print("  （清洗雜訊後無實質內容，略過）")
+    # 2026-12-29 加速2：所有 API 任務（文字段落／PDF／音檔／圖片批次）攤平成單一任務池平行執行，
+    # 取代原本逐份串行；結果仍依原檔案順序合併，入庫與去重規則不變。
+    # 請求啟動由 _api_gate 全域節流（間隔 GEMINI_MIN_INTERVAL 秒、共同冷卻），避免 429 風暴。
+    tasks = []  # 每筆：(所屬檔案 tuple, 顯示標籤, 類型, payload)
+    for f in non_image_files:
+        ext = f.suffix.lower()
+        if ext in TEXT_EXTS:
+            raw = read_text_auto(f)
+            scoped_raw, fmeta = filter_line_recent_days(raw, args.days, today_str)
+            if fmeta.get("filtered"):
+                print(f"\n→ 解析：{f.name}")
+                print(
+                    f"  [智慧日期過濾] 偵測到 LINE 歷史紀錄（涵蓋 {fmeta['earliest_in_file']} ～ {fmeta['latest_in_file']}，共 {fmeta['total_days_in_file']} 天）"
+                )
+                print(
+                    f"  [智慧日期過濾] 自動僅擷取近 {fmeta['days']} 天（{fmeta['cutoff']} 起，實際有對話 {fmeta['kept_days']} 天）：原文 {len(raw):,} 字 → 篩選後 {len(scoped_raw):,} 字"
+                )
+                if not scoped_raw.strip():
+                    print(f"  （近 {fmeta['days']} 天內無新對話；若要回溯較早紀錄可改執行：python sync_line_updates.py --days 30）")
                     processed_files.append(f)
                     continue
-                chunks = chunk_text(cleaned)
-                print(f"  清洗後 {len(cleaned):,} 字（分為 {len(chunks)} 段分析，每段上限 {CHUNK_CHAR_LIMIT:,} 字）")
-                for res in _extract_chunks_parallel(f.name, chunks):
-                    all_updates.extend(res["updates"])
-                    all_candidates.extend(res["candidates"])
+            cleaned = clean_line_text(scoped_raw)
+            if not cleaned.strip():
+                print(f"\n→ 解析：{f.name}（清洗雜訊後無實質內容，略過）")
                 processed_files.append(f)
-            elif ext in OFFICE_EXTS:
-                try:
-                    doc_text = read_office_document(f)
-                except zipfile.BadZipFile:
-                    print(f"  [略過] {f.name} 疑似設有密碼保護或非標準 Office 格式，已保留在 inbox/（建議解密後另存或轉存 PDF）。")
-                    continue
-                except Exception as e:
-                    print(f"  [略過] 讀取 {f.name} 失敗：{e}，已保留在 inbox/。")
-                    continue
-                if not doc_text.strip():
-                    print("  （檔案內無可讀取文字或表格內容，略過）")
-                    processed_files.append(f)
-                    continue
-                chunks = chunk_text(doc_text)
-                print(f"  成功擷取 Office 內容 {len(doc_text):,} 字（分為 {len(chunks)} 段分析）")
-                for res in _extract_chunks_parallel(f.name, chunks):
-                    all_updates.extend(res["updates"])
-                    all_candidates.extend(res["candidates"])
+                continue
+            chunks = chunk_text(cleaned)
+            print(f"\n→ 解析：{f.name}：清洗後 {len(cleaned):,} 字（分為 {len(chunks)} 段分析，每段上限 {CHUNK_CHAR_LIMIT:,} 字）")
+            for idx, ch in enumerate(chunks, 1):
+                tasks.append(((f,), f"{f.name} 第 {idx}/{len(chunks)} 段", "text", (f.name, ch)))
+        elif ext in OFFICE_EXTS:
+            try:
+                doc_text = read_office_document(f)
+            except zipfile.BadZipFile:
+                print(f"\n  [略過] {f.name} 疑似設有密碼保護或非標準 Office 格式，已保留在 inbox/（建議解密後另存或轉存 PDF）。")
+                continue
+            except Exception as e:
+                print(f"\n  [略過] 讀取 {f.name} 失敗：{e}，已保留在 inbox/。")
+                continue
+            if not doc_text.strip():
+                print(f"\n→ 解析：{f.name}（檔案內無可讀取文字或表格內容，略過）")
                 processed_files.append(f)
-            elif ext in AUDIO_EXTS:
-                _pace_api()
+                continue
+            chunks = chunk_text(doc_text)
+            print(f"\n→ 解析：{f.name}：成功擷取 Office 內容 {len(doc_text):,} 字（分為 {len(chunks)} 段分析）")
+            for idx, ch in enumerate(chunks, 1):
+                tasks.append(((f,), f"{f.name} 第 {idx}/{len(chunks)} 段", "text", (f.name, ch)))
+        elif ext in AUDIO_EXTS:
+            tasks.append(((f,), f.name, "audio", f))
+        else:
+            tasks.append(((f,), f.name, "media", f))
+    for b_idx, batch in enumerate(image_batches, 1):
+        names_preview = f"{batch[0].name} ～ {batch[-1].name}" if len(batch) > 1 else batch[0].name
+        tasks.append((tuple(batch), f"圖片批次 [{b_idx}/{len(image_batches)}]（共 {len(batch)} 張：{names_preview}）", "images", batch))
+
+    def _run_task(task):
+        _files, label, kind, payload = task
+        try:
+            if kind == "text":
+                fname, ch = payload
+                res = extract_with_gemini(client, model_name, roster_text, today_str,
+                                          text_content=f"（檔案名稱：{fname}）\n" + ch,
+                                          industries_guide=industries_guide)
+            elif kind == "audio":
                 res = extract_audio_with_gemini(
                     client, model_name, roster_text, today_str,
-                    audio_path=f, industries_guide=industries_guide, dry_run=args.dry_run,
+                    audio_path=payload, industries_guide=industries_guide, dry_run=args.dry_run,
                 )
-                all_updates.extend(res["updates"])
-                all_candidates.extend(res["candidates"])
-                processed_files.append(f)
+            elif kind == "images":
+                res = extract_with_gemini(client, model_name, roster_text, today_str,
+                                          media_paths=payload, industries_guide=industries_guide)
             else:
-                _pace_api()
-                res = extract_with_gemini(client, model_name, roster_text, today_str, media_path=f, industries_guide=industries_guide)
-                print(f"  抽取出 {len(res['updates'])} 筆動態、{len(res['candidates'])} 檔候選股")
-                all_updates.extend(res["updates"])
-                all_candidates.extend(res["candidates"])
-                processed_files.append(f)
+                res = extract_with_gemini(client, model_name, roster_text, today_str,
+                                          media_path=payload, industries_guide=industries_guide)
+            print(f"  ✓ {label}：抽取出 {len(res['updates'])} 筆動態、{len(res['candidates'])} 檔候選股")
+            return res, None
+        except Exception as e:
+            print(f"  ✗ {label}：解析失敗（{e}），檔案保留在 inbox/")
+            return None, str(e)
 
-        for b_idx, batch in enumerate(image_batches, 1):
-            names_preview = f"{batch[0].name} ～ {batch[-1].name}" if len(batch) > 1 else batch[0].name
-            print(f"\n→ 批次解析圖片 [{b_idx}/{len(image_batches)}]（共 {len(batch)} 張：{names_preview}）")
-            _pace_api()
-            res = extract_with_gemini(client, model_name, roster_text, today_str, media_paths=batch, industries_guide=industries_guide)
-            print(f"  抽取出 {len(res['updates'])} 筆動態、{len(res['candidates'])} 檔候選股")
-            all_updates.extend(res["updates"])
-            all_candidates.extend(res["candidates"])
-            processed_files.extend(batch)
+    task_results = {}
+    try:
+        if tasks:
+            print(f"\n[平行加速] 共 {len(tasks)} 個解析任務，以 {PARALLEL_WORKERS} 路同時分析（請求間隔節流 {API_MIN_INTERVAL} 秒）")
+            from concurrent.futures import as_completed as _as_completed
+            with ThreadPoolExecutor(max_workers=PARALLEL_WORKERS) as _ex:
+                _futures = {_ex.submit(_run_task, t): i for i, t in enumerate(tasks)}
+                _done = 0
+                for _fut in _as_completed(_futures):
+                    task_results[_futures[_fut]] = _fut.result()
+                    _done += 1
+                    print(f"  [進度 {_done}/{len(tasks)}]")
     except KeyboardInterrupt:
         interrupted_reason = "使用者手動中斷（Ctrl+C）"
-    except RuntimeError as e:
-        interrupted_reason = str(e)
+
+    _file_ok = {}
+    for i, (t_files, _label, _kind, _payload) in enumerate(tasks):
+        res, err = task_results.get(i, (None, interrupted_reason or "未完成"))
+        if err and not interrupted_reason:
+            interrupted_reason = err
+        for _f in t_files:
+            _file_ok[_f] = _file_ok.get(_f, True) and err is None
+        if res:
+            all_updates.extend(res["updates"])
+            all_candidates.extend(res["candidates"])
+    for _f in inbox_files:
+        if _file_ok.get(_f) and _f not in processed_files:
+            processed_files.append(_f)
+
 
     if interrupted_reason:
         remaining = len(inbox_files) - len(processed_files)
