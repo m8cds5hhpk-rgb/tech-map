@@ -2635,6 +2635,141 @@ def _build_index_industries_array(jsons: dict) -> list[dict]:
     return arr
 
 
+
+# ================= 供應鏈×集團圖譜同步（Wu 2026-12-30） =================
+# 圖譜納入每日更新：每次 sync_index_html 後自動重建 ecosystems 個股索引，
+# 新收編公司自動進索引（主力/新切入、毛利率/資本支出/營收YoY tiles 一併帶入），
+# 供應鏈/集團的 curated 成員不自動增刪，只重算計數與反查，updated_at 更新。
+# auto tier = 自動歸類・未驗證（頁面明示），verified/core = 人工查證。
+
+_ECO_GENERIC_TILES = {"純度區間／口徑", "跨產業版圖", "核心定位", "市場別", "追蹤重點", "產業定位"}
+
+
+def _eco_pick_tiles(cp: dict) -> list:
+    tiles = [t for t in (cp.get("tiles") or []) if isinstance(t, dict) and t.get("l")]
+    keep = []
+    for t in tiles:
+        label = str(t["l"])
+        if label in _ECO_GENERIC_TILES or label.endswith("純度"):
+            continue
+        keep.append({"l": label, "v": str(t.get("v", "")), "s": str(t.get("s", ""))})
+    pri = [t for t in keep if any(k in t["l"] for k in ("毛利率", "YoY", "資本支出", "營收"))]
+    rest = [t for t in keep if t not in pri]
+    return (pri + rest)[:4]
+
+
+def sync_ecosystems(jsons: dict) -> int:
+    """重建 data/ecosystems.json 個股索引並內嵌回 ecosystems.html。回傳索引檔數，失敗回 0 不中斷主流程。"""
+    eco_path = DATA_DIR / "ecosystems.json"
+    html_path = ROOT_DIR / "ecosystems.html"
+    if not eco_path.is_file() or not html_path.is_file():
+        return 0
+    try:
+        load_ind_meta()
+        eco = json.loads(eco_path.read_text(encoding="utf-8"))
+        site = {}
+        for ind_key, obj in jsons.items():
+            for cp in obj.get("companies", []):
+                code = str(cp.get("c", "")).strip()
+                if code:
+                    site.setdefault(code, []).append((ind_key, cp))
+        upd_by_code = {}
+        if LATEST_UPDATES_JSON.is_file():
+            lu = json.loads(LATEST_UPDATES_JSON.read_text(encoding="utf-8"))
+            for u in lu.get("updates", []):
+                upd_by_code.setdefault(str(u.get("code", "")).strip(), []).append(u)
+            for v in upd_by_code.values():
+                v.sort(key=lambda x: (x.get("date") or "", x.get("synced_date") or ""), reverse=True)
+
+        def _latest(code):
+            ups = upd_by_code.get(code, [])
+            if not ups:
+                return 0, None
+            u = ups[0]
+            return len(ups), {"date": u.get("date", ""), "title": u.get("title", ""), "sent": u.get("sent", "")}
+
+        index = {}
+        # 站外關聯條目保留（集團/供應鏈成員但不在產業頁者），不因重建消失
+        for code, rec in (eco.get("stock_index") or {}).items():
+            if code not in site and isinstance(rec, dict):
+                rec = dict(rec)
+                rec["in_site"] = False
+                rec["inds"] = []
+                rec.setdefault("w", "")
+                rec.setdefault("next", [])
+                rec.setdefault("tiles", [])
+                rec["chains"] = []
+                rec["groups"] = []
+                rec["updates_cnt"], rec["latest_update"] = _latest(code)
+                index[code] = rec
+        for code, entries in site.items():
+            entries = sorted(entries, key=lambda x: float(x[1].get("p") or 0), reverse=True)
+            primary = entries[0][1]
+            inds = []
+            for ind_key, cp in entries:
+                meta = IND_META.get(ind_key, {"l": ind_key, "color": "#475569"})
+                inds.append({"k": ind_key, "l": meta["l"], "color": meta["color"], "p": cp.get("p", 0)})
+            cnt, latest = _latest(code)
+            index[code] = {
+                "c": code, "n": primary.get("n", code), "m": primary.get("m", ""),
+                "in_site": True, "inds": inds,
+                "d": primary.get("d", ""), "cu": primary.get("cu", ""),
+                "w": primary.get("w", ""),
+                "next": [str(x) for x in (primary.get("next") or [])][:3],
+                "tiles": _eco_pick_tiles(primary),
+                "updates_cnt": cnt, "latest_update": latest,
+                "chains": [], "groups": [],
+            }
+        # 集團/供應鏈成員若不在索引（站外新成員），補 stub 條目避免卡片只顯示代號
+        for g in eco.get("groups", []):
+            for mb in g.get("members", []):
+                code = str(mb.get("c", "")).strip()
+                if code and code not in index:
+                    cnt, latest = _latest(code)
+                    index[code] = {"c": code, "n": mb.get("n", code), "m": "",
+                                   "in_site": False, "inds": [], "d": mb.get("rel", ""), "cu": "",
+                                   "w": "", "next": [], "tiles": [],
+                                   "updates_cnt": cnt, "latest_update": latest,
+                                   "chains": [], "groups": []}
+        for ch in eco.get("supply_chains", []):
+            core = verified = auto = 0
+            for lay in ch.get("layers", []):
+                for it in lay.get("items", []):
+                    tier = it.get("tier", "auto")
+                    if tier == "core":
+                        core += 1
+                    elif tier == "verified":
+                        verified += 1
+                    else:
+                        auto += 1
+                    rec = index.get(str(it.get("c", "")).strip())
+                    if rec is not None and not any(x["id"] == ch["id"] for x in rec["chains"]):
+                        rec["chains"].append({"id": ch["id"], "name": ch["name"],
+                                               "color": ch["color"], "layer": lay["name"], "tier": tier})
+            ch["core_count"], ch["verified_count"], ch["auto_count"] = core, verified, auto
+            ch["total_count"] = core + verified + auto
+        for g in eco.get("groups", []):
+            g["count"] = len(g.get("members", []))
+            for mb in g.get("members", []):
+                rec = index.get(str(mb.get("c", "")).strip())
+                if rec is not None and not any(x["id"] == g["id"] for x in rec["groups"]):
+                    rec["groups"].append({"id": g["id"], "name": g["name"], "color": g["color"],
+                                           "role": mb.get("role", "assoc"), "rel": mb.get("rel", "")})
+        eco["stock_index"] = dict(sorted(index.items()))
+        eco["updated_at"] = now_tw().strftime("%Y-%m-%d %H:%M")
+        eco_path.write_text(json.dumps(eco, ensure_ascii=False, indent=1), encoding="utf-8")
+        htxt = html_path.read_text(encoding="utf-8")
+        pat = re.compile(r"(/\*ECOSYSTEMS_DATA_START\*/)(.*?)(/\*ECOSYSTEMS_DATA_END\*/)", re.DOTALL)
+        if pat.search(htxt):
+            htxt = pat.sub(lambda m: m.group(1) + json.dumps(eco, ensure_ascii=False) + m.group(3),
+                           htxt, count=1)
+            html_path.write_text(htxt, encoding="utf-8")
+        return len(index)
+    except Exception as e:
+        print(f"  [警告] 圖譜同步失敗（不影響主流程）：{e}")
+        return 0
+
+
 def sync_index_html(jsons: dict, watchlist_obj: dict = None) -> int:
     """從全部產業 JSON 彙整所有個股 updates 與產業總覽，同步寫入 data/latest_updates.json 與 index.html。"""
     load_ind_meta()
@@ -2892,6 +3027,10 @@ def sync_index_html(jsons: dict, watchlist_obj: dict = None) -> int:
         htxt = _strip_watchlist_from_index(htxt)
         idx_path.write_text(htxt, encoding="utf-8")
 
+    # Wu 2026-12-30：供應鏈×集團圖譜納入每日更新，新收編公司自動進索引
+    _eco_cnt = sync_ecosystems(jsons)
+    if _eco_cnt:
+        print(f"  [圖譜同步] ecosystems 索引 {_eco_cnt} 檔")
     return len(feed)
 
 
