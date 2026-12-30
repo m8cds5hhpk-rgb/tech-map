@@ -96,6 +96,13 @@ IND_META = {
     "edg": {"l": "邊緣AI與資安", "color": "#7c3aed"},
     "ev": {"l": "電動車與自駕", "color": "#15803d"},
     "bio": {"l": "生技醫療", "color": "#10b981"},
+    "ship": {"l": "航運海運", "color": "#db2777"},
+    "cements": {"l": "水泥建材", "color": "#ea580c"},
+    "chem": {"l": "塑膠石化工業", "color": "#16a34a"},
+    "prop": {"l": "建材營造房地產", "color": "#0f766e"},
+    "sport": {"l": "運動休閒服務", "color": "#be123c"},
+    "mach": {"l": "電機機械設備", "color": "#4338ca"},
+    "diag": {"l": "醫療檢測／疫情", "color": "#0e7490"},
 }
 
 TEXT_EXTS = {".txt", ".md", ".csv"}
@@ -169,16 +176,6 @@ _STICKY_MODEL = None
 
 UPDATES_CSS = """
     /* 最新情報與群組動態追蹤樣式 */
-    .tag-upd {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid rgba(3, 105, 161, 0.22);
-      letter-spacing: 0.02em;
-    }
     .updates-box {
       margin-top: 14px;
       background: var(--bg-surface);
@@ -285,7 +282,7 @@ UPDATES_JS_SNIPPET = """
                           ${u.by ? `<span class="upd-by">${esc(u.by)}</span>` : ''}
                           ${u.sent ? `<span class="upd-sent ${sCls}">${esc(u.sent)}</span>` : ''}
                         </div>
-                        <div class="upd-title">${esc(u.title || '')}</div>
+                        <div class="upd-title"${u.date && u.date===window.__TM_LATEST_DATE ? ' style="color:#dc2626"' : ''}>${esc(u.title || '')}</div>
                         <p class="upd-body">${esc(u.summary || '')}</p>
                       </li>
                     `;
@@ -295,6 +292,69 @@ UPDATES_JS_SNIPPET = """
             ` : '';
 """
 
+
+
+TM_DAILY_MERGE_BLOCK = r"""<!-- TM_DAILY_UPDATES_MERGE_START -->
+  <script>
+    /* 每日更新併入產業頁（Wu 2026-12-29）：即時讀 data/latest_updates.json，
+       依代號併入公司卡「最新情報」，去重、依日期新到舊；最新日期標題紅字。
+       每日 08:00 更新／手機批次／桌面同步只要更新 latest_updates.json 就自動帶入。 */
+    (function () {
+      function tmKey() {
+        try { if (typeof CURRENT_IND !== 'undefined' && CURRENT_IND) return CURRENT_IND; } catch (e) {}
+        try { if (typeof IND_KEY !== 'undefined' && IND_KEY) return IND_KEY; } catch (e) {}
+        return null;
+      }
+      function tmNorm(s) { return String(s || '').replace(/🔴/g, '').replace(/\s+/g, '').trim(); }
+      async function tmMergeDaily() {
+        try {
+          var key = tmKey();
+          if (!key || typeof DATA === 'undefined' || !DATA[key] || !Array.isArray(DATA[key].companies)) return;
+          var res = await fetch('./data/latest_updates.json?v=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) return;
+          var j = await res.json();
+          var items = Array.isArray(j) ? j : (j.updates || []);
+          if (!items.length) return;
+          var maxDate = items.reduce(function (a, x) { return (x.date && x.date > a) ? x.date : a; }, '');
+          var first = !window.__TM_LATEST_DATE;
+          window.__TM_LATEST_DATE = maxDate;
+          var byCode = {};
+          items.forEach(function (x) { if (x.code) (byCode[x.code] = byCode[x.code] || []).push(x); });
+          var changed = 0;
+          DATA[key].companies.forEach(function (c) {
+            var add = byCode[c.c];
+            if (!add) return;
+            if (!Array.isArray(c.updates)) c.updates = [];
+            var seen = {};
+            c.updates.forEach(function (u) { seen[tmNorm(u.title)] = 1; });
+            add.forEach(function (x) {
+              if (!seen[tmNorm(x.title)]) {
+                c.updates.push({ date: x.date, synced_date: x.synced_date || x.date, src: x.src, by: x.by, sent: x.sent, title: x.title, summary: x.summary });
+                seen[tmNorm(x.title)] = 1;
+                changed++;
+              }
+            });
+            c.updates.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+          });
+          if (!changed && !first) return;
+          if (!document.querySelector('.rk-row')) return;
+          if (typeof renderRanking === 'function') renderRanking();
+          else if (typeof renderList === 'function') renderList();
+          var m = (window.location.hash || '').match(/stock=([0-9A-Za-z_-]+)/);
+          if (m) {
+            if (typeof jumpToCompany === 'function') jumpToCompany(decodeURIComponent(m[1]));
+            else if (typeof openStockFromHash === 'function') openStockFromHash();
+          }
+        } catch (e) { /* 離線或檔案未上傳時靜默退回內嵌情報 */ }
+      }
+      tmMergeDaily();
+      window.addEventListener('load', function () {
+        setTimeout(tmMergeDaily, 400);
+        setTimeout(tmMergeDaily, 2500);
+      });
+    })();
+  </script>
+<!-- TM_DAILY_UPDATES_MERGE_END -->"""
 
 def load_dotenv(env_path: Path):
     """簡易讀取 .env 檔，不需額外安裝 python-dotenv。"""
@@ -799,8 +859,31 @@ def upgrade_daily_grouped_ui_in_index(idx_path: Path) -> bool:
 def upgrade_html_template(html_path: Path) -> bool:
     """為產業 HTML 補上最新動態追蹤（updates）與具體來源標籤（u.by）的 CSS 與渲染程式碼（具備冪等性）。"""
     txt = html_path.read_text(encoding="utf-8")
+    # 「動態 N」標籤已依 Wu 2026-12-29 要求全面移除：舊頁面殘留也要清掉
+    stripped = re.sub(
+        r"const updBadge = updArr\.length \? `<span class=\"tag-upd\">動態 \$\{updArr\.length\}</span>` : '';",
+        "const updBadge = '';", txt)
+    stripped = re.sub(r"[ \t]*html\[data-theme=\"dark\"\] \.tag-upd \{[^}]*\}\r?\n", "", stripped)
+    stripped = re.sub(r"[ \t]*\.tag-upd \{[^}]*\}\r?\n", "", stripped)
+    # 看不懂的英文代碼標籤（如 ENT）不再顯示：grp 查不到中文名就不渲染標籤（Wu 2026-12-29）
+    stripped = stripped.replace(
+        "c.grp.map(g => `<span class=\"tag-pill\">${esc(d.groups[g] || g)}</span>`)",
+        "c.grp.filter(g => d.groups[g]).map(g => `<span class=\"tag-pill\">${esc(d.groups[g])}</span>`)")
+    stripped = stripped.replace(
+        "(c.grp || []).map(gk => `<span class=\"tag-pill\">${esc(grpNameMap[gk] || gk)}</span>`)",
+        "(c.grp || []).filter(gk => grpNameMap[gk]).map(gk => `<span class=\"tag-pill\">${esc(grpNameMap[gk])}</span>`)")
+    # 每日更新併入產業頁（Wu 2026-12-29）：即時讀 latest_updates.json 併入公司卡，最新日期紅字
+    stripped = stripped.replace(
+        '<div class="upd-title">${esc(u.title || \'\')}</div>',
+        '<div class="upd-title"${u.date && u.date===window.__TM_LATEST_DATE ? \' style="color:#dc2626"\' : \'\'}>${esc(u.title || \'\')}</div>')
+    if "TM_DAILY_UPDATES_MERGE" not in stripped and "</body>" in stripped:
+        stripped = stripped.replace("</body>", TM_DAILY_MERGE_BLOCK + "\n</body>", 1)
+    badge_changed = stripped != txt
+    if badge_changed:
+        txt = stripped
+        html_path.write_text(txt, encoding="utf-8")
     if ".updates-box" in txt and "${updatesHtml}" in txt:
-        return upgrade_source_badge_in_html(html_path)
+        return upgrade_source_badge_in_html(html_path) or badge_changed
 
     orig = txt
     # 1. 插入 CSS
@@ -1128,11 +1211,6 @@ THEME_HEAD_BLOCK = """<!-- TECHMAP_THEME_HEAD_START -->
       color: #fcd34d;
     }
     html[data-theme="dark"] .wl-tag.upd,
-    html[data-theme="dark"] .tag-upd {
-      background: rgba(56, 189, 248, 0.16);
-      color: #7dd3fc;
-      border-color: rgba(56, 189, 248, 0.30);
-    }
     html[data-theme="dark"] .wl-drawer-head b,
     html[data-theme="dark"] .vz-col h4 {
       color: color-mix(in srgb, var(--accent, #60a5fa) 66%, #ffffff);
@@ -1488,6 +1566,14 @@ def sanitize_industry_key(raw_key: str, label: str = "") -> str:
     return k
 
 
+def _as_str_list(v) -> list:
+    """next/risk 必須是字串陣列；AI 偶爾回單一字串，直接存會讓產業頁 renderRanking 炸掉整頁空白（2026-12-29 蔚華科 cpo/fab）。"""
+    if isinstance(v, list):
+        return [str(x).strip() for x in v if str(x).strip()]
+    if isinstance(v, str) and v.strip():
+        return [v.strip()]
+    return []
+
 def format_existing_industries_guide(jsons: dict) -> str:
     load_ind_meta()
     lines = []
@@ -1506,6 +1592,13 @@ def generate_industry_html(ind_key: str, data_obj: dict) -> Path:
     title_txt = str(data_obj.get("title") or f"{label}：產業結構與台股受惠指標").strip()
     eyebrow_txt = str(data_obj.get("eyebrow") or f"2026–2028 {label}產業追蹤").strip()
     data_json_str = json.dumps(data_obj, ensure_ascii=False)
+    _nav_links = ['<a href="index.html">總覽</a>', '<a href="ecosystems.html">🔗 供應鏈＆集團</a>']
+    for _k, _m in IND_META.items():
+        _nav_links.append(f'<a class="{"active" if _k == ind_key else ""}" href="{_k}.html">{_m["l"]}</a>')
+    ind_nav_html = ('<style>.tm-indnav{display:flex;gap:2px;overflow-x:auto;max-width:1320px;margin:0 auto;padding:0 24px 10px;scrollbar-width:thin}'
+                    '.tm-indnav a{flex:0 0 auto;text-decoration:none;font-size:13.5px;font-weight:600;padding:7px 14px;border-radius:999px;color:var(--ink-2,#4b4f58);background:var(--bg-pill,#e6e6e4);border:1px solid var(--line,rgba(20,21,24,.08))}'
+                    '.tm-indnav a.active{background:var(--accent,#2563eb);color:#fff}</style>'
+                    '<div class="tm-indnav" role="navigation" aria-label="切換產業主題">' + ''.join(_nav_links) + '</div>')
 
     html_content = f"""<!doctype html>
 <html lang="zh-Hant">
@@ -1516,7 +1609,6 @@ def generate_industry_html(ind_key: str, data_obj: dict) -> Path:
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <style>
     :root {{
       --bg-body: #f4f4f2;
@@ -1863,15 +1955,6 @@ def generate_industry_html(ind_key: str, data_obj: dict) -> Path:
     .vz-ul li {{ position: relative; padding-left: 13px; line-height: 1.55; }}
     .vz-ul li::before {{ content: "•"; position: absolute; left: 0; color: var(--accent); font-weight: 900; }}
     .vz-ul strong {{ color: var(--ink-1); }}
-    .tag-upd {{
-      font-size: 11px;
-      font-weight: 800;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid rgba(3, 105, 161, 0.22);
-    }}
     .updates-box {{
       margin-top: 14px;
       background: var(--bg-surface);
@@ -1945,6 +2028,7 @@ def generate_industry_html(ind_key: str, data_obj: dict) -> Path:
         </a>
       </div>
     </div>
+    {ind_nav_html}
   </header>
 
   <main class="container">
@@ -1958,9 +2042,6 @@ def generate_industry_html(ind_key: str, data_obj: dict) -> Path:
     </section>
 
     <section class="stage-card">
-      <div class="stage-canvas" id="stage">
-        <div class="stage-hint">拖曳旋轉 3D 產業架構・點擊次族群模組篩選受惠台股</div>
-      </div>
       <div class="stage-bar">
         <div class="grp-btns" id="grpBtns"></div>
         <div class="grp-desc" id="grpDesc"></div>
@@ -2043,7 +2124,7 @@ def generate_industry_html(ind_key: str, data_obj: dict) -> Path:
       }}
 
       container.innerHTML = list.map((c, idx) => {{
-        const grpBadges = (c.grp || []).map(gk => `<span class="tag-pill">${{esc(grpNameMap[gk] || gk)}}</span>`).join('');
+        const grpBadges = (c.grp || []).filter(gk => grpNameMap[gk]).map(gk => `<span class="tag-pill">${{esc(grpNameMap[gk])}}</span>`).join('');
         const xrefArr = Array.isArray(c.xref) ? c.xref : [];
         const xrefBadge = xrefArr.length > 1 ? `<span class="tag-detail">跨 ${{xrefArr.length}} 產業</span>` : '';
         const updArr = Array.isArray(c.updates) ? c.updates : [];
@@ -2076,7 +2157,7 @@ def generate_industry_html(ind_key: str, data_obj: dict) -> Path:
                       ${{u.by ? `<span class="upd-by">${{esc(u.by)}}</span>` : ''}}
                       ${{u.sent ? `<span class="upd-sent ${{sCls}}">${{esc(u.sent)}}</span>` : ''}}
                     </div>
-                    <div class="upd-title">${{esc(u.title || '')}}</div>
+                    <div class="upd-title"${{u.date && u.date===window.__TM_LATEST_DATE ? ' style="color:#dc2626"' : ''}}>${{esc(u.title || '')}}</div>
                     <p class="upd-body">${{esc(u.summary || '')}}</p>
                   </li>
                 `;
@@ -2323,11 +2404,71 @@ def generate_industry_html(ind_key: str, data_obj: dict) -> Path:
 
     renderHeaderAndGroups();
     renderList();
-    init3DStage();
     openStockFromHash();
     window.addEventListener('hashchange', openStockFromHash);
     syncFromJson();
   </script>
+<!-- TM_DAILY_UPDATES_MERGE_START -->
+  <script>
+    /* 每日更新併入產業頁（Wu 2026-12-29）：即時讀 data/latest_updates.json，
+       依代號併入公司卡「最新情報」，去重、依日期新到舊；最新日期標題紅字。
+       每日 08:00 更新／手機批次／桌面同步只要更新 latest_updates.json 就自動帶入。 */
+    (function () {{
+      function tmKey() {{
+        try {{ if (typeof CURRENT_IND !== 'undefined' && CURRENT_IND) return CURRENT_IND; }} catch (e) {{}}
+        try {{ if (typeof IND_KEY !== 'undefined' && IND_KEY) return IND_KEY; }} catch (e) {{}}
+        return null;
+      }}
+      function tmNorm(s) {{ return String(s || '').replace(/🔴/g, '').replace(/\\s+/g, '').trim(); }}
+      async function tmMergeDaily() {{
+        try {{
+          var key = tmKey();
+          if (!key || typeof DATA === 'undefined' || !DATA[key] || !Array.isArray(DATA[key].companies)) return;
+          var res = await fetch('./data/latest_updates.json?v=' + Date.now(), {{ cache: 'no-store' }});
+          if (!res.ok) return;
+          var j = await res.json();
+          var items = Array.isArray(j) ? j : (j.updates || []);
+          if (!items.length) return;
+          var maxDate = items.reduce(function (a, x) {{ return (x.date && x.date > a) ? x.date : a; }}, '');
+          var first = !window.__TM_LATEST_DATE;
+          window.__TM_LATEST_DATE = maxDate;
+          var byCode = {{}};
+          items.forEach(function (x) {{ if (x.code) (byCode[x.code] = byCode[x.code] || []).push(x); }});
+          var changed = 0;
+          DATA[key].companies.forEach(function (c) {{
+            var add = byCode[c.c];
+            if (!add) return;
+            if (!Array.isArray(c.updates)) c.updates = [];
+            var seen = {{}};
+            c.updates.forEach(function (u) {{ seen[tmNorm(u.title)] = 1; }});
+            add.forEach(function (x) {{
+              if (!seen[tmNorm(x.title)]) {{
+                c.updates.push({{ date: x.date, synced_date: x.synced_date || x.date, src: x.src, by: x.by, sent: x.sent, title: x.title, summary: x.summary }});
+                seen[tmNorm(x.title)] = 1;
+                changed++;
+              }}
+            }});
+            c.updates.sort(function (a, b) {{ return String(b.date || '').localeCompare(String(a.date || '')); }});
+          }});
+          if (!changed && !first) return;
+          if (!document.querySelector('.rk-row')) return;
+          if (typeof renderRanking === 'function') renderRanking();
+          else if (typeof renderList === 'function') renderList();
+          var m = (window.location.hash || '').match(/stock=([0-9A-Za-z_-]+)/);
+          if (m) {{
+            if (typeof jumpToCompany === 'function') jumpToCompany(decodeURIComponent(m[1]));
+            else if (typeof openStockFromHash === 'function') openStockFromHash();
+          }}
+        }} catch (e) {{ /* 離線或檔案未上傳時靜默退回內嵌情報 */ }}
+      }}
+      tmMergeDaily();
+      window.addEventListener('load', function () {{
+        setTimeout(tmMergeDaily, 400);
+        setTimeout(tmMergeDaily, 2500);
+      }});
+    }})();
+  </script>
+<!-- TM_DAILY_UPDATES_MERGE_END -->
 </body>
 </html>
 """
@@ -2516,6 +2657,93 @@ def sync_index_html(jsons: dict, watchlist_obj: dict = None) -> int:
         htxt = re.sub(r'(<h1>)\d+\s*大(?:科技)?產業 3D 結構與台股純度(</h1>)', rf'\g<1>{n_ind} 大產業 3D 結構與台股純度\g<2>', htxt)
         htxt = re.sub(r'(硬體結構與台股供應鏈｜)\d+\s*大產業獨立站', rf'\g<1>{n_ind} 大產業獨立站', htxt)
         htxt = re.sub(r'(<title>硬體結構與台股供應鏈｜)\d+\s*大(?:科技)?產業總覽與跨產業重疊矩陣(</title>)', rf'\g<1>{n_ind} 大產業總覽與跨產業重疊矩陣\g<2>', htxt)
+        # Wu 2026-12-29：首頁 hero 介紹段（全面串聯…交叉佈局…）整段不要，同步時若舊版帶回來自動清除
+        htxt = re.sub(r'\s*<p>全面串聯[^<]*</p>', '', htxt)
+        # Wu 2026-12-29：法說下拉標題列要明顯（按鈕樣式在 head 的 .hero-calls > summary CSS），
+        # 同步/每日更新若把 summary 寫回舊 inline style，自動正規化回按鈕版
+        htxt = re.sub(r'<summary[^>]*>(🎙 法說會時間[^<]*?)\s*▾?</summary>',
+                      r'<summary>\g<1><span class="calls-hint">點開看</span></summary>', htxt)
+        # Wu 2026-12-29：今日更新資訊同法說下拉，預設收合的明顯按鈕；
+        # 舊版結構若被帶回來，自動包回 details 並補共用按鈕 CSS
+        if ".daily-details > summary" not in htxt:
+            for _a, _b in [
+                (".hero-calls > summary {", ".hero-calls > summary, .daily-details > summary {"),
+                (".hero-calls > summary::-webkit-details-marker { display: none; }",
+                 ".hero-calls > summary::-webkit-details-marker, .daily-details > summary::-webkit-details-marker { display: none; }"),
+                (".hero-calls > summary:hover {", ".hero-calls > summary:hover, .daily-details > summary:hover {"),
+                (".hero-calls > summary:active { transform: scale(0.99); }",
+                 ".hero-calls > summary:active, .daily-details > summary:active { transform: scale(0.99); }"),
+                (".hero-calls > summary::after {", ".hero-calls > summary::after, .daily-details > summary::after {"),
+                (".hero-calls[open] > summary::after { transform: rotate(180deg); }",
+                 ".hero-calls[open] > summary::after, .daily-details[open] > summary::after { transform: rotate(180deg); }"),
+                (".hero-calls > summary .calls-hint {",
+                 ".hero-calls > summary .calls-hint, .daily-details > summary .calls-hint {"),
+            ]:
+                htxt = htxt.replace(_a, _b, 1)
+            htxt = htxt.replace(
+                ".hero-calls > summary .calls-hint, .daily-details > summary .calls-hint {",
+                ".daily-details[open] > summary { margin-bottom: 14px; }\n    .hero-calls > summary .calls-hint, .daily-details > summary .calls-hint {",
+                1)
+        if '<details class="daily-details">' not in htxt:
+            htxt, _n = re.subn(
+                r'(<section class="daily-section" id="dailySection">)\s*<div class="daily-head">\s*<div>\s*'
+                r'<div class="daily-title-row">\s*<h2>今日更新資訊</h2>\s*'
+                r'(<span class="daily-badge[^"]*" id="dailyBadge">[^<]*</span>)\s*</div>\s*(<p id="dailySubtitle">)',
+                r'\g<1>\n      <details class="daily-details">\n'
+                r'        <summary>📰 今日更新資訊\g<2><span class="calls-hint">點開看</span></summary>\n'
+                r'      <div class="daily-head">\n        <div>\n          \g<3>',
+                htxt, count=1)
+            if _n:
+                htxt = htxt.replace(
+                    '      <div id="dailyBody"></div>\n    </section>',
+                    '      <div id="dailyBody"></div>\n      </details>\n    </section>', 1)
+
+        # Wu 2026-12-29：兩個下拉按鈕上下兩行同寬齊頭，舊版 CSS 若被帶回來自動補對齊區塊
+        if "兩個下拉按鈕上下兩行同寬齊頭" not in htxt:
+            htxt = htxt.replace(
+                "    .daily-details[open] > summary { margin-bottom: 14px; }",
+                "    .daily-details[open] > summary { margin-bottom: 14px; }\n"
+                "    /* 兩個下拉按鈕上下兩行同寬齊頭（Wu 2026-12-29） */\n"
+                "    .container > .hero { margin-bottom: 14px; }\n"
+                "    .hero > div { flex: 1 1 100%; min-width: 0; }\n"
+                "    .hero-calls { width: 100%; max-width: none !important; margin: 14px 0 0 !important; box-sizing: border-box; }\n"
+                "    .hero-calls > summary, .daily-details > summary { box-sizing: border-box; min-height: 58px; }\n"
+                "    section#dailySection.daily-section { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; overflow: visible !important; }\n"
+                "    section#dailySection.daily-section::before { display: none !important; content: none !important; }\n"
+                "    .daily-details { width: 100%; box-sizing: border-box; margin: 0; }\n"
+                "    .daily-details > summary { margin: 0; }\n"
+                "    .daily-details[open] > summary { margin: 0 0 14px; }\n"
+                "    .daily-details[open] > .daily-head, .daily-details[open] > #dailyBody { background: var(--bg-surface); border-left: 1px solid var(--line-strong); border-right: 1px solid var(--line-strong); padding-left: 24px; padding-right: 24px; }\n"
+                "    .daily-details[open] > .daily-head { border-top: 1px solid var(--line-strong); border-radius: 14px 14px 0 0; padding-top: 18px; margin-bottom: 0; }\n"
+                "    .daily-details[open] > #dailyBody { border-bottom: 1px solid var(--line-strong); border-radius: 0 0 14px 14px; padding-top: 14px; padding-bottom: 20px; }",
+                1)
+
+        # Wu 2026-12-29 截圖確認：今日更新外層白框仍在——弱覆寫被後面的原 .daily-section 定義蓋掉，
+        # 一律換成高權重 section#dailySection + !important，舊版帶回弱覆寫也自動修
+        htxt = htxt.replace(
+            "    .daily-section { background: transparent; border: none; box-shadow: none; padding: 0; border-radius: 0; overflow: visible; }\n"
+            "    .daily-section::before { display: none; }",
+            "    section#dailySection.daily-section { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; overflow: visible !important; }\n"
+            "    section#dailySection.daily-section::before { display: none !important; content: none !important; }\n"
+            "    .daily-details { width: 100%; box-sizing: border-box; margin: 0; }")
+        if "section#dailySection.daily-section" not in htxt and ".daily-details > summary { margin: 0; }" in htxt:
+            htxt = htxt.replace(
+                "    .daily-details > summary { margin: 0; }",
+                "    section#dailySection.daily-section { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; overflow: visible !important; }\n"
+                "    section#dailySection.daily-section::before { display: none !important; content: none !important; }\n"
+                "    .daily-details { width: 100%; box-sizing: border-box; margin: 0; }\n"
+                "    .daily-details > summary { margin: 0; }", 1)
+
+        # Wu 2026-12-29：跨產業重疊核心股矩陣欄位整欄不要（資料保留、只拿掉首頁顯示）
+        htxt = re.sub(r'\n    <!-- 跨產業重疊核心股矩陣（預設縮合） -->.*?</section>\n', '\n', htxt, count=1, flags=re.DOTALL)
+        if "矩陣欄位已移除" not in htxt:
+            htxt = htxt.replace(
+                "      const sec = document.getElementById('xrefSection');\n",
+                "      const sec = document.getElementById('xrefSection');\n"
+                "      if (!grid || !sec) return; // 矩陣欄位已移除（Wu 2026-12-29），資料保留不顯示\n", 1)
+            htxt = htxt.replace(
+                "    document.getElementById('xrefTabs').addEventListener('click', e => {",
+                "    document.getElementById('xrefTabs')?.addEventListener('click', e => {", 1)
 
         idx_path.write_text(htxt, encoding="utf-8")
 
@@ -2719,8 +2947,8 @@ def build_watchlist_card_from_db(code: str, jsons: dict, existing_updates: list 
         "tiles": base.get("tiles", []),
         "w": base.get("w", ""),
         "mix": base.get("mix", []),
-        "next": base.get("next", []),
-        "risk": base.get("risk", []),
+        "next": _as_str_list(base.get("next")),
+        "risk": _as_str_list(base.get("risk")),
         "xref": xref,
         "updates": merged_updates,
         "source": "in_db",
@@ -2857,8 +3085,8 @@ def _normalize_researched_card(code: str, raw: dict, official_name: str, officia
         "tiles": tiles_norm,
         "w": str(raw.get("w") or "").strip(),
         "mix": mix_norm,
-        "next": [str(x).strip() for x in (raw.get("next") or []) if str(x).strip()],
-        "risk": [str(x).strip() for x in (raw.get("risk") or []) if str(x).strip()],
+        "next": _as_str_list(raw.get("next")),
+        "risk": _as_str_list(raw.get("risk")),
         "xref": [],
         "updates": list(existing_updates or []),
         "source": "ai_researched",
@@ -3571,10 +3799,17 @@ def load_roster():
     code_to_info = {}  # code -> {"name": ..., "industries": [...]}
     name_to_code = {}
     for jf in sorted(DATA_DIR.glob("*.json")):
-        if jf.name in NON_INDUSTRY_JSONS:
+        if jf.name in NON_INDUSTRY_JSONS or ".backup" in jf.name:
             continue
         key = jf.stem
-        obj = json.loads(jf.read_text(encoding="utf-8"))
+        try:
+            obj = json.loads(jf.read_text(encoding="utf-8-sig"))
+        except Exception as e:
+            print(f"[警告] 跳過讀不到的產業資料檔 {jf.name}：{e}（可能是空檔、損壞或 git 衝突未解，請檢查）")
+            continue
+        if not isinstance(obj, dict):
+            print(f"[警告] 跳過格式異常的產業資料檔 {jf.name}：不是 JSON 物件")
+            continue
         jsons[key] = obj
         for cp in obj.get("companies", []):
             c = str(cp["c"]).strip()
@@ -4419,11 +4654,11 @@ def _card_to_industry_company(card: dict, ind_key: str, grp_key: str, updates: l
         "w": str(card.get("w") or ""),
         "tiles": card.get("tiles") or [],
         "mix": card.get("mix") or [["主要本業", 100]],
-        "next": card.get("next") or [],
+        "next": _as_str_list(card.get("next")),
         "xref": [{"k": ind_key, "l": meta["l"], "color": meta["color"], "p": p_val, "d_short": str(card.get("d") or "")[:36]}],
         "moat": str(card.get("moat") or ""),
         "cap": str(card.get("cap") or ""),
-        "risk": card.get("risk") or [],
+        "risk": _as_str_list(card.get("risk")),
         "updates": list(updates),
     }
 
