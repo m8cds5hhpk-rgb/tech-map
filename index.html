@@ -2766,7 +2766,7 @@ html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5e
         const updArr = Array.isArray(c.updates) ? c.updates : [];
         const isAi = c.source === 'ai_researched';
         const srcBadge = isAi
-          ? `<span class="wl-tag ai">AI 最新數據研究</span>`
+          ? ''
           : `<span class="wl-tag theme">庫內連動</span>`;
         const themeBadge = c.theme ? `<span class="wl-tag">${esc(c.theme)}</span>` : '';
         const updBadge = '';
