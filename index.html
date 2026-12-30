@@ -358,7 +358,6 @@
     .daily-empty-btn:hover { opacity: 0.88; }
     .xref-section.collapsed .xref-head { margin-bottom: 0; }
 
-    /* 我的自選股追蹤面板（完整 3 欄深度研究卡） */
     .wl-section {
       background: var(--bg-surface);
       border: 1px solid var(--line-strong);
@@ -2012,7 +2011,6 @@ html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5e
       </details>
     </section>
 
-    <!-- 我的自選股追蹤 -->
     
     <!-- ECO_ENTRY_START -->
 <!-- MKT_CAL_START -->
@@ -2224,32 +2222,6 @@ html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5e
   <div class="eco-quick-pills"><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=nv">🌐 NVIDIA</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=aws">🌐 AWS</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=meta">🌐 Meta</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=google">🌐 Google</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=msft">🌐 Microsoft</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=stargate">🌐 OpenAI/Stargate</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=apple">🌐 Apple</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=tesla">🌐 Tesla/Optimus</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=spacex">🌐 SpaceX</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=tsmc_alliance">🌐 CoWoS/CPO聯盟</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=smci">🌐 Supermicro</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=dell">🌐 Dell</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=intel">🌐 Intel</a><a class="eco-qpill" href="ecosystems.html?tab=chain&amp;id=defense">🌐 軍工國防鏈</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=foxconn">🏛 鴻海集團</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=tsmc">🏛 台積電體系</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=umc">🏛 聯電集團</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=mtk">🏛 聯發科集團</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=wistron">🏛 緯創集團</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=quanta">🏛 廣達集團</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=qisda_auo">🏛 佳世達友達</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=walsin">🏛 華新華邦電</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=egis">🏛 神盾集團</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=yfy">🏛 永豐餘集團</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=evergreen">🏛 長榮集團</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=shipping_tw">🏛 陽明/航運</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=centerlab">🏛 晟德生技</a><a class="eco-qpill" href="ecosystems.html?tab=group&amp;id=pharma_tw">🏛 保瑞/東洋</a></div>
 </section>
 <!-- ECO_ENTRY_END -->
-    <section class="wl-section" id="watchlistSection">
-      <div class="wl-head">
-        <div>
-          <div class="daily-title-row">
-            <h2>我的自選股追蹤</h2>
-            <span class="wl-badge" id="wlBadge">共 0 檔</span>
-          </div>
-          <p id="wlSubtitle">自由加入任何台股；667 檔庫內股（已收錄個股）自動連動完整研究卡，清單外新股由 AI 連網查最新法說與財報補齊成同規格 3 欄研究卡</p>
-        </div>
-        <div class="xref-tabs" id="wlTabs">
-          <button type="button" class="xref-tab on" data-wl="open">展開自選</button>
-          <button type="button" class="xref-tab" data-wl="refresh" title="透過 GitHub 雲端機器人用最新財報與法說資料重查全部 AI 自選股">↻ 雲端重查最新</button>
-          <button type="button" class="xref-tab" data-wl="hide">收合</button>
-        </div>
-      </div>
-      <div id="wlBody">
-        <div class="wl-addbar">
-          <input type="text" id="wlInput" class="wl-input" placeholder="輸入台股代號加入自選（可一次多檔，如 2330, 2603, 6805，按 Enter 加入）">
-          <select id="wlIndSelect" class="wl-ind-select" title="選填：同步歸入既有產業頁"><option value="">僅放自選看板（不進產業頁）</option></select>
-          <button type="button" class="wl-btn accent" id="wlAddBtn">＋ 加入自選</button>
-          <span id="wlToast" class="wl-toast" hidden></span>
-        </div>
-        <div id="wlCmdBanner" class="wl-cmd-banner" hidden></div>
-        <div id="wlList"></div>
-      </div>
-    </section>
 
 
     <!-- PURITY_ENHANCE_START -->
@@ -2632,8 +2604,8 @@ html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5e
     });
 /* TECHMAP_DAILY_GROUPED_JS_END */
 
-    let WATCHLIST_DATA = /*WATCHLIST_START*/[{"c": "6949", "n": "沛爾*-創", "m": "上市", "theme": "生技醫療", "p": 100, "per": "2026H2 法說會揭露（CTL-001 二期療效顯著提前終止衝藥證，8.6 億現增到位）", "d": "自體 CD19 CAR-T 細胞治療（CTL-001）、多鏈實體瘤 CAR-T（CTL-49）與穿透血腦屏障小肽神經新藥（PL-021）", "cu": "台灣大型醫學中心血液腫瘤科、美國 Right to Try 臨床通路與日本／東南亞授權夥伴", "moat": "自主開發 7 天快速 CAR-T 細胞製備流程與自製慢病毒載體（LV 成本較國際大廠低逾五成），具定價與可及性優勢。", "cap": "台灣自建符合 PIC/S GMP 規範之細胞製備廠與慢病毒載體產線。", "tiles": [{"l": "主力藥證進度", "v": "CTL-001 搶藥證", "s": "二期臨床療效顯著提前終止"}, {"l": "製程成本護城河", "v": "7 天製程／低 5 成", "s": "自製慢病毒載體大幅壓低成本"}, {"l": "神經退化新藥", "v": "PL-021 進二期", "s": "2027 推進帕金森與阿茲海默臨床"}, {"l": "財務銀彈", "v": "8.6 億現增完成", "s": "資金水位充裕支撐多管線開發"}], "w": "台股生技指數前四大權重焦點股，核心 CAR-T 新藥 CTL-001 二期臨床因療效顯著提前終止，全力推進台灣再生醫療雙法下的藥證申請與商轉；另拓展鎖定帕金森氏症與阿茲海默症的小肽藥物 PL-021，打造細胞治療與神經退化雙平台。", "mix": [["CAR-T 細胞治療（CTL-001／CTL-49）", 70], ["神經退化小肽新藥（PL-021）", 30]], "next": ["CTL-001 取得台灣藥證並啟動商業化自費治療與醫院通路放量", "PL-021 於 2027 年啟動帕金森氏症與阿茲海默症二期臨床收案", "透過美國 Right to Try 法案及日／星授權合作拓展海外商機"], "risk": ["目前仍處新藥研發查登期、營收基期極低且持續研發虧損，股價波動劇烈", "藥證審查進度、醫院導入速度與神經新藥臨床結果具高度不確定性"], "xref": [{"k": "bio", "l": "生技醫療", "color": "#10b981", "p": 100}], "updates": [], "source": "in_db"}, {"c": "7686", "n": "捷立康", "m": "興櫃", "theme": "生技醫美軟組織修復", "p": 100, "per": "2026-12-17 興櫃掛牌與冬季法說會", "d": "專注於醫美與重建修復市場，核心主力研發軟組織胸部填補等高階再生醫療與生醫材料，提供具備長效生物相容性及安全性的創新組織修復方案。", "cu": "全球高端醫美診所、整形外科醫療機構，以及有重建修復需求的終端病患與消費者市場。", "moat": "擁有高技術門檻的高階生醫材料研發團隊，結合精準的臨床試驗設計與富邦證券輔導資源，卡位全球千億級身體經濟商機，具備高度獨佔性。", "cap": "積極佈局高階生醫材料實驗室與符合國際標準的生產基地，配合未來臨床試驗進度擴充產能，滿足全球市場需求。", "tiles": [{"l": "市場別", "v": "興櫃掛牌", "s": "2026年8月31日登錄"}, {"l": "核心布局", "v": "軟組織修復", "s": "預計2028Q1啟動臨床"}, {"l": "法人關注", "v": "統一證論壇", "s": "受邀參與2026Q4冬季論壇"}, {"l": "轉投資額", "v": "3億元額度", "s": "董事會授權彈性配置"}], "w": "捷立康於2026年8月底正式登錄興櫃，以軟組織胸部填補與重建修復市場為核心發展主軸，引發市場高度關注。公司於12月受邀參與統一證券冬季投資論壇，積極向市場溝通其高階生醫材料研發進度。軟組織胸部填補臨床試驗預計於2028年第一季正式啟動，結合富邦證券輔導與資金挹注，積極搶攻全球千億級身體經濟與醫美重建商機。", "mix": [["軟組織填補研發", 70], ["醫美重建生醫材料", 30]], "next": ["推進軟組織胸部填補產品之臨床前準備與法規審查進度", "預計2028年第一季正式啟動軟組織胸部填補臨床試驗", "持續深化與國際醫美機構及醫療院所之合作夥伴關係"], "risk": ["新藥與高階生醫材料研發時程具備不確定性，臨床試驗若不如預期將影響進度", "興櫃股票流動性與股價波動風險，以及未來資金募集與資本支出效益"], "xref": [], "updates": [], "source": "ai_researched", "researched_at": "2026-12-17"}, {"c": "3147", "n": "大綜", "m": "上櫃", "theme": "邊緣AI與資安", "p": 86, "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 86%）", "d": "企業級 AI 算力基礎設施建置（GPU 叢集整合）、企業雲端資安與系統整合服務", "cu": "台積電、國內大型半導體與金融業、政府與醫療機構", "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「企業級 AI 算力基礎設施建置（GPU 叢集整合）」切入 台積電 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "tiles": [{"l": "邊緣AI與資安純度", "v": "86%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "企業級 AI 算力基礎設施建", "s": "台積電"}, {"l": "純度區間／口徑", "v": "73% – 96%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "w": "台灣最純的企業 AI 算力中心系統整合商之一，直接承接台積電與國內科技大廠建置地端 GPU 算力叢集與儲能／水冷機房專案。", "mix": [["AI 算力伺服器建置與企業系統整合", 78], ["雲端顧問、資安與軟體維護服務", 22]], "next": ["半導體與企業客戶建置地端 AI 算力中心專案持續放量", "跟隨台灣晶圓代工大廠赴美、日、德提供海外 IT 機房建置", "高毛利維運與 AI 軟體導入服務比重提升"], "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 86}], "updates": [], "source": "in_db"}, {"c": "5403", "n": "中菲", "m": "上櫃", "theme": "邊緣AI與資安", "p": 88, "per": "2026Q3 法說揭露（金融應用軟體、系統整合與長期維運為核心本業，毛利率穩守 40% 高檔）", "d": "金融核心與特定金錢信託系統（市占逾 80%）、證券複委託與數位櫃檯、金融資安監控與後量子密碼（PQC）合規升級", "cu": "台灣各大商業銀行、大型金控、證券商、投信投顧、保險業與政府機構", "moat": "金融核心系統攸關交易與帳務零容錯，轉換成本極高；中菲深耕台灣銀行信託軟體逾八成市占，結合法規定期改版與長期維護合約，形成高黏著度與穩定現金流護城河。", "cap": "以高階軟體研發與資安工程團隊為核心（輕資本支出模式），資產負債表無短期借款、現金流充沛，歷年現金股利發放率逾七成。", "tiles": [{"l": "信託軟體市占", "v": "逾 80%", "s": "台灣銀行業特定金錢信託龍頭"}, {"l": "2026 前三季獲利", "v": "EPS 5.77 元", "s": "毛利率 40%・Q3 單季 41.67%"}, {"l": "純度區間／口徑", "v": "82% – 94%", "s": "法說明確揭露口徑"}, {"l": "跨產業版圖", "v": "單一核心賽道", "s": "聚焦「邊緣AI與資安」"}], "w": "台灣金融應用軟體與系統整合龍頭，掌握銀行業特定金錢信託系統逾八成市占及多家大型金控財管與證券核心平台；受惠長期維運與法規改版經常性收入，2026 前三季毛利率守穩 40%、累計 EPS 5.77 元，並無短期借款且維持高現金股利政策。", "mix": [["金融應用軟體開發、系統整合與資安合規", 68], ["核心系統長期維運與法規改版服務", 32]], "next": ["亞洲資產管理中心、TISA 與安養信託等金融法規政策商機落地", "銀行信託、證券複委託與數位櫃檯核心系統跨世代升級潮", "金融資安監控強化、後量子密碼（PQC）加密敏捷準備度與 AI 開發提效"], "risk": ["營收屬穩健溫和成長型（前 11 月累計年增 3.62%），缺乏硬體題材股之單季爆發力", "資訊與資安專業人才缺工及薪資通膨恐推升營業費用率", "毛利率仍受單季專案軟硬體比重與驗收認列時點影響"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 88}], "updates": [{"date": "2026-11-24", "synced_date": "2026-12-18", "src": "法說／財報", "sent": "正向", "title": "Q3法說：前三季EPS 5.77元、毛利率守穩40%，鎖定亞資中心／複委託／資安四大引擎", "summary": "2026年前三季營收24.82億元(+3% YoY)、毛利率40%(Q2 42.37%、Q3 41.67%)、營益率21%(Q3 22.7%)、稅後淨利4.31億元、EPS 5.77元(Q3單季2.19元)；前11月累計營收30.43億元(+3.62% YoY)。台灣銀行特定金錢信託軟體市占逾80%，財務穩健無短期借款、近一年配息6.5元(發放率76%)。後續鎖定亞洲資產管理中心/TISA政策、信託與複委託核心升級、金融資安監控與後量子密碼(PQC)合規，及AI輔助開發提效。"}], "source": "in_db"}, {"c": "6696", "n": "仁新*", "m": "興櫃", "theme": "生技醫療", "p": 100, "per": "2026Q3 公開資訊核對（子公司 Belite Bio 於那斯達克掛牌，推進眼科新藥 LBS-008）", "d": "口服視黃醇結合蛋白拮抗劑新藥 LBS-008（Tinlarebant），主攻青少年斯特格病變（STGD1）與乾性黃斑部病變（GA）", "cu": "鎖定全球眼科大藥廠授權合作與美歐日罕病／老年黃斑部病變市場", "moat": "LBS-008 採每日一次口服給藥，相較現行乾性黃斑部病變須定期眼球注射之療法，病患依從性與早期介入優勢極為顯著。", "cap": "透過美國子公司 Belite Bio 統籌全球多國多中心臨床與美股資本市場運作。", "tiles": [{"l": "主力重磅新藥", "v": "LBS-008 口服藥", "s": "全球首創口服治療 STGD1 與乾性黃斑"}, {"l": "美股連動", "v": "子公司 BLTE 掛牌", "s": "持股 Belite Bio 具國際機構定價"}, {"l": "罕病優勢", "v": "FDA 突破性認證", "s": "享有孤兒藥保護與優先審查優勢"}, {"l": "龐大二線市場", "v": "乾性黃斑部病變", "s": "口服劑型相較眼內注射具極大優勢"}], "w": "透過美國那斯達克掛牌子公司 Belite Bio（BLTE）在國際資本市場打響名號，主力口服眼科新藥 LBS-008 針對目前無藥可醫的青少年斯特格病變（STGD1）及龐大的老年乾性黃斑部病變（GA）推進全球三期臨床，屬台灣極具國際能見度的新藥指標。", "mix": [["眼科新藥 LBS-008（STGD1／GA）研發", 90], ["其他抗癌新藥 LBS-007 開發", 10]], "next": ["LBS-008 斯特格病變全球三期臨床數據解盲與美歐日藥證申請進度", "乾性黃斑部病變（GA）全球三期臨床收案與國際大藥廠授權動態", "子公司 Belite Bio（BLTE）於美股市值與機構籌碼變化"], "risk": ["處興櫃交易且無商業化產品營收，股價高度連動美股子公司 BLTE 與三期臨床結果", "若三期臨床數據未達預期或藥證審查補件將造成劇烈波動"], "xref": [{"k": "bio", "l": "生技醫療", "color": "#10b981", "p": 100}], "updates": [], "source": "in_db"}, {"c": "6245", "n": "立端", "m": "上櫃", "theme": "邊緣AI與資安", "p": 90, "per": "2026Q3 公開財報與產業口徑推估（邊緣AI與資安相關業務營收占比約 90%）", "d": "企業級網路資安硬體平台（UTM／防火牆／SD-WAN）、5G 邊緣 AI 運算伺服器", "cu": "全球前十大資安品牌（Fortinet／Palo Alto 等生態系）、歐美電信營運商", "moat": "在邊緣AI與資安屬於高純度核心指標（營收占比逾五成），憑藉「企業級網路資安硬體平台（UTM／防火牆／SD-WAN）」切入 全球前十大資安品牌（Fortinet／Palo Alto 等生態系） 等一線供應鏈，具備嚴苛認證門檻與客戶黏著度。", "cap": "軟體研發、資安監控與工業電腦客製化基地立足台灣，並於北美、歐洲與日本設有區域營運與專案交付中心。", "tiles": [{"l": "邊緣AI與資安純度", "v": "90%", "s": "2026–2027 核心受惠比重"}, {"l": "核心定位", "v": "企業級網路資安硬體平台（UT", "s": "全球前十大資安品牌（Fortinet"}, {"l": "純度區間／口徑", "v": "76% – 100%", "s": "公開財報與部門推算"}, {"l": "跨產業版圖", "v": "橫跨 2 大產業", "s": "並涉足 網通與交換器"}], "w": "全球最大網路安全硬體平台（NCA）ODM 龍頭，隨企業 AI 導入推升資安流量與零信任加密運算需求，單機算力與售價持續升級。", "mix": [["網路安全硬體平台（資安伺服器）", 72], ["邊緣 AI 工業電腦與電信白牌伺服器", 28]], "next": ["歐美資安品牌庫存去化完畢，新一代高階資安平台換機潮啟動", "邊緣 AI 推論伺服器切入電信與智慧交通專案", "台達電策略入股強化電源與全球製造綜效"], "risk": ["歐美工控與企業 IT 資本支出受總體利率環境影響，換機週期拉長恐放緩導入斜率", "硬體代理與系統整合專案毛利偏低，須持續拉升自有 AI 軟體與高續約訂閱服務比重"], "xref": [{"k": "edg", "l": "邊緣AI與資安", "color": "#7c3aed", "p": 90}, {"k": "net", "l": "網通與交換器", "color": "#0284c7", "p": 86}], "updates": [{"date": "2026-12-29", "synced_date": "2026-12-29", "src": "券商報告", "by": "中信報告", "sent": "正向", "title": "立端：資安換機潮與邊緣AI助攻，累計營收年增加速", "summary": "【展望】受惠資安換機潮、邊緣AI運算平台放量以及上游缺料緩解，立端累計營收年增長加速。【EPS／目標價】券商預估2027年 EPS 為 7.7 元，本益比（PER）約 20.6 倍。短線技術面回測十日線反彈收紅，維持五日線上升軌道，短線支撐／壓力區間看 150 / 180 元。"}, {"date": "2026-12-22", "synced_date": "2026-12-22", "src": "法說／財報", "by": "Cathay - 2027 IPC產業展望", "sent": "正向", "title": "立端受惠PQC硬體換機潮 網安硬體升級動能強勁", "summary": "立端在PQC（後量子密碼）硬體換機浪潮中扮演重要網安硬體供應商，受惠於企業公控與邊緣設備安全需求增加，推動新一輪硬體升級週期。"}, {"date": "2026-12-21", "synced_date": "2026-12-21", "src": "法說／財報", "by": "Cathay- 2027資安產業展望.mp3", "sent": "正向", "title": "立端硬體端看好，受惠PQC帶來設備單價提高與換機需求", "summary": "PQC正式從規劃進入採購，美國國安系統2027年起新採購設備須符合CNSA 2.0，PQC市場規模預估達9.6億美元，年增59.7%。由於PQC硬體需求同步發生，帶動設備單價提高與換機需求，硬體端看好立端、普鴻等供應商。"}, {"date": "2026-12-21", "synced_date": "2026-12-22", "src": "券商報告", "by": "國泰證期", "sent": "正向", "title": "受惠NSA加速PQC硬體汰換，2H27效益顯現", "summary": "【展望】NSA、CISA與ONCD要求國家安全系統加速轉換至後量子密碼（PQC），因演算法運算負載高且晶片開機驗證無法單靠軟體更新，既有防火牆、SD-WAN與uCPE多須硬體升級或汰換，PQC版設備單價高出傳統機種130至150%，立端為硬體換機潮直接受惠者，預期2H27隨客戶加速導入顯現。"}, {"date": "2026-12-21", "synced_date": "2026-12-23", "src": "券商報告", "by": "國泰證期研究部", "sent": "正向", "title": "NSA加速推動PQC硬體升級，直接受惠資安換機潮", "summary": "【展望】NSA、CISA要求加速轉換後量子密碼(PQC)，壓縮原訂十年遷移時程。因PQC演算法負載較高且開機驗證寫入晶片無法僅靠軟體升級，既有防火牆、SD-WAN與uCPE須硬體汰換，且PQC版本設備售價較傳統機種高130%至150%，立端為2027年硬體換機直接受惠者。"}], "source": "in_db"}]/*WATCHLIST_END*/;
-    let WATCHLIST_UPDATED_AT = /*WATCHLIST_TIME_START*/"2026-12-30 09:02"/*WATCHLIST_TIME_END*/;
+    let WATCHLIST_DATA = []; // 自選股已改本機保存（Wu 2026-12-30），公開站不顯示
+    let WATCHLIST_UPDATED_AT = "";
     const GITHUB_REPO_DEFAULT = /*GITHUB_REPO_START*/{"owner": "m8cds5hhpk-rgb", "repo": "tech-map"}/*GITHUB_REPO_END*/;
 
     function getGitHubRepoInfo() {
@@ -2709,6 +2681,7 @@ html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5e
 
     function renderWatchlist() {
       const sec = document.getElementById('watchlistSection');
+      if (!sec) return; // 自選股區塊已移除（本機保存）
       const body = document.getElementById('wlBody');
       const badge = document.getElementById('wlBadge');
       const sub = document.getElementById('wlSubtitle');
@@ -2993,15 +2966,15 @@ html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5e
       }
     }
 
-    document.getElementById('wlAddBtn').addEventListener('click', handleAddWatchlistInput);
-    document.getElementById('wlInput').addEventListener('keydown', e => {
+    document.getElementById('wlAddBtn')?.addEventListener('click', handleAddWatchlistInput);
+    document.getElementById('wlInput')?.addEventListener('keydown', e => {
       if (e.key === 'Enter') {
         e.preventDefault();
         handleAddWatchlistInput();
       }
     });
 
-    document.getElementById('wlTabs').addEventListener('click', e => {
+    document.getElementById('wlTabs')?.addEventListener('click', e => {
       const btn = e.target.closest('.xref-tab');
       if (!btn) return;
       if (btn.dataset.wl === 'refresh') {
@@ -3012,7 +2985,7 @@ html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5e
       renderWatchlist();
     });
 
-    document.getElementById('wlList').addEventListener('click', e => {
+    document.getElementById('wlList')?.addEventListener('click', e => {
       const rmDraft = e.target.closest('[data-rm-draft]');
       if (rmDraft) {
         e.stopPropagation();
@@ -3200,17 +3173,6 @@ html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5e
           }
         }
       } catch (e) {}
-      try {
-        const wRes = await fetch(`./data/watchlist.json?v=${Date.now()}`, { cache: 'no-store' });
-        if (wRes.ok) {
-          const wData = await wRes.json();
-          if (wData && Array.isArray(wData.companies)) {
-            WATCHLIST_DATA = wData.companies;
-            if (wData.updated_at) WATCHLIST_UPDATED_AT = wData.updated_at;
-            renderWatchlist();
-          }
-        }
-      } catch (e) {}
 
       if (changed) {
         refreshStatsAndXref();
@@ -3302,233 +3264,6 @@ html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5e
   </script>
 <!-- TECHMAP_THEME_JS_END -->
 
-<!-- WL_OPTION1_JS_START -->
-<script id="wl-option1-script">
-(function () {
-  const MAP_KEY = 'techmap_wl_ind_map_v1';
-
-  function getIndMap() {
-    try { return JSON.parse(localStorage.getItem(MAP_KEY) || '{}') || {}; } catch (e) { return {}; }
-  }
-  function saveIndMap(m) {
-    try { localStorage.setItem(MAP_KEY, JSON.stringify(m || {})); } catch (e) {}
-  }
-  function getIndList() {
-    return (typeof INDUSTRIES !== 'undefined' && Array.isArray(INDUSTRIES)) ? INDUSTRIES : [];
-  }
-  function getIndLabel(k) {
-    const f = getIndList().find(x => x.key === k);
-    return f ? f.label : k;
-  }
-
-  function populateSelect(sel, defaultLabel) {
-    if (!sel) return;
-    const prev = sel.value;
-    sel.innerHTML = '';
-    const opt0 = document.createElement('option');
-    opt0.value = '';
-    opt0.textContent = defaultLabel || '僅放自選看板（不進產業頁）';
-    sel.appendChild(opt0);
-    getIndList().forEach(ind => {
-      const o = document.createElement('option');
-      o.value = ind.key;
-      o.textContent = `同步歸入：${ind.label} (${ind.key})`;
-      sel.appendChild(o);
-    });
-    if (prev) sel.value = prev;
-  }
-
-  const mainSelect = document.getElementById('wlIndSelect');
-  populateSelect(mainSelect, '僅放自選看板（不進產業頁）');
-
-  const wlInput = document.getElementById('wlInput');
-  if (wlInput) {
-    wlInput.placeholder = '輸入台股代號（如 5403 或 5403:edg，右側可選同步歸入產業）';
-  }
-
-  if (typeof window.handleAddWatchlistInput === 'function') {
-    const _origAdd = window.handleAddWatchlistInput;
-    window.handleAddWatchlistInput = function () {
-      const inp = document.getElementById('wlInput');
-      const sel = document.getElementById('wlIndSelect');
-      if (!inp) return _origAdd.apply(this, arguments);
-
-      const raw = (inp.value || '').trim();
-      if (!raw) return _origAdd.apply(this, arguments);
-
-      const selectedInd = sel ? (sel.value || '').trim() : '';
-      const validInds = new Set(getIndList().map(x => x.key));
-      const indMap = getIndMap();
-      const syncedSet = new Set(
-        (typeof WATCHLIST_DATA !== 'undefined' && Array.isArray(WATCHLIST_DATA) ? WATCHLIST_DATA : [])
-          .map(x => String(x.c))
-      );
-
-      const tokens = raw.split(/[\s,，、;；]+/).filter(Boolean);
-      const cleanedTokens = [];
-      const promoteExisting = [];
-
-      tokens.forEach(tk => {
-        const parts = tk.split(':');
-        const base = parts[0].replace(/\.tw$|\.te$/i, '').trim();
-        let ind = (parts[1] || '').trim().toLowerCase();
-        if (ind && !validInds.has(ind)) ind = '';
-        const finalInd = ind || selectedInd;
-
-        if (/^\d{4,6}$/.test(base)) {
-          if (finalInd) {
-            indMap[base] = finalInd;
-            if (syncedSet.has(base)) {
-              promoteExisting.push(`${base}:${finalInd}`);
-              return;
-            }
-          } else {
-            delete indMap[base];
-          }
-          cleanedTokens.push(base);
-        } else {
-          cleanedTokens.push(base);
-        }
-      });
-
-      saveIndMap(indMap);
-
-      if (cleanedTokens.length > 0) {
-        inp.value = cleanedTokens.join(' ');
-        _origAdd.apply(this, arguments);
-      } else {
-        inp.value = '';
-      }
-
-      if (promoteExisting.length > 0 && typeof window.openCloudWatchlistAction === 'function') {
-        window.openCloudWatchlistAction('ADD', promoteExisting);
-      }
-    };
-  }
-
-  if (typeof window.openCloudWatchlistAction === 'function') {
-    const _origCloud = window.openCloudWatchlistAction;
-    window.openCloudWatchlistAction = function (action, codes) {
-      const act = String(action || '').toUpperCase();
-      if (act !== 'ADD') {
-        return _origCloud.apply(this, arguments);
-      }
-      const sel = document.getElementById('wlIndSelect');
-      const fallbackInd = sel ? (sel.value || '').trim() : '';
-      const indMap = getIndMap();
-      const rawArr = Array.isArray(codes)
-        ? codes.map(String)
-        : String(codes || '').split(/[\s,]+/).filter(Boolean);
-
-      const enriched = rawArr.map(tok => {
-        if (tok.includes(':')) return tok;
-        const c = tok.trim();
-        const ind = indMap[c] || fallbackInd;
-        return ind ? `${c}:${ind}` : c;
-      });
-
-      const _origOpen = window.open;
-      window.open = function (url, target, features) {
-        try {
-          const u = new URL(url);
-          if (u.pathname.endsWith('/issues/new')) {
-            const title = `[WATCHLIST] ADD ${enriched.join(' ')}`;
-            u.searchParams.set('title', title);
-            const assigned = enriched.filter(x => x.includes(':'));
-            if (assigned.length > 0) {
-              const oldBody = u.searchParams.get('body') || '';
-              const desc = assigned.map(x => {
-                const [c, ik] = x.split(':');
-                return `- ${c} → 同步歸入既有產業：${getIndLabel(ik)} (${ik})`;
-              }).join('\n');
-              u.searchParams.set('body', `${oldBody}\n\n### 指定歸入站內產業\n${desc}`.trim());
-            }
-            url = u.toString();
-          }
-        } catch (e) {}
-        return _origOpen.call(window, url, target, features);
-      };
-
-      try {
-        return _origCloud.call(this, action, enriched);
-      } finally {
-        window.open = _origOpen;
-      }
-    };
-  }
-
-  function decorateWatchlistUI() {
-    const indMap = getIndMap();
-
-    const banner = document.getElementById('wlCmdBanner');
-    if (banner && banner.innerHTML) {
-      banner.querySelectorAll('code').forEach(el => {
-        let txt = el.textContent || '';
-        if (txt.includes('--add-watch')) {
-          txt = txt.replace(/\b(\d{4,6})\b(?!:)/g, (m, code) => indMap[code] ? `${code}:${indMap[code]}` : m);
-          el.textContent = txt;
-        }
-      });
-    }
-
-    const listEl = document.getElementById('wlList');
-    const wlArr = (typeof WATCHLIST_DATA !== 'undefined' && Array.isArray(WATCHLIST_DATA)) ? WATCHLIST_DATA : [];
-    if (!listEl || !wlArr.length) return;
-
-    const cards = listEl.querySelectorAll('[data-code], .wl-card, article, .stock-card');
-    cards.forEach(cardEl => {
-      if (cardEl.querySelector('.wl-enlist-inline')) return;
-      let code = cardEl.getAttribute('data-code') || '';
-      if (!code) {
-        const m = (cardEl.textContent || '').match(/\b(\d{4,6})\b/);
-        if (m) code = m[1];
-      }
-      if (!code) return;
-      const item = wlArr.find(x => String(x.c) === code);
-      if (!item) return;
-
-      const wrap = document.createElement('div');
-      wrap.className = 'wl-enlist-inline';
-      const sel = document.createElement('select');
-      populateSelect(sel, item.source === 'in_db' ? '再新增歸入其他產業…' : '歸入既有產業頁…');
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'wl-enlist-btn';
-      btn.textContent = '歸入產業';
-      btn.addEventListener('click', e => {
-        e.stopPropagation();
-        const ik = sel.value;
-        if (!ik) {
-          alert('請先在左側下拉選單選擇要歸入的產業分類！');
-          return;
-        }
-        const m2 = getIndMap();
-        m2[code] = ik;
-        saveIndMap(m2);
-        if (typeof window.openCloudWatchlistAction === 'function') {
-          window.openCloudWatchlistAction('ADD', [`${code}:${ik}`]);
-        }
-      });
-      wrap.appendChild(sel);
-      wrap.appendChild(btn);
-
-      const headerTarget = cardEl.querySelector('.wl-card-head, .wl-card-top, .wl-actions, .wl-meta') || cardEl;
-      headerTarget.appendChild(wrap);
-    });
-  }
-
-  if (typeof window.renderWatchlist === 'function') {
-    const _origRender = window.renderWatchlist;
-    window.renderWatchlist = function () {
-      const r = _origRender.apply(this, arguments);
-      decorateWatchlistUI();
-      return r;
-    };
-    decorateWatchlistUI();
-  }
-})();
-</script>
-<!-- WL_OPTION1_JS_END -->
 
 <!-- PURITY_FILTER_JS_START -->
 <script>
