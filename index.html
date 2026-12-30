@@ -1939,6 +1939,28 @@ html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5e
 .viewport-card{background:radial-gradient(circle at 50% 40%,#1c242e 0%,#12181f 62%,#0c1015 100%);border-color:rgba(255,255,255,.09)}
 ::selection{background:rgba(94,177,214,.32)}
 </style>
+<style id="ind-compact-20261230">
+/* Wu 2026-12-30：首頁產業卡片改緊湊，一畫面多看幾個產業，資訊保留 */
+#indGrid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+#indGrid .ind-card{padding:14px;border-radius:16px;gap:10px}
+#indGrid .card-top{gap:6px}
+#indGrid .ind-badge{font-size:11px;padding:2px 9px;gap:5px}
+#indGrid .count-pill{font-size:11px;padding:2px 8px}
+#indGrid .card-title{font-size:17px;margin:6px 0 4px;line-height:1.25}
+#indGrid .card-desc{font-size:12.5px;line-height:1.5;-webkit-line-clamp:2}
+#indGrid .kpi-mini{gap:6px}
+#indGrid .kpi-mini div{padding:6px 9px;border-radius:9px}
+#indGrid .kpi-mini small{font-size:10.5px}
+#indGrid .kpi-mini b{font-size:13.5px;margin-top:1px}
+#indGrid .chip-row{gap:4px}
+#indGrid .chip{font-size:11.5px;padding:2px 8px;gap:4px;min-height:0}
+#indGrid .card-foot{padding-top:8px}
+#indGrid .open-btn{font-size:12.5px;padding:5px 12px;min-height:0}
+@media (max-width:640px){
+  #indGrid{grid-template-columns:1fr;gap:10px}
+  #indGrid .ind-card{padding:12px;border-radius:14px}
+}
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -3123,13 +3145,13 @@ html[data-theme="dark"] .ind-badge{color:color-mix(in srgb,var(--card-accent,#5e
             ${ind.kpis.map(k => `<div><small>${esc(k.label)}</small><b>${esc(k.val)}</b></div>`).join('')}
           </div>
           <div>
-            <div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:6px;">高純度代表個股（點擊直達展開深度研究卡）</div>
+            <div style="font-size:11px;font-weight:700;color:var(--ink-3);margin-bottom:4px;">高純度代表個股（點擊直達展開深度研究卡）</div>
             <div class="chip-row">
               ${ind.top.map(s => `<a class="chip" href="${ind.key}.html#stock=${encodeURIComponent(s.c)}">${esc(s.n)} <b>${s.p}%</b>${purityTag(s.p)}</a>`).join('')}
             </div>
           </div>
           <div class="card-foot">
-            <span style="font-size:12.5px;color:var(--ink-3);">${esc(ind.eyebrow)}</span>
+            <span style="font-size:11.5px;color:var(--ink-3);">${esc(ind.eyebrow)}</span>
             <a class="open-btn" href="${ind.key}.html">進入 3D 結構 →</a>
           </div>
         </article>
