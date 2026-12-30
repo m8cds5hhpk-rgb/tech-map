@@ -59,7 +59,7 @@ CANDIDATES_JSON = ROOT_DIR / "candidates_review.json"
 CANDIDATES_MD = ROOT_DIR / "candidates_review.md"
 LATEST_UPDATES_JSON = DATA_DIR / "latest_updates.json"
 WATCHLIST_TXT = ROOT_DIR / "my_watchlist.txt"
-WATCHLIST_JSON = DATA_DIR / "watchlist.json"
+WATCHLIST_JSON = ROOT_DIR / "watchlist_local.json"  # Wu 2026-12-30：自選股只放本機，不進 data/、不推送公開站
 INDUSTRIES_META_JSON = DATA_DIR / "industries_meta.json"
 NON_INDUSTRY_JSONS = {"latest_updates.json", "watchlist.json", "industries_meta.json", "ecosystems.json", "market_calendar.json"}
 RESERVED_IND_KEYS = {"index", "watchlist", "latest_updates", "industries_meta", "data", "inbox", "new", "other"}
@@ -2478,8 +2478,111 @@ def generate_industry_html(ind_key: str, data_obj: dict) -> Path:
     return out_path
 
 
+# PQC 次分類（Wu 2026-12-30 批准）：邊緣AI與資安頁固定保留 pqc 分類與標記公司，
+# 分類中文名對照 pqc = PQC 後量子密碼；同步重建時自動補回，不被舊資料洗掉。
+PQC_EDG_CODES = {"6590", "7765", "3147", "3029", "6214", "5403", "3704", "6416", "6245"}
+
+def _ensure_pqc_group(ind_key: str, data_obj: dict) -> None:
+    if ind_key != "edg" or not isinstance(data_obj, dict):
+        return
+    groups = data_obj.get("groups")
+    if isinstance(groups, dict) and "pqc" not in groups:
+        rebuilt = {}
+        for k, v in groups.items():
+            rebuilt[k] = v
+            if k == "sec":
+                rebuilt["pqc"] = "PQC 後量子密碼"
+        rebuilt.setdefault("pqc", "PQC 後量子密碼")
+        data_obj["groups"] = rebuilt
+    for co in data_obj.get("companies", []) or []:
+        if str(co.get("c")) in PQC_EDG_CODES and isinstance(co.get("grp"), list) and "pqc" not in co["grp"]:
+            co["grp"].append("pqc")
+
+
+# Wu 2026-12-30：sport/ship/cements/chem/mach/prop 六產業次分類拆分固定保留，
+# 標題/eyebrow/desc/KPI 同步修正（拿掉「AI 自動建置」），同步重建不被舊資料洗掉。
+SIX_INDUSTRY_FIXES = {
+    "sport": {"title": "運動休閒服務：成鞋代工、自行車與健身場館",
+              "eyebrow": "2026–2028 成鞋訂單、自行車庫存與健身展店週期",
+              "groups": [("shoes", "成鞋代工與鞋材"), ("bike", "自行車與碳纖運動器材"),
+                         ("gymequip", "健身器材"), ("gym", "健身場館"), ("leisure", "休閒娛樂與遊艇")],
+              "map": {"9802": "shoes", "6768": "shoes", "9910": "shoes", "6890": "shoes", "6965": "shoes",
+                      "9904": "shoes", "9938": "shoes", "9921": "bike", "9914": "bike", "8467": "bike",
+                      "1736": "gymequip", "1598": "gymequip", "2762": "gym", "8462": "gym",
+                      "1432": "leisure", "8478": "leisure"}},
+    "ship": {"title": "航運海運：貨櫃、散裝、航空與物流承攬",
+             "eyebrow": "2026–2028 全球運價、長約與船隊交付週期",
+             "groups": [("container", "貨櫃航運"), ("bulk", "散裝航運"),
+                        ("airline", "航空客貨運"), ("logistics", "物流承攬與港埠")],
+             "map": {"2603": "container", "2615": "container", "2609": "container",
+                     "2637": "bulk", "2606": "bulk", "2605": "bulk", "5608": "bulk", "2617": "bulk",
+                     "2612": "bulk", "6757": "airline", "2646": "airline", "2610": "airline",
+                     "2618": "airline", "2636": "logistics", "2607": "logistics"}},
+    "cements": {"title": "水泥建材：水泥混凝土、鋼鐵鋼材與鋼構工程",
+                "eyebrow": "2026–2028 基建內需、鋼價與低碳轉型週期",
+                "groups": [("cement", "水泥與預拌混凝土"), ("steel", "鋼鐵鋼材"),
+                           ("specialsteel", "特殊合金鋼"), ("steelstructure", "鋼構工程")],
+                "map": {"2504": "cement", "1108": "cement", "1109": "cement", "1104": "cement",
+                        "1101": "cement", "1102": "cement", "2014": "steel", "2002": "steel",
+                        "2015": "steel", "2006": "steel", "2027": "steel", "1584": "specialsteel",
+                        "5009": "specialsteel", "2211": "steelstructure", "9958": "steelstructure"}},
+    "chem": {"title": "塑膠石化工業：基礎原料、半導體特化與電池材料",
+             "eyebrow": "2026–2028 基礎石化利差與高值化特化轉型週期",
+             "groups": [("basic", "基礎石化原料與塑化加工"), ("specialty", "半導體與電子特化材料"),
+                        ("battery", "電池材料與觸媒"), ("fertilizer", "肥料化工與複合材料")],
+             "map": {"6505": "basic", "1301": "basic", "1326": "basic", "1303": "basic",
+                     "1710": "basic", "1718": "basic", "4772": "specialty", "4770": "specialty",
+                     "5234": "specialty", "4755": "specialty", "1717": "specialty", "4722": "specialty",
+                     "4720": "specialty", "4721": "battery", "4739": "battery", "4763": "fertilizer",
+                     "1722": "fertilizer", "1708": "fertilizer", "8942": "fertilizer"}},
+    "mach": {"title": "電機機械設備：工具機、傳動氣動與專用機械",
+             "eyebrow": "2026–2028 智慧製造、去中化與設備升級週期",
+             "groups": [("machinetool", "工具機與沖床設備"), ("transmission", "傳動氣動與自動化元件"),
+                        ("powertool", "氣動電動手工具"), ("specialmachine", "專用機械與整機"),
+                        ("motor", "馬達機電與電池")],
+             "map": {"1530": "machinetool", "1583": "machinetool", "1540": "machinetool",
+                     "4533": "machinetool", "7795": "machinetool", "1528": "machinetool",
+                     "1590": "transmission", "2049": "transmission", "1526": "transmission",
+                     "1586": "transmission", "1517": "transmission", "1527": "powertool",
+                     "1515": "powertool", "1570": "powertool", "1558": "specialmachine",
+                     "1580": "specialmachine", "1541": "specialmachine", "4503": "specialmachine",
+                     "1504": "motor", "1537": "motor"}},
+    "prop": {"title": "建材營造房地產：住宅商辦開發、都更與營造承攬",
+             "eyebrow": "2026–2028 房市管制、交屋認列與都更開發週期",
+             "groups": [("commercial", "商辦都更與整棟處分"), ("residential", "住宅開發推案"),
+                        ("construction", "營造工程承攬")],
+             "map": {"2548": "commercial", "2520": "commercial", "2542": "commercial",
+                     "5522": "residential", "5534": "residential", "2501": "residential",
+                     "2524": "residential", "2545": "residential", "2530": "residential",
+                     "5531": "residential", "9946": "residential", "2538": "residential",
+                     "2540": "residential", "2535": "construction", "2546": "construction",
+                     "2597": "construction", "2515": "construction", "2511": "construction"}},
+}
+
+def _ensure_industry_groups(ind_key: str, data_obj: dict) -> None:
+    fix = SIX_INDUSTRY_FIXES.get(ind_key)
+    if not fix or not isinstance(data_obj, dict):
+        return
+    data_obj["title"] = fix["title"]
+    data_obj["eyebrow"] = fix["eyebrow"]
+    data_obj["kpis"] = [{"label": "主力與新切入發展", "val": "公司卡逐家標明"},
+                        {"label": "核心追蹤重點", "val": "毛利率／資本支出／營收YoY"}]
+    colors = ["#be123c", "#0369a1", "#7c3aed", "#db2777", "#0f766e"]
+    old = {g.get("k"): g for g in data_obj.get("groups", []) if isinstance(g, dict)}
+    data_obj["groups"] = [
+        {"k": k, "l": label, "color": (old.get(k) or {}).get("color") or colors[i % len(colors)],
+         "desc": (old.get(k) or {}).get("desc") or label}
+        for i, (k, label) in enumerate(fix["groups"])
+    ]
+    for co in data_obj.get("companies", []) or []:
+        grp = fix["map"].get(str(co.get("c")))
+        if grp:
+            co["grp"] = [grp]
+
 def embed_json_into_html(ind_key: str, data_obj: dict) -> bool:
     """把更新後的 data/{ind_key}.json 同步回寫到 {ind_key}.html 內的 const DATA 區塊。"""
+    _ensure_pqc_group(ind_key, data_obj)
+    _ensure_industry_groups(ind_key, data_obj)
     hf = ROOT_DIR / f"{ind_key}.html"
     if not hf.is_file():
         generate_industry_html(ind_key, data_obj)
@@ -2504,6 +2607,7 @@ def _build_index_industries_array(jsons: dict) -> list[dict]:
     arr = []
     for ind_key in ordered_keys:
         obj = jsons[ind_key]
+        _ensure_industry_groups(ind_key, obj)
         meta = IND_META.get(ind_key, {"l": obj.get("label") or ind_key, "color": obj.get("color") or "#0284c7"})
         comps = sorted(obj.get("companies", []), key=lambda x: float(x.get("p") or 0), reverse=True)
         kpis_raw = obj.get("kpis") if isinstance(obj.get("kpis"), list) else []
@@ -2745,6 +2849,47 @@ def sync_index_html(jsons: dict, watchlist_obj: dict = None) -> int:
                 "    document.getElementById('xrefTabs').addEventListener('click', e => {",
                 "    document.getElementById('xrefTabs')?.addEventListener('click', e => {", 1)
 
+        # Wu 2026-12-30：「AI 最新數據研究」標籤（自選股不在庫內、AI 補齊研究卡
+        # source=ai_researched）直接刪除不顯示；舊版或改名版被帶回都自動拿掉
+        htxt = htxt.replace(
+            '`<span class="wl-tag ai">AI 最新數據研究</span>`', "''")
+        htxt = htxt.replace(
+            "`<span class=\"wl-tag ai\">庫外・AI補齊研究卡${c.researched_at ? ' ' + esc(c.researched_at) : ''}</span>`",
+            "''")
+
+        # Wu 2026-12-30：首頁「純度說明與分級篩選」區塊用小字就好——
+        # 標題/說明/篩選按鈕縮小、整體高度壓縮，內容不刪；舊版大字被帶回自動換小字版
+        for _old, _new in [
+            ('<section id="puritySection" style="margin:24px 0">',
+             '<section id="puritySection" style="margin:14px 0">'),
+            ('#puritySection .pur-box{border:1px solid var(--line-strong);border-radius:14px;padding:16px 18px;background:var(--bg-surface)}',
+             '#puritySection .pur-box{border:1px solid var(--line-strong);border-radius:10px;padding:10px 14px;background:var(--bg-surface)}'),
+            ('#puritySection h2{margin:0 0 8px}',
+             '#puritySection h2{margin:0 0 4px;font-size:16px}'),
+            ('#puritySection p{margin:6px 0;color:var(--ink-2)}',
+             '#puritySection p{margin:3px 0;color:var(--ink-2);font-size:12.5px;line-height:1.55}\n        #puritySection .pur-tag{font-size:10px;padding:0 6px}'),
+            ('#puritySection .pur-filter{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}',
+             '#puritySection .pur-filter{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}'),
+            ('#puritySection .pur-btn{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:inherit;cursor:pointer;font-size:15px}',
+             '#puritySection .pur-btn{min-height:30px;padding:4px 10px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:inherit;cursor:pointer;font-size:12.5px}'),
+            ('<p id="purFilterNote" style="font-size:13px">',
+             '<p id="purFilterNote" style="font-size:11.5px">'),
+        ]:
+            htxt = htxt.replace(_old, _new)
+
+        # Wu 2026-12-30：首頁產業卡片太大、一畫面只有兩個——改緊湊版
+        # （桌面一排 3-4 個、手機一排 1 個，資訊保留）；舊版被帶回自動補上
+        if "ind-compact-20261230" not in htxt and "</head>" in htxt:
+            htxt = htxt.replace("</head>", '<style id="ind-compact-20261230">\n/* Wu 2026-12-30：首頁產業卡片改緊湊，一畫面多看幾個產業，資訊保留 */\n#indGrid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}\n#indGrid .ind-card{padding:14px;border-radius:16px;gap:10px}\n#indGrid .card-top{gap:6px}\n#indGrid .ind-badge{font-size:11px;padding:2px 9px;gap:5px}\n#indGrid .count-pill{font-size:11px;padding:2px 8px}\n#indGrid .card-title{font-size:17px;margin:6px 0 4px;line-height:1.25}\n#indGrid .card-desc{font-size:12.5px;line-height:1.5;-webkit-line-clamp:2}\n#indGrid .kpi-mini{gap:6px}\n#indGrid .kpi-mini div{padding:6px 9px;border-radius:9px}\n#indGrid .kpi-mini small{font-size:10.5px}\n#indGrid .kpi-mini b{font-size:13.5px;margin-top:1px}\n#indGrid .chip-row{gap:4px}\n#indGrid .chip{font-size:11.5px;padding:2px 8px;gap:4px;min-height:0}\n#indGrid .card-foot{padding-top:8px}\n#indGrid .open-btn{font-size:12.5px;padding:5px 12px;min-height:0}\n@media (max-width:640px){\n  #indGrid{grid-template-columns:1fr;gap:10px}\n  #indGrid .ind-card{padding:12px;border-radius:14px}\n}\n</style>\n' + "</head>", 1)
+        htxt = htxt.replace(
+            '<div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:6px;">高純度代表個股（點擊直達展開深度研究卡）</div>',
+            '<div style="font-size:11px;font-weight:700;color:var(--ink-3);margin-bottom:4px;">高純度代表個股（點擊直達展開深度研究卡）</div>')
+        htxt = htxt.replace(
+            '<span style="font-size:12.5px;color:var(--ink-3);">${esc(ind.eyebrow)}</span>',
+            '<span style="font-size:11.5px;color:var(--ink-3);">${esc(ind.eyebrow)}</span>')
+
+        # Wu 2026-12-30：自選股只放本機，公開首頁不顯示（舊版被帶回自動拿掉）
+        htxt = _strip_watchlist_from_index(htxt)
         idx_path.write_text(htxt, encoding="utf-8")
 
     return len(feed)
@@ -2870,9 +3015,10 @@ def save_watchlist_txt(codes: list[str], name_map: dict = None):
 
 
 def load_watchlist_json() -> dict:
-    if WATCHLIST_JSON.is_file():
+    _src = WATCHLIST_JSON if WATCHLIST_JSON.is_file() else (DATA_DIR / "watchlist.json")
+    if _src.is_file():
         try:
-            obj = json.loads(WATCHLIST_JSON.read_text(encoding="utf-8"))
+            obj = json.loads(_src.read_text(encoding="utf-8"))
             if isinstance(obj, dict) and isinstance(obj.get("companies"), list):
                 return obj
         except Exception:
@@ -2880,22 +3026,35 @@ def load_watchlist_json() -> dict:
     return {"updated_at": "", "companies": []}
 
 
+def _strip_watchlist_from_index(htxt: str) -> str:
+    """Wu 2026-12-30：自選股只放本機，公開站不顯示。舊版區塊/資料被帶回時自動拿掉。"""
+    htxt = re.sub(r'\s*<section class="wl-section" id="watchlistSection">.*?</section>\n', '\n', htxt, count=1, flags=re.DOTALL)
+    htxt = htxt.replace('    <!-- 我的自選股追蹤 -->\n', '')
+    htxt = re.sub(r'<!-- WL_OPTION1_JS_START -->.*?<!-- WL_OPTION1_JS_END -->\n', '', htxt, count=1, flags=re.DOTALL)
+    htxt = re.sub(r'let WATCHLIST_DATA = /\*WATCHLIST_START\*/.*?/\*WATCHLIST_END\*/;',
+                  'let WATCHLIST_DATA = []; // 自選股已改本機保存（Wu 2026-12-30），公開站不顯示', htxt, count=1, flags=re.DOTALL)
+    htxt = re.sub(r'let WATCHLIST_UPDATED_AT = /\*WATCHLIST_TIME_START\*/.*?/\*WATCHLIST_TIME_END\*/;',
+                  'let WATCHLIST_UPDATED_AT = "";', htxt, count=1, flags=re.DOTALL)
+    htxt = re.sub(r'      try \{\n        const wRes = await fetch\(`\./data/watchlist\.json.*?\n      \} catch \(e\) \{\}\n', '', htxt, count=1, flags=re.DOTALL)
+    if "if (!sec) return; // 自選股區塊已移除" not in htxt:
+        htxt = htxt.replace(
+            "    function renderWatchlist() {\n      const sec = document.getElementById('watchlistSection');",
+            "    function renderWatchlist() {\n      const sec = document.getElementById('watchlistSection');\n      if (!sec) return; // 自選股區塊已移除（本機保存）", 1)
+    for _el in ('wlAddBtn', 'wlInput', 'wlTabs', 'wlList'):
+        htxt = htxt.replace(f"document.getElementById('{_el}').addEventListener",
+                            f"document.getElementById('{_el}')?.addEventListener")
+    return htxt
+
+
 def save_watchlist_and_inject_index(wl_obj: dict):
+    # Wu 2026-12-30：自選股只存本機 watchlist_local.json，不寫 data/watchlist.json、不注入公開首頁
     sync_ts = now_tw().strftime("%Y-%m-%d %H:%M")
     wl_obj["updated_at"] = sync_ts
     WATCHLIST_JSON.write_text(json.dumps(wl_obj, ensure_ascii=False, indent=2), encoding="utf-8")
 
     idx_path = ROOT_DIR / "index.html"
     if idx_path.is_file():
-        htxt = idx_path.read_text(encoding="utf-8")
-        pat_wl = re.compile(r"(/\*WATCHLIST_START\*/)(.*?)(/\*WATCHLIST_END\*/)", re.DOTALL)
-        pat_ts = re.compile(r"(/\*WATCHLIST_TIME_START\*/)(.*?)(/\*WATCHLIST_TIME_END\*/)", re.DOTALL)
-        if pat_wl.search(htxt):
-            wl_json = json.dumps(wl_obj.get("companies", []), ensure_ascii=False)
-            htxt = pat_wl.sub(lambda m: m.group(1) + wl_json + m.group(3), htxt, count=1)
-        if pat_ts.search(htxt):
-            ts_json = json.dumps(sync_ts, ensure_ascii=False)
-            htxt = pat_ts.sub(lambda m: m.group(1) + ts_json + m.group(3), htxt, count=1)
+        htxt = _strip_watchlist_from_index(idx_path.read_text(encoding="utf-8"))
         repo_info = detect_github_repo_from_git()
         if repo_info:
             pat_repo = re.compile(r"(/\*GITHUB_REPO_START\*/)(.*?)(/\*GITHUB_REPO_END\*/)", re.DOTALL)
@@ -2955,12 +3114,24 @@ def build_watchlist_card_from_db(code: str, jsons: dict, existing_updates: list 
     }
 
 
+
+# Wu 2026-12-30 產業內容規則：每家公司主力發展或新切入發展要特別寫清楚，
+# 並寫毛利率、資本支出、營收 YoY；新切入業務/新客戶等變化特別標明。
+# 有資料才寫、數字標來源期間、未揭露不編造。每日更新與同步生成內容都照此。
+CONTENT_RULE = (
+    "產業內容規則（Wu 2026-12-30）：每家公司必須特別寫清楚主力發展或新切入的發展，"
+    "並盡量寫明毛利率、資本支出、營收 YoY（標明期間與來源，如 2026前三季毛利率、2026/11營收YoY）；"
+    "新切入的業務、新客戶、擴產投產、併購或合作等有變化的事項要特別標明為變化；"
+    "有資料才寫，未揭露不編造、不估算，禁止用「追蹤法說會與每月營收變化」等套話充數。"
+)
+
 WATCHLIST_RESEARCH_SYSTEM = """你是專業台股產業與基本面研究分析師，負責為使用者加入自選股的新標的，透過即時網路搜尋取得截至今日最新的財報、月營收、法說會與產業地位，產出與 tech-map 18 大產業完全相同規格的結構化研究卡。
 
 嚴格規則：
 1. 全面使用「繁體中文」，絕對不可出現簡體字。
 2. 優先引用最新一季財報、最新法說會與近期月營收／產能／客戶等真實公開資訊，嚴禁憑空捏造不存在的客戶或數據。
-3. 必須輸出嚴格合法的單一 JSON 物件，欄位名稱與型別必須完全符合指定格式，不可多加註解或非 JSON 文字。"""
+3. 必須輸出嚴格合法的單一 JSON 物件，欄位名稱與型別必須完全符合指定格式，不可多加註解或非 JSON 文字。
+4. 產業內容規則：每家公司特別寫清楚主力發展或新切入的發展，並寫毛利率、資本支出、營收YoY（標期間來源）；新切入業務/新客戶等變化特別標明；有資料才寫，未揭露不編造，禁止套話。"""
 
 WATCHLIST_CARD_SCHEMA = {
     "type": "OBJECT",
@@ -2986,7 +3157,7 @@ WATCHLIST_CARD_SCHEMA = {
                 "required": ["l", "v", "s"],
             },
         },
-        "w": {"type": "STRING", "description": "最新法說／財報與營運現況深度摘要（70～160字）"},
+        "w": {"type": "STRING", "description": "深度摘要（70～160字）：主力/新切入發展＋毛利率、資本支出、營收YoY（標期間），變化特別標明，未揭露不編"},
         "mix": {
             "type": "ARRAY",
             "items": {
@@ -3261,14 +3432,14 @@ def research_stock_with_gemini(client, model_name: str, code: str, official_name
 - theme: 4～10 字所屬核心產業分類（例如 細胞治療生技、貨櫃海運、特用化學）
 - p: 核心主營業務占合併營收百分比（數字 0～100；生技研發期公司可填核心研發產品線占比如 90 或 100）
 - per: 最新數據基準期與口徑說明（例如「{today_str} 最新月營收與法說會重點核對」）
-- d: 關鍵產品、主力藥品／技術規格（40～100 字）
+- d: 主力發展與關鍵產品、主力藥品／技術規格（40～100 字），新切入業務特別標明
 - cu: 核心客戶群、合作夥伴或主要目標市場（20～70 字）
 - moat: 核心技術護城河與競爭優勢（40～110 字）
 - cap: 產能、GMP 廠區或全球營運基地佈局（30～100 字）
-- tiles: 剛好 4 格核心量化指標卡片（含最新營收／臨床／產能／營運亮點）
-- w: 最新法說／財報與營運現況深度摘要（70～160 字）
+- tiles: 剛好 4 格核心量化指標卡片，優先放毛利率（標期間）、營收YoY（標月份與累計）、資本支出／擴產（有揭露才放，未揭露不編）與 EPS／產能亮點
+- w: 最新法說／財報與營運現況深度摘要（70～160 字），開頭寫主力發展或新切入發展，並含毛利率、資本支出、營收YoY（標期間來源），變化特別標明
 - mix: 合併營收或核心產品線結構（2～4 項，加總約 100%）
-- next: 3 條 2027–2028 成長催化劑與關鍵里程碑
+- next: 3 條，第一條以「主力發展：」開頭寫清主力/新切入發展，其餘寫新客戶/擴產投產等變化與 2027–2028 里程碑；禁止套話
 - risk: 2～3 條潛在風險與檢驗點
 
 {extra_block}{ind_block}"""
@@ -3865,7 +4036,8 @@ SYSTEM_INSTRUCTION = """你是專業台股產業與法人研究分析師，負�
    - 優先對照「現有 tech-map 清單（含 18 產業與自選股）」填寫正確代號（code）。
    - 若同一檔個股在不同來源（例如「中信報告」與「大摩報告」）有不同預估或觀點，請**分開列為獨立兩筆**，方便對照各家機構預估差異。
    - 若出現具備高價值基本面情報（含未來展望／毛利率／EPS／法說 Q&A）、但「不在」現有清單中的台灣上市櫃／興櫃個股，請放進 candidates 陣列，不要塞進 updates。
-7. 若整段內容完全沒有具體個股基本面情報，直接回傳空陣列 {"updates": [], "candidates": []}，絕對不可自行捏造。"""
+7. 若整段內容完全沒有具體個股基本面情報，直接回傳空陣列 {"updates": [], "candidates": []}，絕對不可自行捏造。
+8. 產業內容規則（Wu 2026-12-30）：摘要必須特別寫清楚該公司主力發展或新切入的發展，並保留原文的毛利率、資本支出、營收YoY數字（標期間）；新切入業務、新客戶、擴產投產、併購合作等變化要在標題或摘要特別標明；原文未提及不編造。"""
 
 RESPONSE_SCHEMA = {
     "type": "OBJECT",
@@ -3882,7 +4054,7 @@ RESPONSE_SCHEMA = {
                     "source_name": {"type": "STRING", "description": "具體來源機構、報告名稱、法說會或分析師姓名（如 中信報告、大摩報告、凱基投顧、法說會 Q&A、某某分析師；原文未提則填 群組整理）"},
                     "sentiment": {"type": "STRING", "enum": ["正向", "中性", "留意風險"]},
                     "title": {"type": "STRING", "description": "12～32字繁體中文重點標題（可點出關鍵催化劑、EPS 或毛利率變化）"},
-                    "summary": {"type": "STRING", "description": "60～240字繁體中文重點摘要，優先完整保留【法說Q&A】【展望】【毛利率】【EPS／目標價】之具體數字與細節"},
+                    "summary": {"type": "STRING", "description": "60～240字重點摘要：主力/新切入發展特別寫清，保留【法說Q&A】【展望】【毛利率】【資本支出】【營收YoY】【EPS／目標價】數字與期間，新業務/新客戶等變化特別標明，未提及不編"},
                 },
                 "required": ["code", "name", "date", "source_tier", "source_name", "sentiment", "title", "summary"],
             },
@@ -4922,8 +5094,8 @@ def auto_enlist_candidates(candidates: list, jsons: dict, code_to_info: dict, na
                     "title": cls_info.get("new_industry_title") or f"{new_lbl}：核心台股與基本面追蹤",
                     "desc": cls_info.get("new_industry_desc") or f"系統自動建立之 {new_lbl} 產業分類，持續收錄相關台股深度研究卡與最新法人報告動態。",
                     "kpis": [
-                        {"label": "產業分類來源", "val": "AI 自動建置"},
-                        {"label": "核心追蹤重點", "val": "法說／毛利率／EPS"},
+                        {"label": "主力與新切入發展", "val": "公司卡逐家標明"},
+                        {"label": "核心追蹤重點", "val": "毛利率／資本支出／營收YoY"},
                     ],
                     "groups": [
                         {"k": grp_key, "l": grp_lbl, "color": new_color, "desc": f"{new_lbl}核心受惠標的"},
@@ -5096,10 +5268,15 @@ def detect_github_repo_from_git():
 
 def git_push_updates(today_str: str, count: int):
     add_targets = ["data", "*.html", ".gitignore"]
-    for extra in ("sync_line_updates.py", "my_watchlist.txt", ".github"):
+    for extra in ("sync_line_updates.py", ".github"):  # my_watchlist.txt 本機保存，不推送（Wu 2026-12-30）
         if (ROOT_DIR / extra).exists():
             add_targets.append(extra)
 
+    # 自選股檔案只放本機：若曾被追蹤，取消追蹤（本機檔案保留）
+    subprocess.run(["git", "rm", "--cached", "-q", "--ignore-unmatch",
+                    "data/watchlist.json", "my_watchlist.txt", "watchlist_local.json",
+                    ".github/workflows/watchlist_cloud.yml"],
+                   cwd=str(ROOT_DIR), capture_output=True, text=True)
     cmds = [
         ["git", "add", *add_targets],
         ["git", "commit", "-m", f"chore: sync {count} tech-map updates ({today_str})"],
