@@ -163,8 +163,10 @@
     badges = parts.map(function (p) {
       var st = (CFG.stations || [])[p.idx] || {};
       var d = document.createElement('button');
-      d.type = 'button'; d.textContent = st.short || p.id; d.title = st.short || '';
-      d.style.cssText = 'position:absolute;transform:translate(-50%,-130%);min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(10,14,20,.88);color:#fff;font:700 13px system-ui;cursor:pointer;pointer-events:auto;z-index:5;white-space:nowrap;touch-action:manipulation;';
+      d.type = 'button'; d.title = st.short || '';
+      d.dataset.num = String(p.idx + 1); d.dataset.name = st.short || p.id;
+      d.style.cssText = 'position:absolute;transform:translate(-50%,-50%);width:40px;height:40px;padding:0;border:none;background:transparent;cursor:pointer;pointer-events:auto;z-index:5;touch-action:manipulation;-webkit-tap-highlight-color:transparent;';
+      d.innerHTML = '<span style="display:flex;align-items:center;justify-content:center;margin:auto;width:26px;height:26px;border-radius:999px;border:1.5px solid rgba(255,255,255,.75);background:rgba(10,16,26,.62);color:#fff;font:700 12px system-ui;backdrop-filter:blur(2px);transition:all .18s;white-space:nowrap;">' + d.dataset.num + '</span>';
       d.addEventListener('click', function () { select(p.idx, true); });
       layer.appendChild(d); return d;
     });
@@ -181,8 +183,21 @@
       b.style.left = ((v.x * .5 + .5) * box.clientWidth) + 'px';
       b.style.top = ((-v.y * .5 + .5) * box.clientHeight) + 'px';
       b.style.opacity = vis ? 1 : 0; b.style.pointerEvents = vis ? 'auto' : 'none';
-      b.style.borderColor = p.idx === sel ? '#f59e0b' : 'rgba(255,255,255,.4)';
-      b.style.color = p.idx === sel ? '#fbbf24' : '#fff';
+      var sp = b.firstChild, on = p.idx === sel;
+      if (b.dataset.on !== String(on)) {
+        b.dataset.on = String(on);
+        if (on) {
+          sp.textContent = b.dataset.name;
+          sp.style.width = 'auto'; sp.style.height = '32px'; sp.style.padding = '0 12px';
+          sp.style.background = 'rgba(10,16,26,.92)'; sp.style.borderColor = '#f59e0b'; sp.style.color = '#fbbf24'; sp.style.fontSize = '13px';
+          b.style.width = 'auto'; b.style.zIndex = 6;
+        } else {
+          sp.textContent = b.dataset.num;
+          sp.style.width = '26px'; sp.style.height = '26px'; sp.style.padding = '0';
+          sp.style.background = 'rgba(10,16,26,.62)'; sp.style.borderColor = 'rgba(255,255,255,.75)'; sp.style.color = '#fff'; sp.style.fontSize = '12px';
+          b.style.width = '40px'; b.style.zIndex = 5;
+        }
+      }
     });
   }
 

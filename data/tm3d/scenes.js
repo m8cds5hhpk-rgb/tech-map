@@ -698,89 +698,120 @@ TM_SCENES.conn = {
     };
   }
 
-  /* ================= bot 人形機器人 ================= */
+  /* ================= bot 人形機器人（2026-12-31 重做：比例/質感/動作） ================= */
   TM_SCENES.bot = {
-    cam: [6.5, 3.8, 8.5], target: [0, 2.1, 0],
+    cam: [5.6, 3.4, 8.2], target: [0, 2.15, 0],
     build(C) {
       const M = pal(C); C.floor();
+      const pearl = C.mat(0xf2f5f9, { metal: .38, rough: .26 });
+      const pearl2 = C.mat(0xdfe7f0, { metal: .45, rough: .3 });
+      const joint = C.mat(0x2b333f, { metal: .85, rough: .32 });
+      const accentM = C.mat(0x38bdf8, { metal: .3, rough: .3, emis: 0x0c4a6e });
+      function ell(r, m, x, y, z, parent, sx, sy, sz) { const o = C.sph(r, m, x, y, z, parent); o.scale.set(sx||1, sy||1, sz||1); return o; }
+      function taper(rt, rb, h, m, x, y, z, parent, sz) { const o = C.cyl(rt, rb, h, m, x, y, z, parent); if (sz) o.scale.z = sz; return o; }
       // 展示台
-      R(C.cyl(1.55, 1.7, .14, M.dark, 0, .07, 0), 0, 0, 0);
-      R(C.torus(1.55, .025, M.cyan, 0, .15, 0), Math.PI / 2, 0, 0);
-      const bot = C.group(0, .14, 0);
-      // 腿（靜態承重）+ 腳
+      C.cyl(1.5, 1.68, .14, M.dark, 0, .07, 0);
+      R(C.torus(1.5, .022, accentM, 0, .15, 0), Math.PI / 2, 0, 0);
+      C.cyl(1.28, 1.28, .03, M.plastic, 0, .155, 0);
+      const bot = C.group(0, .17, 0);
+      // ---- 腿：髖-大腿-膝-小腿-踝-腳，比例修長 ----
+      const legs = [];
       [-1, 1].forEach(s => {
-        C.box(.34, .85, .42, M.white, s * .38, .78, 0, bot);            // 大腿殼
-        C.box(.28, .72, .34, M.plastic, s * .38, .38, -.02, bot);       // 小腿
-        C.box(.34, .12, .72, M.dark, s * .38, .06, .14, bot);           // 腳掌
-        R(C.cyl(.17, .17, .4, M.steel, s * .38, 1.18, 0, bot), 0, 0, Math.PI / 2); // 膝關節
+        const hip = C.group(s * .34, 1.78, 0, bot);
+        ell(.21, joint, 0, 0, 0, hip, 1, 1, 1);
+        taper(.17, .13, .78, pearl, 0, -.42, 0, hip, .82);              // 大腿殼
+        C.box(.05, .5, .03, accentM, s * .14, -.42, .1, hip);           // 側邊光條
+        const knee = C.group(0, -.84, 0, hip);
+        R(C.cyl(.145, .145, .3, joint, 0, 0, 0, knee), 0, 0, Math.PI / 2);
+        R(C.torus(.145, .02, accentM, s * .16, 0, 0, knee), 0, Math.PI / 2, 0);
+        taper(.125, .095, .72, pearl2, 0, -.4, -.01, knee, .8);         // 小腿
+        taper(.1, .13, .34, joint, 0, -.42, -.13, knee, .7);            // 小腿後致動器
+        const ank = C.group(0, -.8, 0, knee);
+        R(C.cyl(.09, .09, .22, joint, 0, 0, 0, ank), 0, 0, Math.PI / 2);
+        const foot = ell(.16, M.dark, 0, -.1, .1, ank, .95, .42, 2.1);  // 腳掌圓潤
+        C.box(.2, .035, .5, accentM, 0, -.16, .12, ank);                // 鞋底光條
+        legs.push({ hip, knee, ank, side: s });
       });
-      // 骨盆 + 軀幹殼（X 光看內部電池/主控）
-      C.box(1.05, .5, .62, M.plastic, 0, 1.62, 0, bot);
-      const chest = C.box(1.45, 1.25, .78, M.white, 0, 2.72, 0, bot); C.xray(chest);
-      C.box(.95, .8, .42, M.dark, 0, 2.55, -.05, bot);                  // 電池包
-      for (let i = 0; i < 4; i++) C.box(.8, .1, .05, M.cyan, 0, 2.3 + i * .18, .18, bot);
-      C.box(.7, .5, .06, M.pcb, 0, 3.12, .22, bot);                     // Jetson 主控板
-      C.box(.3, .3, .08, M.black, 0, 3.12, .27, bot);
-      C.tube([[.3, 3.1, .2], [.55, 2.8, .3], [.4, 2.3, .2]], .03, M.orange, bot);
-      C.led(0, 3.32, .42, 0x22d3ee, bot);
-      // 頭
-      const head = C.group(0, 3.62, 0, bot);
-      C.cyl(.13, .16, .3, M.steel, 0, -.18, 0, head);
-      C.box(.62, .68, .6, M.white, 0, .22, 0, head);
-      C.box(.54, .34, .06, C.glass(0x0a1420), 0, .28, .31, head);       // 面罩
-      C.led(-.14, .3, .36, 0x38bdf8, head); C.led(.14, .3, .36, 0x38bdf8, head);
-      C.box(.06, .22, .3, M.cyan, -.34, .22, 0, head); C.box(.06, .22, .3, M.cyan, .34, .22, 0, head);
+      // ---- 骨盆 + 軀幹：收腰、胸廓弧面 ----
+      ell(.42, pearl2, 0, 1.86, 0, bot, 1.25, .72, .82);
+      taper(.3, .38, .34, joint, 0, 2.08, 0, bot, .78);                 // 腰部
+      const chestG = C.group(0, 2.62, 0, bot);
+      const chest = ell(.62, pearl, 0, .12, 0, chestG, 1.12, 1.05, .68); C.xray(chest);
+      ell(.5, pearl2, 0, -.34, .02, chestG, 1.02, .62, .6);             // 腹部收分
+      C.box(.52, .62, .3, M.dark, 0, .05, -.08, chestG);                // 電池包（X光可見）
+      for (let i = 0; i < 4; i++) C.box(.42, .07, .04, accentM, 0, -.16 + i * .15, .09, chestG);
+      C.box(.44, .34, .05, M.pcb, 0, .42, .14, chestG);                 // 主控板
+      C.box(.2, .2, .07, M.black, 0, .42, .18, chestG);
+      // 胸口光環 + 面板線
+      R(C.torus(.14, .022, accentM, 0, .28, .43, chestG), 0, 0, 0);
+      C.led(0, .28, .46, 0x38bdf8, chestG);
+      R(C.torus(.58, .012, M.plastic, 0, -.08, 0, chestG), Math.PI / 2, 0, 0).scale.set(1.1, .66, 1);
+      // 背包（散熱鰭片）
+      const pack = C.group(0, .14, -.48, chestG);
+      C.box(.66, .86, .2, joint, 0, 0, 0, pack);
+      for (let i = 0; i < 6; i++) C.box(.58, .05, .06, M.steel, 0, -.32 + i * .13, -.13, pack);
+      C.led(-.24, .36, -.12, 0x22c55e, pack); C.led(.24, .36, -.12, 0x38bdf8, pack);
+      // ---- 頭：圓潤頭盔 + 全面罩 + 耳罩 ----
+      const head = C.group(0, 3.52, 0, bot);
+      taper(.1, .14, .26, joint, 0, -.3, 0, head);
+      ell(.34, pearl, 0, 0, 0, head, .92, 1.08, .98);
+      const visor = ell(.3, C.glass(0x0a1626), 0, -.02, .1, head, .88, .78, .82);
+      C.box(.3, .045, .03, accentM, 0, .03, .36, head);                 // 眼部光帶
+      C.led(-.1, .03, .38, 0x7dd3fc, head); C.led(.1, .03, .38, 0x7dd3fc, head);
+      [-1, 1].forEach(s => {
+        R(C.cyl(.11, .11, .07, joint, s * .32, -.02, 0, head), 0, 0, Math.PI / 2); // 耳罩/感測器
+        R(C.torus(.07, .016, accentM, s * .36, -.02, 0, head), 0, Math.PI / 2, 0);
+      });
+      R(C.torus(.3, .014, accentM, 0, .16, 0, head), Math.PI / 2.4, 0, 0); // 頭頂光圈
 
-      // --- part: motor 無框力矩馬達（雙肩+雙髖關節盤）---
+      // --- part: motor 無框力矩馬達（雙肩+雙髖，細節盤）---
       const motor = C.group(0, 0, 0, bot);
-      [[-1.02, 3.18], [1.02, 3.18], [-.62, 1.62], [.62, 1.62]].forEach(p => {
-        const g = C.group(p[0], p[1], 0, motor);
-        R(C.cyl(.3, .3, .24, M.dark, 0, 0, 0, g), 0, 0, Math.PI / 2);   // 鈦合金外殼
-        R(C.torus(.21, .055, M.copper, Math.sign(p[0]) * .13, 0, 0, g), 0, Math.PI / 2, 0); // 銅繞組
-        R(C.cyl(.13, .13, .3, M.steel, 0, 0, 0, g), 0, 0, Math.PI / 2); // 磁轉子軸
-        for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; C.box(.05, .07, .07, M.gold, Math.sign(p[0]) * .13, Math.cos(a) * .21, Math.sin(a) * .21, g); }
+      [[-0.78, 3.06], [0.78, 3.06], [-.34, 1.78], [.34, 1.78]].forEach(p => {
+        const g = C.group(p[0], p[1], 0, motor), sg = Math.sign(p[0]);
+        R(C.cyl(.24, .24, .2, joint, 0, 0, 0, g), 0, 0, Math.PI / 2);
+        R(C.torus(.165, .045, M.copper, sg * .11, 0, 0, g), 0, Math.PI / 2, 0);
+        R(C.cyl(.1, .1, .26, M.steel, 0, 0, 0, g), 0, 0, Math.PI / 2);
+        for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; C.box(.04, .055, .055, M.gold, sg * .11, Math.cos(a) * .165, Math.sin(a) * .165, g); }
+        R(C.torus(.24, .018, accentM, sg * .1, 0, 0, g), 0, Math.PI / 2, 0);
       });
-      C.part('motor', motor, [-1.15, 3.3, 0], [-.8, .35, 0]);
+      C.part('motor', motor, [-0.95, 3.2, 0], [-.8, .35, 0]);
 
-      // --- part: screw 行星滾柱絲杠線性致動器（髖→大腿兩側）---
+      // --- part: screw 行星滾柱絲杠（大腿外側線性致動器）---
       const screw = C.group(0, 0, 0, bot);
       [-1, 1].forEach(s => {
-        const g = C.group(s * .68, 1.05, .18, screw); R(g, 0, 0, s * .1);
-        C.cyl(.09, .09, 1.05, M.steel, 0, 0, 0, g);                     // 主絲杠
-        for (let i = 0; i < 9; i++) R(C.torus(.095, .018, M.alu, 0, -.42 + i * .105, 0, g), Math.PI / 2, 0, 0); // 螺紋
-        for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; C.cyl(.032, .032, .8, M.gold, Math.cos(a) * .14, 0, Math.sin(a) * .14, g); } // 行星滾柱
-        C.cyl(.2, .2, .34, M.dark, 0, .62, 0, g);                       // 致動器筒
-        R(C.torus(.17, .04, M.cyan, 0, -.55, 0, g), Math.PI / 2, 0, 0); // 交叉滾子軸承
+        const g = C.group(s * .55, 1.28, .16, screw); R(g, 0, 0, s * .07);
+        taper(.13, .15, .42, joint, 0, .38, 0, g);                      // 致動器筒
+        R(C.torus(.135, .02, accentM, 0, .16, 0, g), Math.PI / 2, 0, 0);
+        C.cyl(.055, .055, .78, M.steel, 0, -.22, 0, g);                 // 主絲杠
+        for (let i = 0; i < 10; i++) R(C.torus(.06, .011, M.alu, 0, -.55 + i * .075, 0, g), Math.PI / 2, 0, 0);
+        for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; C.cyl(.02, .02, .6, M.gold, Math.cos(a) * .085, -.22, Math.sin(a) * .085, g); }
+        ell(.07, joint, 0, -.64, 0, g);
       });
-      C.part('screw', screw, [.75, 1.2, .35], [.7, -.15, .5]);
+      C.part('screw', screw, [.62, 1.35, .3], [.7, -.15, .5]);
 
-      // --- part: sensor 腰部六維力感測器（輻條盤）+ 編碼器 ---
-      const sensor = C.group(0, 2.02, 0, bot);
-      R(C.cyl(.42, .42, .16, M.steel, 0, 0, 0, sensor), 0, 0, 0);
-      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const sp = C.box(.34, .05, .09, M.cyan, Math.cos(a) * .2, .1, Math.sin(a) * .2, sensor); R(sp, 0, -a, 0); C.box(.09, .03, .09, M.gold, Math.cos(a) * .34, .11, Math.sin(a) * .34, sensor); }
-      C.cyl(.16, .16, .22, M.dark, 0, 0, 0, sensor);
-      C.box(.4, .3, .05, M.pcb, 0, .02, .44, sensor);                   // 雙編碼器 PCB
-      C.led(0, .02, .49, 0x22c55e, sensor);
-      C.part('sensor', sensor, [0, 2.16, .5], [0, .1, 1]);
+      // --- part: sensor 腰部六維力感測器 ---
+      const sensor = C.group(0, 2.08, 0, bot);
+      C.cyl(.3, .3, .13, M.steel, 0, 0, 0, sensor);
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const sp = C.box(.24, .04, .07, accentM, Math.cos(a) * .15, .085, Math.sin(a) * .15, sensor); R(sp, 0, -a, 0); C.box(.07, .025, .07, M.gold, Math.cos(a) * .25, .09, Math.sin(a) * .25, sensor); }
+      C.cyl(.12, .12, .18, joint, 0, 0, 0, sensor);
+      C.part('sensor', sensor, [0, 2.2, .42], [0, .1, 1]);
 
-      // 手臂（肩/肘樞紐動畫）+ 靈巧手
+      // ---- 手臂 + 靈巧手 ----
       function makeHand(parent, side) {
-        const hand = C.group(0, -.92, 0, parent);
-        R(C.torus(.13, .035, M.cyan, 0, .08, 0, hand), Math.PI / 2, 0, 0); // 腕力感測環
-        C.box(.3, .34, .13, M.white, 0, -.14, 0, hand);                 // 掌心
-        C.box(.24, .2, .04, M.pcb, 0, -.14, .08, hand);                 // 腱繩/觸覺板
+        const hand = C.group(0, -.78, 0, parent);
+        R(C.torus(.1, .028, accentM, 0, .05, 0, hand), Math.PI / 2, 0, 0);
+        ell(.15, pearl, 0, -.13, 0, hand, .95, 1.25, .5);               // 掌心
+        C.box(.17, .16, .03, M.pcb, 0, -.13, .07, hand);
         const fingers = [];
         for (let f = 0; f < 5; f++) {
           const thumb = f === 4;
-          const fx = thumb ? side * .19 : -.12 + f * .08;
-          const fy = thumb ? -.16 : -.32;
-          const base = C.group(fx, fy, thumb ? .04 : 0, hand);
-          if (thumb) R(base, 0, 0, side * .7);
+          const base = C.group(thumb ? side * .15 : -.105 + f * .07, thumb ? -.14 : -.3, thumb ? .03 : 0, hand);
+          if (thumb) R(base, 0, 0, side * .75);
           let cur = base; const joints = [base];
-          const lens = thumb ? [.16, .13] : [.17, .13, .1];
+          const lens = thumb ? [.13, .11] : [.145, .11, .085];
           lens.forEach((L, j) => {
-            C.box(.055, L, .06, j === lens.length - 1 ? M.plastic : M.alu, 0, -L / 2, 0, cur);
-            C.sph(.038, M.steel, 0, 0, 0, cur);
+            taper(.026, .021, L, j === lens.length - 1 ? joint : M.alu, 0, -L / 2, 0, cur);
+            ell(.028, M.steel, 0, 0, 0, cur);
             if (j < lens.length - 1) { const nx = C.group(0, -L, 0, cur); joints.push(nx); cur = nx; }
           });
           fingers.push(joints);
@@ -789,34 +820,47 @@ TM_SCENES.conn = {
       }
       const arms = [];
       [-1, 1].forEach(s => {
-        const sh = C.group(s * 1.08, 3.18, 0, bot);
-        C.box(.3, .92, .36, M.white, s * .06, -.48, 0, sh);             // 上臂
-        C.box(.2, .6, .05, M.cyan, s * .06, -.48, .2, sh);
-        const el = C.group(s * .06, -.96, 0, sh);
-        R(C.cyl(.15, .15, .32, M.dark, 0, 0, 0, el), 0, 0, Math.PI / 2); // 肘馬達
-        C.box(.24, .84, .3, M.plastic, 0, -.42, 0, el);                 // 前臂
+        const sh = C.group(s * .8, 3.06, 0, bot);
+        ell(.19, pearl, s * .04, .02, 0, sh, 1, 1.05, 1);               // 肩甲
+        taper(.125, .1, .66, pearl, s * .05, -.38, 0, sh, .85);         // 上臂
+        C.box(.04, .4, .03, accentM, s * .16, -.38, .06, sh);
+        const el = C.group(s * .05, -.74, 0, sh);
+        ell(.115, joint, 0, 0, 0, el);
+        R(C.torus(.115, .016, accentM, s * .1, 0, 0, el), 0, Math.PI / 2, 0);
+        taper(.1, .075, .6, pearl2, 0, -.34, 0, el, .85);               // 前臂
+        taper(.07, .09, .3, joint, 0, -.34, -.1, el, .7);
         const h = makeHand(el, s);
         arms.push({ sh, el, hand: h, side: s });
       });
-      // --- part: hand 右靈巧手（隨前臂動）---
-      C.part('hand', arms[1].hand.group, [1.35, 1.15, .3], [.7, -.4, .6]);
-      C.flow([[0, 3.1, .5], [.9, 3.2, .45], [1.2, 2.4, .4], [1.3, 1.5, .35]], 0x38bdf8, 1.2);
+      C.part('hand', arms[1].hand.group, [1.15, 1.35, .3], [.7, -.4, .6]);
+      C.flow([[0, 3.0, .45], [.7, 3.05, .4], [1.0, 2.3, .35], [1.1, 1.6, .3]], 0x38bdf8, 1.2);
+      // 自然待機動作：呼吸、重心微移、右手輕揮、手指依序屈伸
       C.anim(t => {
+        bot.position.y = .17 + Math.sin(t * 1.6) * .018;
+        bot.rotation.y = Math.sin(t * .45) * .1;
+        chestG.rotation.x = Math.sin(t * 1.6) * .02;
+        head.rotation.y = Math.sin(t * .6) * .32;
+        head.rotation.x = Math.sin(t * .9 + 1) * .06;
         arms.forEach((a, i) => {
-          const ph = t * 1.4 + i * Math.PI;
-          a.sh.rotation.x = Math.sin(ph) * .38;
-          a.sh.rotation.z = a.side * (.14 + Math.sin(ph * .5) * .08);
-          a.el.rotation.x = -.55 - Math.max(0, Math.sin(ph + .6)) * .65;
+          if (i === 1) { // 右手輕揮
+            a.sh.rotation.z = a.side * (.5 + Math.sin(t * 2.4) * .14);
+            a.sh.rotation.x = -.25;
+            a.el.rotation.x = -1.15 + Math.sin(t * 2.4 + .5) * .18;
+          } else {
+            a.sh.rotation.z = a.side * (.13 + Math.sin(t * 1.6) * .03);
+            a.sh.rotation.x = Math.sin(t * 1.6) * .06;
+            a.el.rotation.x = -.32 - Math.max(0, Math.sin(t * 1.6 + .8)) * .12;
+          }
           a.hand.fingers.forEach((joints, f) => {
-            const curl = (Math.sin(t * 2.2 - f * .55 + i * 1.5) * .5 + .5);
-            joints.forEach((j, k) => { j.rotation.x = -curl * (.85 - k * .18); });
+            const curl = Math.sin(t * 2.0 - f * .6 + i * 1.4) * .5 + .5;
+            joints.forEach((j, k) => { j.rotation.x = -curl * (.8 - k * .16); });
           });
         });
-        head.rotation.y = Math.sin(t * .7) * .35;
-        head.rotation.x = Math.sin(t * 1.1) * .07;
+        legs.forEach((l, i) => { l.hip.rotation.x = Math.sin(t * 1.6 + i * Math.PI) * .015; });
       });
     }
   };
+
 
   /* ================= leo 低軌衛星 ================= */
   TM_SCENES.leo = {
