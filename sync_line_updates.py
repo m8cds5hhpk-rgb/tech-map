@@ -2885,7 +2885,7 @@ def sync_index_html(jsons: dict, watchlist_obj: dict = None) -> int:
         except Exception:
             pass
 
-    feed = [_clean_update_entry(x) for x in merged.values()]
+    feed = [_clean_update_entry(x) for x in merged.values() if not _is_new_category_announcement(x)]
     for item in feed:
         item["inds"].sort(key=lambda x: x["p"], reverse=True)
     feed.sort(key=lambda x: (x.get("synced_date") or x.get("date") or "", x.get("date") or "", x.get("code") or ""), reverse=True)
@@ -4800,6 +4800,26 @@ def _clean_by(v) -> str:
     return str(v or "").replace("艾比查證", "").strip(" ｜|")
 
 
+# Wu 2026-12-31 規則：他叫艾比新產生的產業/次分類不用放在今日更新裡面。
+# 新增產業/次分類本身不產生今日更新條目；這類公告條目一律過濾掉
+# （公司本身的新聞、法說、券商報告不受影響，照常收錄）。
+_NEW_CATEGORY_TITLE = re.compile(
+    r"(新增|加入|建立|新設|新產生).{0,20}(次分類|產業分類|新產業|產業|分類)"
+    r"|(次分類|產業分類|新產業|產業|分類).{0,20}(新增|加入|建立|新設)"
+)
+
+def _is_new_category_announcement(u) -> bool:
+    """判斷是否為「新增產業/次分類」公告條目（Wu 2026-12-31：不放今日更新）。"""
+    if not isinstance(u, dict):
+        return False
+    title = str(u.get("title") or "")
+    if not _NEW_CATEGORY_TITLE.search(title):
+        return False
+    code = str(u.get("code") or "").strip()
+    src = str(u.get("src") or "")
+    # 公告條目通常無股票代號，或來源標為產業分類；有代號的公司新聞不誤刪
+    return (not code) or ("分類" in src) or ("次分類" in title)
+
 def _clean_update_entry(u: dict) -> dict:
     if isinstance(u, dict):
         if "by" in u:
@@ -5448,7 +5468,7 @@ def _resolve_merge_conflicts() -> bool:
                 for side in ("head", "desk"):
                     for u in json.loads("".join(sides[side])).get("updates", []):
                         k = (u.get("code", ""), re.sub(r"[^0-9a-z\u4e00-\u9fff]+", "", (u.get("title") or "").lower()))
-                        if k not in seen: seen.add(k); merged.append(_clean_update_entry(u))
+                        if k not in seen and not _is_new_category_announcement(u): seen.add(k); merged.append(_clean_update_entry(u))
                 merged.sort(key=lambda u: u.get("date", ""), reverse=True)
                 fp.write_text(json.dumps({"last_sync": now_tw().strftime("%Y-%m-%d %H:%M"),
                                           "count": len(merged), "updates": merged},
