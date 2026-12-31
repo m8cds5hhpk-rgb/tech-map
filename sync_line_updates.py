@@ -2485,6 +2485,30 @@ def generate_industry_html(ind_key: str, data_obj: dict) -> Path:
 # 分類中文名對照 pqc = PQC 後量子密碼；同步重建時自動補回，不被舊資料洗掉。
 PQC_EDG_CODES = {"6590", "7765", "3147", "3029", "6214", "5403", "3704", "6416", "6245"}
 
+# Wu 2026-12-31：edg 新增 QKD 量子金鑰分發次分類，與 PQC 分開。
+# 查證（2026-12-31）：edg 站內公司無自有 QKD 產品/專案公開證據
+# （中華資安母公司中華電信有 QKD 實驗，本公司為 PQC 服務，不標）；
+# 有證據者中華電2412/鴻海2317/光聖6442/華通2313/昇達科3491 不在 edg。
+QKD_EDG_CODES = set()
+
+
+def _ensure_qkd_group(ind_key: str, data_obj: dict) -> None:
+    if ind_key != "edg" or not isinstance(data_obj, dict):
+        return
+    groups = data_obj.get("groups")
+    if isinstance(groups, dict) and "qkd" not in groups:
+        rebuilt = {}
+        for k, v in groups.items():
+            rebuilt[k] = v
+            if k == "pqc":
+                rebuilt["qkd"] = "QKD 量子金鑰分發"
+        rebuilt.setdefault("qkd", "QKD 量子金鑰分發")
+        data_obj["groups"] = rebuilt
+    for co in data_obj.get("companies", []) or []:
+        if str(co.get("c")) in QKD_EDG_CODES and isinstance(co.get("grp"), list) and "qkd" not in co["grp"]:
+            co["grp"].append("qkd")
+
+
 def _ensure_pqc_group(ind_key: str, data_obj: dict) -> None:
     if ind_key != "edg" or not isinstance(data_obj, dict):
         return
@@ -2585,6 +2609,7 @@ def _ensure_industry_groups(ind_key: str, data_obj: dict) -> None:
 def embed_json_into_html(ind_key: str, data_obj: dict) -> bool:
     """把更新後的 data/{ind_key}.json 同步回寫到 {ind_key}.html 內的 const DATA 區塊。"""
     _ensure_pqc_group(ind_key, data_obj)
+    _ensure_qkd_group(ind_key, data_obj)
     _ensure_industry_groups(ind_key, data_obj)
     hf = ROOT_DIR / f"{ind_key}.html"
     if not hf.is_file():
