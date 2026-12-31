@@ -2822,7 +2822,7 @@ def sync_index_html(jsons: dict, watchlist_obj: dict = None) -> int:
                         "date": dt,
                         "synced_date": str(u.get("synced_date") or dt).strip(),
                         "src": u.get("src", "市場／群組傳聞"),
-                        "by": str(u.get("by", "")).strip(),
+                        "by": _clean_by(u.get("by", "")),
                         "sent": u.get("sent", "中性"),
                         "title": title,
                         "summary": summary,
@@ -2858,7 +2858,7 @@ def sync_index_html(jsons: dict, watchlist_obj: dict = None) -> int:
                         "date": dt,
                         "synced_date": str(u.get("synced_date") or dt).strip(),
                         "src": u.get("src", "市場／群組傳聞"),
-                        "by": str(u.get("by", "")).strip(),
+                        "by": _clean_by(u.get("by", "")),
                         "sent": u.get("sent", "中性"),
                         "title": title,
                         "summary": summary,
@@ -2881,11 +2881,11 @@ def sync_index_html(jsons: dict, watchlist_obj: dict = None) -> int:
                     continue
                 _dedup_id = f"{_code}|{_norm_content(_title)}|{_norm_content(_summary)[:60]}"
                 if _dedup_id not in merged:
-                    merged[_dedup_id] = _u
+                    merged[_dedup_id] = _clean_update_entry(_u)
         except Exception:
             pass
 
-    feed = list(merged.values())
+    feed = [_clean_update_entry(x) for x in merged.values()]
     for item in feed:
         item["inds"].sort(key=lambda x: x["p"], reverse=True)
     feed.sort(key=lambda x: (x.get("synced_date") or x.get("date") or "", x.get("date") or "", x.get("code") or ""), reverse=True)
@@ -4795,6 +4795,21 @@ def normalize_date(d: str, fallback: str) -> str:
     return fallback
 
 
+def _clean_by(v) -> str:
+    """Wu 2026-12-31：條目來源標籤不得出現「艾比查證」，一律清掉。"""
+    return str(v or "").replace("艾比查證", "").strip(" ｜|")
+
+
+def _clean_update_entry(u: dict) -> dict:
+    if isinstance(u, dict):
+        if "by" in u:
+            u["by"] = _clean_by(u.get("by"))
+        for k, v in list(u.items()):
+            if isinstance(v, str) and "艾比查證" in v:
+                u[k] = v.replace("艾比查證", "").strip(" ｜|")
+    return u
+
+
 def make_dedup_key(date_str: str, title: str, source_name: str = "") -> str:
     norm_t = re.sub(r"[\s\W_]+", "", title or "").lower()[:18]
     norm_by = re.sub(r"[\s\W_]+", "", source_name or "").lower()[:12]
@@ -4893,7 +4908,7 @@ def merge_updates_into_jsons(jsons: dict, code_to_info: dict, name_to_code: dict
                 "new_industry_label": str(item.get("new_industry_label") or "").strip(),
                 "date": item.get("date", today_str),
                 "source_tier": item.get("source_tier", "法說／財報"),
-                "source_name": str(item.get("source_name") or item.get("by") or "").strip(),
+                "source_name": _clean_by(item.get("source_name") or item.get("by") or ""),
                 "sentiment": item.get("sentiment", "中性"),
                 "title": str(item.get("title", "")).strip(),
                 "summary": str(item.get("summary", "")).strip(),
@@ -4908,7 +4923,7 @@ def merge_updates_into_jsons(jsons: dict, code_to_info: dict, name_to_code: dict
         sent = item.get("sentiment", "中性")
         if sent not in VALID_SENTIMENTS:
             sent = "中性"
-        src_name = str(item.get("source_name") or item.get("by") or "").strip()
+        src_name = _clean_by(item.get("source_name") or item.get("by") or "")
         title = str(item.get("title", "")).strip()
         summary = str(item.get("summary", "")).strip()
         if not title or not summary:
@@ -5075,7 +5090,7 @@ def auto_enlist_candidates(candidates: list, jsons: dict, code_to_info: dict, na
             src = r.get("source_tier", "市場／群組傳聞")
             if src not in VALID_TIERS:
                 src = "市場／群組傳聞"
-            src_name = str(r.get("source_name") or "").strip()
+            src_name = _clean_by(r.get("source_name") or "")
             sent = r.get("sentiment", "中性")
             if sent not in VALID_SENTIMENTS:
                 sent = "中性"
@@ -5145,7 +5160,7 @@ def auto_enlist_candidates(candidates: list, jsons: dict, code_to_info: dict, na
             src = r.get("source_tier", "市場／群組傳聞")
             if src not in VALID_TIERS:
                 src = "市場／群組傳聞"
-            src_name = str(r.get("source_name") or "").strip()
+            src_name = _clean_by(r.get("source_name") or "")
             sent = r.get("sentiment", "中性")
             if sent not in VALID_SENTIMENTS:
                 sent = "中性"
@@ -5397,6 +5412,55 @@ def archive_inbox_files(files: list[Path], today_str: str):
         shutil.move(str(f), str(dest))
 
 
+
+def _git(args):
+    return subprocess.run(["git", *args], cwd=str(ROOT_DIR), capture_output=True,
+                          text=True, encoding="utf-8", errors="replace")
+
+def _heal_detached_head():
+    """rebase 衝突會停在 detached HEAD 並留下衝突標記；中止 rebase 回到 main 分支自癒。"""
+    if not (ROOT_DIR / ".git").exists():
+        return
+    if _git(["symbolic-ref", "-q", "HEAD"]).returncode == 0:
+        return
+    print("[自癒] 偵測到 detached HEAD（前次 rebase 衝突），中止 rebase 並回到 main...")
+    _git(["rebase", "--abort"])
+    _git(["merge", "--abort"])
+    _git(["checkout", "main"])
+
+def _resolve_merge_conflicts() -> bool:
+    """merge origin/main 衝突時：latest_updates 取兩邊聯集去重，其餘檔案取雲端版（線上為準）。"""
+    unmerged = [l.strip() for l in _git(["diff", "--name-only", "--diff-filter=U"]).stdout.splitlines() if l.strip()]
+    if not unmerged:
+        return False
+    for rel in unmerged:
+        fp = ROOT_DIR / rel
+        if rel.replace("\\", "/").endswith("data/latest_updates.json"):
+            try:
+                sides = {"head": [], "desk": []}; state = None
+                for line in fp.read_text(encoding="utf-8").splitlines(True):
+                    if line.startswith("<<<<<<<"): state = "head"; continue
+                    if line.startswith("=======") and state == "head": state = "desk"; continue
+                    if line.startswith(">>>>>>>") and state == "desk": state = None; continue
+                    if state: sides[state].append(line)
+                    else: sides["head"].append(line); sides["desk"].append(line)
+                seen, merged = set(), []
+                for side in ("head", "desk"):
+                    for u in json.loads("".join(sides[side])).get("updates", []):
+                        k = (u.get("code", ""), re.sub(r"[^0-9a-z\u4e00-\u9fff]+", "", (u.get("title") or "").lower()))
+                        if k not in seen: seen.add(k); merged.append(_clean_update_entry(u))
+                merged.sort(key=lambda u: u.get("date", ""), reverse=True)
+                fp.write_text(json.dumps({"last_sync": now_tw().strftime("%Y-%m-%d %H:%M"),
+                                          "count": len(merged), "updates": merged},
+                                         ensure_ascii=False, indent=1), encoding="utf-8")
+                print(f"[自癒] latest_updates 衝突已取聯集 {len(merged)} 筆")
+                continue
+            except Exception as e:
+                print(f"[自癒] latest_updates 聯集失敗（{e}），改取雲端版")
+        _git(["checkout", "--theirs", "--", rel])
+    _git(["add", "-A"])
+    return _git(["commit", "--no-edit"]).returncode == 0
+
 def git_pull_latest():
     """在本機修改檔案前先拉取雲端最新進度（例如手機透過 GitHub Actions 新增的自選股），避免衝突。"""
     if os.environ.get("GITHUB_ACTIONS") == "true" or not (ROOT_DIR / ".git").exists():
@@ -5406,6 +5470,7 @@ def git_pull_latest():
     chk = subprocess.run(["git", "remote", "get-url", "origin"], cwd=str(ROOT_DIR), capture_output=True, text=True, env=env)
     if chk.returncode != 0 or not chk.stdout.strip():
         return
+    _heal_detached_head()
     print("同步雲端最新進度（git pull --rebase --autostash origin main）...")
     res = subprocess.run(
         ["git", "pull", "--rebase", "--autostash", "origin", "main"],
@@ -5417,6 +5482,7 @@ def git_pull_latest():
             print("  " + out.replace("\n", "\n  "))
     else:
         print("  [提醒] 無法自動拉取雲端（可能離線或首次推送），將直接以本機進度繼續。")
+        _heal_detached_head()
 
 
 def detect_github_repo_from_git():
@@ -5434,6 +5500,7 @@ def detect_github_repo_from_git():
 
 
 def git_push_updates(today_str: str, count: int):
+    _heal_detached_head()
     add_targets = ["data", "*.html", ".gitignore"]
     for extra in ("sync_line_updates.py", ".github"):  # my_watchlist.txt 本機保存，不推送（Wu 2026-12-30）
         if (ROOT_DIR / extra).exists():
@@ -5444,29 +5511,45 @@ def git_push_updates(today_str: str, count: int):
                     "data/watchlist.json", "my_watchlist.txt", "watchlist_local.json",
                     ".github/workflows/watchlist_cloud.yml"],
                    cwd=str(ROOT_DIR), capture_output=True, text=True)
-    cmds = [
-        ["git", "add", *add_targets],
-        ["git", "commit", "-m", f"chore: sync {count} tech-map updates ({today_str})"],
-    ]
-    for cmd in cmds:
+    print(f"執行：git add {' '.join(add_targets)}")
+    add_res = subprocess.run(["git", "add", *add_targets], cwd=str(ROOT_DIR),
+                             capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if add_res.returncode != 0:
+        raise RuntimeError(f"Git 指令失敗：git add\n{add_res.stderr}")
+    # 無 staged 變更就跳過 commit（untracked 檔案不在 add 路徑內時 git 會回
+    # "nothing added to commit but untracked files present"，不是錯誤）
+    staged = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=str(ROOT_DIR))
+    if staged.returncode == 0:
+        print("沒有檔案變動需要提交，仍檢查是否有未推送的 commit。")
+    else:
+        cmd = ["git", "commit", "-m", f"chore: sync {count} tech-map updates ({today_str})"]
         print(f"執行：{' '.join(cmd)}")
         res = subprocess.run(cmd, cwd=str(ROOT_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace")
         if res.stdout.strip():
             print(res.stdout.strip())
         if res.returncode != 0:
-            if "nothing to commit" in (res.stdout + res.stderr).lower():
-                print("沒有檔案變動需要提交。")
-                return
-            raise RuntimeError(f"Git 指令失敗：{' '.join(cmd)}\n{res.stderr}")
+            out_low = (res.stdout + res.stderr).lower()
+            if "nothing to commit" in out_low or "nothing added to commit" in out_low:
+                print("沒有檔案變動需要提交，仍檢查是否有未推送的 commit。")
+            else:
+                raise RuntimeError(f"Git 指令失敗：{' '.join(cmd)}\n{res.stderr}")
 
-    print("執行：git push")
-    push_res = subprocess.run(["git", "push"], cwd=str(ROOT_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    print("執行：git push origin main")
+    push_res = _git(["push", "origin", "main"])
     if push_res.returncode != 0:
         err_low = (push_res.stdout + push_res.stderr).lower()
         if "rejected" in err_low or "fetch first" in err_low or "non-fast-forward" in err_low:
             print("偵測到雲端有較新提交，自動合併後重新推送...")
-            subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"], cwd=str(ROOT_DIR), capture_output=True, text=True)
-            push_res = subprocess.run(["git", "push"], cwd=str(ROOT_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace")
+            pull_res = _git(["pull", "--rebase", "--autostash", "origin", "main"])
+            if pull_res.returncode != 0:
+                # rebase 衝突會停在 detached HEAD：中止後改 merge，衝突自動解（latest 聯集、其餘取雲端）
+                print("[自癒] rebase 衝突，改以 merge 合併雲端...")
+                _heal_detached_head()
+                _git(["fetch", "origin", "main"])
+                merge_res = _git(["merge", "--no-edit", "origin/main"])
+                if merge_res.returncode != 0:
+                    _resolve_merge_conflicts()
+            push_res = _git(["push", "origin", "main"])
     if push_res.stdout.strip():
         print(push_res.stdout.strip())
     if push_res.returncode != 0:
@@ -5876,6 +5959,7 @@ def main():
     parser.add_argument("--refresh-watch", action="store_true", help="強制用最新 Google 搜尋資料重查所有 AI 研究自選股")
     parser.add_argument("--ind", default="", metavar="IND", help="搭配 --add-watch 指定同步歸入的既有產業代碼（如 edg、odm、cpo；留空僅放自選看板）")
     args = parser.parse_args()
+    _heal_detached_head()
 
     if not DATA_DIR.is_dir() or not list(DATA_DIR.glob("*.json")):
         print(f"[錯誤] 找不到 {DATA_DIR}/*.json，請把此腳本放在 tech-map 專案根目錄執行！")
@@ -6006,6 +6090,9 @@ def main():
             if args.push:
                 git_push_updates(today_str, len(unmatched_wl))
             return
+        if args.push:
+            # inbox 空但可能有未推送 commit / detached HEAD 殘局，仍走推送自癒
+            git_push_updates(today_str, 1)
         print("inbox/ 資料夾目前沒有待處理檔案（支援 .txt / .md / .csv / .xlsx / .docx / .pptx / .pdf / .mp3 / .m4a / .wav / .png / .jpg / .webp）。")
         print(f"請將 LINE 聊天紀錄、券商 PDF、法說錄音檔、Excel、Word 或截圖放進：{INBOX_DIR}")
         return
