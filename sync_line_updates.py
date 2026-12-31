@@ -878,6 +878,9 @@ def upgrade_html_template(html_path: Path) -> bool:
         '<div class="upd-title"${u.date && u.date===window.__TM_LATEST_DATE ? \' style="color:#dc2626"\' : \'\'}>${esc(u.title || \'\')}</div>')
     if "TM_DAILY_UPDATES_MERGE" not in stripped and "</body>" in stripped:
         stripped = stripped.replace("</body>", TM_DAILY_MERGE_BLOCK + "\n</body>", 1)
+    # 外表瑕疵修復（Wu 2026-12-31）：深色導覽膠囊/選取pill白底白字/主題切換貼邊
+    if "taste-fix-20261231b" not in stripped and "</head>" in stripped:
+        stripped = stripped.replace("</head>", '<style id="taste-fix-20261231b">html[data-theme="dark"]{--bg-pill:#263042}.flt-btn.on{color:var(--bg-body)}.theme-switch{margin-left:8px}.theme-switch.floating{left:auto;right:16px}</style>\n</head>', 1)
     badge_changed = stripped != txt
     if badge_changed:
         txt = stripped
